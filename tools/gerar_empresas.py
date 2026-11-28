@@ -53,6 +53,8 @@ CONTEUDO = {
      "Trajetória construída em multinacionais, especialista em desenvolvimento humano, educação e comunicação. Sua experiência em liderança e treinamento a tornou referência em traduzir conceitos complexos em uma linguagem simples, envolvente e acessível."),
     ("Mara Muniz", "Educadora · 39 anos de atuação", "fonts/Participante-Mara.jpeg",
      "Educadora formada em Pedagogia, com 39 anos de atuação em autoconhecimento, com atendimentos individuais e empresariais. Aprofundou-se em Psicologia Junguiana, Filosofia e Mitologia. Autora de “O Universo e Eu”."),
+    ("Jussara Macedo", "Professora · Escolas e educação", "fonts/Participante-Jussara.jpeg",
+     "Socióloga, pós-graduada em Sociopsicologia e psicanalista. Professora, dedica-se a processos reflexivos sobre as relações humanas e a singularidade de cada pessoa. É a referência do Entre Estrelas para escolas e instituições de ensino."),
     ("Felipe Gonçalves", "Fundador do Entre Estrelas", "fonts/Participante-Felipe.jpeg",
      "Cientista da Computação, com pós-graduação em Marketing e Finanças. Atuou em empresas como IBM e Microsoft. PNL Master, com formação em Psicologia Analítica e mais de 500 atendimentos em autoconhecimento."),
   ],
@@ -122,7 +124,7 @@ def pagina():
     .formato{{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px;margin-top:26px}}
     .formato div{{background:#fff;border-radius:14px;padding:20px}} .formato span{{display:block;color:#B8902A;font-weight:800;font-size:12px;letter-spacing:.12em;text-transform:uppercase}}
     .formato strong{{color:#1E3A5F;font-size:17px}}
-    .pessoas{{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:22px;margin-top:28px}}
+    .pessoas{{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:20px;margin-top:28px}}
     .pessoa{{background:#fff;border-radius:18px;padding:26px;text-align:center;box-shadow:0 8px 24px rgba(30,58,95,.08)}}
     .pessoa img{{width:120px;height:120px;border-radius:50%;object-fit:cover;border:3px solid #F0C75E}}
     .pessoa h3{{font-size:22px;margin-top:12px}} .pessoa-papel{{color:#B8902A;font-weight:700;font-size:14px;margin-top:-4px}}
@@ -216,9 +218,9 @@ def pdf_html():
     p4 = f'''<div class="pg az"><p class="olho">Programas</p><h2 style="font-size:24pt;margin-bottom:7mm">Desenvolvimento e liderança</h2>
       <div class="grid" style="grid-template-columns:1fr 1fr">{prog(C["programas"][2])}{prog(C["programas"][3])}</div>{rod(4)}</div>'''
     pessoas = "".join(f'''<div class="card" style="text-align:center"><img src="{uri(f)}" style="width:30mm;height:30mm;border-radius:50%;object-fit:cover;border:1mm solid #F0C75E">
-      <h3 style="font-size:15pt;margin-top:3mm">{e(n)}</h3><p style="color:#B8902A;font-weight:700;font-size:9.5pt">{e(papel)}</p><p style="font-size:9.5pt;margin-top:2mm">{e(bio)}</p></div>''' for n, papel, f, bio in C["facilitadores"])
+      <h3 style="font-size:15pt;margin-top:3mm">{e(n)}</h3><p style="color:#B8902A;font-weight:700;font-size:9.5pt">{e(papel)}</p><p style="font-size:9pt;margin-top:2mm">{e(bio)}</p></div>''' for n, papel, f, bio in C["facilitadores"])
     p5 = f'''<div class="pg"><p class="olho">Quem conduz</p><h2 style="font-size:24pt;margin-bottom:7mm">Especialistas em desenvolvimento humano</h2>
-      <div class="grid" style="grid-template-columns:repeat(3,1fr)">{pessoas}</div>{rod(5)}</div>'''
+      <div class="grid" style="grid-template-columns:repeat(4,1fr);gap:5mm">{pessoas}</div>{rod(5)}</div>'''
     formato = "".join(f'<div class="card"><p class="olho">{e(r)}</p><p style="font-weight:700;color:#FAF8F5">{e(v)}</p></div>' for r, v in C["formato"])
     p6 = f'''<div class="pg az" style="display:flex;flex-direction:column;justify-content:center;padding:20mm 26mm">
       <p class="olho">Formato e investimento</p><div class="grid" style="grid-template-columns:repeat(4,1fr);margin-bottom:12mm">{formato}</div>
