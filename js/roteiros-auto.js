@@ -10,8 +10,32 @@ export const MODELOS_AUTO = {
   'bom-dia': 'Bom dia, comunidade (WhatsApp)',
   semana: 'A semana em um minuto (redes)',
   reflexao: 'Reflexão da semana (redes)',
-  produto: 'Convite para um produto (ex.: Mara)'
+  produto: 'Convites da Mara: produto e reflexão (2 por semana)',
+  convite: 'Convite à reflexão (ex.: Mara)'
 };
+
+// Convites à reflexão ("Eu convido você hoje a…"), inspirados nos temas das lives e dos produtos.
+// [tema, por quê, na prática]
+export const CONVITES = [
+  ['ressignificar o seu passado', 'O que aconteceu não muda, mas o jeito como você olha para isso pode mudar tudo.', 'Pense numa situação difícil que você viveu e escreva uma coisa que ela te ensinou.'],
+  ['olhar para o seu Mapa da Vida', 'Ele mostra talentos e caminhos que às vezes a gente esquece no dia a dia.', 'Abra o seu Mapa da Vida na Minha área e releia a parte que mais tocou você.'],
+  ['reconhecer os seus talentos', 'A gente costuma enxergar fácil o talento dos outros e esquecer os nossos.', 'Anote três coisas que você faz bem e que as pessoas costumam elogiar.'],
+  ['olhar para as suas raízes', 'Entender de onde você vem ajuda a escolher para onde quer ir.', 'Lembre de uma pessoa da sua família que te ensinou algo importante e agradeça, em pensamento ou de verdade.'],
+  ['desacelerar', 'Nem tudo precisa ser resolvido agora. A pressa costuma esconder o que importa.', 'Separe dez minutos hoje para não fazer nada: só respirar e observar.'],
+  ['dizer um não', 'Cada sim que você dá para o que não quer é um não para você.', 'Escolha uma coisa pequena que você vem aceitando sem querer e diga não, com gentileza.'],
+  ['cuidar de você', 'Você cuida de tanta gente. Quem cuida de você?', 'Faça hoje uma coisa só para você, sem culpa.'],
+  ['perceber os seus padrões nas relações', 'Às vezes a gente repete histórias sem perceber.', 'Pense nas suas últimas relações: o que se repete? Só observe, sem se julgar.'],
+  ['encerrar um ciclo', 'Para o novo chegar, alguma coisa precisa sair.', 'Escolha algo que já não faz sentido (um hábito, um objeto, uma conversa pendente) e dê um fim.'],
+  ['começar algo pequeno', 'Grandes mudanças começam com um passo que cabe no seu dia.', 'Escolha uma coisa nova e faça por cinco minutos hoje.'],
+  ['agradecer', 'A gratidão muda o lugar de onde você olha para a vida.', 'Antes de dormir, anote três coisas boas do seu dia.'],
+  ['pedir ajuda', 'Ninguém precisa dar conta de tudo sozinho.', 'Pense em algo que está pesado e peça ajuda a uma pessoa de confiança.'],
+  ['celebrar uma conquista', 'A gente corre tanto que esquece de comemorar o que já conseguiu.', 'Lembre de uma conquista recente, por menor que seja, e celebre de algum jeito.'],
+  ['escutar as suas emoções', 'Toda emoção traz um recado.', 'Quando sentir algo forte hoje, pare e pergunte: o que isso quer me dizer?'],
+  ['olhar para o seu ano', 'Antes de planejar o próximo, vale entender o que este ano te ensinou.', 'Escreva o que você leva deste ano e o que quer deixar para trás.'],
+  ['perdoar', 'Perdoar não é esquecer: é se libertar de carregar o peso.', 'Pense em alguém (pode ser você) a quem você quer começar a perdoar.'],
+  ['encontrar o seu propósito no dia a dia', 'O propósito não está só nas grandes decisões: está no jeito como você vive cada dia.', 'Pergunte a si: o que eu fiz hoje que teve sentido para mim?'],
+  ['ser mais gentil com você', 'A voz que mais fala com você é a sua. Como ela tem falado?', 'Troque hoje uma crítica a si por uma frase de incentivo.']
+];
 
 // Frases de autoconhecimento (texto próprio do Entre Estrelas). Uma por dia, sem repetir em seguida.
 export const FRASES = [
@@ -185,6 +209,19 @@ export function roteiroAutomatico(modelo, dia, ceu, dados = {}) {
       aniver.length ? `ANIVERSÁRIO:\n"E hoje tem aniversário: ${nomes(aniver)}! Parabéns, que ${aniver.length > 1 ? 'o novo ciclo de vocês' : 'o seu novo ciclo'} seja lindo. 💛"` : '',
       `FECHAMENTO:\n"${perguntaDoDia(dia)} Me responde aqui no grupo. Até amanhã!"`
     ].filter(Boolean).join('\n\n');
+  }
+
+  // Convite à reflexão. Nas séries de 'produto' com 2 dias ou mais por semana, o 1º dia é produto e os outros, reflexão.
+  const diasDaSerie = (dados.diasDaSerie || []).slice().sort();
+  const ehDiaDeReflexao = modelo === 'produto' && diasDaSerie.length > 1 && instante.getDay() !== diasDaSerie[0];
+  if (modelo === 'convite' || ehDiaDeReflexao) {
+    const [tema, porque, pratica] = dados.convite || CONVITES[((Math.floor(indiceDoDia(dia) / 3) % CONVITES.length) + CONVITES.length) % CONVITES.length];
+    return [
+      `GANCHO (3 segundos):\n"Eu convido você hoje a ${tema}."`,
+      `POR QUÊ:\n"${porque}"\n[Conte com as suas palavras, de preferência com algo que você já falou numa live]`,
+      `NA PRÁTICA:\n"${pratica}"`,
+      'FECHAMENTO:\n"Aceita o convite? Me conta nos comentários. E até o próximo convite."'
+    ].join('\n\n');
   }
 
   if (modelo === 'produto') {
