@@ -1,50 +1,91 @@
 // Configuração da página "Hoje" (entreestrelas.com/hoje) e da tela da equipe (colunas.html).
 //
-// FILTROS: o "filtro" que as pessoas colocam para sair de casa no dia, como no Instagram (não é um tipo
-// de cliente: o mesmo cliente muda de filtro de um dia para o outro).
+// FILTROS: o filtro que VOCÊ (quem atende) usa hoje, por causa do jeito que as pessoas vão chegar.
+// Ex.: "Hoje é dia de usar o filtro do Super Atencioso, porque as pessoas vão querer ser notadas."
+// Cada filtro tem a versão séria e a `divertido` (com o apelido do cliente), para a colunista escolher o tom.
 // Internamente, cada filtro corresponde a um signo da Lua (índice 0 = Áries … 11 = Peixes, na ordem de
-// calendario/lua.json). Para fora, só aparece o nome do filtro: nada de Lua nem signo.
-// `apelido` é a versão irreverente, para os roteiros mais divertidos. Textos em RASCUNHO.
+// calendario/lua.json). Para fora, só aparece o nome do filtro: nada de Lua nem signo. Textos em RASCUNHO.
 
 export const FILTROS = [
-  { id: 'pressa', nome: 'Filtro da Pressa', curto: 'Pressa', apelido: 'o Apressadinho', cor: '#C8664B', interno: 'Lua em Áries',
-    comoEsta: 'Impaciente, quer resposta rápida e se irrita com espera ou explicação longa.',
-    dica: 'Seja direto: resolva primeiro e explique depois. Agilidade vale mais que simpatia hoje.' },
-  { id: 'cautela', nome: 'Filtro da Cautela', curto: 'Cautela', apelido: 'o Sem Pressa', cor: '#7C9A6A', interno: 'Lua em Touro',
-    comoEsta: 'Sem pressa para decidir, quer tocar, comparar e ter segurança antes de gastar.',
-    dica: 'Não pressione. Mostre a qualidade, dê tempo e deixe a pessoa sentir que fez uma boa escolha.' },
-  { id: 'conversa', nome: 'Filtro da Conversa', curto: 'Conversa', apelido: 'o Tagarela', cor: '#C9A227', interno: 'Lua em Gêmeos',
-    comoEsta: 'Falante e curioso, pesquisa muito, se distrai fácil e muitas vezes está só olhando.',
-    dica: 'Converse, mas conduza. Explique em poucas palavras, ofereça duas opções e ajude a decidir.' },
-  { id: 'sensibilidade', nome: 'Filtro da Sensibilidade', curto: 'Sensibilidade', apelido: 'o Melindroso', cor: '#6F8FAF', interno: 'Lua em Câncer',
-    comoEsta: 'Mais emotivo, leva as coisas para o lado pessoal e quer se sentir acolhido.',
-    dica: 'Acolha. Chame pelo nome, cuide do tom de voz e mostre que você se lembra dele.' },
-  { id: 'atencao', nome: 'Filtro da Atenção', curto: 'Atenção', apelido: 'o Carente', cor: '#D29A3A', interno: 'Lua em Leão',
-    comoEsta: 'Quer ser notado, reconhecido e tratado como alguém especial.',
-    dica: 'Repare nos detalhes e elogie com sinceridade. Atendimento personalizado faz toda a diferença.' },
-  { id: 'exigencia', nome: 'Filtro da Exigência', curto: 'Exigência', apelido: 'o Chatinho', cor: '#8C8579', interno: 'Lua em Virgem',
-    comoEsta: 'Crítico e detalhista, compara, pergunta e repara no que está fora do lugar.',
-    dica: 'Capriche na organização e na precisão. Se houver erro, não discuta: corrija rápido.' },
-  { id: 'cordialidade', nome: 'Filtro da Cordialidade', curto: 'Cordialidade', apelido: 'o Educadinho', cor: '#B57A8A', interno: 'Lua em Libra',
-    comoEsta: 'Gentil e educado, evita conflito, não briga por desconto, mas demora para escolher.',
-    dica: 'Ajude a pesar os prós e contras. Uma recomendação segura e gentil fecha a venda.' },
-  { id: 'desconfianca', nome: 'Filtro da Desconfiança', curto: 'Desconfiança', apelido: 'o Desconfiado', cor: '#6E5A7E', interno: 'Lua em Escorpião',
-    comoEsta: 'Reservado e intenso, lê nas entrelinhas e desconfia de promessa fácil.',
-    dica: 'Seja transparente, mostre o que está por trás e respeite o silêncio. Não force.' },
-  { id: 'entusiasmo', nome: 'Filtro do Entusiasmo', curto: 'Entusiasmo', apelido: 'o Animadão', cor: '#D07A3A', interno: 'Lua em Sagitário',
-    comoEsta: 'Animado, aberto a novidades, promete voltar e indicar para todo mundo.',
-    dica: 'Aproveite o embalo: inspire com uma boa história e feche na hora, sem deixar para depois.' },
-  { id: 'objetividade', nome: 'Filtro da Objetividade', curto: 'Objetividade', apelido: 'o Pão-duro', cor: '#4F6B85', interno: 'Lua em Capricórnio',
-    comoEsta: 'Focado em resultado e custo-benefício, quer saber quanto vai render.',
-    dica: 'Fale de números, prazos e garantias. Seriedade e experiência convencem mais que entusiasmo.' },
-  { id: 'independencia', nome: 'Filtro da Independência', curto: 'Independência', apelido: 'o Do Contra', cor: '#4E8F8B', interno: 'Lua em Aquário',
-    comoEsta: 'Quer fazer do seu jeito, pede o que não está no padrão e não gosta de regra.',
-    dica: 'Dê liberdade de escolha e explique o porquê das regras. Flexibilidade conquista.' },
-  { id: 'dispersao', nome: 'Filtro da Dispersão', curto: 'Dispersão', apelido: 'o Avoado', cor: '#7F86B5', interno: 'Lua em Peixes',
-    comoEsta: 'Cansado ou disperso, esquece o que pediu e muda de ideia no meio da conversa.',
-    dica: 'Simplifique, tenha paciência e confirme tudo por escrito.' }
+  { voce: "Ágil", cor: "#C8664B", interno: "Lua em Áries",
+    comoEsta: "As pessoas vão chegar com pressa, querendo resposta rápida e sem paciência para espera.",
+    dica: "Resolva primeiro e explique depois. Respostas curtas, tudo à mão, nada de enrolar.",
+    espelho: "Hoje eu resolvo rápido.",
+    apelido: "Apressadinho",
+    divertido: { comoEsta: "Quer tudo para ontem, bufa na fila e não lê mensagem até o fim.", dica: "Simpatia hoje é agilidade: sorria, mas sorria rápido.", espelho: "Hoje eu sou mais rápido que o motoboy." } },
+  { voce: "Calmo", cor: "#7C9A6A", interno: "Lua em Touro",
+    comoEsta: "As pessoas vão querer tempo para decidir: tocar, comparar e ter segurança antes de gastar.",
+    dica: "Não pressione. Mostre a qualidade, dê espaço e deixe a pessoa sentir que fez uma boa escolha.",
+    espelho: "Hoje eu dou tempo ao tempo.",
+    apelido: "Sem Pressa",
+    divertido: { comoEsta: "Pega, prova, pergunta o preço três vezes e diz que vai pensar.", dica: "Respira. Quem empurra hoje, perde a venda.", espelho: "Hoje eu tenho a paciência de uma tartaruga zen." } },
+  { voce: "Bom de Papo", cor: "#C9A227", interno: "Lua em Gêmeos",
+    comoEsta: "As pessoas vão querer conversar, perguntar de tudo e pesquisar antes de decidir.",
+    dica: "Converse, mas conduza. Explique em poucas palavras, ofereça duas opções e ajude a decidir.",
+    espelho: "Hoje eu quero conversar.",
+    apelido: "Tagarela",
+    divertido: { comoEsta: "Fala de tudo, menos do que veio comprar, e está \"só dando uma olhadinha\".", dica: "Entre no papo, mas traga a conversa de volta para a venda.", espelho: "Hoje eu converso até com o manequim." } },
+  { voce: "Acolhedor", cor: "#6F8FAF", interno: "Lua em Câncer",
+    comoEsta: "As pessoas vão estar mais sensíveis, levando as coisas para o lado pessoal e querendo se sentir cuidadas.",
+    dica: "Cuide do tom de voz, chame pelo nome e mostre que você se lembra de quem chega.",
+    espelho: "Hoje eu cuido de quem chega.",
+    apelido: "Melindroso",
+    divertido: { comoEsta: "Leva tudo para o lado pessoal e quer colo. Um \"não\" mais seco já magoa.", dica: "Fale macio, ofereça um cafezinho e escute a história inteira.", espelho: "Hoje eu sou um abraço em forma de gente." } },
+  { voce: "Super Atencioso", cor: "#D29A3A", interno: "Lua em Leão",
+    comoEsta: "As pessoas vão querer ser notadas, reconhecidas e tratadas como alguém especial.",
+    dica: "Repare nos detalhes, elogie com sinceridade e dê aqueles minutos a mais de atenção.",
+    espelho: "Hoje eu sou a pessoa mais atenciosa do mundo.",
+    apelido: "Carente",
+    divertido: { comoEsta: "Acordou, se olhou no espelho e pensou: alguém vai ter que reparar em mim.", dica: "Repare no cabelo, nos óculos, no sapato. Elogio sincero vende.", espelho: "Hoje eu elogio até o guarda-chuva do cliente." } },
+  { voce: "Detalhista", cor: "#8C8579", interno: "Lua em Virgem",
+    comoEsta: "As pessoas vão estar mais críticas, comparando, perguntando e reparando no que está fora do lugar.",
+    dica: "Capriche na organização e na precisão. Se houver erro, não discuta: corrija rápido.",
+    espelho: "Hoje eu capricho em cada detalhe.",
+    apelido: "Chatinho",
+    divertido: { comoEsta: "Acha a mancha, o fio solto e o erro de digitação na nota.", dica: "Confira tudo duas vezes antes de entregar.", espelho: "Hoje eu sou o rei da etiqueta alinhada." } },
+  { voce: "Conselheiro", cor: "#B57A8A", interno: "Lua em Libra",
+    comoEsta: "As pessoas vão estar gentis e educadas, sem brigar por desconto, mas com dificuldade de escolher.",
+    dica: "Ajude a pesar os prós e contras e diga o que você recomendaria. Uma recomendação segura fecha a venda.",
+    espelho: "Hoje eu ajudo a escolher.",
+    apelido: "Educadinho",
+    divertido: { comoEsta: "Simpático, não pede desconto, quer que você ganhe também… e não decide nunca.", dica: "Escolha junto com ele e dê aquele empurrãozinho gentil.", espelho: "Hoje eu sou o melhor amigo de todo indeciso." } },
+  { voce: "Transparente", cor: "#6E5A7E", interno: "Lua em Escorpião",
+    comoEsta: "As pessoas vão estar reservadas e desconfiadas, lendo nas entrelinhas e fugindo de promessa fácil.",
+    dica: "Mostre preço, condição e prazo sem rodeio. Responda com calma e respeite o silêncio.",
+    espelho: "Hoje eu mostro tudo, sem segredo.",
+    apelido: "Desconfiado",
+    divertido: { comoEsta: "Acha que tem pegadinha em tudo e lê até as letras miúdas.", dica: "Abra o jogo antes que ele pergunte.", espelho: "Hoje eu sou mais transparente que vidro de vitrine." } },
+  { voce: "Inspirador", cor: "#D07A3A", interno: "Lua em Sagitário",
+    comoEsta: "As pessoas vão estar animadas, abertas a novidades e prontas para se empolgar.",
+    dica: "Conte uma boa história, mostre o que é novo e feche na hora, sem deixar para depois.",
+    espelho: "Hoje eu entro no clima e fecho na hora.",
+    apelido: "Animadão",
+    divertido: { comoEsta: "Chega empolgado, promete voltar e indicar para todo mundo.", dica: "Aproveite o embalo: o \"depois eu volto\" hoje não volta.", espelho: "Hoje eu sou o animador de palco da loja." } },
+  { voce: "Objetivo", cor: "#4F6B85", interno: "Lua em Capricórnio",
+    comoEsta: "As pessoas vão estar focadas em resultado e custo-benefício, querendo saber quanto vale cada coisa.",
+    dica: "Fale de números, prazos e garantias. Seriedade convence mais do que entusiasmo hoje.",
+    espelho: "Hoje eu falo com números.",
+    apelido: "Pão-duro",
+    divertido: { comoEsta: "Faz conta de tudo e quer saber quanto vai render cada centavo.", dica: "Mostre a conta antes que ele faça.", espelho: "Hoje eu sou uma calculadora simpática." } },
+  { voce: "Flexível", cor: "#4E8F8B", interno: "Lua em Aquário",
+    comoEsta: "As pessoas vão querer fazer do seu jeito, pedir o que não está no padrão e fugir de regras.",
+    dica: "Dê liberdade de escolha e explique o porquê das regras. Flexibilidade conquista.",
+    espelho: "Hoje eu deixo escolher.",
+    apelido: "Do Contra",
+    divertido: { comoEsta: "Se você sugere azul, ele quer verde. E pede o que não está no cardápio.", dica: "Ofereça opções e deixe ele achar que a ideia foi dele.", espelho: "Hoje eu digo sim antes de dizer não." } },
+  { voce: "Didático", cor: "#7F86B5", interno: "Lua em Peixes",
+    comoEsta: "As pessoas vão estar cansadas ou dispersas, esquecendo o que pediram e mudando de ideia.",
+    dica: "Simplifique, explique com calma e confirme tudo por escrito.",
+    espelho: "Hoje eu explico com calma e confirmo tudo.",
+    apelido: "Avoado",
+    divertido: { comoEsta: "Esquece o que pediu, se perde no meio da conversa e muda de ideia três vezes.", dica: "Anote tudo e mande o resumo no WhatsApp.", espelho: "Hoje eu sou a agenda de todo mundo." } }
 ];
-FILTROS.forEach((f) => { f.texto = `${f.comoEsta} ${f.dica}`; });
+FILTROS.forEach((f) => {
+  f.id = f.voce.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/\s+/g, '-');
+  f.nome = `Filtro do ${f.voce}`;
+  f.curto = f.voce;
+  f.texto = `${f.comoEsta} ${f.dica}`;
+});
 
 // Fases: cada dia pertence a um período do ciclo, com uma dica para ele.
 export const FASES = {
