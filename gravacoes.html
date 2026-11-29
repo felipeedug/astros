@@ -56,7 +56,8 @@
     .so-meus { display: inline-flex; gap: .4rem; align-items: center; margin-top: .6rem; font-size: .85rem; color: var(--texto); }
     @font-face { font-family: 'Astrovida'; src: url('fonts/astrovida.TTF') format('truetype'); font-display: swap; }
     .ceu-do-dia { margin: .7rem 0; }
-    .ceu-do-dia summary { cursor: pointer; font-weight: 700; color: var(--azul-marca); font-size: .9rem; }
+    .ceu-do-dia summary { cursor: pointer; display: inline-block; padding: .45rem .9rem; border: 1px solid #C9A227; border-radius: 999px; background: #FBF3DC; font-weight: 700; color: var(--azul-marca); font-size: .88rem; }
+    .ceu-do-dia[open] summary { background: #F0C75E; }
     .ceu-do-dia canvas { display: block; width: min(560px, 100%); height: auto; margin: .6rem 0 .3rem; border-radius: 12px; border: 1px solid var(--linha); }
     .ceu-do-dia p { margin: .2rem 0 0; font-size: .82rem; color: var(--texto); }
     .com-dicas { display: grid; gap: 1.2rem; }
@@ -207,6 +208,8 @@
           <label>Dia da coluna <input name="dia" type="date"></label>
         </div>
         <div class="dia-info" id="info-dia" hidden></div>
+        <details class="ceu-do-dia" id="ceu-form" hidden><summary id="ceu-form-titulo">🌙 Mandala do dia</summary>
+          <canvas width="840" height="840" aria-label="Mandala do céu do dia"></canvas><p class="ceu-resumo"></p></details>
         <label><span id="rotulo-roteiro">Roteiro</span> <textarea class="roteiro" name="roteiro" maxlength="8000" placeholder="Escreva, use um modelo pronto ou o sugerido do dia."></textarea></label>
         <div class="acoes">
           <button type="button" class="botao botao-leve" id="sugerir">✨ Sugerir roteiro do dia</button>
@@ -672,7 +675,20 @@ CHAMADA:
     $('#modelo-pronto').addEventListener('change', aplicarModelo);
     $('#live-do-pedido').addEventListener('change', () => { if ($('#modelo-pronto').value) { const r = formP.roteiro.value; formP.roteiro.value = ''; aplicarModelo(); if (!formP.roteiro.value) formP.roteiro.value = r; } });
     formP.titulo.addEventListener('input', () => { delete formP.titulo.dataset.automatico; });
-    function mostrarInfoPedido() { const c = infoDoDia(formP.coluna.value, formP.dia.value); $('#info-dia').hidden = !c; $('#info-dia').innerHTML = c ? htmlInfo(c, formP.coluna.value) : ''; }
+    function mostrarInfoPedido() {
+      const c = infoDoDia(formP.coluna.value, formP.dia.value); $('#info-dia').hidden = !c; $('#info-dia').innerHTML = c ? htmlInfo(c, formP.coluna.value) : '';
+      // Mandala do dia da coluna (ou do prazo): redesenha quando a data muda
+      const dia = formP.dia.value || formP.prazo.value;
+      const caixa = $('#ceu-form');
+      caixa.hidden = !dia;
+      if (dia && caixa.dataset.ceu !== dia) {
+        caixa.dataset.ceu = dia; delete caixa.dataset.desenhada;
+        $('#ceu-form-titulo').textContent = `🌙 Mandala do dia (${dataBR(dia)}, São Paulo, 12h)`;
+        caixa.querySelector('.ceu-resumo').textContent = 'Calculando…';
+        if (caixa.open) { caixa.open = false; caixa.open = true; }
+      }
+    }
+    formP.prazo.addEventListener('change', mostrarInfoPedido);
     formP.coluna.addEventListener('change', () => { if (formP.coluna.value && !formP.dia.value) formP.dia.value = diaISO(new Date(Date.now() + 86400000)); mostrarInfoPedido(); });
     formP.dia.addEventListener('change', () => {
       mostrarInfoPedido();
