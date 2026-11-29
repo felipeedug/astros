@@ -34,7 +34,7 @@
     .h-barra img { height: 42px; width: auto; }
     .h-barra a { color: #F5F1EA; font: 600 .88rem Montserrat, sans-serif; text-decoration: none; opacity: .85; }
     .h-chamada { max-width: 1040px; margin: 0 auto; display: grid; gap: 2rem; padding: 2.2rem 0 2.6rem; align-items: start; }
-    @media (min-width: 860px) { .h-chamada { grid-template-columns: 1.1fr 1fr; gap: 3rem; } }
+    @media (min-width: 860px) { .h-chamada { grid-template-columns: 1.4fr 1fr; gap: 3rem; align-items: center; } }
     .h-chamada h1 { margin: .5rem 0 1rem; color: #F5F1EA; font: 800 clamp(2rem, 5vw, 3rem)/1.08 'Playfair Display', serif; letter-spacing: -.01em; }
     .h-chamada .explica { margin: 0 0 .8rem; font: 400 1.05rem/1.7 Lora, Georgia, serif; color: rgba(245,241,234,.88); }
     .h-filtro { padding: 1.4rem 1.5rem; border: 1px solid rgba(201,162,39,.55); border-radius: 4px; background: rgba(245,241,234,.04); }
@@ -54,16 +54,29 @@
     @media (min-width: 860px) { .h-corpo { grid-template-columns: 1fr 320px; align-items: start; } .largo { grid-column: 1 / -1; } }
     .bloco { background: #FFFDF8; border: 1px solid rgba(35,48,61,.12); border-radius: 4px; padding: 1.5rem; }
 
-    .quem h2 { margin: .3rem 0 .9rem; font: 800 1.5rem 'Playfair Display', serif; color: #16304D; }
-    .quem-opcoes { display: grid; gap: .5rem; margin-bottom: 1.2rem; }
-    @media (min-width: 620px) { .quem-opcoes { grid-template-columns: repeat(3, 1fr); } }
-    .quem-opcoes button { padding: .8rem .9rem; border: 1px solid rgba(35,48,61,.25); border-radius: 3px; background: #fff; text-align: left; cursor: pointer; font: inherit; color: #23303D; }
-    .quem-opcoes button strong { display: block; font: 700 .92rem Montserrat, sans-serif; color: #16304D; }
-    .quem-opcoes button small { color: #6A6458; font-size: .78rem; }
-    .quem-opcoes button[aria-selected="true"] { border-color: #16304D; background: #16304D; }
-    .quem-opcoes button[aria-selected="true"] strong { color: #F5F1EA; }
-    .quem-opcoes button[aria-selected="true"] small { color: rgba(245,241,234,.75); }
-
+    .h-descer { display: inline-block; margin-top: .6rem; padding: .7rem 1.3rem; border-radius: 999px; background: #E2BF5A; color: #16304D; font: 700 .9rem Montserrat, sans-serif; text-decoration: none; }
+    .h-amostra { justify-self: center; width: min(280px, 100%); }
+    .h-amostra .quadro { position: relative; aspect-ratio: 9 / 16; border-radius: 14px; overflow: hidden; background: #0F2640; border: 1px solid rgba(226,191,90,.45); box-shadow: 0 18px 50px rgba(0,0,0,.35); }
+    .h-amostra iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+    .h-amostra .poster { position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: center; align-items: center; gap: .9rem; padding: 1.4rem; text-align: center;
+      background: radial-gradient(ellipse at 50% 30%, #2A5583 0%, #16304D 70%); }
+    .h-amostra .poster .play { width: 64px; height: 64px; border-radius: 50%; display: grid; place-items: center; background: rgba(226,191,90,.95); color: #16304D; font-size: 1.6rem; padding-left: 4px; }
+    .h-amostra .poster strong { font: 700 1.15rem/1.3 'Playfair Display', serif; color: #F5F1EA; }
+    .h-amostra .poster span { font-size: .8rem; color: rgba(245,241,234,.7); }
+    .h-amostra .legenda { margin: .6rem 0 0; text-align: center; font-size: .8rem; color: rgba(245,241,234,.7); }
+    .h-perfil { background: #1E3A5F; color: #F5F1EA; padding: 2rem 1.2rem; border-top: 1px solid rgba(245,241,234,.12); }
+    .h-perfil-dentro { max-width: 1040px; margin: 0 auto; display: grid; gap: 1.6rem; align-items: start; }
+    @media (min-width: 860px) { .h-perfil-dentro { grid-template-columns: 1fr 1.15fr; gap: 3rem; } }
+    .h-perfil .perfis { margin-top: 0; }
+    .perfis { margin-top: 1.4rem; }
+    .perfis p { margin: 0 0 .6rem; font: 700 .78rem Montserrat, sans-serif; letter-spacing: .08em; text-transform: uppercase; color: #E2BF5A; }
+    .perfis-opcoes { display: grid; gap: .5rem; }
+    .perfis-opcoes button { padding: .75rem .9rem; border: 1px solid rgba(245,241,234,.3); border-radius: 3px; background: transparent; text-align: left; cursor: pointer; font: inherit; color: #F5F1EA; }
+    .perfis-opcoes button strong { display: block; font: 700 .92rem Montserrat, sans-serif; }
+    .perfis-opcoes button small { color: rgba(245,241,234,.7); font-size: .78rem; }
+    .perfis-opcoes button[aria-selected="true"] { border-color: #E2BF5A; background: #E2BF5A; color: #16304D; }
+    .perfis-opcoes button[aria-selected="true"] small { color: rgba(22,48,77,.75); }
+    .h-filtro .perfil-escolhido { margin: 0 0 .2rem; font-size: .8rem; color: rgba(245,241,234,.7); }
     .materia { border-top: 3px double #23303D; padding-top: 1rem; }
     .materia h3 { margin: .35rem 0 .7rem; color: #16304D; font: 800 clamp(1.5rem, 4vw, 2.2rem)/1.12 'Playfair Display', serif; }
     .materia-autor { display: flex; gap: .7rem; align-items: center; margin-bottom: 1rem; padding-bottom: .8rem; border-bottom: 1px solid rgba(35,48,61,.2); }
@@ -161,32 +174,43 @@
     <div class="h-chamada">
       <div>
         <p class="rotulo" id="h-data">Hoje</p>
-        <h1>Prepare-se para encontrar o seu público hoje</h1>
-        <p class="explica">Você já percebeu que tem dias em que as pessoas chegam apressadas, e outros em que só querem conversar? Às vezes é até o mesmo cliente, o mesmo aluno, aquela pessoa que você conhece bem: um dia está de um jeito, no outro, de outro.</p>
-        <p class="explica">E você também pode escolher o seu filtro. Aqui você descobre qual usar hoje para receber bem quem chega, e a dica certa para o seu trabalho.</p>
+        <h1>Prepare-se para o público de hoje</h1>
+        <p class="explica">Repare: tem dias em que as pessoas chegam apressadas, e outros em que só querem conversar. Tem dias em que todo mundo está desconfiado, e outros em que está tudo leve. Às vezes é até o mesmo cliente, o mesmo aluno, aquela pessoa que você conhece bem: um dia está de um jeito, no outro, de outro.</p>
+        <p class="explica">Dá para se preparar para isso. Aqui você descobre como o público tende a estar hoje e qual filtro usar para recebê-lo bem.</p>
+        <a class="h-descer" href="#perfil">Ver a dica de hoje ↓</a>
+      </div>
+      <div class="h-amostra" id="h-amostra"></div>
+    </div>
+  </header>
+
+  <section class="h-perfil" id="perfil" aria-label="A dica de hoje para o seu perfil">
+    <div class="h-perfil-dentro">
+      <div>
+        <div class="perfis">
+          <p id="titulo-perfis">Escolha o perfil que mais se adequa à sua realidade</p>
+          <div class="perfis-opcoes" id="quem-opcoes" role="tablist" aria-labelledby="titulo-perfis"></div>
+        </div>
       </div>
       <article class="h-filtro" aria-live="polite">
         <div class="tom" role="group" aria-label="Tom do texto">
           <button type="button" data-tom="serio" aria-pressed="true">Sério</button>
           <button type="button" data-tom="divertido" aria-pressed="false">Divertido</button>
         </div>
-        <p class="rotulo">O filtro de hoje</p>
+        <p class="rotulo" id="h-rotulo">O filtro de hoje</p>
+        <p class="perfil-escolhido" id="h-perfil"></p>
         <h2 id="h-filtro">Carregando…</h2>
         <dl>
-          <div><dt>Por quê</dt><dd id="h-como"></dd></div>
-          <div><dt>Como fazer</dt><dd id="h-dica"></dd></div>
-          <div><dt>Diga no espelho</dt><dd class="espelho" id="h-espelho"></dd></div>
+          <div><dt id="h-r1">Por quê</dt><dd id="h-como"></dd></div>
+          <div><dt id="h-r2">Como fazer</dt><dd id="h-dica"></dd></div>
+          <div><dt id="h-r3">Diga no espelho</dt><dd class="espelho" id="h-espelho"></dd></div>
         </dl>
         <p class="ate" id="h-ate"></p>
       </article>
     </div>
-  </header>
+  </section>
 
   <main class="h-corpo">
-    <section class="bloco quem" aria-labelledby="titulo-quem">
-      <p class="rotulo">A coluna de hoje</p>
-      <h2 id="titulo-quem">Quem é você?</h2>
-      <div class="quem-opcoes" id="quem-opcoes" role="tablist" aria-label="Escolha o seu trabalho"></div>
+    <section class="bloco" aria-label="A coluna de hoje">
       <div id="coluna" role="tabpanel"></div>
     </section>
 
@@ -251,7 +275,7 @@
   </main>
 
   <script type="module">
-    import { FILTROS, FASES, COLUNAS, PAUSA_TEXTO, carregarCeu, filtroEm, faseEm, fracaoEm, luaSVG, diaISO } from '../js/hoje.js?v=20261129-voce';
+    import { FILTROS, FASES, COLUNAS, PAUSA_TEXTO, carregarCeu, filtroEm, faseEm, fracaoEm, luaSVG, diaISO, conteudoDoDia, VIDEO_AMOSTRA } from '../js/hoje.js?v=20261129-perfis';
     import { postsDasColunas } from '../js/portal.js?v=20261129-hoje';
 
     const $ = (s) => document.querySelector(s);
@@ -273,6 +297,8 @@
     let ceu;
     try { ceu = await carregarCeu('../'); } catch { ceu = null; }
     let filtroHoje = null;
+    let escolhida = COLUNAS.find((c) => c.id === params.get('coluna'))?.id || localStorage.getItem('ee-coluna') || COLUNAS[0].id;
+    if (!COLUNAS.some((c) => c.id === escolhida)) escolhida = COLUNAS[0].id;
     // Tom do texto: sério ou divertido (a colunista vai escolher; por enquanto ficam os dois)
     let tom = params.get('tom') || localStorage.getItem('ee-tom') || 'serio';
     if (!['serio', 'divertido'].includes(tom)) tom = 'serio';
@@ -288,14 +314,16 @@
       const { atual, proxima } = filtroEm(ceu.mudancas, agora);
       const filtro = filtroHoje = atual.filtro;
       const desenharFiltro = () => {
-        const t = txt(filtro);
-        $('#h-filtro').innerHTML = tom === 'divertido'
-          ? `Hoje o seu cliente acordou no modo <span>${escapar(filtro.apelido)}</span>`
-          : `Hoje é dia de usar o filtro do <span>${escapar(filtro.voce)}</span>`;
-        $('#h-como').textContent = t.comoEsta;
-        $('#h-dica').textContent = t.dica;
-        $('#h-espelho').textContent = `“${t.espelho}”`;
-        $('#h-ate').textContent = `Vale até ${quando(proxima.entra)}. Depois: ${titulo(proxima.filtro)}.`;
+        const c = conteudoDoDia(escolhida, ceu, agora, tom);
+        const col = COLUNAS.find((x) => x.id === escolhida);
+        $('#h-perfil').textContent = `Para quem: ${col.quem.toLowerCase()}`;
+        $('#h-rotulo').textContent = escolhida === 'negociar' ? 'O dia de hoje' : 'O filtro de hoje';
+        $('#h-filtro').innerHTML = c.destaque ? `${escapar(c.chamada)} <span>${escapar(c.destaque)}</span>` : `<span>${escapar(c.chamada)}</span>`;
+        [$('#h-r1').textContent, $('#h-r2').textContent, $('#h-r3').textContent] = c.rotulos;
+        $('#h-como').textContent = c.porque;
+        $('#h-dica').textContent = c.como;
+        $('#h-espelho').textContent = `“${c.espelho}”`;
+        $('#h-ate').textContent = c.ate;
       };
       desenharFiltro();
       aoTrocarTom.push(desenharFiltro);
@@ -418,9 +446,6 @@
     const posts = (await postsDasColunas(desde).catch(() => null)) || [];
     const hojeISO = diaISO(agora);
     const idYoutube = (v) => (v ? (v.match(/(?:shorts\/|v=|youtu\.be\/|embed\/)([\w-]{11})/)?.[1] || (/^[\w-]{11}$/.test(v) ? v : '')) : '');
-    let escolhida = COLUNAS.find((c) => c.id === params.get('coluna'))?.id || localStorage.getItem('ee-coluna') || COLUNAS[0].id;
-    if (!COLUNAS.some((c) => c.id === escolhida)) escolhida = COLUNAS[0].id;
-
     const htmlColuna = (col) => {
       const post = posts.find((p) => p.coluna === col.id && p.dia <= hojeISO);
       const foto = col.foto ? `<img src="../${col.foto}" alt="" loading="lazy">` : `<span class="sem-foto">✦</span>`;
@@ -430,9 +455,10 @@
       let edicao = '', corpo;
       if (!post) {
         // Sem post: a dica geral do filtro de hoje segura o lugar
-        corpo = filtroHoje
-          ? `<p class="materia-breve"><strong>${escapar(maiuscula(titulo(filtroHoje)))}.</strong> ${escapar(txt(filtroHoje).comoEsta)}</p><p class="materia-breve">${escapar(txt(filtroHoje).dica)}</p>
-             <p class="materia-breve" style="font-size:.88rem;color:#6A6458">${col.colunista ? 'A primeira coluna chega em breve.' : 'Esta coluna ainda vai ganhar uma colunista. Enquanto isso, fica a dica geral do dia.'}</p>`
+        const c = ceu ? conteudoDoDia(col.id, ceu, agora, tom) : null;
+        corpo = c
+          ? `<p class="materia-breve"><strong>${escapar(c.destaque ? `${c.chamada} ${c.destaque}` : c.chamada)}.</strong> ${escapar(c.porque)}</p><p class="materia-breve">${escapar(c.como)}</p>
+             <p class="materia-breve" style="font-size:.88rem;color:#6A6458">${col.colunista ? 'A primeira coluna chega em breve.' : 'Esta coluna ainda vai ganhar uma colunista. Enquanto isso, fica a dica do dia.'}</p>`
           : '<p class="materia-breve">A coluna chega em breve.</p>';
       } else {
         const [a, m, d] = post.dia.split('-').map(Number);
@@ -464,7 +490,7 @@
       if (!b) return;
       escolhida = b.dataset.coluna;
       try { localStorage.setItem('ee-coluna', escolhida); } catch { /* sem acesso */ }
-      desenharQuem();
+      aoTrocarTom.forEach((f) => f());
     });
     desenharQuem();
     aoTrocarTom.push(desenharQuem);
@@ -478,6 +504,12 @@
       marcarTom();
       aoTrocarTom.forEach((f) => f());
     });
+    const comVideo = idYoutube(VIDEO_AMOSTRA) ? { youtube: VIDEO_AMOSTRA, titulo: 'Como se preparar para o público de hoje' } : posts.find((p) => idYoutube(p.youtube));
+    $('#h-amostra').innerHTML = comVideo
+      ? `<div class="quadro"><iframe src="https://www.youtube-nocookie.com/embed/${escapar(idYoutube(comVideo.youtube))}?rel=0&modestbranding=1" title="Vídeo de amostra" loading="lazy" allow="accelerometer; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe></div>
+         <p class="legenda">${escapar(comVideo.titulo || 'A dica do dia em vídeo')}</p>`
+      : `<a class="quadro" href="#perfil" style="display:block"><div class="poster"><span class="play" aria-hidden="true">▶</span>
+           <strong>Todo dia, uma dica em vídeo para receber bem o seu público</strong><span>Em breve, com as nossas colunistas</span></div></a>`;
     window.eePixel?.('ViewContent', { content_name: 'Hoje', content_type: 'conteudo', content_ids: ['hoje'] });
   </script>
 </body>

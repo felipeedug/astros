@@ -1,0 +1,437 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="only light">
+  <title>Gravações — Entre Estrelas</title>
+  <meta name="robots" content="noindex">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/portal.css?v=20261126-presente-enviado">
+  <style>
+    .abas { display: flex; flex-wrap: wrap; gap: .4rem; margin: 0 0 1rem; }
+    .abas button { padding: .55rem 1rem; border: 1px solid var(--linha); border-radius: 999px; background: #fff; color: var(--azul-marca); font: 700 .85rem Montserrat, sans-serif; cursor: pointer; }
+    .abas button[aria-selected="true"] { background: var(--azul-marca); color: #fff; border-color: var(--azul-marca); }
+    .f { display: grid; gap: .8rem; }
+    .f .duas { display: grid; grid-template-columns: 1fr 1fr; gap: .8rem; }
+    .f .tres { display: grid; grid-template-columns: repeat(3, 1fr); gap: .8rem; }
+    @media (max-width: 620px) { .f .duas, .f .tres { grid-template-columns: 1fr; } }
+    .f label { display: grid; gap: .3rem; font-weight: 600; color: var(--azul-marca); font-size: .88rem; }
+    .f small { color: var(--texto); font-weight: 400; }
+    .f input, .f select, .f textarea { width: 100%; box-sizing: border-box; padding: .6rem .75rem; border: 1px solid rgba(44,62,80,.25); border-radius: 10px;
+      background: #fff; color: #2C3E50; font: 400 .93rem Montserrat, sans-serif; }
+    .f textarea { line-height: 1.55; }
+    .f textarea.roteiro { font-family: Georgia, serif; font-size: .98rem; min-height: 16rem; }
+    .acoes { display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; }
+    .pedido { border: 1px solid var(--linha); border-radius: 14px; padding: 1rem 1.1rem; background: #fff; }
+    .pedido + .pedido { margin-top: .9rem; }
+    .pedido-topo { display: flex; justify-content: space-between; gap: .8rem; align-items: flex-start; flex-wrap: wrap; }
+    .pedido h3 { margin: 0; color: var(--azul-marca); font: 700 1.1rem 'Playfair Display', serif; }
+    .pedido .meta { margin: .2rem 0 0; font-size: .82rem; color: var(--texto); }
+    .selo-st { padding: .25rem .7rem; border-radius: 999px; font: 700 .72rem Montserrat, sans-serif; white-space: nowrap; }
+    .st-pendente { background: #FBE3D9; color: #8A3B22; }
+    .st-gravado { background: #FFF1C9; color: #6B5310; }
+    .st-publicado { background: #DDEFD8; color: #2F5B28; }
+    .atrasado { color: #B23B22; font-weight: 700; }
+    .dia-info { margin: .7rem 0; padding: .7rem .9rem; border-left: 3px solid #C9A227; background: #F7F1E4; font-size: .88rem; line-height: 1.5; }
+    .pedido details { margin-top: .6rem; }
+    .pedido summary { cursor: pointer; font-weight: 700; color: var(--azul-marca); font-size: .9rem; }
+    .lista-simples { list-style: none; margin: 0; padding: 0; }
+    .lista-simples li { display: flex; justify-content: space-between; gap: .8rem; align-items: center; padding: .65rem 0; border-top: 1px solid var(--linha); }
+    .lista-simples li:first-child { border-top: 0; }
+    .lista-simples strong { color: var(--azul-marca); }
+    .vazio { color: var(--texto); font-style: italic; }
+  </style>
+</head>
+<body>
+  <header class="portal-topo">
+    <a href="index.html" aria-label="Entre Estrelas, início"><img src="fonts/Logo%20Estrelas%20Novo.png" alt="Entre Estrelas"></a>
+    <nav>
+      <a href="hoje/" target="_blank" rel="noopener">Página Hoje</a>
+      <a href="minha-area.html">Minha área</a>
+    </nav>
+  </header>
+
+  <main class="portal-principal">
+    <section class="cartao">
+      <h1 style="margin-top:0">🎬 Gravações</h1>
+      <p class="suave" id="intro">Os vídeos que pediram para você gravar, com o roteiro de cada um. Ajuste o roteiro do seu jeito, grave e cole os links quando publicar.</p>
+      <div class="abas" id="abas" role="tablist" hidden></div>
+      <p class="aviso" id="aviso" role="status"></p>
+    </section>
+
+    <!-- Minhas gravações -->
+    <section class="cartao" id="aba-minhas" hidden>
+      <h2 style="margin-top:0">Minhas gravações</h2>
+      <div id="minhas"></div>
+    </section>
+
+    <!-- Pedir um vídeo (admin) -->
+    <section class="cartao" id="aba-pedir" hidden>
+      <h2 style="margin-top:0" id="titulo-pedir">Pedir um vídeo</h2>
+      <form class="f" id="form-pedido">
+        <input type="hidden" name="id">
+        <div class="duas">
+          <label>Para quem
+            <select name="responsavel" id="campo-pessoa" required></select>
+            <small>Não achou? Busque pelo nome ou e-mail: <input id="busca-pessoa" placeholder="mín. 3 letras" style="margin-top:.3rem"></small>
+          </label>
+          <label>Prazo <input name="prazo" type="date"></label>
+        </div>
+        <label>Título do vídeo <input name="titulo" maxlength="160" required placeholder="Ex.: Reel sobre o Mapa da Vida"></label>
+        <div class="tres">
+          <label>Coluna <small>(opcional)</small>
+            <select name="coluna" id="campo-coluna"><option value="">Nenhuma (vídeo avulso)</option></select></label>
+          <label>Dia da coluna <input name="dia" type="date" id="campo-dia"></label>
+          <label>Tom <select name="tom" id="campo-tom"><option value="serio">Sério</option><option value="divertido">Divertido</option></select></label>
+        </div>
+        <div class="dia-info" id="info-dia" hidden></div>
+        <label>Roteiro
+          <textarea class="roteiro" name="roteiro" maxlength="8000" placeholder="Escreva o roteiro ou use o sugerido."></textarea></label>
+        <div class="acoes">
+          <button type="button" class="botao botao-leve" id="sugerir">✨ Sugerir roteiro do dia</button>
+          <button type="button" class="botao botao-leve" data-copiar="tudo">📋 Copiar</button>
+          <span class="suave" style="font-size:.82rem">Usa a biblioteca; se não houver, monta um a partir da dica do dia.</span>
+        </div>
+        <label>Observação para a pessoa <small>(opcional)</small> <textarea name="observacao" rows="2" maxlength="1000"></textarea></label>
+        <div class="acoes">
+          <button class="botao botao-dourado" type="submit">Salvar pedido</button>
+          <button class="botao botao-leve" type="button" id="semana" hidden>Criar a semana inteira (7 dias)</button>
+          <button class="botao botao-leve" type="button" id="limpar">Novo pedido</button>
+        </div>
+        <p class="aviso" id="aviso-pedido" role="status"></p>
+      </form>
+    </section>
+
+    <!-- Todos os pedidos (admin) -->
+    <section class="cartao" id="aba-todos" hidden>
+      <h2 style="margin-top:0">Todos os pedidos</h2>
+      <div class="acoes" style="margin-bottom:.8rem">
+        <select id="filtro-status" style="padding:.5rem;border-radius:10px;border:1px solid var(--linha)">
+          <option value="abertos">Pendentes e gravados</option><option value="publicado">Publicados</option><option value="">Todos</option>
+        </select>
+      </div>
+      <ul class="lista-simples" id="todos"></ul>
+    </section>
+
+    <!-- Biblioteca de roteiros (equipe) -->
+    <section class="cartao" id="aba-biblioteca" hidden>
+      <h2 style="margin-top:0">Biblioteca de roteiros</h2>
+      <p class="suave">Modelos para reaproveitar. Para as colunas, escolha o filtro (ou o momento do ciclo, em vendas): o roteiro é sugerido sempre que esse dia chegar.</p>
+      <form class="f" id="form-modelo">
+        <input type="hidden" name="id">
+        <div class="tres">
+          <label>Coluna <select name="coluna" id="modelo-coluna"><option value="">Geral (qualquer vídeo)</option></select></label>
+          <label>Filtro ou momento <select name="filtro" id="modelo-filtro"></select></label>
+          <label>Tom <select name="tom"><option value="serio">Sério</option><option value="divertido">Divertido</option></select></label>
+        </div>
+        <label>Título <input name="titulo" maxlength="160"></label>
+        <label>Roteiro <textarea class="roteiro" name="texto" maxlength="8000" required></textarea></label>
+        <div class="acoes">
+          <button class="botao botao-dourado" type="submit">Salvar na biblioteca</button>
+          <button class="botao botao-leve" type="button" id="modelo-limpar">Novo roteiro</button>
+        </div>
+        <p class="aviso" id="aviso-modelo" role="status"></p>
+      </form>
+      <h3 class="agenda-subtitulo" style="margin-top:1.4rem">Roteiros guardados</h3>
+      <ul class="lista-simples" id="modelos"></ul>
+    </section>
+  </main>
+
+  <script type="module">
+    import * as portal from './js/portal.js?v=20261129-gravacoes';
+    import { COLUNAS, FILTROS, FASES, SALA, carregarCeu, conteudoDoDia, roteiroBase, diaISO } from './js/hoje.js?v=20261129-perfis';
+
+    const $ = (s) => document.querySelector(s);
+    const escapar = (t) => String(t ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    const avisar = (alvo, texto, erro = false) => { alvo.innerHTML = texto; alvo.className = erro ? 'aviso aviso-erro' : 'aviso'; };
+    const dataBR = (iso) => { if (!iso) return ''; const [a, m, d] = iso.split('-').map(Number); return new Date(a, m - 1, d).toLocaleDateString('pt-BR', { weekday: 'short', day: 'numeric', month: 'short' }); };
+    const ST = { pendente: 'Pendente', gravado: 'Gravado', publicado: 'Publicado' };
+    const nomeColuna = (id) => COLUNAS.find((c) => c.id === id)?.nome || '';
+    const meioDia = (iso) => { const [a, m, d] = iso.split('-').map(Number); return new Date(a, m - 1, d, 12); };
+
+    let eu = null, ceu = null, meus = [], todos = [], modelos = [], pessoas = [];
+
+    const sessao = await portal.sessaoAtual().catch(() => null);
+    if (!sessao) location.href = `entrar.html?voltar=${encodeURIComponent('gravacoes.html')}`;
+    else {
+      eu = await portal.meuCadastro().catch(() => null);
+      ceu = await carregarCeu('').catch(() => null);
+      await iniciar();
+    }
+
+    // ---------- Conteúdo do dia de uma coluna (para mostrar e sugerir roteiro)
+    function infoDoDia(coluna, dia, tom = 'serio') {
+      if (!ceu || !coluna || !dia) return null;
+      return conteudoDoDia(coluna, ceu, meioDia(dia), tom);
+    }
+    function htmlInfo(c, coluna) {
+      if (!c) return '';
+      const filtro = coluna === 'negociar' ? '' : (() => { const f = FILTROS.find((x) => x.id === c.filtroId); return f ? ` <span class="suave">(${escapar(f.interno)})</span>` : ''; })();
+      return `<strong>${escapar(c.destaque ? `${c.chamada} ${c.destaque}` : c.chamada)}</strong>${filtro}<br>${escapar(c.porque)} ${escapar(c.como)}<br><em>Espelho: “${escapar(c.espelho)}”</em>`;
+    }
+    function sugerirRoteiro(coluna, dia, tom) {
+      const c = infoDoDia(coluna, dia, tom);
+      if (!c) return '';
+      const chave = coluna === 'negociar' ? c.fase : c.filtroId;
+      const doBanco = modelos.find((m) => m.coluna === coluna && m.filtro === chave && m.tom === tom)
+        || modelos.find((m) => m.coluna === coluna && m.filtro === chave);
+      return doBanco ? doBanco.texto : roteiroBase(coluna, c, tom);
+    }
+
+    // ---------- Minhas gravações
+    function desenharMinhas() {
+      const abertos = meus.filter((p) => p.status !== 'publicado');
+      const feitos = meus.filter((p) => p.status === 'publicado');
+      const hoje = diaISO(new Date());
+      const cartao = (p) => {
+        const info = p.coluna && p.dia ? infoDoDia(p.coluna, p.dia) : null;
+        return `<article class="pedido" data-pedido="${p.id}">
+          <div class="pedido-topo"><div><h3>${escapar(p.titulo)}</h3>
+            <p class="meta">${p.prazo ? `Prazo: <span class="${p.prazo < hoje && p.status !== 'publicado' ? 'atrasado' : ''}">${escapar(dataBR(p.prazo))}</span>` : 'Sem prazo'}
+            ${p.coluna ? ` · Coluna ${escapar(nomeColuna(p.coluna))}${p.dia ? `, dia ${escapar(dataBR(p.dia))}` : ''}` : ''}</p></div>
+            <span class="selo-st st-${p.status}">${ST[p.status]}</span></div>
+          ${p.observacao ? `<p style="margin:.6rem 0 0;font-size:.9rem">💬 ${escapar(p.observacao)}</p>` : ''}
+          ${info ? `<div class="dia-info">${htmlInfo(info, p.coluna)}</div>` : ''}
+          <form class="f" data-form="${p.id}" style="margin-top:.7rem">
+            <label>Roteiro <small>(pode ajustar do seu jeito)</small><textarea class="roteiro" name="roteiro" maxlength="8000">${escapar(p.roteiro)}</textarea></label>
+            <div class="acoes">
+              <button type="button" class="botao botao-leve" data-copiar="tudo">📋 Copiar roteiro</button>
+              <button type="button" class="botao botao-leve" data-copiar="fala" title="Sem as marcações, para colar no teleprompter (ex.: Clipchamp)">🎙️ Copiar só a fala</button>
+              <button type="button" class="botao botao-leve" data-acao="salvar">Salvar roteiro</button>
+              ${p.status === 'pendente' ? '<button type="button" class="botao botao-leve" data-acao="gravado">✓ Já gravei</button>' : ''}
+            </div>
+            <details ${p.status !== 'pendente' ? 'open' : ''}><summary>Publiquei: colar os links</summary>
+              <div class="f" style="margin-top:.6rem">
+                <label>YouTube (Shorts) <input name="youtube" type="url" value="${escapar(p.youtube)}" placeholder="https://youtube.com/shorts/..."></label>
+                <div class="duas">
+                  <label>Instagram <input name="instagram" type="url" value="${escapar(p.instagram)}"></label>
+                  <label>TikTok <input name="tiktok" type="url" value="${escapar(p.tiktok)}"></label>
+                </div>
+                ${p.coluna ? `<label>Texto que acompanha o vídeo na página <small>(opcional)</small><textarea name="texto" rows="4" maxlength="2000">${escapar(p.texto)}</textarea></label>` : ''}
+                <div class="acoes"><button type="button" class="botao botao-dourado" data-acao="publicado">Marcar como publicado</button></div>
+              </div>
+            </details>
+            <p class="aviso" role="status"></p>
+          </form>
+        </article>`;
+      };
+      $('#minhas').innerHTML = (abertos.length ? abertos.map(cartao).join('') : '<p class="vazio">Nenhuma gravação pendente. 🎉</p>')
+        + (feitos.length ? `<details style="margin-top:1rem"><summary style="cursor:pointer;font-weight:700;color:var(--azul-marca)">Já publicados (${feitos.length})</summary><div style="margin-top:.8rem">${feitos.map(cartao).join('')}</div></details>` : '');
+    }
+    // Copiar o roteiro (inteiro ou só o que é falado, para teleprompter)
+    const soFala = (t) => t.split('\n')
+      .filter((l) => !/^\s*[A-ZÁÉÍÓÚÂÊÔÃÕÇ ]{3,}(\(.*\))?\s*:\s*$/.test(l))
+      .map((l) => l.trim().replace(/^["“]|["”]$/g, '').replace(/^\*|\*$/g, ''))
+      .join('\n').replace(/\n{3,}/g, '\n\n').trim();
+    document.addEventListener('click', async (e) => {
+      const b = e.target.closest('[data-copiar]');
+      if (!b) return;
+      const area = b.closest('form').querySelector('textarea[name="roteiro"]');
+      const texto = b.dataset.copiar === 'fala' ? soFala(area.value) : area.value;
+      try { await navigator.clipboard.writeText(texto); } catch { area.select(); document.execCommand('copy'); }
+      const antes = b.textContent; b.textContent = '✓ Copiado'; setTimeout(() => { b.textContent = antes; }, 1600);
+    });
+
+    $('#minhas').addEventListener('click', async (e) => {
+      const b = e.target.closest('[data-acao]');
+      if (!b) return;
+      const form = b.closest('form');
+      const p = meus.find((x) => x.id === form.dataset.form);
+      const aviso = form.querySelector('.aviso');
+      const v = (n) => form.querySelector(`[name="${n}"]`)?.value ?? '';
+      const status = b.dataset.acao === 'salvar' ? p.status : b.dataset.acao;
+      b.disabled = true;
+      try {
+        await portal.atualizarPedidoVideo({ id: p.id, roteiro: v('roteiro'), status, texto: v('texto') || p.texto, youtube: v('youtube') || p.youtube, instagram: v('instagram') || p.instagram, tiktok: v('tiktok') || p.tiktok });
+        await carregar();
+        avisar($('#aviso'), status === 'publicado' ? `✓ “${escapar(p.titulo)}” publicado${p.coluna ? ' e já está na página Hoje' : ''}.` : '✓ Salvo.');
+      } catch (erro) { avisar(aviso, escapar(erro.message), true); b.disabled = false; }
+    });
+
+    // ---------- Pedir um vídeo (admin)
+    const formP = $('#form-pedido');
+    function preencherPessoas(lista) {
+      const atual = formP.responsavel.value;
+      pessoas = lista;
+      formP.responsavel.innerHTML = '<option value="">Escolha…</option>' + lista.map((x) => `<option value="${x.id}">${escapar(x.nome || x.email)}${x.papel === 'astrologa' ? ' · astróloga' : x.papel === 'admin' ? ' · equipe' : ''}</option>`).join('');
+      if (atual) formP.responsavel.value = atual;
+    }
+    function mostrarInfoPedido() {
+      const c = infoDoDia(formP.coluna.value, formP.dia.value, formP.tom.value);
+      $('#info-dia').hidden = !c;
+      $('#info-dia').innerHTML = c ? htmlInfo(c, formP.coluna.value) : '';
+      $('#semana').hidden = !formP.coluna.value;
+    }
+    function limparPedido() {
+      formP.reset(); formP.id.value = '';
+      $('#titulo-pedir').textContent = 'Pedir um vídeo';
+      mostrarInfoPedido(); avisar($('#aviso-pedido'), '');
+    }
+    formP.coluna.addEventListener('change', () => {
+      if (formP.coluna.value && !formP.dia.value) formP.dia.value = diaISO(new Date(Date.now() + 86400000));
+      if (formP.coluna.value && !formP.titulo.value) formP.titulo.value = `${nomeColuna(formP.coluna.value)} · ${dataBR(formP.dia.value)}`;
+      mostrarInfoPedido();
+    });
+    formP.dia.addEventListener('change', () => {
+      if (formP.coluna.value) { formP.titulo.value = `${nomeColuna(formP.coluna.value)} · ${dataBR(formP.dia.value)}`; if (!formP.prazo.value) formP.prazo.value = diaISO(new Date(meioDia(formP.dia.value).getTime() - 86400000)); }
+      mostrarInfoPedido();
+    });
+    formP.tom.addEventListener('change', mostrarInfoPedido);
+    $('#sugerir').addEventListener('click', () => {
+      if (!formP.coluna.value || !formP.dia.value) { avisar($('#aviso-pedido'), 'Para sugerir o roteiro do dia, escolha a coluna e o dia.', true); return; }
+      if (formP.roteiro.value.trim() && !confirm('Trocar o roteiro atual pelo sugerido?')) return;
+      formP.roteiro.value = sugerirRoteiro(formP.coluna.value, formP.dia.value, formP.tom.value);
+    });
+    let buscaTempo;
+    $('#busca-pessoa').addEventListener('input', (e) => {
+      clearTimeout(buscaTempo);
+      buscaTempo = setTimeout(async () => { preencherPessoas(await portal.pessoasParaPedido(e.target.value).catch(() => pessoas)); }, 350);
+    });
+    formP.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const dados = Object.fromEntries(new FormData(formP));
+      try {
+        await portal.salvarPedidoVideo(dados);
+        await carregar();
+        limparPedido();
+        avisar($('#aviso-pedido'), '✓ Pedido salvo. A pessoa já vê em Minha área → Gravações.');
+      } catch (erro) { avisar($('#aviso-pedido'), escapar(erro.message), true); }
+    });
+    $('#semana').addEventListener('click', async () => {
+      const d = Object.fromEntries(new FormData(formP));
+      if (!d.responsavel || !d.coluna) { avisar($('#aviso-pedido'), 'Escolha a pessoa e a coluna.', true); return; }
+      const inicio = d.dia ? meioDia(d.dia) : new Date(Date.now() + 86400000);
+      if (!confirm(`Criar 7 pedidos (um por dia, a partir de ${dataBR(diaISO(inicio))}) com o roteiro sugerido de cada dia?`)) return;
+      try {
+        for (let i = 0; i < 7; i += 1) {
+          const dia = diaISO(new Date(inicio.getTime() + i * 86400000));
+          if (todos.some((p) => p.coluna === d.coluna && p.dia === dia)) continue; // não duplica
+          await portal.salvarPedidoVideo({ responsavel: d.responsavel, titulo: `${nomeColuna(d.coluna)} · ${dataBR(dia)}`,
+            roteiro: sugerirRoteiro(d.coluna, dia, d.tom), observacao: d.observacao, prazo: diaISO(new Date(meioDia(dia).getTime() - 86400000)), coluna: d.coluna, dia });
+        }
+        await carregar(); limparPedido();
+        avisar($('#aviso-pedido'), '✓ Semana criada. Os pedidos já aparecem para a pessoa.');
+      } catch (erro) { avisar($('#aviso-pedido'), escapar(erro.message), true); }
+    });
+    $('#limpar').addEventListener('click', limparPedido);
+
+    // ---------- Todos os pedidos (admin)
+    function desenharTodos() {
+      const f = $('#filtro-status').value;
+      const lista = todos.filter((p) => (f === 'abertos' ? p.status !== 'publicado' : !f || p.status === f));
+      $('#todos').innerHTML = lista.length ? lista.map((p) => `<li><span><strong>${escapar(p.titulo)}</strong><br>
+          <span class="suave" style="font-size:.84rem">${escapar(p.responsavel?.nome || p.responsavel?.email || '')} · ${p.prazo ? `prazo ${escapar(dataBR(p.prazo))}` : 'sem prazo'}</span></span>
+        <span class="acoes"><span class="selo-st st-${p.status}">${ST[p.status]}</span>
+          <button type="button" class="botao botao-leve botao-pequeno" data-editar="${p.id}">Editar</button>
+          <button type="button" class="botao botao-leve botao-pequeno" data-apagar="${p.id}">Apagar</button></span></li>`).join('')
+        : '<li class="vazio">Nenhum pedido aqui.</li>';
+    }
+    $('#filtro-status').addEventListener('change', desenharTodos);
+    $('#todos').addEventListener('click', async (e) => {
+      const ed = e.target.closest('[data-editar]'), ap = e.target.closest('[data-apagar]');
+      if (ed) {
+        const p = todos.find((x) => x.id === ed.dataset.editar);
+        if (!pessoas.some((x) => x.id === p.responsavel_id)) preencherPessoas([...pessoas, { id: p.responsavel_id, nome: p.responsavel?.nome, email: p.responsavel?.email }]);
+        Object.assign(formP, {});
+        formP.id.value = p.id; formP.responsavel.value = p.responsavel_id; formP.titulo.value = p.titulo; formP.prazo.value = p.prazo || '';
+        formP.coluna.value = p.coluna || ''; formP.dia.value = p.dia || ''; formP.roteiro.value = p.roteiro; formP.observacao.value = p.observacao;
+        $('#titulo-pedir').textContent = 'Editar pedido';
+        mostrarInfoPedido(); abrirAba('pedir');
+      }
+      if (ap && confirm('Apagar este pedido?')) {
+        try { await portal.apagarPedidoVideo(ap.dataset.apagar); await carregar(); } catch (erro) { alert(erro.message); }
+      }
+    });
+
+    // ---------- Biblioteca de roteiros (equipe)
+    const formM = $('#form-modelo');
+    function opcoesFiltro() {
+      const col = formM.coluna.value;
+      const atual = formM.filtro.value;
+      const ops = col === 'negociar'
+        ? Object.entries(FASES).map(([id, f]) => [id, `${f.periodo} (${f.nome.toLowerCase()})`])
+        : col === 'sala' ? FILTROS.map((f, i) => [f.id, `Filtro do ${SALA[i].voce} (${f.interno})`])
+          : col ? FILTROS.map((f) => [f.id, `${f.nome} (${f.interno})`]) : [];
+      formM.filtro.innerHTML = '<option value="">Qualquer dia</option>' + ops.map(([v, t]) => `<option value="${v}">${escapar(t)}</option>`).join('');
+      formM.filtro.value = atual;
+    }
+    function nomeFiltro(m) {
+      if (!m.filtro) return 'qualquer dia';
+      if (m.coluna === 'negociar') return FASES[m.filtro]?.periodo || m.filtro;
+      const i = FILTROS.findIndex((f) => f.id === m.filtro);
+      return i < 0 ? m.filtro : (m.coluna === 'sala' ? `Filtro do ${SALA[i].voce}` : FILTROS[i].nome);
+    }
+    function desenharModelos() {
+      $('#modelos').innerHTML = modelos.length ? modelos.map((m) => `<li><span><strong>${escapar(m.titulo || m.texto.slice(0, 60))}</strong><br>
+          <span class="suave" style="font-size:.84rem">${escapar(m.coluna ? nomeColuna(m.coluna) : 'Geral')} · ${escapar(nomeFiltro(m))} · ${m.tom === 'divertido' ? 'divertido' : 'sério'}</span></span>
+        <span class="acoes"><button type="button" class="botao botao-leve botao-pequeno" data-mod-editar="${m.id}">Editar</button>
+          <button type="button" class="botao botao-leve botao-pequeno" data-mod-apagar="${m.id}">Apagar</button></span></li>`).join('')
+        : '<li class="vazio">Nenhum roteiro guardado ainda. Enquanto isso, as sugestões são montadas a partir da dica do dia.</li>';
+    }
+    formM.coluna.addEventListener('change', opcoesFiltro);
+    formM.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      try {
+        await portal.salvarRoteiroModelo(Object.fromEntries(new FormData(formM)));
+        await carregar(); formM.reset(); formM.id.value = ''; opcoesFiltro();
+        avisar($('#aviso-modelo'), '✓ Roteiro guardado na biblioteca.');
+      } catch (erro) { avisar($('#aviso-modelo'), escapar(erro.message), true); }
+    });
+    $('#modelo-limpar').addEventListener('click', () => { formM.reset(); formM.id.value = ''; opcoesFiltro(); avisar($('#aviso-modelo'), ''); });
+    $('#modelos').addEventListener('click', async (e) => {
+      const ed = e.target.closest('[data-mod-editar]'), ap = e.target.closest('[data-mod-apagar]');
+      if (ed) {
+        const m = modelos.find((x) => x.id === ed.dataset.modEditar);
+        formM.id.value = m.id; formM.coluna.value = m.coluna; opcoesFiltro(); formM.filtro.value = m.filtro;
+        formM.tom.value = m.tom; formM.titulo.value = m.titulo; formM.texto.value = m.texto;
+        formM.scrollIntoView({ behavior: 'smooth' });
+      }
+      if (ap && confirm('Apagar este roteiro da biblioteca?')) {
+        try { await portal.apagarRoteiroModelo(ap.dataset.modApagar); await carregar(); } catch (erro) { alert(erro.message); }
+      }
+    });
+
+    // ---------- Abas e carga
+    const ehAdmin = () => eu?.papel === 'admin';
+    const ehEquipe = () => ['admin', 'astrologa'].includes(eu?.papel);
+    function abrirAba(id) {
+      ['minhas', 'pedir', 'todos', 'biblioteca'].forEach((a) => { $(`#aba-${a}`).hidden = a !== id; });
+      document.querySelectorAll('#abas [data-aba]').forEach((b) => b.setAttribute('aria-selected', String(b.dataset.aba === id)));
+    }
+    async function carregar() {
+      const [m, t, r] = await Promise.all([
+        portal.pedidosDeVideo(),
+        ehAdmin() ? portal.pedidosDeVideo({ todos: true }) : Promise.resolve([]),
+        ehEquipe() ? portal.roteirosModelos() : Promise.resolve([])
+      ]);
+      if (m === null) {
+        avisar($('#aviso'), ehAdmin() ? '<strong>Falta um passo no banco:</strong> rode o arquivo <code>supabase/037_pedidos_de_video.sql</code> no SQL Editor do Supabase.' : 'As gravações ainda não estão disponíveis.', true);
+        return false;
+      }
+      meus = m; todos = t || []; modelos = r || [];
+      desenharMinhas(); desenharTodos(); desenharModelos();
+      return true;
+    }
+    async function iniciar() {
+      const opcoesColunas = COLUNAS.map((c) => `<option value="${c.id}">${escapar(c.nome)}${c.colunista ? ` · ${escapar(c.colunista)}` : ''}</option>`).join('');
+      formP.coluna.insertAdjacentHTML('beforeend', opcoesColunas);
+      formM.coluna.insertAdjacentHTML('beforeend', opcoesColunas);
+      opcoesFiltro();
+      const abas = [['minhas', 'Minhas gravações']];
+      if (ehAdmin()) abas.push(['pedir', 'Pedir um vídeo'], ['todos', 'Todos os pedidos']);
+      if (ehEquipe()) abas.push(['biblioteca', 'Biblioteca de roteiros']);
+      if (abas.length > 1) {
+        $('#abas').hidden = false;
+        $('#abas').innerHTML = abas.map(([id, t]) => `<button type="button" role="tab" data-aba="${id}">${t}</button>`).join('');
+        $('#abas').addEventListener('click', (e) => { const b = e.target.closest('[data-aba]'); if (b) abrirAba(b.dataset.aba); });
+      }
+      if (ehAdmin()) preencherPessoas(await portal.pessoasParaPedido('').catch(() => []));
+      if (!(await carregar())) return;
+      abrirAba(new URLSearchParams(location.search).get('aba') || 'minhas');
+    }
+  </script>
+</body>
+</html>
