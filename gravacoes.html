@@ -270,8 +270,8 @@
   </main>
 
   <script type="module">
-    import * as portal from './js/portal.js?v=20261130-textos';
-    import { COLUNAS, FILTROS, FASES, SALA, carregarCeu, conteudoDoDia, roteiroBase, diaISO, filtroEm } from './js/hoje.js?v=20261129-perfis';
+    import * as portal from './js/portal.js?v=20261130-filtros';
+    import { COLUNAS, FILTROS, FASES, SALA, carregarCeu, conteudoDoDia, roteiroBase, diaISO, filtroEm, aplicarAjustes } from './js/hoje.js?v=20261130-filtros';
     import { desenharMandalaDoDia } from './js/mandala-do-dia.js?v=20261130-planetas';
 
     const $ = (s) => document.querySelector(s);
@@ -942,6 +942,7 @@ CHAMADA:
     else {
       try {
         eu = await portal.meuCadastro();
+        aplicarAjustes(await portal.textosDosFiltros().catch(() => null));
         ceu = await carregarCeu('').catch(() => null);
         await iniciar();
       } catch (erro) {
@@ -950,6 +951,6 @@ CHAMADA:
       }
     }
   </script>
-  <script type="module" src="js/menu-equipe.js?v=20261130-menu"></script>
+  <script type="module" src="js/menu-equipe.js?v=20261130-filtros"></script>
 </body>
 </html>

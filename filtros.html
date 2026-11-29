@@ -1,0 +1,213 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="only light">
+  <title>Textos dos filtros — Entre Estrelas</title>
+  <meta name="robots" content="noindex">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/portal.css?v=20261126-presente-enviado">
+  <style>
+    .abas { display: flex; flex-wrap: wrap; gap: .4rem; margin: 1rem 0 0; }
+    .abas button { padding: .55rem 1rem; border: 1px solid var(--linha); border-radius: 999px; background: #fff; color: var(--azul-marca); font: 700 .85rem Montserrat, sans-serif; cursor: pointer; }
+    .abas button[aria-selected="true"] { background: var(--azul-marca); color: #fff; border-color: var(--azul-marca); }
+    .filtro { border: 1px solid var(--linha); border-radius: 14px; padding: 1rem 1.1rem; background: #fff; }
+    .filtro + .filtro { margin-top: 1rem; }
+    .filtro-topo { display: flex; justify-content: space-between; align-items: center; gap: .8rem; flex-wrap: wrap; margin-bottom: .6rem; }
+    .filtro-topo h3 { margin: 0; color: var(--azul-marca); font: 700 1.1rem 'Playfair Display', serif; }
+    .filtro-topo .interno { font-size: .78rem; color: #8A7A55; }
+    .filtro-topo .marca { display: inline-block; width: .8rem; height: .8rem; border-radius: 2px; margin-right: .4rem; vertical-align: -.05rem; }
+    .duas-versoes { display: grid; gap: 1rem; }
+    @media (min-width: 820px) { .duas-versoes { grid-template-columns: 1fr 1fr; } }
+    .versao { display: grid; gap: .6rem; padding: .8rem; border-radius: 12px; }
+    .versao.seria { background: #F3F6FA; }
+    .versao.divertida { background: #FBF3DC; }
+    .versao h4 { margin: 0; font: 700 .75rem Montserrat, sans-serif; letter-spacing: .1em; text-transform: uppercase; color: #6A6458; }
+    .versao label { display: grid; gap: .25rem; font-weight: 600; color: var(--azul-marca); font-size: .84rem; }
+    .versao input, .versao textarea { width: 100%; box-sizing: border-box; padding: .5rem .65rem; border: 1px solid rgba(44,62,80,.25); border-radius: 9px; background: #fff;
+      color: #2C3E50; font: 400 .9rem Montserrat, sans-serif; line-height: 1.45; }
+    .versao input.mudou, .versao textarea.mudou { border-color: #C9A227; box-shadow: 0 0 0 2px rgba(201,162,39,.25); }
+    .salvar-barra { position: sticky; bottom: 0; z-index: 5; display: flex; gap: .8rem; align-items: center; flex-wrap: wrap; padding: .9rem 1rem; margin-top: 1rem;
+      background: rgba(255,253,248,.96); border-top: 1px solid var(--linha); }
+  </style>
+</head>
+<body>
+  <header class="portal-topo">
+    <a href="index.html" aria-label="Entre Estrelas, início"><img src="fonts/Logo%20Estrelas%20Novo.png" alt="Entre Estrelas"></a>
+    <nav>
+      <a href="index.html">Site</a>
+      <a href="minha-area.html">Minha área</a>
+    </nav>
+  </header>
+
+  <main class="portal-principal">
+    <section class="cartao">
+      <h1 style="margin-top:0">🏷️ Textos dos filtros</h1>
+      <p class="suave">Os nomes e textos que aparecem na página Hoje e nos roteiros sugeridos. Cada filtro tem a versão <strong>séria</strong> e a <strong>divertida</strong>. O que você mudar fica com a borda dourada; o original continua guardado, e dá para voltar a ele a qualquer momento.</p>
+      <div class="abas" id="abas" role="tablist">
+        <button type="button" role="tab" data-aba="publico" aria-selected="true">Atendimento ao público</button>
+        <button type="button" role="tab" data-aba="sala" aria-selected="false">Sala de aula</button>
+        <button type="button" role="tab" data-aba="negociar" aria-selected="false">Vendas e negociações</button>
+      </div>
+      <p class="aviso" id="aviso" role="status"></p>
+    </section>
+
+    <section class="cartao" id="editor" hidden>
+      <p class="suave" id="explica-aba"></p>
+      <div id="lista"></div>
+      <div class="salvar-barra">
+        <button type="button" class="botao botao-dourado" id="salvar">Salvar alterações</button>
+        <span class="suave" id="status-salvar"></span>
+      </div>
+    </section>
+  </main>
+
+  <script type="module">
+    import * as portal from './js/portal.js?v=20261130-filtros';
+    import { FILTROS, SALA, NEGOCIAR, FASES, ORIGINAL, aplicarAjustes } from './js/hoje.js?v=20261130-filtros';
+
+    const $ = (s) => document.querySelector(s);
+    const escapar = (t) => String(t ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    const avisar = (texto, erro = false) => { $('#aviso').innerHTML = texto; $('#aviso').className = erro ? 'aviso aviso-erro' : 'aviso'; };
+    const pegar = (obj, caminho) => caminho.split('.').reduce((o, k) => o?.[k], obj);
+
+    // Campos de cada versão: [caminho, rótulo, tipo]
+    const CAMPOS = {
+      publico: {
+        seria: [['voce', 'Nome do filtro (de quem atende)', 'linha'], ['comoEsta', 'Por quê (como as pessoas vão estar)', 'texto'], ['dica', 'Como fazer', 'texto'], ['espelho', 'Frase do espelho', 'linha']],
+        divertida: [['apelido', 'Apelido do cliente (modo…)', 'linha'], ['divertido.comoEsta', 'Como o cliente chega', 'texto'], ['divertido.dica', 'A dica', 'texto'], ['divertido.espelho', 'Frase do espelho', 'linha']]
+      },
+      sala: {
+        seria: [['voce', 'Nome do filtro (de quem ensina)', 'linha'], ['comoEsta', 'Como a turma vai estar', 'texto'], ['dica', 'Como fazer', 'texto'], ['espelho', 'Frase do espelho', 'linha']],
+        divertida: [['apelido', 'Apelido da turma (modo…)', 'linha'], ['divertido.comoEsta', 'Como a turma chega', 'texto'], ['divertido.dica', 'A dica', 'texto'], ['divertido.espelho', 'Frase do espelho', 'linha']]
+      },
+      negociar: {
+        seria: [['titulo', 'Título (Hoje é dia de…)', 'linha'], ['porque', 'O momento', 'texto'], ['dica', 'O que fazer', 'texto'], ['espelho', 'Frase do espelho', 'linha']],
+        divertida: [['divertido.titulo', 'Título divertido', 'linha'], ['divertido.dica', 'A dica', 'texto'], ['divertido.espelho', 'Frase do espelho', 'linha']]
+      }
+    };
+    const EXPLICA = {
+      publico: 'Os 12 filtros de quem atende o público. O nome vira "Filtro do …" na página Hoje.',
+      sala: 'Os 12 filtros de quem ensina, na mesma ordem. O nome vira "Filtro do …".',
+      negociar: 'Vendas seguem os 4 momentos do ciclo (e não os 12 filtros).'
+    };
+
+    // Lista de itens de cada aba: { chave, titulo, interno, cor, atual, original }
+    function itens(aba) {
+      if (aba === 'negociar') {
+        return Object.keys(NEGOCIAR).map((k) => ({ chave: k, titulo: FASES[k].periodo, interno: FASES[k].nome, cor: '#C9A227', atual: NEGOCIAR[k], original: ORIGINAL.negociar[k] }));
+      }
+      const lista = aba === 'sala' ? SALA : FILTROS;
+      const orig = aba === 'sala' ? ORIGINAL.sala : ORIGINAL.filtros;
+      return lista.map((f, i) => ({ chave: String(i), titulo: `Filtro do ${f.voce}`, interno: FILTROS[i].interno, cor: FILTROS[i].cor, atual: f, original: orig[i] }));
+    }
+
+    let aba = 'publico';
+    function campo(item, [caminho, rotulo, tipo]) {
+      const valor = pegar(item.atual, caminho) ?? '';
+      const original = pegar(item.original, caminho) ?? '';
+      const comum = `data-item="${escapar(item.chave)}" data-campo="${caminho}" data-original="${escapar(original)}" class="${valor !== original ? 'mudou' : ''}"`;
+      return `<label>${escapar(rotulo)}${tipo === 'texto'
+        ? `<textarea rows="3" ${comum}>${escapar(valor)}</textarea>`
+        : `<input ${comum} value="${escapar(valor)}">`}</label>`;
+    }
+    function desenhar() {
+      $('#explica-aba').textContent = EXPLICA[aba];
+      $('#lista').innerHTML = itens(aba).map((item) => `
+        <article class="filtro" data-bloco="${escapar(item.chave)}">
+          <div class="filtro-topo"><h3><span class="marca" style="background:${item.cor}"></span>${escapar(item.titulo)}</h3>
+            <span><span class="interno">${escapar(item.interno)}</span>
+            <button type="button" class="botao botao-leve botao-pequeno" data-voltar="${escapar(item.chave)}" style="margin-left:.6rem">Voltar ao original</button></span></div>
+          <div class="duas-versoes">
+            <div class="versao seria"><h4>Sério</h4>${CAMPOS[aba].seria.map((c) => campo(item, c)).join('')}</div>
+            <div class="versao divertida"><h4>Divertido</h4>${CAMPOS[aba].divertida.map((c) => campo(item, c)).join('')}</div>
+          </div>
+        </article>`).join('');
+      $('#status-salvar').textContent = '';
+    }
+
+    // Monta o objeto só com o que é diferente do original
+    function coletarAjustes() {
+      const ajustes = { filtros: {}, sala: {}, negociar: {} };
+      // começa pelo que já está salvo nas outras abas
+      for (const [secao, lista, orig] of [['filtros', FILTROS, ORIGINAL.filtros], ['sala', SALA, ORIGINAL.sala]]) {
+        lista.forEach((f, i) => {
+          const campos = [...CAMPOS.publico.seria, ...CAMPOS.publico.divertida].map(([c]) => c);
+          campos.forEach((c) => { const v = pegar(f, c), o = pegar(orig[i], c); if (v && v !== o) definir(ajustes[secao], `${i}.${c}`, v); });
+        });
+      }
+      Object.keys(NEGOCIAR).forEach((k) => {
+        [...CAMPOS.negociar.seria, ...CAMPOS.negociar.divertida].map(([c]) => c).forEach((c) => {
+          const v = pegar(NEGOCIAR[k], c), o = pegar(ORIGINAL.negociar[k], c); if (v && v !== o) definir(ajustes.negociar, `${k}.${c}`, v);
+        });
+      });
+      return ajustes;
+    }
+    function definir(obj, caminho, valor) {
+      const partes = caminho.split('.');
+      let o = obj;
+      partes.slice(0, -1).forEach((p) => { o[p] = o[p] || {}; o = o[p]; });
+      o[partes.at(-1)] = valor;
+    }
+    // Leva o que está na tela para os dados em memória
+    function lerTela() {
+      document.querySelectorAll('#lista [data-campo]').forEach((el) => {
+        const item = itens(aba).find((x) => x.chave === el.dataset.item);
+        const valor = el.value.trim() || el.dataset.original;
+        definir(item.atual, el.dataset.campo, valor);
+        if (aba === 'publico' && el.dataset.campo === 'voce') { item.atual.nome = `Filtro do ${valor}`; item.atual.curto = valor; }
+      });
+    }
+
+    document.addEventListener('input', (e) => {
+      const el = e.target.closest('[data-campo]');
+      if (!el) return;
+      el.classList.toggle('mudou', el.value.trim() !== el.dataset.original);
+      $('#status-salvar').textContent = 'Há alterações não salvas.';
+    });
+    $('#lista').addEventListener('click', (e) => {
+      const b = e.target.closest('[data-voltar]');
+      if (!b) return;
+      b.closest('.filtro').querySelectorAll('[data-campo]').forEach((el) => { el.value = el.dataset.original; el.classList.remove('mudou'); });
+      $('#status-salvar').textContent = 'Há alterações não salvas.';
+    });
+    $('#abas').addEventListener('click', (e) => {
+      const b = e.target.closest('[data-aba]');
+      if (!b || b.dataset.aba === aba) return;
+      lerTela();
+      aba = b.dataset.aba;
+      document.querySelectorAll('#abas [data-aba]').forEach((x) => x.setAttribute('aria-selected', String(x === b)));
+      desenhar();
+    });
+    $('#salvar').addEventListener('click', async () => {
+      lerTela();
+      const botao = $('#salvar'); botao.disabled = true;
+      try {
+        await portal.salvarTextosDosFiltros(coletarAjustes());
+        desenhar();
+        $('#status-salvar').textContent = '✓ Salvo. Já vale na página Hoje e nos roteiros sugeridos.';
+      } catch (erro) { $('#status-salvar').textContent = erro.message; }
+      finally { botao.disabled = false; }
+    });
+    window.addEventListener('beforeunload', (e) => { if ($('#status-salvar').textContent.startsWith('Há alterações')) { e.preventDefault(); e.returnValue = ''; } });
+
+    // Começa
+    const sessao = await portal.sessaoAtual().catch(() => null);
+    if (!sessao) location.href = `entrar.html?voltar=${encodeURIComponent('filtros.html')}`;
+    else {
+      const eu = await portal.meuCadastro().catch(() => null);
+      if (!(eu?.papel === 'admin' || eu?.parceiro)) avisar('Esta tela é da equipe de conteúdo do Entre Estrelas.', true);
+      else {
+        const salvos = await portal.textosDosFiltros();
+        aplicarAjustes(salvos);
+        $('#editor').hidden = false;
+        desenhar();
+      }
+    }
+  </script>
+  <script type="module" src="js/menu-equipe.js?v=20261130-filtros"></script>
+</body>
+</html>

@@ -273,3 +273,29 @@ export function roteiroBase(colunaId, c, tom = 'serio') {
     'CHAMADA:\n"A dica de todo dia está em entreestrelas.com/hoje."'
   ].join('\n\n');
 }
+
+// ----- Ajustes de texto feitos pela equipe (supabase/044, tela filtros.html)
+// O texto original fica aqui no código; o banco guarda só o que a equipe alterou.
+const copia = (x) => JSON.parse(JSON.stringify(x));
+export const ORIGINAL = {
+  filtros: copia(FILTROS.map(({ voce, comoEsta, dica, espelho, apelido, divertido }) => ({ voce, comoEsta, dica, espelho, apelido, divertido }))),
+  sala: copia(SALA),
+  negociar: copia(NEGOCIAR)
+};
+function mesclar(alvo, extra) {
+  Object.entries(extra || {}).forEach(([chave, valor]) => {
+    if (valor && typeof valor === 'object' && !Array.isArray(valor)) { alvo[chave] = alvo[chave] || {}; mesclar(alvo[chave], valor); }
+    else if (typeof valor === 'string' && valor.trim()) alvo[chave] = valor.trim();
+  });
+}
+export function aplicarAjustes(ajustes) {
+  if (!ajustes) return;
+  Object.entries(ajustes.filtros || {}).forEach(([i, a]) => {
+    const f = FILTROS[i];
+    if (!f) return;
+    mesclar(f, a);
+    f.nome = `Filtro do ${f.voce}`; f.curto = f.voce; f.texto = `${f.comoEsta} ${f.dica}`;
+  });
+  Object.entries(ajustes.sala || {}).forEach(([i, a]) => { if (SALA[i]) mesclar(SALA[i], a); });
+  Object.entries(ajustes.negociar || {}).forEach(([k, a]) => { if (NEGOCIAR[k]) mesclar(NEGOCIAR[k], a); });
+}

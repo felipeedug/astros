@@ -909,3 +909,19 @@ export async function apagarRoteiroModelo(id) {
   const { error } = await supabase.from('roteiros_modelos').delete().eq('id', id);
   falha(error, 'Não foi possível apagar o roteiro.');
 }
+
+// ----- Textos dos filtros alterados pela equipe (supabase/044). null = nada alterado (ou 044 não instalado).
+export async function textosDosFiltros() {
+  if (!configurado) return null;
+  const { data, error } = await supabase.from('conteudo_ajustes').select('valor').eq('chave', 'filtros').maybeSingle();
+  if (error) return null;
+  return data?.valor || null;
+}
+
+export async function salvarTextosDosFiltros(valor) {
+  exigirConfiguracao();
+  const eu = await meuCadastro();
+  const { error } = await supabase.from('conteudo_ajustes')
+    .upsert({ chave: 'filtros', valor, atualizado_por: eu?.id || null, atualizado_em: new Date().toISOString() }, { onConflict: 'chave' });
+  falha(error, 'Não foi possível salvar os textos.');
+}

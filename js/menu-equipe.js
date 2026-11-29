@@ -2,7 +2,7 @@
 // O "Equipe ▾" só aparece para quem é da equipe e mostra só os grupos que a pessoa pode usar:
 // Mapas e Ferramentas (administração e astrólogas) e Conteúdo (administração e parceiras).
 // Uso: <script type="module" src="js/menu-equipe.js"></script> numa página com <header class="portal-topo"><nav>…</nav>.
-import { meuCadastro, sessaoAtual } from './portal.js?v=20261130-textos';
+import { meuCadastro, sessaoAtual } from './portal.js?v=20261130-filtros';
 
 const css = `
 .menu-equipe { position: relative; }
@@ -23,7 +23,7 @@ export function gruposDaEquipe(cliente) {
   return [
     veMapas && ['🗺️ Mapas', [['index.html?acesso-mapas=1#mapa', 'Gerar Mapa da Vida'], ['index.html?acesso-mapas=1&modo=ano#mapa', 'Mapa do Ano'], ['sinastria.html', 'Sinastria · comparar mapas']]],
     veMapas && ['🧭 Ferramentas', [['index.html?acesso-mapas=1#efemerides', 'Caminhar dos Planetas'], ['index.html?acesso-mapas=1#lua', 'Janelas de Pausa'], ...(veConteudo ? [] : [['hoje/', 'Página Hoje']])]],
-    veConteudo && ['🎬 Conteúdo', [['gravacoes.html', 'Vídeos e textos'], ['hoje/', 'Página Hoje'], ...(cliente?.papel === 'admin' ? [['colunas.html', 'Publicar nas colunas']] : [])]]
+    veConteudo && ['🎬 Conteúdo', [['gravacoes.html', 'Vídeos e textos'], ['hoje/', 'Página Hoje'], ['filtros.html', 'Textos dos filtros'], ...(cliente?.papel === 'admin' ? [['colunas.html', 'Publicar nas colunas']] : [])]]
   ].filter(Boolean)
     .map(([titulo, itens]) => [titulo, itens.sort((x, y) => x[1].localeCompare(y[1], 'pt-BR'))])
     .sort((x, y) => x[0].replace(/^\S+\s/, '').localeCompare(y[0].replace(/^\S+\s/, ''), 'pt-BR'));
