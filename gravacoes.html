@@ -154,14 +154,6 @@
 
     let eu = null, ceu = null, meus = [], todos = [], modelos = [], pessoas = [];
 
-    const sessao = await portal.sessaoAtual().catch(() => null);
-    if (!sessao) location.href = `entrar.html?voltar=${encodeURIComponent('gravacoes.html')}`;
-    else {
-      eu = await portal.meuCadastro().catch(() => null);
-      ceu = await carregarCeu('').catch(() => null);
-      await iniciar();
-    }
-
     // ---------- Conteúdo do dia de uma coluna (para mostrar e sugerir roteiro)
     function infoDoDia(coluna, dia, tom = 'serio') {
       if (!ceu || !coluna || !dia) return null;
@@ -169,7 +161,7 @@
     }
     function htmlInfo(c, coluna) {
       if (!c) return '';
-      const filtro = coluna === 'negociar' ? '' : (() => { const f = FILTROS.find((x) => x.id === c.filtroId); return f ? ` <span class="suave">(${escapar(f.interno)})</span>` : ''; })();
+      const filtro = coluna === 'negociar' || !ehEquipe() ? '' : (() => { const f = FILTROS.find((x) => x.id === c.filtroId); return f ? ` <span class="suave">(${escapar(f.interno)})</span>` : ''; })();
       return `<strong>${escapar(c.destaque ? `${c.chamada} ${c.destaque}` : c.chamada)}</strong>${filtro}<br>${escapar(c.porque)} ${escapar(c.como)}<br><em>Espelho: “${escapar(c.espelho)}”</em>`;
     }
     function sugerirRoteiro(coluna, dia, tom) {
@@ -432,6 +424,21 @@
       if (!(await carregar())) return;
       abrirAba(new URLSearchParams(location.search).get('aba') || 'minhas');
     }
+
+    // ---------- Começa (no fim: os formulários acima já existem)
+    const sessao = await portal.sessaoAtual().catch(() => null);
+    if (!sessao) location.href = `entrar.html?voltar=${encodeURIComponent('gravacoes.html')}`;
+    else {
+      try {
+        eu = await portal.meuCadastro();
+        ceu = await carregarCeu('').catch(() => null);
+        await iniciar();
+      } catch (erro) {
+        console.error(erro);
+        avisar($('#aviso'), `Algo deu errado ao abrir as gravações: <code>${escapar(erro?.message || erro)}</code>. Mande um print para o Felipe.`, true);
+      }
+    }
+
   </script>
 </body>
 </html>
