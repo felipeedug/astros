@@ -138,12 +138,15 @@
   </main>
 
   <script type="module">
-    import { SIGNOS, CLIMA, COLUNAS } from '../js/colunas-lua.js?v=20261128-lua';
+    import { SIGNOS, CLIMA, COLUNAS } from '../js/colunas-lua.js?v=20261129-lua';
+    import { conteudosDaLua } from '../js/portal.js?v=20261129-lua';
 
     const $ = (s) => document.querySelector(s);
     const escapar = (t) => String(t ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
     // ?agora=2026-12-03T10:00 simula outro momento (para conferir a página)
     const simulado = new URLSearchParams(location.search).get('agora');
+    // ?signo=touro mostra as colunas daquele signo (prévia da equipe, em lua-conteudos.html)
+    const signoPrevia = SIGNOS.find((s) => s.id === new URLSearchParams(location.search).get('signo'));
     const agora = simulado ? new Date(simulado) : new Date();
 
     const dia = (d) => d.toLocaleDateString('pt-BR', { weekday: 'long', day: 'numeric', month: 'short' });
@@ -203,6 +206,13 @@
       const proxima = lista[iAtual + 1];
       if (!atual || !proxima) throw new Error('sem dados para esta data');
       const signo = atual.signo;
+      const signoColunas = signoPrevia || signo;
+      // Conteúdos cadastrados pela equipe (banco) valem mais que os do arquivo
+      const doBanco = await conteudosDaLua().catch(() => null);
+      (doBanco || []).forEach((c) => {
+        const col = COLUNAS.find((x) => x.id === c.coluna);
+        if (col) (col.conteudos ||= {})[c.signo] = c;
+      });
 
       desenharLua(fase.f);
       $('#lua-fase').textContent = `${fase.nome} · a Lua de hoje`;
@@ -221,7 +231,8 @@
         pausa.textContent = `⏸ Próxima pausa: ${quando(proxima.pausa)} até ${hora(proxima.entra)}`;
       }
 
-      $('#colunas').innerHTML = COLUNAS.map((col) => colunaHtml(col, signo)).join('');
+      $('#colunas').innerHTML = (signoPrevia ? `<p class="coluna-dica" style="margin-bottom:1rem">👀 Prévia das colunas da <strong>Lua em ${escapar(signoColunas.nome)}</strong>. O topo da página continua mostrando a Lua de agora.</p>` : '')
+        + COLUNAS.map((col) => colunaHtml(col, signoColunas)).join('');
 
       $('#proximos').innerHTML = lista.slice(iAtual + 1, iAtual + 6).map((m) => `
         <li><span class="simbolo" aria-hidden="true">${m.signo.simbolo}&#xFE0E;</span>
