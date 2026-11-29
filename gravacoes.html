@@ -167,7 +167,7 @@
           <label>Coluna da página Hoje <small>(opcional)</small><select name="coluna" data-colunas><option value="">Nenhuma</option></select></label>
         </div>
         <label>Roteiro automático <small>(o roteiro de cada dia já vem pronto)</small>
-          <select name="modelo"><option value="">Pela coluna escolhida (ou nenhum)</option><option value="bom-dia">☀️ Bom dia, comunidade: filtro do dia, recados da agenda, aniversariantes e frase</option><option value="semana">📅 A semana em um minuto: momento do ciclo e filtros da semana</option><option value="reflexao">💭 Reflexão da semana: frase, reflexão e pergunta</option><option value="produto">🎁 Convite para um produto: um produto por semana, em rodízio (ex.: Mara)</option></select></label>
+          <select name="modelo"><option value="">Pela coluna escolhida (ou nenhum)</option><option value="bom-dia">☀️ Bom dia, comunidade: filtro do dia, recados da agenda, aniversariantes e frase</option><option value="semana">📅 A semana em um minuto: momento do ciclo e filtros da semana</option><option value="reflexao">💭 Reflexão da semana: frase, reflexão e pergunta</option><option value="produto">🎁 Convites da Mara: no 1º dia da semana, um produto (em rodízio); nos outros, um convite à reflexão</option></select></label>
         <div class="tres">
           <label>Frequência
             <select name="frequencia"><option value="lua">Quando o filtro muda (a Lua entra num signo)</option><option value="diaria">Todo dia</option><option value="alternada">Dia sim, dia não</option><option value="semanal">Uma vez por semana</option><option value="dias">Em dias da semana escolhidos</option></select></label>
@@ -276,7 +276,7 @@
     import * as portal from './js/portal.js?v=20261130-novos';
     import { COLUNAS, FILTROS, FASES, SALA, carregarCeu, conteudoDoDia, roteiroBase, diaISO, filtroEm, aplicarAjustes } from './js/hoje.js?v=20261130-amostra';
     import { desenharMandalaDoDia } from './js/mandala-do-dia.js?v=20261130-planetas';
-    import { roteiroAutomatico, MODELOS_AUTO } from './js/roteiros-auto.js?v=20261130-produto';
+    import { roteiroAutomatico, MODELOS_AUTO } from './js/roteiros-auto.js?v=20261130-convites';
 
     const $ = (s) => document.querySelector(s);
     const escapar = (t) => String(t ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -362,7 +362,7 @@
       return dadosAuto;
     }
     async function roteiroDaSerie(s, dia) {
-      if (s?.modelo) return roteiroAutomatico(s.modelo, dia, ceu, await carregarDadosAuto());
+      if (s?.modelo) return roteiroAutomatico(s.modelo, dia, ceu, { ...(await carregarDadosAuto()), diasDaSerie: s.frequencia === 'semanal' || s.frequencia === 'dias' ? s.dias_semana : [] });
       return s?.coluna ? sugerirRoteiro(s.coluna, dia, s.tom) : '';
     }
     async function gerarDasSeries() {
@@ -605,7 +605,7 @@
     const mostrarDias = () => { $('#dias-semana').hidden = !['semanal', 'dias'].includes(formS.frequencia.value); };
     formS.frequencia.addEventListener('change', () => { mostrarDias(); previaSerie(); });
     formS.modelo.addEventListener('change', () => {
-      const sugestao = { 'bom-dia': ['Bom dia, comunidade', 'dias', [1, 2, 3, 4, 5]], semana: ['A semana em um minuto', 'semanal', [1]], reflexao: ['Reflexão da semana', 'semanal', [4]], produto: ['Convite da Mara', 'semanal', [3]] }[formS.modelo.value];
+      const sugestao = { 'bom-dia': ['Bom dia, comunidade', 'dias', [1, 2, 3, 4, 5]], semana: ['A semana em um minuto', 'semanal', [1]], reflexao: ['Reflexão da semana', 'semanal', [4]], produto: ['Convites da Mara', 'dias', [2, 5]] }[formS.modelo.value];
       if (!sugestao) return;
       if (!formS.nome.value.trim()) formS.nome.value = sugestao[0];
       formS.frequencia.value = sugestao[1];
