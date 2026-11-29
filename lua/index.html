@@ -1,0 +1,225 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="color-scheme" content="only light">
+  <meta name="theme-color" content="#16304D">
+  <title>A Lua de hoje | Entre Estrelas</title>
+  <meta name="description" content="Como as pessoas tendem a estar hoje, dicas rápidas para o seu trabalho e as Janelas de Pausa da semana. Entre Estrelas.">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Entre Estrelas">
+  <meta property="og:title" content="A Lua de hoje 🌙 · Entre Estrelas">
+  <meta property="og:description" content="Como as pessoas tendem a estar hoje, dicas rápidas para o seu trabalho e as pausas da semana.">
+  <meta property="og:url" content="https://entreestrelas.com/lua/">
+  <meta property="og:image" content="https://entreestrelas.com/images/compartilhar/lua.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="canonical" href="https://entreestrelas.com/lua/">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../css/portal.css?v=20261126-presente-enviado">
+  <script src="../js/pixel.js?v=20261125-pixel"></script>
+  <noscript><img height="1" width="1" style="display:none" alt="" src="https://www.facebook.com/tr?id=1664681518623718&ev=PageView&noscript=1"></noscript>
+  <style>
+    body { background: #F7F3EE; }
+    .lua-topo { position: relative; overflow: hidden; isolation: isolate; color: #FAF8F5; text-align: center;
+      background: radial-gradient(ellipse at 50% 0%, #2A5583 0%, #1E3A5F 45%, #16304D 100%); padding: 1.2rem 1.2rem 2.6rem; }
+    .lua-barra { position: relative; z-index: 2; display: flex; justify-content: space-between; align-items: center; max-width: 760px; margin: 0 auto 1.4rem; }
+    .lua-barra img { height: 42px; }
+    .lua-barra a { color: #FAF8F5; font: 600 .9rem Montserrat, sans-serif; text-decoration: none; opacity: .85; }
+    .lua-agora { position: relative; z-index: 2; max-width: 640px; margin: 0 auto; }
+    .lua-rotulo { margin: 0; color: #F0C75E; font: 700 .78rem Montserrat, sans-serif; letter-spacing: .14em; text-transform: uppercase; }
+    .lua-disco { width: 96px; height: 96px; margin: 1rem auto .6rem; }
+    .lua-agora h1 { margin: 0; color: #FAF8F5; font: 700 clamp(2.2rem, 7vw, 3.2rem)/1.1 'Playfair Display', serif; }
+    .lua-agora h1 span { color: #F0C75E; }
+    .lua-ate { margin: .5rem 0 0; opacity: .85; font-size: .98rem; }
+    .lua-clima { margin: 1.3rem auto 0; padding: 1rem 1.2rem; max-width: 560px; border: 1px solid rgba(240, 199, 94, .35); border-radius: 16px;
+      background: rgba(250, 248, 245, .07); font-size: 1.02rem; line-height: 1.6; }
+    .lua-pausa { margin: 1.1rem auto 0; display: inline-flex; gap: .55rem; align-items: center; padding: .6rem 1rem; border-radius: 999px;
+      background: rgba(250, 248, 245, .1); font-size: .92rem; }
+    .lua-pausa--agora { background: #F0C75E; color: #16304D; font-weight: 700; }
+    .lua-corpo { max-width: 760px; margin: -1.2rem auto 0; padding: 0 1rem 3rem; position: relative; z-index: 3; }
+    .lua-corpo .cartao h2 { margin-top: 0; }
+    .coluna { padding: 1.1rem 0; border-top: 1px solid var(--linha); }
+    .coluna:first-of-type { border-top: 0; padding-top: .2rem; }
+    .coluna h3 { margin: 0; color: var(--azul-marca); font: 700 1.3rem 'Playfair Display', serif; }
+    .coluna-com { margin: .15rem 0 .5rem; color: #B8902A; font-weight: 700; font-size: .85rem; }
+    .coluna-para { margin: 0 0 .7rem; color: var(--texto); font-size: .92rem; }
+    .coluna-dica { margin: 0; padding: .8rem 1rem; border-left: 3px solid #C9A227; background: #FBF3DC; border-radius: 0 10px 10px 0; color: #3E3A2A; line-height: 1.55; }
+    .coluna-breve { margin: 0; color: var(--texto); font-style: italic; font-size: .92rem; }
+    .coluna-video { position: relative; width: min(320px, 100%); aspect-ratio: 9 / 16; margin: .9rem 0 .6rem; border-radius: 16px; overflow: hidden; background: #16304D; }
+    .coluna-video iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+    .coluna-redes { display: flex; gap: .5rem; flex-wrap: wrap; margin-top: .6rem; }
+    .coluna-redes a { padding: .45rem .9rem; border: 1px solid var(--linha); border-radius: 999px; color: var(--azul-marca); font-weight: 700; font-size: .85rem; text-decoration: none; }
+    .proximos { list-style: none; margin: 0; padding: 0; }
+    .proximos li { display: grid; grid-template-columns: 2.2rem 1fr; gap: .2rem .7rem; padding: .75rem 0; border-top: 1px solid var(--linha); }
+    .proximos li:first-child { border-top: 0; }
+    .proximos .simbolo { grid-row: span 2; font-size: 1.6rem; color: #B8902A; text-align: center; line-height: 1.2; }
+    .proximos strong { color: var(--azul-marca); }
+    .proximos .pausa-linha { color: var(--texto); font-size: .88rem; }
+    .agenda-botoes { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: .8rem; }
+    .agenda-botoes a { padding: .55rem 1rem; border-radius: 999px; background: var(--azul-marca); color: #fff; font-weight: 700; font-size: .85rem; text-decoration: none; }
+    .lua-convite { text-align: center; }
+    .lua-convite .botoes { display: flex; gap: .6rem; justify-content: center; flex-wrap: wrap; margin-top: 1rem; }
+    .lua-compartilhar { margin-top: 1rem; }
+    .lua-rodape { text-align: center; color: var(--texto); font-size: .8rem; margin-top: 1.6rem; }
+  </style>
+</head>
+<body>
+  <header class="lua-topo">
+    <div class="ceu" aria-hidden="true">
+      <div class="ceu-estrelas ceu-estrelas--longe"></div>
+      <div class="ceu-estrelas ceu-estrelas--perto"></div>
+    </div>
+    <div class="lua-barra">
+      <a href="../" aria-label="Entre Estrelas, início"><img src="../fonts/Logo%20Estrelas%20Novo.png" alt="Entre Estrelas"></a>
+      <a href="../minha-area.html">Minha área</a>
+    </div>
+    <div class="lua-agora" aria-live="polite">
+      <p class="lua-rotulo" id="lua-fase">A Lua de hoje</p>
+      <svg class="lua-disco" id="lua-disco" viewBox="0 0 100 100" aria-hidden="true"></svg>
+      <h1 id="lua-titulo">Carregando…</h1>
+      <p class="lua-ate" id="lua-ate"></p>
+      <p class="lua-clima" id="lua-clima" hidden></p>
+      <p class="lua-pausa" id="lua-pausa" hidden></p>
+    </div>
+  </header>
+
+  <main class="lua-corpo">
+    <section class="cartao" aria-labelledby="titulo-colunas">
+      <h2 id="titulo-colunas">Dicas para o seu trabalho</h2>
+      <div id="colunas"></div>
+    </section>
+
+    <section class="cartao" aria-labelledby="titulo-proximos">
+      <h2 id="titulo-proximos">Os próximos dias</h2>
+      <p class="suave">Quando a Lua muda, o clima das pessoas muda junto. Antes de cada mudança vem uma <strong>Janela de Pausa</strong>: melhor não começar nada novo nem tomar decisões importantes.</p>
+      <ul class="proximos" id="proximos"></ul>
+      <p style="margin:1.2rem 0 0"><strong>Receba as Janelas de Pausa na sua agenda.</strong> Assine uma vez e elas aparecem sozinhas, no seu horário.</p>
+      <div class="agenda-botoes">
+        <a href="https://calendar.google.com/calendar/render?cid=webcal%3A%2F%2Fentreestrelas.com%2Fcalendario%2Fjanelas-de-pausa.ics" target="_blank" rel="noopener noreferrer">Google Agenda</a>
+        <a href="https://outlook.live.com/calendar/0/addfromweb?url=https%3A%2F%2Fentreestrelas.com%2Fcalendario%2Fjanelas-de-pausa.ics&amp;name=Janelas%20de%20Pausa" target="_blank" rel="noopener noreferrer">Outlook</a>
+        <a href="webcal://entreestrelas.com/calendario/janelas-de-pausa.ics">iPhone / Apple</a>
+      </div>
+    </section>
+
+    <section class="cartao lua-convite">
+      <h2>Quer se conhecer de verdade?</h2>
+      <p class="suave">O Entre Estrelas é uma comunidade de autoconhecimento. Comece pelo seu Mapa da Vida: seus talentos, desafios e caminhos.</p>
+      <div class="botoes">
+        <a class="botao botao-dourado" href="../produto.html?p=mapa-da-vida">Conhecer o Mapa da Vida</a>
+        <a class="botao" href="../entrar.html">Entrar ou começar</a>
+      </div>
+      <div class="lua-compartilhar">
+        <a class="botao botao-leve" id="compartilhar" href="https://wa.me/?text=">Mandar esta página no WhatsApp</a>
+      </div>
+    </section>
+
+    <p class="lua-rodape">Horários no fuso do seu aparelho · Entre Estrelas · <a href="../">entreestrelas.com</a></p>
+  </main>
+
+  <script type="module">
+    import { SIGNOS, CLIMA, COLUNAS } from '../js/colunas-lua.js?v=20261128-lua';
+
+    const $ = (s) => document.querySelector(s);
+    const escapar = (t) => String(t ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    // ?agora=2026-12-03T10:00 simula outro momento (para conferir a página)
+    const simulado = new URLSearchParams(location.search).get('agora');
+    const agora = simulado ? new Date(simulado) : new Date();
+
+    const dia = (d) => d.toLocaleDateString('pt-BR', { weekday: 'long', day: 'numeric', month: 'short' });
+    const hora = (d) => d.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+    const quando = (d) => {
+      const hoje = new Date(agora); hoje.setHours(0, 0, 0, 0);
+      const alvo = new Date(d); alvo.setHours(0, 0, 0, 0);
+      const dif = Math.round((alvo - hoje) / 86400000);
+      const nome = dif === 0 ? 'hoje' : dif === 1 ? 'amanhã' : dif === -1 ? 'ontem' : dia(d);
+      return `${nome}, ${hora(d)}`;
+    };
+
+    // Fase da Lua (aproximada, suficiente para o desenho e o nome)
+    const fase = (() => {
+      const ciclo = 29.530588853;
+      const idade = (((agora - Date.UTC(2000, 0, 6, 18, 14)) / 86400000) % ciclo + ciclo) % ciclo;
+      const f = idade / ciclo;
+      const nome = f < 0.03 || f > 0.97 ? 'Lua nova' : f < 0.22 ? 'Lua crescente' : f < 0.28 ? 'Quarto crescente'
+        : f < 0.47 ? 'Lua crescente' : f < 0.53 ? 'Lua cheia' : f < 0.72 ? 'Lua minguante' : f < 0.78 ? 'Quarto minguante' : 'Lua minguante';
+      return { f, nome };
+    })();
+    const desenharLua = (f) => {
+      // parte iluminada: crescente à direita, minguante à esquerda
+      const r = 44, c = 50;
+      const k = Math.cos(f * 2 * Math.PI); // 1 = nova, -1 = cheia
+      const lado = f < 0.5 ? 1 : 0;
+      const rx = Math.abs(k) * r;
+      const varredura = k > 0 ? 1 - lado : lado;
+      const d = `M ${c} ${c - r} A ${r} ${r} 0 0 ${lado} ${c} ${c + r} A ${rx} ${r} 0 0 ${varredura} ${c} ${c - r} Z`;
+      $('#lua-disco').innerHTML = `<circle cx="${c}" cy="${c}" r="${r}" fill="#2A4A70"/><path d="${d}" fill="#F7E7B4"/>`
+        + `<circle cx="${c}" cy="${c}" r="${r}" fill="none" stroke="rgba(240,199,94,.55)" stroke-width="1.5"/>`;
+    };
+
+    const colunaHtml = (col, signo) => {
+      const c = col.conteudos?.[signo.id];
+      const idYoutube = c?.youtube ? (c.youtube.match(/(?:shorts\/|v=|youtu\.be\/|embed\/)([\w-]{11})/)?.[1] || c.youtube) : '';
+      const redes = [
+        c?.instagram && `<a href="${escapar(c.instagram)}" target="_blank" rel="noopener noreferrer">Ver no Instagram</a>`,
+        c?.tiktok && `<a href="${escapar(c.tiktok)}" target="_blank" rel="noopener noreferrer">Ver no TikTok</a>`
+      ].filter(Boolean).join('');
+      return `<article class="coluna">
+        <h3>${escapar(col.nome)}</h3>
+        ${col.com ? `<p class="coluna-com">com ${escapar(col.com)}</p>` : '<p class="coluna-com">nova coluna</p>'}
+        <p class="coluna-para">${escapar(col.para)}</p>
+        ${c?.dica ? `<p class="coluna-dica">${escapar(c.dica)}</p>` : `<p class="coluna-breve">O vídeo desta Lua chega em breve. Enquanto isso, vale a leitura do clima lá em cima. ✨</p>`}
+        ${idYoutube ? `<div class="coluna-video"><iframe src="https://www.youtube-nocookie.com/embed/${escapar(idYoutube)}?rel=0&modestbranding=1" title="${escapar(col.nome)}: Lua em ${escapar(signo.nome)}" loading="lazy" allow="accelerometer; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe></div>` : ''}
+        ${redes ? `<div class="coluna-redes">${redes}</div>` : ''}
+      </article>`;
+    };
+
+    try {
+      const resposta = await fetch('../calendario/lua.json?v=' + new Date().toISOString().slice(0, 10));
+      const { mudancas } = await resposta.json();
+      const lista = mudancas.map((m) => ({ pausa: new Date(m.pausa), entra: new Date(m.entra), signo: SIGNOS[m.signo] }));
+      const iAtual = lista.findLastIndex((m) => m.entra <= agora);
+      const atual = lista[iAtual];
+      const proxima = lista[iAtual + 1];
+      if (!atual || !proxima) throw new Error('sem dados para esta data');
+      const signo = atual.signo;
+
+      desenharLua(fase.f);
+      $('#lua-fase').textContent = `${fase.nome} · a Lua de hoje`;
+      $('#lua-titulo').innerHTML = `Lua em <span>${escapar(signo.nome)}</span>`;
+      $('#lua-ate').textContent = `até ${quando(proxima.entra)} · depois, Lua em ${proxima.signo.nome}`;
+      $('#lua-clima').textContent = CLIMA[signo.id];
+      $('#lua-clima').hidden = false;
+      document.title = `Lua em ${signo.nome} · A Lua de hoje | Entre Estrelas`;
+
+      const pausa = $('#lua-pausa');
+      pausa.hidden = false;
+      if (proxima.pausa <= agora) {
+        pausa.classList.add('lua-pausa--agora');
+        pausa.textContent = `⏸ Agora é Janela de Pausa, até ${quando(proxima.entra)}`;
+      } else {
+        pausa.textContent = `⏸ Próxima pausa: ${quando(proxima.pausa)} até ${hora(proxima.entra)}`;
+      }
+
+      $('#colunas').innerHTML = COLUNAS.map((col) => colunaHtml(col, signo)).join('');
+
+      $('#proximos').innerHTML = lista.slice(iAtual + 1, iAtual + 6).map((m) => `
+        <li><span class="simbolo" aria-hidden="true">${m.signo.simbolo}&#xFE0E;</span>
+          <span><strong>Lua em ${escapar(m.signo.nome)}</strong> · a partir de ${escapar(quando(m.entra))}</span>
+          <span class="pausa-linha">⏸ Pausa antes: ${escapar(quando(m.pausa))} até ${escapar(hora(m.entra))}</span></li>`).join('');
+
+      const texto = `🌙 Lua em ${signo.nome}: ${CLIMA[signo.id]}\n\nVeja a dica de hoje e as próximas pausas: https://entreestrelas.com/lua/`;
+      $('#compartilhar').href = `https://wa.me/?text=${encodeURIComponent(texto)}`;
+      window.eePixel?.('ViewContent', { content_name: 'A Lua de hoje', content_type: 'conteudo', content_ids: ['lua'] });
+    } catch (erro) {
+      $('#lua-titulo').textContent = 'A Lua de hoje';
+      $('#lua-ate').textContent = 'Não conseguimos carregar agora. Tente de novo em instantes.';
+      console.error(erro);
+    }
+  </script>
+</body>
+</html>
