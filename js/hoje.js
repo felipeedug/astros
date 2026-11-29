@@ -129,7 +129,7 @@ export function faseEm(fases, instante) {
 
 // Vídeo de amostra no topo da página Hoje (link ou id do YouTube). Vazio = usa o vídeo mais recente
 // publicado numa coluna; sem nenhum, aparece um pôster.
-export const VIDEO_AMOSTRA = '';
+export const VIDEO_AMOSTRA = 'https://youtube.com/shorts/tRtIDpZbl6g';
 
 export const PAUSA_TEXTO = 'Um intervalo curto, a cada dois ou três dias, para parar. Não é hora de começar nada novo nem de tomar '
   + 'decisões importantes: cuide de você, descanse e termine o que já está em andamento.';
