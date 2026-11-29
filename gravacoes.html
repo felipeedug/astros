@@ -168,6 +168,17 @@
         <div class="acoes"><button class="botao botao-dourado" type="submit">Salvar série</button><button class="botao botao-leve" type="button" id="serie-nova">Nova série</button></div>
         <p class="aviso" id="aviso-serie" role="status"></p>
       </form>
+      <div class="f" style="margin-top:1.4rem;padding:1rem;border-radius:12px;background:#F7F1E4">
+        <strong style="color:var(--azul-marca)">📅 Gerar os vídeos de um período</strong>
+        <small class="suave">O site já cria sozinho os próximos 14 dias. Aqui você escolhe outro período (por exemplo, o mês inteiro). Dias que já existem não são duplicados.</small>
+        <div class="tres">
+          <label>Série <select id="periodo-serie"></select></label>
+          <label>De <input type="date" id="periodo-de"></label>
+          <label>Até <input type="date" id="periodo-ate"></label>
+        </div>
+        <div class="acoes"><button type="button" class="botao botao-dourado" id="periodo-gerar">Gerar os vídeos do período</button></div>
+        <p class="aviso" id="aviso-periodo" role="status"></p>
+      </div>
       <h3 class="agenda-subtitulo" style="margin-top:1.4rem">Séries cadastradas</h3>
       <ul class="lista-simples" id="lista-series"></ul>
     </section>
@@ -272,8 +283,8 @@
     }
 
     // ---------- Séries: cria sozinho os vídeos dos próximos 14 dias
-    function diasDaSerie(s, ate) {
-      const hoje = meioDia(diaISO(new Date(Date.now() + 86400000))); // a partir de amanhã
+    function diasDaSerie(s, ate, de = null) {
+      const hoje = de || meioDia(diaISO(new Date(Date.now() + 86400000))); // a partir de amanhã (ou do início escolhido)
       const inicio = meioDia(s.inicio || diaISO(new Date()));
       const dias = [];
       for (let d = new Date(Math.max(hoje, inicio)); d <= ate; d = new Date(d.getTime() + 86400000)) {
@@ -491,6 +502,31 @@
         <button type="button" class="botao botao-leve botao-pequeno" data-serie="${s.id}">Editar</button></li>`).join('')
         : '<li class="vazio">Nenhuma série ainda.</li>';
     }
+    function preencherPeriodo() {
+      const atual = $('#periodo-serie').value;
+      $('#periodo-serie').innerHTML = (series || []).filter((s) => s.ativo).map((s) => `<option value="${s.id}">${escapar(s.nome)}</option>`).join('') || '<option value="">Nenhuma série ativa</option>';
+      if (atual) $('#periodo-serie').value = atual;
+      if (!$('#periodo-de').value) $('#periodo-de').value = diaISO(new Date(Date.now() + 86400000));
+      if (!$('#periodo-ate').value) $('#periodo-ate').value = diaISO(new Date(Date.now() + 30 * 86400000));
+    }
+    $('#periodo-gerar').addEventListener('click', async () => {
+      const s = series.find((x) => x.id === $('#periodo-serie').value);
+      const de = $('#periodo-de').value, ate = $('#periodo-ate').value;
+      if (!s || !de || !ate || ate < de) { avisar($('#aviso-periodo'), 'Escolha a série e um período válido.', true); return; }
+      if ((meioDia(ate) - meioDia(de)) / 86400000 > 92) { avisar($('#aviso-periodo'), 'Escolha no máximo 3 meses por vez.', true); return; }
+      const dias = diasDaSerie(s, meioDia(ate), meioDia(de)).filter((dia) => !videos.some((v) => v.serie_id === s.id && v.dia === dia));
+      if (!dias.length) { avisar($('#aviso-periodo'), 'Todos os dias desse período já têm vídeo.'); return; }
+      const botao = $('#periodo-gerar'); botao.disabled = true;
+      try {
+        for (const [i, dia] of dias.entries()) {
+          avisar($('#aviso-periodo'), `Criando ${i + 1} de ${dias.length}…`);
+          await portal.criarDiaDaSerie(s.id, dia, `${s.nome} · ${dataBR(dia)}`, s.coluna ? sugerirRoteiro(s.coluna, dia, s.tom) : '');
+        }
+        await carregar();
+        avisar($('#aviso-periodo'), `✓ ${dias.length} ${dias.length === 1 ? 'vídeo criado' : 'vídeos criados'}, já com o roteiro sugerido. Eles estão em "Escrever".`);
+      } catch (erro) { avisar($('#aviso-periodo'), escapar(erro.message), true); }
+      finally { botao.disabled = false; }
+    });
     $('#lista-series').addEventListener('click', (e) => {
       const b = e.target.closest('[data-serie]'); if (!b) return;
       const s = series.find((x) => x.id === b.dataset.serie);
@@ -603,7 +639,19 @@ CHAMADA:
 "Entra pelo link da bio e faz parte."` }
     ];
     function aplicarModelo() {
-      const m = MODELOS_PRONTOS.find((x) => x.id === $('#modelo-pronto').value) || modelos.find((x) => x.id === $('#modelo-pronto').value);
+      const escolhido = $('#modelo-pronto').value;
+      if (escolhido.startsWith('coluna:')) {
+        const col = escolhido.slice(7);
+        if (formP.roteiro.value.trim() && !confirm('Trocar o roteiro atual pelo roteiro do dia da coluna?')) { $('#modelo-pronto').value = ''; return; }
+        formP.tipo.value = 'video'; mostrarTipo();
+        formP.coluna.value = col;
+        if (!formP.dia.value) formP.dia.value = diaISO(new Date(Date.now() + 86400000));
+        formP.titulo.value = `${nomeColuna(col)} · ${dataBR(formP.dia.value)}`; formP.titulo.dataset.automatico = '1';
+        formP.roteiro.value = sugerirRoteiro(col, formP.dia.value);
+        mostrarInfoPedido();
+        return;
+      }
+      const m = MODELOS_PRONTOS.find((x) => x.id === escolhido) || modelos.find((x) => x.id === escolhido);
       if (!m) return;
       if (formP.roteiro.value.trim() && !confirm('Trocar o roteiro atual pelo modelo?')) { $('#modelo-pronto').value = ''; return; }
       const live = lives.find((x) => x.id === $('#live-do-pedido').value);
@@ -617,6 +665,7 @@ CHAMADA:
     function preencherModelosProntos() {
       const gerais = modelos.filter((m) => !m.coluna);
       $('#modelo-pronto').innerHTML = '<option value="">Escolha um modelo…</option>'
+        + `<optgroup label="Colunas (roteiro do dia)">${COLUNAS.map((c) => `<option value="coluna:${c.id}">${escapar(c.nome)}${c.colunista ? ` · ${escapar(c.colunista)}` : ''}</option>`).join('')}</optgroup>`
         + `<optgroup label="Prontos">${MODELOS_PRONTOS.map((m) => `<option value="${m.id}">${escapar(m.nome)}</option>`).join('')}</optgroup>`
         + (gerais.length ? `<optgroup label="Da biblioteca">${gerais.map((m) => `<option value="${m.id}">${escapar(m.titulo || m.texto.slice(0, 50))}</option>`).join('')}</optgroup>` : '');
     }
@@ -625,7 +674,13 @@ CHAMADA:
     formP.titulo.addEventListener('input', () => { delete formP.titulo.dataset.automatico; });
     function mostrarInfoPedido() { const c = infoDoDia(formP.coluna.value, formP.dia.value); $('#info-dia').hidden = !c; $('#info-dia').innerHTML = c ? htmlInfo(c, formP.coluna.value) : ''; }
     formP.coluna.addEventListener('change', () => { if (formP.coluna.value && !formP.dia.value) formP.dia.value = diaISO(new Date(Date.now() + 86400000)); mostrarInfoPedido(); });
-    formP.dia.addEventListener('change', mostrarInfoPedido);
+    formP.dia.addEventListener('change', () => {
+      mostrarInfoPedido();
+      if ($('#modelo-pronto').value.startsWith('coluna:') && formP.coluna.value && formP.dia.value) {
+        formP.roteiro.value = sugerirRoteiro(formP.coluna.value, formP.dia.value);
+        if (formP.titulo.dataset.automatico) formP.titulo.value = `${nomeColuna(formP.coluna.value)} · ${dataBR(formP.dia.value)}`;
+      }
+    });
     $('#sugerir').addEventListener('click', () => {
       if (!formP.coluna.value || !formP.dia.value) { avisar($('#aviso-pedido'), 'Para sugerir o roteiro do dia, escolha a coluna e o dia.', true); return; }
       if (formP.roteiro.value.trim() && !confirm('Trocar o roteiro atual pelo sugerido?')) return;
@@ -731,7 +786,7 @@ CHAMADA:
       videos = v; modelos = m || []; series = s || [];
       if (gerar && s === null && ehAdmin()) avisar($('#aviso'), '<strong>Falta um passo no banco:</strong> rode o <code>supabase/040_aprovacao_do_roteiro.sql</code> para usar as séries.', true);
       if (gerar && await gerarDasSeries().catch((erro) => { console.error(erro); return false; })) return carregar(false);
-      desenharEtapas(); desenharTodos(); desenharModelos(); desenharSeries(); preencherModelosProntos();
+      desenharEtapas(); desenharTodos(); desenharModelos(); desenharSeries(); preencherModelosProntos(); preencherPeriodo();
       return true;
     }
     async function iniciar() {
