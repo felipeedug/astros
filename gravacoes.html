@@ -60,6 +60,16 @@
     .ceu-do-dia[open] summary { background: #F0C75E; }
     .ceu-do-dia canvas { display: block; width: min(560px, 100%); height: auto; margin: .6rem 0 .3rem; border-radius: 12px; border: 1px solid var(--linha); }
     .ceu-do-dia p { margin: .2rem 0 0; font-size: .82rem; color: var(--texto); }
+    .lado-a-lado { display: grid; gap: 1rem; align-items: start; }
+    @media (min-width: 900px) { .lado-a-lado { grid-template-columns: minmax(0, 1fr) 380px; } .col-ceu { position: sticky; top: 1rem; } }
+    .col-ceu .ceu-do-dia { margin: 0; }
+    .lado-a-lado textarea.roteiro { min-height: 24rem; }
+    .col-ceu canvas { width: 100%; }
+    #aba-escrever .com-dicas { grid-template-columns: 1fr !important; }
+    #aba-escrever .dicas { position: static !important; order: -1 !important; }
+    .previa-serie { padding: .8rem 1rem; border-radius: 12px; background: #F7F1E4; font-size: .86rem; line-height: 1.5; }
+    .previa-serie ul { margin: .4rem 0 0; padding: 0; list-style: none; display: grid; gap: .25rem; }
+    @media (min-width: 620px) { .previa-serie ul { grid-template-columns: 1fr 1fr; } }
     .com-dicas { display: grid; gap: 1.2rem; }
     .com-dicas > div { min-width: 0; }
     @media (min-width: 900px) { .com-dicas { grid-template-columns: 1fr 290px; align-items: start; } .dicas { position: sticky; top: 1rem; order: 2; } }
@@ -151,11 +161,12 @@
         </div>
         <div class="tres">
           <label>Frequência
-            <select name="frequencia"><option value="diaria">Todo dia</option><option value="alternada">Dia sim, dia não</option><option value="semanal">Uma vez por semana</option><option value="dias">Em dias da semana escolhidos</option></select></label>
+            <select name="frequencia"><option value="lua">Quando o filtro muda (a Lua entra num signo)</option><option value="diaria">Todo dia</option><option value="alternada">Dia sim, dia não</option><option value="semanal">Uma vez por semana</option><option value="dias">Em dias da semana escolhidos</option></select></label>
           <label>Tom <select name="tom"><option value="serio">Sério</option><option value="divertido">Divertido</option></select></label>
           <label>Gravação pronta até <small>(dias antes da publicação, no mínimo)</small><input name="antecedencia" type="number" min="0" max="14" value="1"></label>
         </div>
         <div class="dias-semana" id="dias-semana" hidden></div>
+        <div class="previa-serie" id="previa-serie"></div>
         <div class="tres">
           <label>Quem escreve <small>(sugestão)</small><select name="roteirista" data-pessoas><option value="">Qualquer pessoa da equipe</option></select></label>
           <label>Quem aprova o roteiro <select name="aprovador_roteiro" data-pessoas><option value="">Sem aprovação (vai direto para gravar)</option></select></label>
@@ -253,7 +264,7 @@
 
   <script type="module">
     import * as portal from './js/portal.js?v=20261130-textos';
-    import { COLUNAS, FILTROS, FASES, SALA, carregarCeu, conteudoDoDia, roteiroBase, diaISO } from './js/hoje.js?v=20261129-perfis';
+    import { COLUNAS, FILTROS, FASES, SALA, carregarCeu, conteudoDoDia, roteiroBase, diaISO, filtroEm } from './js/hoje.js?v=20261129-perfis';
     import { desenharMandalaDoDia } from './js/mandala-do-dia.js?v=20261130-planetas';
 
     const $ = (s) => document.querySelector(s);
@@ -286,7 +297,32 @@
     }
 
     // ---------- Séries: cria sozinho os vídeos dos próximos 14 dias
+    // Dia de publicação de cada filtro: o primeiro dia em que, ao meio-dia, ele já está valendo
+    // (a página Hoje e os roteiros usam o filtro do meio-dia). Ex.: entrou às 9h → mesmo dia; às 22h → dia seguinte.
+    const diaDoInicio = (entra) => {
+      const d = new Date(entra);
+      if (d.getHours() * 60 + d.getMinutes() > 12 * 60) d.setDate(d.getDate() + 1);
+      return diaISO(d);
+    };
+    function diasDeEntrada(de, ate) {
+      if (!ceu) return [];
+      const dias = ceu.mudancas.map((m) => diaDoInicio(m.entra)).filter((d) => d >= diaISO(de) && d <= diaISO(ate));
+      return [...new Set(dias)];
+    }
+    // Se o dia não é o início do filtro, devolve o dia em que ele começou
+    function inicioDoFiltroDe(dia) {
+      if (!ceu || !dia) return null;
+      const { atual } = filtroEm(ceu.mudancas, meioDia(dia));
+      if (!atual) return null;
+      const inicio = diaDoInicio(atual.entra);
+      return inicio === dia ? null : inicio;
+    }
+    const avisoInicio = (dia) => { const i = inicioDoFiltroDe(dia); return i ? `<br><span style="color:#B23B22">⚠️ Este dia não é o início do filtro: ele começou em ${escapar(dataBR(i))}. O ideal é o vídeo valer a partir do dia em que o filtro começa.</span>` : ''; };
     function diasDaSerie(s, ate, de = null) {
+      if (s.frequencia === 'lua') {
+        const desde = new Date(Math.max(de || meioDia(diaISO(new Date(Date.now() + 86400000))), meioDia(s.inicio || diaISO(new Date()))));
+        return diasDeEntrada(desde, ate);
+      }
       const hoje = de || meioDia(diaISO(new Date(Date.now() + 86400000))); // a partir de amanhã (ou do início escolhido)
       const inicio = meioDia(s.inicio || diaISO(new Date()));
       const dias = [];
@@ -325,37 +361,44 @@
       return [v.roteirista && `escreve: ${nomePessoa(v.roteirista)}`, v.aprovador_roteiro && `aprova: ${nomePessoa(v.aprovador_roteiro)}`,
         v.responsavel && `grava: ${nomePessoa(v.responsavel)}`, v.revisor && `aprova para o ar: ${nomePessoa(v.revisor)}`].filter(Boolean).join(' · ');
     }
-    function cabeca(v, prazo) {
+    function cabeca(v, prazo, comCeu = true) {
       const hoje = diaISO(new Date());
       return `<div class="video-topo"><div><h3>${escapar(v.titulo)}</h3>
         <p class="meta">${prazo ? `Prazo: <span class="${prazo < hoje ? 'atrasado' : ''}">${escapar(dataBR(prazo))}</span>` : 'Sem prazo'}
         ${v.coluna ? ` · ${escapar(nomeColuna(v.coluna))}${v.dia ? `, ${escapar(dataBR(v.dia))}` : ''}` : ''}${quemFaz(v) ? `<br>${escapar(quemFaz(v))}` : ''}</p></div>
         <span class="selo-st st-${v.status}">${ehTexto(v) ? '📝 ' : ''}${v.tipo === 'texto' && v.status === 'publicado' ? 'Aprovado' : ETAPA[v.status]}</span></div>
         ${v.observacao ? `<p style="margin:.6rem 0 0;font-size:.9rem">💬 ${escapar(v.observacao)}</p>` : ''}
-        ${v.coluna && v.dia ? `<div class="dia-info">${htmlInfo(infoDoDia(v.coluna, v.dia, series.find((s) => s.id === v.serie_id)?.tom), v.coluna)}</div>` : ''}
-        ${(v.dia || v.prazo) && v.status !== 'publicado' ? `<details class="ceu-do-dia" data-ceu="${escapar(v.dia || v.prazo)}"><summary>🌙 Mandala do dia (${escapar(dataBR(v.dia || v.prazo))}, São Paulo, 12h)</summary>
+        ${v.coluna && v.dia ? `<div class="dia-info">${htmlInfo(infoDoDia(v.coluna, v.dia, series.find((s) => s.id === v.serie_id)?.tom), v.coluna)}${v.coluna !== 'negociar' && v.status !== 'publicado' ? avisoInicio(v.dia) : ''}</div>` : ''}
+        ${comCeu && (v.dia || v.prazo) && v.status !== 'publicado' ? `<details class="ceu-do-dia" data-ceu="${escapar(v.dia || v.prazo)}"><summary>🌙 Mandala do dia (${escapar(dataBR(v.dia || v.prazo))}, São Paulo, 12h)</summary>
           <canvas width="840" height="840" aria-label="Mandala do céu do dia"></canvas><p class="ceu-resumo">Calculando…</p></details>` : ''}`;
     }
     const botoesCopiar = `<button type="button" class="botao botao-leve" data-copiar="tudo">📋 Copiar roteiro</button>
       <button type="button" class="botao botao-leve" data-copiar="fala" title="Sem as marcações, para o teleprompter (ex.: Clipchamp)">🎙️ Copiar só a fala</button>`;
     const ehTexto = (v) => v.tipo === 'texto';
+    // Mandala aberta, para a coluna da direita
+    const ceuAberto = (v) => ((v.dia || v.prazo) ? `<details class="ceu-do-dia" open data-ceu="${escapar(v.dia || v.prazo)}"><summary>🌙 Mandala do dia (${escapar(dataBR(v.dia || v.prazo))}, São Paulo, 12h)</summary>
+      <canvas width="840" height="840" aria-label="Mandala do céu do dia"></canvas><p class="ceu-resumo">Calculando…</p></details>` : '<p class="suave" style="font-size:.85rem">Sem data: sem mandala.</p>');
     function cartaoEscrever(v) {
-      return `<article class="video"><form class="f" data-video="${v.id}">${cabeca(v, v.prazo_roteiro || v.prazo)}
+      return `<article class="video"><form class="f" data-video="${v.id}">${cabeca(v, v.prazo_roteiro || v.prazo, false)}
         ${v.comentario_revisao ? `<div class="devolvido"><strong>Pedido de ajuste:</strong> ${escapar(v.comentario_revisao)}</div>` : ''}
+        <div class="lado-a-lado"><div class="f">
         <label>${ehTexto(v) ? '📝 Texto' : 'Roteiro'}<textarea class="roteiro" name="roteiro" maxlength="8000">${escapar(v.roteiro)}</textarea></label>
         <div class="acoes">${ehTexto(v) ? '<button type="button" class="botao botao-leve" data-copiar="tudo">📋 Copiar texto</button>' : botoesCopiar}${v.coluna && v.dia && !ehTexto(v) ? '<button type="button" class="botao botao-leve" data-resugerir>✨ Sugerir de novo</button>' : ''}
           <button type="button" class="botao botao-leve" data-acao="salvar">Salvar</button>
           <button type="button" class="botao botao-dourado" data-acao="enviar">✓ ${v.aprovador_roteiro_id ? `Enviar para aprovação${v.aprovador_roteiro ? ` (${escapar(nomePessoa(v.aprovador_roteiro))})` : ''}` : ehTexto(v) ? 'Concluir' : `Enviar para gravar${v.responsavel ? ` (${escapar(nomePessoa(v.responsavel))})` : ''}`}</button></div>
-        <p class="aviso" role="status"></p></form></article>`;
+        <p class="aviso" role="status"></p></div>
+        <div class="col-ceu">${ehTexto(v) ? '' : ceuAberto(v)}</div></div></form></article>`;
     }
     function cartaoAprovar(v) {
-      return `<article class="video"><form class="f" data-video="${v.id}">${cabeca(v, v.prazo_roteiro || v.prazo)}
+      return `<article class="video"><form class="f" data-video="${v.id}">${cabeca(v, v.prazo_roteiro || v.prazo, false)}
+        <div class="lado-a-lado"><div class="f">
         <label>${ehTexto(v) ? '📝 Texto' : '🎬 Roteiro'} <small>(pode ajustar antes de aprovar)</small><textarea class="roteiro" name="roteiro" maxlength="8000">${escapar(v.roteiro)}</textarea></label>
         <div class="acoes">${ehTexto(v) ? '<button type="button" class="botao botao-leve" data-copiar="tudo">📋 Copiar texto</button>' : botoesCopiar}</div>
         <label>Comentário <small>(obrigatório para pedir ajuste)</small><textarea name="comentario" rows="2" maxlength="1000"></textarea></label>
         <div class="acoes"><button type="button" class="botao botao-dourado" data-acao="aprovar_roteiro">✓ Aprovar ${ehTexto(v) ? 'texto' : 'roteiro'}</button>
           <button type="button" class="botao botao-leve" data-acao="ajustar_roteiro">↩ Pedir ajuste</button></div>
-        <p class="aviso" role="status"></p></form></article>`;
+        <p class="aviso" role="status"></p></div>
+        <div class="col-ceu">${ehTexto(v) ? '' : ceuAberto(v)}</div></div></form></article>`;
     }
     function cartaoGravar(v) {
       return `<article class="video"><form class="f" data-video="${v.id}">${cabeca(v, v.prazo)}
@@ -408,6 +451,7 @@
       $('#lista-aprovar').innerHTML = porDia(l.aprovar, cartaoAprovar);
       $('#lista-gravar').innerHTML = porDia(l.gravar, cartaoGravar);
       $('#lista-revisar').innerHTML = porDia(l.revisar, cartaoRevisar);
+      desenharCeusAbertos();
       const semana = diaISO(new Date(Date.now() + 7 * 86400000));
       const n = (x) => x.length;
       const daSemana = l.escrever.filter((v) => (v.dia || v.prazo || '') <= semana).length;
@@ -424,7 +468,16 @@
       });
     }
 
-    if (matchMedia('(max-width: 899px)').matches) document.querySelectorAll('.dicas details').forEach((d) => { d.open = false; });
+    document.querySelectorAll('.dicas details').forEach((d) => { if (matchMedia('(max-width: 899px)').matches || d.closest('#aba-escrever')) d.open = false; });
+
+    // Mandalas abertas: desenha uma de cada vez, só as que estão na aba visível
+    async function desenharCeusAbertos() {
+      for (const caixa of document.querySelectorAll('section:not([hidden]) [data-ceu][open]:not([data-desenhada])')) {
+        caixa.dataset.desenhada = '1';
+        try { caixa.querySelector('.ceu-resumo').textContent = await desenharMandalaDoDia(caixa.querySelector('canvas'), caixa.dataset.ceu); }
+        catch (erro) { caixa.querySelector('.ceu-resumo').textContent = erro.message; }
+      }
+    }
 
     // Mandala do dia: desenha quando a pessoa abre
     document.addEventListener('toggle', async (e) => {
@@ -493,10 +546,21 @@
     const DIAS = ['dom', 'seg', 'ter', 'qua', 'qui', 'sex', 'sáb'];
     $('#dias-semana').innerHTML = DIAS.map((d, i) => `<label><input type="checkbox" value="${i}"> ${d}</label>`).join('');
     const mostrarDias = () => { $('#dias-semana').hidden = !['semanal', 'dias'].includes(formS.frequencia.value); };
-    formS.frequencia.addEventListener('change', mostrarDias);
-    function limparSerie() { formS.reset(); formS.id.value = ''; formS.inicio.value = diaISO(new Date()); mostrarDias(); avisar($('#aviso-serie'), ''); }
+    formS.frequencia.addEventListener('change', () => { mostrarDias(); previaSerie(); });
+    function previaSerie() {
+      const f = formS.frequencia.value;
+      const dias = [...document.querySelectorAll('#dias-semana input:checked')].map((c) => Number(c.value));
+      const lista = diasDaSerie({ frequencia: f, dias_semana: dias, inicio: formS.inicio.value || diaISO(new Date()) }, new Date(Date.now() + 31 * 86400000)).slice(0, 14);
+      const filtroDoDia = (dia) => (ceu ? filtroEm(ceu.mudancas, meioDia(dia)).atual?.filtro : null);
+      $('#previa-serie').innerHTML = lista.length
+        ? `<strong>📅 Os próximos vídeos desta série:</strong><ul>${lista.map((dia) => { const fi = filtroDoDia(dia); return `<li>${escapar(dataBR(dia))}${fi ? ` · <span class="suave">${escapar(fi.nome)} <small>(${escapar(fi.interno)})</small></span>` : ''}</li>`; }).join('')}</ul>`
+        : '<span class="suave">Escolha a frequência (e os dias, se for o caso) para ver os próximos vídeos.</span>';
+    }
+    document.querySelector('#dias-semana').addEventListener('change', previaSerie);
+    formS.inicio.addEventListener('change', previaSerie);
+    function limparSerie() { formS.reset(); formS.id.value = ''; formS.inicio.value = diaISO(new Date()); mostrarDias(); previaSerie(); avisar($('#aviso-serie'), ''); }
     $('#serie-nova').addEventListener('click', limparSerie);
-    const FREQ = { diaria: 'todo dia', alternada: 'dia sim, dia não', semanal: 'semanal', dias: 'dias escolhidos' };
+    const FREQ = { lua: 'quando o filtro muda', diaria: 'todo dia', alternada: 'dia sim, dia não', semanal: 'semanal', dias: 'dias escolhidos' };
     function desenharSeries() {
       const nome = (id) => nomePessoa(pessoas.find((p) => p.id === id)) || '—';
       $('#lista-series').innerHTML = series?.length ? series.map((s) => `<li><span><strong>${escapar(s.nome)}</strong>${s.ativo ? '' : ' <span class="suave">(pausada)</span>'}<br>
@@ -537,7 +601,7 @@
       formS.antecedencia.value = s.antecedencia; formS.roteirista.value = s.roteirista_id || ''; formS.gravador.value = s.gravador_id || ''; formS.revisor.value = s.revisor_id || ''; formS.aprovador_roteiro.value = s.aprovador_roteiro_id || '';
       formS.inicio.value = s.inicio; formS.ativo.checked = s.ativo;
       document.querySelectorAll('#dias-semana input').forEach((c) => { c.checked = (s.dias_semana || []).includes(Number(c.value)); });
-      mostrarDias(); formS.scrollIntoView({ behavior: 'smooth' });
+      mostrarDias(); previaSerie(); formS.scrollIntoView({ behavior: 'smooth' });
     });
     formS.addEventListener('submit', async (e) => {
       e.preventDefault();
@@ -546,10 +610,18 @@
       d.ativo = formS.ativo.checked;
       if (['semanal', 'dias'].includes(d.frequencia) && !d.dias.length) { avisar($('#aviso-serie'), 'Marque o(s) dia(s) da semana.', true); return; }
       try {
-        await portal.salvarSerieVideo(d);
+        const idSerie = await portal.salvarSerieVideo(d);
+        if (d.frequencia === 'lua' && idSerie) {
+          const inicios = new Set(diasDeEntrada(new Date(), new Date(Date.now() + 120 * 86400000)));
+          const amanha = diaISO(new Date(Date.now() + 86400000));
+          const fora = videos.filter((v) => v.serie_id === idSerie && v.status === 'roteiro' && v.dia >= amanha && !inicios.has(v.dia));
+          if (fora.length && confirm(`Esta série já tem ${fora.length} vídeo(s) em dias que não são início de filtro (ainda na etapa de roteiro). Apagar esses para ficar só com os dias certos?`)) {
+            for (const v of fora) await portal.apagarPedidoVideo(v.id);
+          }
+        }
         await carregar(true);
         limparSerie();
-        avisar($('#aviso-serie'), '✓ Série salva. Os vídeos dos próximos 14 dias já foram criados.');
+        avisar($('#aviso-serie'), d.frequencia === 'lua' ? '✓ Série salva. Os vídeos de cada mudança de filtro dos próximos 14 dias já foram criados.' : '✓ Série salva. Os vídeos dos próximos 14 dias já foram criados.');
       } catch (erro) { avisar($('#aviso-serie'), escapar(erro.message), true); }
     });
 
@@ -676,7 +748,7 @@ CHAMADA:
     $('#live-do-pedido').addEventListener('change', () => { if ($('#modelo-pronto').value) { const r = formP.roteiro.value; formP.roteiro.value = ''; aplicarModelo(); if (!formP.roteiro.value) formP.roteiro.value = r; } });
     formP.titulo.addEventListener('input', () => { delete formP.titulo.dataset.automatico; });
     function mostrarInfoPedido() {
-      const c = infoDoDia(formP.coluna.value, formP.dia.value); $('#info-dia').hidden = !c; $('#info-dia').innerHTML = c ? htmlInfo(c, formP.coluna.value) : '';
+      const c = infoDoDia(formP.coluna.value, formP.dia.value); $('#info-dia').hidden = !c; $('#info-dia').innerHTML = c ? htmlInfo(c, formP.coluna.value) + (formP.coluna.value !== 'negociar' ? avisoInicio(formP.dia.value) : '') : '';
       // Mandala do dia da coluna (ou do prazo): redesenha quando a data muda
       const dia = formP.dia.value || formP.prazo.value;
       const caixa = $('#ceu-form');
@@ -791,6 +863,7 @@ CHAMADA:
     function abrirAba(id) {
       document.querySelectorAll('[id^="aba-"]').forEach((s) => { s.hidden = s.id !== `aba-${id}`; });
       document.querySelectorAll('#abas [data-aba]').forEach((b) => b.setAttribute('aria-selected', String(b.dataset.aba === id)));
+      desenharCeusAbertos();
     }
     async function carregar(gerar = false) {
       const [v, m, s] = await Promise.all([
