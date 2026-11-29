@@ -248,11 +248,22 @@
         <div class="agenda-sincronizar" aria-labelledby="sincronizar-titulo">
           <p id="sincronizar-titulo"><strong>Receba as Janelas de Pausa na sua agenda.</strong> Assine uma vez e elas aparecem sozinhas, no seu horário, sempre atualizadas.</p>
           <div class="agenda-sincronizar-botoes">
-            <a class="agenda-botao" href="https://calendar.google.com/calendar/render?cid=webcal%3A%2F%2Fentreestrelas.com%2Fcalendario%2Fjanelas-de-pausa.ics" target="_blank" rel="noopener noreferrer">Google Agenda</a>
+            <a class="agenda-botao" href="https://calendar.google.com/calendar/render?cid=https%3A%2F%2Fentreestrelas.com%2Fcalendario%2Fjanelas-de-pausa.ics" target="_blank" rel="noopener noreferrer">Google Agenda</a>
             <a class="agenda-botao" href="https://outlook.live.com/calendar/0/addfromweb?url=https%3A%2F%2Fentreestrelas.com%2Fcalendario%2Fjanelas-de-pausa.ics&amp;name=Janelas%20de%20Pausa" target="_blank" rel="noopener noreferrer">Outlook (pessoal)</a>
             <a class="agenda-botao" href="https://outlook.office.com/calendar/0/addfromweb?url=https%3A%2F%2Fentreestrelas.com%2Fcalendario%2Fjanelas-de-pausa.ics&amp;name=Janelas%20de%20Pausa" target="_blank" rel="noopener noreferrer">Outlook (trabalho)</a>
             <a class="agenda-botao" href="webcal://entreestrelas.com/calendario/janelas-de-pausa.ics">iPhone / Apple e outros</a>
           </div>
+          <details class="agenda-ajuda">
+            <summary>Não conseguiu? Veja como assinar</summary>
+            <ul>
+              <li><strong>iPhone:</strong> toque em "iPhone / Apple" e depois em <em>Assinar</em>. As pausas aparecem no app Calendário.</li>
+              <li><strong>Google Agenda:</strong> o app do Google no celular não deixa assinar agendas. Faça uma vez pelo <strong>computador</strong>: clique em "Google Agenda" e depois em <em>Adicionar</em>. Em poucos minutos as pausas aparecem também no celular.</li>
+              <li><strong>Outlook:</strong> clique em "Outlook", entre na sua conta e confirme em <em>Importar</em> ou <em>Assinar</em>.</li>
+              <li><strong>Outra agenda:</strong> copie o link abaixo e cole na opção "Adicionar agenda pela internet" (ou "Assinar calendário", "Do URL").</li>
+            </ul>
+            <button type="button" class="agenda-copiar" onclick="navigator.clipboard.writeText('https://entreestrelas.com/calendario/janelas-de-pausa.ics').then(()=>{this.textContent='Link copiado ✓'})">Copiar link da agenda</button>
+          </details>
+          <style>.agenda-ajuda{margin-top:.9rem;font-size:.9rem;line-height:1.5}.agenda-ajuda summary{cursor:pointer;font-weight:700;color:#1E3A5F}.agenda-ajuda ul{margin:.6rem 0;padding-left:1.1rem}.agenda-ajuda li{margin:.35rem 0}.agenda-copiar{padding:.5rem 1rem;border:1px solid rgba(44,62,80,.3);border-radius:999px;background:#fff;color:#1E3A5F;font:700 .85rem Montserrat,sans-serif;cursor:pointer}</style>
         </div>
         <p class="ephemeris-note">Os horários da tabela estão no fuso da cidade escolhida.</p>
         <p class="ephemeris-print-context" id="void-print-context"></p>
