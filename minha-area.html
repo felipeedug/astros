@@ -11,12 +11,30 @@
   <link rel="stylesheet" href="css/portal.css?v=20261126-presente-enviado">
   <script src="js/pixel.js?v=20261125-pixel"></script>
   <noscript><img height="1" width="1" style="display:none" alt="" src="https://www.facebook.com/tr?id=1664681518623718&ev=PageView&noscript=1"></noscript>
+  <style>
+    .equipe-grupos { display: grid; gap: 1rem; }
+    @media (min-width: 640px) { #cartao-equipe .equipe-grupos { grid-template-columns: repeat(3, 1fr); } }
+    .equipe-grupo h3 { margin: 0 0 .4rem; font: 700 .78rem Montserrat, sans-serif; letter-spacing: .08em; text-transform: uppercase; color: #8A7A55; }
+    .equipe-grupo ul { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--linha); }
+    .equipe-grupo li a { display: block; padding: .55rem .2rem; border-bottom: 1px solid var(--linha); color: var(--azul-marca); font-weight: 600; text-decoration: none; }
+    .equipe-grupo li a:hover { color: #B8902A; }
+    .menu-equipe { position: relative; }
+    .menu-equipe summary { cursor: pointer; list-style: none; }
+    .menu-equipe summary::-webkit-details-marker { display: none; }
+    .menu-equipe-painel { position: absolute; right: 0; top: calc(100% + .6rem); z-index: 50; width: min(320px, 86vw); padding: 1rem; border-radius: 14px;
+      background: #FFFDF8; box-shadow: 0 14px 40px rgba(13,27,42,.25); }
+    .menu-equipe-painel .equipe-grupo li a { color: var(--azul-marca); }
+  </style>
 </head>
 <body>
   <header class="portal-topo">
 <a href="index.html" aria-label="Entre Estrelas, início"><img src="fonts/Logo%20Estrelas%20Novo.png" alt="Entre Estrelas"></a>
     <nav>
       <a href="index.html">Site</a>
+      <details class="menu-equipe" id="menu-equipe" hidden>
+        <summary>Equipe ▾</summary>
+        <div class="menu-equipe-painel equipe-grupos" data-menu-equipe></div>
+      </details>
       <a href="admin.html" id="link-admin" hidden>Painel</a>
       <a href="#" id="sair" hidden>Sair</a>
     </nav>
@@ -147,17 +165,7 @@
 
       <section class="cartao" id="cartao-equipe" hidden>
         <h2>Área da equipe</h2>
-        <p class="suave">Gere o mapa de qualquer pessoa, com todas as configurações e a interpretação.</p>
-        <div style="display:flex;flex-wrap:wrap;gap:.6rem">
-          <a class="botao botao-dourado" href="index.html?acesso-mapas=1#mapa">Gerar Mapa da Vida</a>
-          <a class="botao botao-leve" href="index.html?acesso-mapas=1&amp;modo=ano#mapa">Mapa do Ano</a>
-          <a class="botao botao-leve" href="sinastria.html">Sinastria · comparar mapas</a>
-          <a class="botao botao-leve" href="index.html?acesso-mapas=1#efemerides">Caminhar dos Planetas</a>
-          <a class="botao botao-leve" href="index.html?acesso-mapas=1#lua">Janelas de Pausa</a>
-          <a class="botao botao-leve" href="hoje/">✨ Página Hoje (filtro, colunas e calendário)</a>
-          <a class="botao botao-leve" href="colunas.html">📰 Publicar nas colunas</a>
-          <a class="botao botao-leve" href="gravacoes.html">🎬 Vídeos e textos: escrever, aprovar, gravar</a>
-        </div>
+        <div class="equipe-grupos" data-menu-equipe></div>
         <h3 class="agenda-subtitulo" id="titulo-aniversarios-equipe" style="margin-top:1.4rem">🎂 Aniversariantes do mês</h3>
         <div id="lista-aniversarios-equipe"><p class="suave">Carregando…</p></div>
       </section>
@@ -233,6 +241,15 @@
       if (cliente.papel === 'admin') document.querySelector('#link-admin').hidden = false;
       if (['admin', 'astrologa'].includes(cliente.papel)) {
         document.querySelector('#cartao-equipe').hidden = false;
+        document.querySelector('#menu-equipe').hidden = false;
+        document.querySelectorAll('[data-menu-equipe]').forEach((lugar) => {
+          lugar.innerHTML = [
+          ['🗺️ Mapas', [['index.html?acesso-mapas=1#mapa', 'Gerar Mapa da Vida'], ['index.html?acesso-mapas=1&amp;modo=ano#mapa', 'Mapa do Ano'], ['sinastria.html', 'Sinastria · comparar mapas']]],
+          ['🧭 Ferramentas', [['index.html?acesso-mapas=1#efemerides', 'Caminhar dos Planetas'], ['index.html?acesso-mapas=1#lua', 'Janelas de Pausa'], ['hoje/', 'Página Hoje']]],
+          ['🎬 Conteúdo', [['gravacoes.html', 'Vídeos e textos'], ['colunas.html', 'Publicar nas colunas']]]
+        ].map(([titulo, itens]) => `<div class="equipe-grupo"><h3>${titulo}</h3><ul>${itens.map(([href, nome]) => `<li><a href="${href}">${nome}</a></li>`).join('')}</ul></div>`).join('');
+        });
+        document.addEventListener('click', (e) => { const m = document.querySelector('#menu-equipe'); if (m.open && !m.contains(e.target)) m.open = false; });
         document.querySelector('#titulo-aniversarios-equipe').textContent =
           `🎂 Aniversariantes de ${new Date().toLocaleDateString('pt-BR', { month: 'long' })}`;
         aniversariantesDoMes()
