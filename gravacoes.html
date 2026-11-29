@@ -80,6 +80,12 @@
           </label>
           <label>Prazo <input name="prazo" type="date"></label>
         </div>
+        <div class="duas" style="padding:.8rem;border-radius:12px;background:#F7F1E4">
+          <label>Começar de um roteiro pronto
+            <select id="modelo-pronto"><option value="">Escolha um modelo…</option></select></label>
+          <label>Sobre qual live? <small>(para os modelos de live)</small>
+            <select id="live-do-pedido"><option value="">Nenhuma</option></select></label>
+        </div>
         <label>Título do vídeo <input name="titulo" maxlength="160" required placeholder="Ex.: Reel sobre o Mapa da Vida"></label>
         <div class="tres">
           <label>Coluna <small>(opcional)</small>
@@ -243,6 +249,114 @@
       } catch (erro) { avisar(aviso, escapar(erro.message), true); b.disabled = false; }
     });
 
+    // ---------- Roteiros prontos (para adaptar). {live}, {quando} e {com} vêm da live escolhida.
+    const MODELOS_PRONTOS = [
+      { id: 'convite-live', nome: 'Convite para uma live', titulo: 'Convite: {live}', texto:
+`GANCHO (3 segundos):
+"Você já se perguntou por que algumas fases da vida parecem travar e outras fluem?"
+
+O CONVITE:
+"{quando}, tem live ao vivo com {com}: {live}."
+
+O QUE A PESSOA GANHA:
+"Vamos conversar sobre [o tema principal] e você vai sair com [um benefício concreto para a sua vida]."
+
+CHAMADA:
+"A inscrição é gratuita: o link está na bio. Te espero lá!"` },
+      { id: 'lembrete-live', nome: 'Lembrete: a live é hoje', titulo: 'Lembrete: {live}', texto:
+`GANCHO:
+"É hoje!"
+
+O LEMBRETE:
+"{quando} tem live: {live}. Separa esse momento para você."
+
+POR QUE VALE A PENA:
+"[Uma frase sobre o que a pessoa vai descobrir.]"
+
+CHAMADA:
+"Entra pelo link da bio e vem com a gente."` },
+      { id: 'gravacao-live', nome: 'A gravação da live está disponível', titulo: 'Gravação: {live}', texto:
+`GANCHO:
+"Perdeu a live? Calma, que ficou gravada."
+
+O QUE TEVE:
+"Na {live}, a gente falou sobre [tema 1], [tema 2] e [tema 3]."
+
+UM TRECHO:
+"[A frase ou o momento mais marcante da live.]"
+
+CHAMADA:
+"A gravação completa, com os capítulos, está no link da bio."` },
+      { id: 'produto', nome: 'Apresentar um produto (ex.: Mapa da Vida)', titulo: 'Reel: [nome do produto]', texto:
+`GANCHO (3 segundos):
+"[Uma pergunta que a pessoa se faz: ex.: Você sabe quais são os seus talentos de verdade?]"
+
+O QUE É:
+"O [nome do produto] é [explicação em uma frase, sem termos técnicos]."
+
+COMO FUNCIONA:
+"Você [passo 1], [passo 2] e recebe [o que a pessoa recebe]."
+
+PARA QUEM:
+"É para quem [situação de vida em que a pessoa se reconhece]."
+
+CHAMADA:
+"O link está na bio."` },
+      { id: 'dica', nome: 'Dica rápida de autoconhecimento', titulo: 'Dica: [tema]', texto:
+`GANCHO (3 segundos):
+"[Uma frase que prende: ex.: Se você vive dizendo sim para todo mundo, presta atenção.]"
+
+A DICA:
+"[Explique a ideia em duas ou três frases simples.]"
+
+NA PRÁTICA:
+"Hoje, experimenta [uma ação pequena e concreta]."
+
+CHAMADA:
+"Me conta nos comentários se isso fez sentido para você."` },
+      { id: 'apresentacao', nome: 'Quem sou eu no Entre Estrelas', titulo: 'Apresentação: [nome]', texto:
+`GANCHO:
+"Prazer, eu sou [nome]."
+
+QUEM SOU:
+"Eu sou [profissão / formação] e no Entre Estrelas eu [o que faz]."
+
+POR QUE EU FAÇO ISSO:
+"[Uma história curta ou o motivo pessoal.]"
+
+CHAMADA:
+"Me segue para [o que a pessoa vai encontrar aqui]."` },
+      { id: 'comunidade', nome: 'Convite para a comunidade', titulo: 'Convite para a comunidade', texto:
+`GANCHO:
+"Sabe aquela sensação de que ninguém te entende?"
+
+O CONVITE:
+"No Entre Estrelas a gente se encontra para se conhecer melhor: tem lives, encontros, conteúdos e gente que está no mesmo caminho que você."
+
+CHAMADA:
+"Entra pelo link da bio e faz parte."` }
+    ];
+    let lives = [];
+    function aplicarModelo() {
+      const m = MODELOS_PRONTOS.find((x) => x.id === $('#modelo-pronto').value)
+        || modelos.find((x) => x.id === $('#modelo-pronto').value);
+      if (!m) return;
+      if (formP.roteiro.value.trim() && !confirm('Trocar o roteiro atual pelo modelo?')) { $('#modelo-pronto').value = ''; return; }
+      const live = lives.find((x) => x.id === $('#live-do-pedido').value);
+      const quando = live ? (() => { const d = new Date(live.inicio); return `${d.toLocaleDateString('pt-BR', { weekday: 'long', day: 'numeric', month: 'long' })}, às ${d.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })}`; })() : '[dia e hora]';
+      const preencher = (t) => String(t || '').replace(/\{live\}/g, live?.titulo || '[nome da live]').replace(/\{quando\}/g, quando.replace(/^./, (c) => c.toUpperCase()))
+        .replace(/\{com\}/g, live?.apresentadora || '[com quem]');
+      formP.roteiro.value = preencher(m.texto);
+      if (!formP.titulo.value || formP.titulo.dataset.automatico) { formP.titulo.value = preencher(m.titulo || m.nome); formP.titulo.dataset.automatico = '1'; }
+      if (live && !formP.prazo.value) formP.prazo.value = diaISO(new Date(new Date(live.inicio).getTime() - 2 * 86400000));
+    }
+    function preencherModelosProntos() {
+      const gerais = modelos.filter((m) => !m.coluna);
+      $('#modelo-pronto').innerHTML = '<option value="">Escolha um modelo…</option>'
+        + `<optgroup label="Prontos">${MODELOS_PRONTOS.map((m) => `<option value="${m.id}">${escapar(m.nome)}</option>`).join('')}</optgroup>`
+        + (gerais.length ? `<optgroup label="Da biblioteca">${gerais.map((m) => `<option value="${m.id}">${escapar(m.titulo || m.texto.slice(0, 50))}</option>`).join('')}</optgroup>` : '');
+    }
+
     // ---------- Pedir um vídeo (admin)
     const formP = $('#form-pedido');
     function preencherPessoas(lista) {
@@ -272,6 +386,9 @@
       mostrarInfoPedido();
     });
     formP.tom.addEventListener('change', mostrarInfoPedido);
+    $('#modelo-pronto').addEventListener('change', aplicarModelo);
+    $('#live-do-pedido').addEventListener('change', () => { if ($('#modelo-pronto').value) { const r = formP.roteiro.value; formP.roteiro.value = ''; aplicarModelo(); if (!formP.roteiro.value) formP.roteiro.value = r; } });
+    formP.titulo.addEventListener('input', () => { delete formP.titulo.dataset.automatico; });
     $('#sugerir').addEventListener('click', () => {
       if (!formP.coluna.value || !formP.dia.value) { avisar($('#aviso-pedido'), 'Para sugerir o roteiro do dia, escolha a coluna e o dia.', true); return; }
       if (formP.roteiro.value.trim() && !confirm('Trocar o roteiro atual pelo sugerido?')) return;
@@ -404,7 +521,7 @@
         return false;
       }
       meus = m; todos = t || []; modelos = r || [];
-      desenharMinhas(); desenharTodos(); desenharModelos();
+      desenharMinhas(); desenharTodos(); desenharModelos(); preencherModelosProntos();
       return true;
     }
     async function iniciar() {
@@ -420,7 +537,12 @@
         $('#abas').innerHTML = abas.map(([id, t]) => `<button type="button" role="tab" data-aba="${id}">${t}</button>`).join('');
         $('#abas').addEventListener('click', (e) => { const b = e.target.closest('[data-aba]'); if (b) abrirAba(b.dataset.aba); });
       }
-      if (ehAdmin()) preencherPessoas(await portal.pessoasParaPedido('').catch(() => []));
+      if (ehAdmin()) {
+        preencherPessoas(await portal.pessoasParaPedido('').catch(() => []));
+        const evs = await portal.admListarEventos?.().catch(() => []) || [];
+        lives = evs.filter((e) => e.ativo && new Date(e.inicio) > new Date(Date.now() - 7 * 86400000)).sort((a, b) => new Date(a.inicio) - new Date(b.inicio));
+        $('#live-do-pedido').innerHTML = '<option value="">Nenhuma</option>' + lives.map((e) => `<option value="${e.id}">${escapar(new Date(e.inicio).toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit' }))} · ${escapar(e.titulo)}</option>`).join('');
+      }
       if (!(await carregar())) return;
       abrirAba(new URLSearchParams(location.search).get('aba') || 'minhas');
     }
