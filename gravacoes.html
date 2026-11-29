@@ -167,7 +167,7 @@
           <label>Coluna da página Hoje <small>(opcional)</small><select name="coluna" data-colunas><option value="">Nenhuma</option></select></label>
         </div>
         <label>Roteiro automático <small>(o roteiro de cada dia já vem pronto)</small>
-          <select name="modelo"><option value="">Pela coluna escolhida (ou nenhum)</option><option value="bom-dia">☀️ Bom dia, comunidade: filtro do dia, recados da agenda, aniversariantes e frase</option><option value="semana">📅 A semana em um minuto: momento do ciclo e filtros da semana</option><option value="reflexao">💭 Reflexão da semana: frase, reflexão e pergunta</option></select></label>
+          <select name="modelo"><option value="">Pela coluna escolhida (ou nenhum)</option><option value="bom-dia">☀️ Bom dia, comunidade: filtro do dia, recados da agenda, aniversariantes e frase</option><option value="semana">📅 A semana em um minuto: momento do ciclo e filtros da semana</option><option value="reflexao">💭 Reflexão da semana: frase, reflexão e pergunta</option><option value="produto">🎁 Convite para um produto: um produto por semana, em rodízio (ex.: Mara)</option></select></label>
         <div class="tres">
           <label>Frequência
             <select name="frequencia"><option value="lua">Quando o filtro muda (a Lua entra num signo)</option><option value="diaria">Todo dia</option><option value="alternada">Dia sim, dia não</option><option value="semanal">Uma vez por semana</option><option value="dias">Em dias da semana escolhidos</option></select></label>
@@ -210,9 +210,10 @@
         <input type="hidden" name="id">
         <label>O que é
           <select name="tipo" id="campo-tipo"><option value="video">🎬 Vídeo (roteiro → aprovação → gravar e postar)</option><option value="texto">📝 Texto para aprovar (produto, coluna, post…)</option></select></label>
-        <div class="duas" style="padding:.8rem;border-radius:12px;background:#F7F1E4">
+        <div class="tres" style="padding:.8rem;border-radius:12px;background:#F7F1E4">
           <label>Começar de um roteiro pronto <select id="modelo-pronto"><option value="">Escolha um modelo…</option></select></label>
           <label>Sobre qual live? <small>(para os modelos de live)</small><select id="live-do-pedido"><option value="">Nenhuma</option></select></label>
+          <label>Sobre qual produto? <small>(para o convite de produto)</small><select id="produto-do-pedido"><option value="">Escolha…</option></select></label>
         </div>
         <label>Título do vídeo <input name="titulo" maxlength="160" required placeholder="Ex.: Reel sobre o Mapa da Vida"></label>
         <div class="tres">
@@ -275,7 +276,7 @@
     import * as portal from './js/portal.js?v=20261130-novos';
     import { COLUNAS, FILTROS, FASES, SALA, carregarCeu, conteudoDoDia, roteiroBase, diaISO, filtroEm, aplicarAjustes } from './js/hoje.js?v=20261130-amostra';
     import { desenharMandalaDoDia } from './js/mandala-do-dia.js?v=20261130-planetas';
-    import { roteiroAutomatico, MODELOS_AUTO } from './js/roteiros-auto.js?v=20261130-sexta';
+    import { roteiroAutomatico, MODELOS_AUTO } from './js/roteiros-auto.js?v=20261130-produto';
 
     const $ = (s) => document.querySelector(s);
     const escapar = (t) => String(t ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -356,7 +357,8 @@
         ...meses.map((m) => portal.aniversariantesDoMes(m).catch(() => []))
       ]);
       const novos = ehAdmin() ? await portal.novosMembros(new Date(Date.now() - 9 * 86400000).toISOString()).catch(() => []) : [];
-      dadosAuto = { eventos, aniversariantes: listas.flat(), novos };
+      const produtos = await portal.produtosAVenda().catch(() => []);
+      dadosAuto = { eventos, aniversariantes: listas.flat(), novos, produtos };
       return dadosAuto;
     }
     async function roteiroDaSerie(s, dia) {
@@ -603,7 +605,7 @@
     const mostrarDias = () => { $('#dias-semana').hidden = !['semanal', 'dias'].includes(formS.frequencia.value); };
     formS.frequencia.addEventListener('change', () => { mostrarDias(); previaSerie(); });
     formS.modelo.addEventListener('change', () => {
-      const sugestao = { 'bom-dia': ['Bom dia, comunidade', 'dias', [1, 2, 3, 4, 5]], semana: ['A semana em um minuto', 'semanal', [1]], reflexao: ['Reflexão da semana', 'semanal', [4]] }[formS.modelo.value];
+      const sugestao = { 'bom-dia': ['Bom dia, comunidade', 'dias', [1, 2, 3, 4, 5]], semana: ['A semana em um minuto', 'semanal', [1]], reflexao: ['Reflexão da semana', 'semanal', [4]], produto: ['Convite da Mara', 'semanal', [3]] }[formS.modelo.value];
       if (!sugestao) return;
       if (!formS.nome.value.trim()) formS.nome.value = sugestao[0];
       formS.frequencia.value = sugestao[1];
@@ -786,7 +788,10 @@ CHAMADA:
         const dia = formP.dia.value || formP.prazo.value || diaISO(new Date(Date.now() + 86400000));
         if (!formP.prazo.value) formP.prazo.value = dia;
         formP.titulo.value = `${MODELOS_AUTO[modelo].replace(/ \(.*\)$/, '')} · ${dataBR(dia)}`; formP.titulo.dataset.automatico = '1';
-        roteiroDaSerie({ modelo }, dia).then((texto) => { formP.roteiro.value = texto; });
+        const produto = (dadosAuto?.produtos || []).find((p) => p.slug === $('#produto-do-pedido').value);
+        if (modelo === 'produto' && !produto) { avisar($('#aviso-pedido'), 'Escolha em "Sobre qual produto?" e selecione o modelo de novo.', true); $('#modelo-pronto').value = ''; return; }
+        if (produto) { formP.titulo.value = `Convite: ${produto.nome}`; }
+        carregarDadosAuto().then((d) => roteiroAutomatico(modelo, dia, ceu, { ...d, produto })).then((texto) => { formP.roteiro.value = texto; });
         mostrarInfoPedido();
         return;
       }
@@ -971,6 +976,11 @@ CHAMADA:
         $('#live-do-pedido').innerHTML = '<option value="">Nenhuma</option>' + lives.map((e) => `<option value="${e.id}">${escapar(new Date(e.inicio).toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit' }))} · ${escapar(e.titulo)}</option>`).join('');
       }
       if (!(await carregar(true))) return;
+      if (ehAdmin()) carregarDadosAuto().then((d) => {
+        $('#produto-do-pedido').innerHTML = '<option value="">Escolha…</option>' + (d.produtos || []).filter((p) => p.ativo !== false)
+          .sort((a, b) => a.nome.localeCompare(b.nome, 'pt-BR')).map((p) => `<option value="${escapar(p.slug)}">${escapar(p.nome)}${p.status === 'em_breve' ? ' · em breve' : ''}</option>`).join('');
+      });
+      $('#produto-do-pedido').addEventListener('change', () => { if ($('#modelo-pronto').value === 'auto:produto') aplicarModelo(); });
       // vídeos antigos que ainda esperam aprovação para ir ao ar
       if (videos.some((v) => v.status === 'revisar')) {
         $('#abas').querySelector('[data-aba="gravar"]').insertAdjacentHTML('afterend', '<button type="button" role="tab" data-aba="revisar">🚀 Aprovar para o ar</button>');
