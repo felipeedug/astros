@@ -7,11 +7,11 @@
   <meta name="theme-color" content="#16304D">
   <title>Hoje | Entre Estrelas</title>
   <meta name="robots" content="noindex">
-  <meta name="description" content="Qual filtro seu cliente escolheu para sair de casa hoje? As colunas do Entre Estrelas, as Janelas de Pausa da semana e o ciclo completo.">
+  <meta name="description" content="Prepare-se para encontrar o seu público hoje: o filtro do dia, a coluna para o seu trabalho e as Janelas de Pausa da semana.">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Entre Estrelas">
-  <meta property="og:title" content="Qual filtro seu cliente escolheu para sair de casa hoje? ✨">
-  <meta property="og:description" content="As colunas do Entre Estrelas, as Janelas de Pausa da semana e o ciclo completo.">
+  <meta property="og:title" content="Como as pessoas vão estar hoje?">
+  <meta property="og:description" content="Prepare-se para encontrar o seu público hoje: o filtro do dia, a coluna para o seu trabalho e as Janelas de Pausa da semana.">
   <meta property="og:url" content="https://entreestrelas.com/hoje/">
   <meta property="og:image" content="https://entreestrelas.com/images/compartilhar/hoje.jpg">
   <meta property="og:image:width" content="1200">
@@ -20,209 +20,215 @@
   <link rel="canonical" href="https://entreestrelas.com/hoje/">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&family=Playfair+Display:ital,wght@0,600;0,700;0,900;1,600&family=Lora:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,600;0,700;0,800;1,500&family=Lora:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="../css/portal.css?v=20261126-presente-enviado">
   <script src="../js/pixel.js?v=20261125-pixel"></script>
   <noscript><img height="1" width="1" style="display:none" alt="" src="https://www.facebook.com/tr?id=1664681518623718&ev=PageView&noscript=1"></noscript>
   <style>
-    body { background: #F7F3EE; }
-    .h-topo { position: relative; overflow: hidden; isolation: isolate; color: #FAF8F5; text-align: center;
-      background: radial-gradient(ellipse at 50% 0%, #2A5583 0%, #1E3A5F 45%, #16304D 100%); padding: 1rem 1.2rem 3.6rem; }
-    .h-barra { position: relative; z-index: 2; display: flex; justify-content: space-between; align-items: center; max-width: 900px; margin: 0 auto 1.6rem; }
-    .h-barra img { height: 46px; width: auto; }
-    .h-barra a { color: #FAF8F5; font: 600 .9rem Montserrat, sans-serif; text-decoration: none; opacity: .85; }
-    .h-hoje { position: relative; z-index: 2; max-width: 640px; margin: 0 auto; }
-    .h-rotulo { margin: 0; color: #F0C75E; font: 700 .78rem Montserrat, sans-serif; letter-spacing: .14em; text-transform: uppercase; }
-    .h-pergunta { margin: .8rem 0 0; font: italic 600 clamp(1.05rem, 3vw, 1.3rem) 'Playfair Display', serif; opacity: .9; }
-    .h-hoje h1 { margin: .3rem 0 0; color: #FAF8F5; font: 700 clamp(2.2rem, 7vw, 3.3rem)/1.1 'Playfair Display', serif; }
-    .h-hoje h1 span { color: #F0C75E; }
-    .h-texto { margin: 1.2rem auto 0; padding: 1rem 1.2rem; max-width: 560px; border: 1px solid rgba(240, 199, 94, .35); border-radius: 16px;
-      background: rgba(250, 248, 245, .07); font-size: 1.04rem; line-height: 1.6; }
-    .h-ate { margin: .9rem 0 0; opacity: .85; font-size: .9rem; }
+    body { background: #F5F1EA; color: #23303D; }
+    .rotulo { margin: 0; font: 700 .72rem Montserrat, sans-serif; letter-spacing: .16em; text-transform: uppercase; color: #B8902A; }
 
-    .h-corpo { max-width: 900px; margin: -2.2rem auto 0; padding: 0 1rem 3rem; position: relative; z-index: 3; display: grid; gap: 1.2rem; }
-    .h-corpo > .cartao { margin: 0; }
+    /* Topo: a chamada */
+    .h-topo { background: #16304D; color: #F5F1EA; padding: 1rem 1.2rem 0; }
+    .h-barra { display: flex; justify-content: space-between; align-items: center; max-width: 1040px; margin: 0 auto; padding-bottom: .9rem; border-bottom: 1px solid rgba(245,241,234,.18); }
+    .h-barra img { height: 42px; width: auto; }
+    .h-barra a { color: #F5F1EA; font: 600 .88rem Montserrat, sans-serif; text-decoration: none; opacity: .85; }
+    .h-chamada { max-width: 1040px; margin: 0 auto; display: grid; gap: 2rem; padding: 2.2rem 0 2.6rem; align-items: start; }
+    @media (min-width: 860px) { .h-chamada { grid-template-columns: 1.1fr 1fr; gap: 3rem; } }
+    .h-chamada h1 { margin: .5rem 0 1rem; color: #F5F1EA; font: 800 clamp(2rem, 5vw, 3rem)/1.08 'Playfair Display', serif; letter-spacing: -.01em; }
+    .h-chamada .explica { margin: 0 0 .8rem; font: 400 1.05rem/1.7 Lora, Georgia, serif; color: rgba(245,241,234,.88); }
+    .h-filtro { padding: 1.4rem 1.5rem; border: 1px solid rgba(201,162,39,.55); border-radius: 4px; background: rgba(245,241,234,.04); }
+    .h-filtro h2 { margin: .4rem 0 .9rem; color: #F5F1EA; font: 700 clamp(1.6rem, 4vw, 2.1rem)/1.1 'Playfair Display', serif; }
+    .h-filtro h2 span { color: #E2BF5A; }
+    .h-filtro dl { margin: 0; display: grid; gap: .8rem; }
+    .h-filtro dt { font: 700 .7rem Montserrat, sans-serif; letter-spacing: .12em; text-transform: uppercase; color: rgba(245,241,234,.6); }
+    .h-filtro dd { margin: .2rem 0 0; font: 400 1rem/1.6 Lora, Georgia, serif; }
+    .h-filtro .ate { margin: 1rem 0 0; padding-top: .8rem; border-top: 1px solid rgba(245,241,234,.15); font-size: .85rem; color: rgba(245,241,234,.75); }
 
-    /* Janelas de Pausa */
-    .h-pausa { border-left: 6px solid #D98C7A; }
-    .h-pausa h2 { margin: 0 0 .3rem; display: flex; gap: .5rem; align-items: center; }
-    .h-pausa-status { margin: .6rem 0; padding: .7rem 1rem; border-radius: 12px; background: #F8E4DE; color: #6B3428; font-weight: 700; }
-    .h-pausa-status--agora { background: #D98C7A; color: #fff; }
-    .semana { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; margin: 1rem 0 .4rem; }
-    .semana-dia { padding: .55rem .35rem; border-radius: 10px; background: #F7F3EE; text-align: center; border: 1px solid rgba(44,62,80,.08); }
-    .semana-dia.hoje { border-color: #1E3A5F; }
-    .semana-dia b { display: block; font: 700 .72rem Montserrat, sans-serif; text-transform: uppercase; color: #1E3A5F; }
-    .semana-dia small { display: block; color: var(--texto); font-size: .72rem; }
-    .semana-dia .faixa { display: block; margin-top: .35rem; padding: .2rem .15rem; border-radius: 6px; background: #D98C7A; color: #fff; font: 700 .68rem/1.25 Montserrat, sans-serif; }
-    .semana-dia .livre { display: block; margin-top: .35rem; color: #9AA3AE; font-size: .75rem; }
-    @media (max-width: 560px) {
-      .semana { grid-template-columns: 1fr; gap: 4px; }
-      .semana-dia { display: flex; justify-content: space-between; align-items: center; text-align: left; padding: .5rem .8rem; }
-      .semana-dia b, .semana-dia small { display: inline; margin-right: .3rem; }
-      .semana-dia .faixa, .semana-dia .livre { margin: 0; }
-    }
-    .agenda-botoes { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: .8rem; }
-    .agenda-botoes a { padding: .55rem 1rem; border-radius: 999px; background: var(--azul-marca); color: #fff; font-weight: 700; font-size: .85rem; text-decoration: none; }
-    .agenda-ajuda { margin-top: .9rem; font-size: .9rem; line-height: 1.5; }
-    .agenda-ajuda summary { cursor: pointer; font-weight: 700; color: #1E3A5F; }
-    .agenda-ajuda ul { margin: .6rem 0; padding-left: 1.1rem; }
-    .agenda-ajuda li { margin: .35rem 0; }
-    .agenda-copiar { padding: .5rem 1rem; border: 1px solid rgba(44,62,80,.3); border-radius: 999px; background: #fff; color: #1E3A5F; font: 700 .85rem Montserrat, sans-serif; cursor: pointer; }
+    /* Corpo em duas colunas: a coluna escolhida e, ao lado, as pausas */
+    .h-corpo { max-width: 1040px; margin: 0 auto; padding: 2rem 1.2rem 3rem; display: grid; gap: 1.6rem; }
+    @media (min-width: 860px) { .h-corpo { grid-template-columns: 1fr 320px; align-items: start; } .largo { grid-column: 1 / -1; } }
+    .bloco { background: #FFFDF8; border: 1px solid rgba(35,48,61,.12); border-radius: 4px; padding: 1.5rem; }
 
-    /* Jornal */
-    .jornal { background: #FFFDF6; color: #23303D; }
-    .jornal-cabeca { text-align: center; }
-    .jornal-cabeca h2 { margin: 0; font: 900 clamp(1.9rem, 6vw, 3rem)/1 'Playfair Display', serif; color: #16304D; letter-spacing: -.01em; }
-    .jornal-linha { display: flex; justify-content: space-between; gap: .5rem; margin-top: .6rem; padding: .35rem 0; border-top: 3px double #23303D; border-bottom: 1px solid #23303D;
-      font: 600 .7rem Montserrat, sans-serif; letter-spacing: .1em; text-transform: uppercase; color: #5A5040; }
-    @media (max-width: 560px) { .jornal-linha { justify-content: center; } .jornal-linha span:last-child { display: none; } }
-    .materia { padding: 1.2rem 0 0; }
-    .materia + .materia { margin-top: 1.4rem; border-top: 1px solid #23303D; }
-    .materia-chapeu { margin: 0; font: 700 .72rem Montserrat, sans-serif; letter-spacing: .14em; text-transform: uppercase; color: #B8902A; }
-    .materia h3 { margin: .3rem 0 .6rem; color: #16304D; font: 900 clamp(1.5rem, 4.5vw, 2.3rem)/1.12 'Playfair Display', serif; }
-    .materia-autor { display: flex; gap: .7rem; align-items: center; margin-bottom: .9rem; padding-bottom: .8rem; border-bottom: 1px solid rgba(35,48,61,.25); }
-    .materia-autor img, .materia-autor .sem-foto { width: 52px; height: 52px; border-radius: 50%; object-fit: cover; border: 2px solid #C9A227; flex: none; }
-    .materia-autor .sem-foto { display: grid; place-items: center; background: #F2EADA; color: #B8902A; font: 700 1.3rem 'Playfair Display', serif; }
-    .materia-autor strong { display: block; font: 700 .95rem Montserrat, sans-serif; color: #16304D; }
+    .quem h2 { margin: .3rem 0 .9rem; font: 800 1.5rem 'Playfair Display', serif; color: #16304D; }
+    .quem-opcoes { display: grid; gap: .5rem; margin-bottom: 1.2rem; }
+    @media (min-width: 620px) { .quem-opcoes { grid-template-columns: repeat(3, 1fr); } }
+    .quem-opcoes button { padding: .8rem .9rem; border: 1px solid rgba(35,48,61,.25); border-radius: 3px; background: #fff; text-align: left; cursor: pointer; font: inherit; color: #23303D; }
+    .quem-opcoes button strong { display: block; font: 700 .92rem Montserrat, sans-serif; color: #16304D; }
+    .quem-opcoes button small { color: #6A6458; font-size: .78rem; }
+    .quem-opcoes button[aria-selected="true"] { border-color: #16304D; background: #16304D; }
+    .quem-opcoes button[aria-selected="true"] strong { color: #F5F1EA; }
+    .quem-opcoes button[aria-selected="true"] small { color: rgba(245,241,234,.75); }
+
+    .materia { border-top: 3px double #23303D; padding-top: 1rem; }
+    .materia h3 { margin: .35rem 0 .7rem; color: #16304D; font: 800 clamp(1.5rem, 4vw, 2.2rem)/1.12 'Playfair Display', serif; }
+    .materia-autor { display: flex; gap: .7rem; align-items: center; margin-bottom: 1rem; padding-bottom: .8rem; border-bottom: 1px solid rgba(35,48,61,.2); }
+    .materia-autor img, .materia-autor .sem-foto { width: 50px; height: 50px; border-radius: 50%; object-fit: cover; flex: none; }
+    .materia-autor .sem-foto { display: grid; place-items: center; background: #EDE5D6; color: #8A7A55; font: 700 1.2rem 'Playfair Display', serif; }
+    .materia-autor strong { display: block; font: 700 .9rem Montserrat, sans-serif; color: #16304D; }
     .materia-autor small { color: #6A6458; font-size: .8rem; }
     .materia-corpo { display: grid; gap: 1.2rem; }
-    @media (min-width: 680px) { .materia-corpo.com-video { grid-template-columns: 250px 1fr; } }
-    .materia-texto { font: 400 1rem/1.68 Lora, Georgia, serif; text-align: justify; hyphens: auto; white-space: pre-line; }
-    @media (min-width: 560px) { .materia-texto { column-count: 2; column-gap: 1.6rem; column-rule: 1px solid rgba(35,48,61,.25); } }
-    @media (min-width: 680px) { .materia-corpo.com-video .materia-texto { column-count: 2; } .materia-corpo:not(.com-video) .materia-texto { column-count: 3; } }
-    .materia-texto::first-letter { float: left; font: 900 3.1rem/0.85 'Playfair Display', serif; color: #16304D; margin: .3rem .45rem 0 0; }
-    .materia-video { position: relative; width: 100%; max-width: 260px; aspect-ratio: 9 / 16; border-radius: 6px; overflow: hidden; background: #16304D; }
+    @media (min-width: 680px) { .materia-corpo.com-video { grid-template-columns: 230px 1fr; } }
+    .materia-texto { font: 400 1rem/1.7 Lora, Georgia, serif; text-align: justify; hyphens: auto; white-space: pre-line; }
+    @media (min-width: 560px) { .materia-texto { column-count: 2; column-gap: 1.5rem; column-rule: 1px solid rgba(35,48,61,.2); } }
+    @media (min-width: 680px) { .materia-corpo.com-video .materia-texto { column-count: 1; } }
+    .materia-texto::first-letter { float: left; font: 800 3rem/0.85 'Playfair Display', serif; color: #16304D; margin: .3rem .45rem 0 0; }
+    .materia-video { position: relative; width: 100%; max-width: 230px; aspect-ratio: 9 / 16; border-radius: 2px; overflow: hidden; background: #16304D; }
     .materia-video iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
     .materia-redes { display: flex; gap: .5rem; flex-wrap: wrap; margin-top: .8rem; }
-    .materia-redes a { padding: .4rem .85rem; border: 1px solid #23303D; border-radius: 999px; color: #16304D; font-weight: 700; font-size: .8rem; text-decoration: none; }
-    .materia-breve { font: italic 400 1.05rem/1.6 Lora, Georgia, serif; color: #6A6458; }
-    .jornal-breve { margin: 1.2rem 0 0; padding-top: .7rem; border-top: 3px double #23303D; font-size: .85rem; color: #5A5040; }
+    .materia-redes a { padding: .35rem .8rem; border: 1px solid #23303D; border-radius: 2px; color: #16304D; font-weight: 700; font-size: .78rem; text-decoration: none; }
+    .materia-breve { margin: 0; font: italic 400 1.02rem/1.65 Lora, Georgia, serif; color: #4A5562; }
+    .materia-breve + .materia-breve { margin-top: .6rem; }
 
-    /* Calendário */
-    .cal-fase-agora { display: flex; gap: .9rem; align-items: center; margin: 0 0 1rem; padding: .9rem 1rem; border-radius: 12px; background: #1E3A5F; color: #FAF8F5; }
-    .cal-fase-agora .icone { font-size: 2.2rem; line-height: 1; }
-    .cal-fase-agora strong { color: #F0C75E; }
-    .cal-fase-agora p { margin: .15rem 0 0; font-size: .9rem; opacity: .9; }
-    .cal-topo { display: flex; justify-content: space-between; align-items: center; gap: .5rem; margin-bottom: .8rem; }
-    .cal-topo h2 { margin: 0; }
-    .cal-topo button { width: 2.4rem; height: 2.4rem; border: 1px solid var(--linha); border-radius: 50%; background: #fff; color: #1E3A5F; font-size: 1.1rem; cursor: pointer; }
-    .cal { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; }
-    .cal-sem { text-align: center; font: 700 .7rem Montserrat, sans-serif; color: var(--texto); text-transform: uppercase; padding-bottom: .2rem; }
-    .cal-dia { position: relative; min-height: 92px; padding: 4px 5px 5px; border-radius: 8px; border: 1px solid rgba(44,62,80,.1); text-align: left;
-      font: inherit; color: #1E3A5F; cursor: pointer; display: flex; flex-direction: column; gap: 2px; overflow: hidden; }
-    .cal-dia.fora { opacity: .35; }
-    .cal-dia.hoje { outline: 2px solid #1E3A5F; outline-offset: 1px; }
-    .cal-dia[aria-pressed="true"] { box-shadow: 0 0 0 3px #C9A227; }
-    .cal-num { font: 700 .9rem Montserrat, sans-serif; display: flex; justify-content: space-between; align-items: center; }
-    .cal-fase { font-size: .9rem; line-height: 1; }
-    .cal-fase.principal { font-size: 1.05rem; filter: drop-shadow(0 0 2px rgba(255,255,255,.9)); }
+    /* Lateral: Janelas de Pausa */
+    .pausa h2 { margin: .3rem 0 .5rem; font: 800 1.3rem 'Playfair Display', serif; color: #16304D; }
+    .pausa .texto { margin: 0 0 1rem; font-size: .9rem; line-height: 1.55; color: #4A5562; }
+    .pausa-status { margin: 0 0 1rem; padding: .7rem .9rem; border-left: 3px solid #B5654F; background: #F6E9E3; color: #6B3428; font-weight: 700; font-size: .9rem; }
+    .pausa-status--agora { background: #B5654F; color: #fff; }
+    .semana { list-style: none; margin: 0; padding: 0; border-top: 1px solid rgba(35,48,61,.15); }
+    .semana li { display: flex; justify-content: space-between; gap: .5rem; padding: .55rem 0; border-bottom: 1px solid rgba(35,48,61,.12); font-size: .88rem; }
+    .semana li.hoje { font-weight: 700; }
+    .semana .dia { color: #16304D; }
+    .semana .hora { color: #B5654F; font-weight: 700; white-space: nowrap; }
+    .semana .livre { color: #9AA3AE; }
+    .agenda-botoes { display: grid; gap: .4rem; margin-top: 1rem; }
+    .agenda-botoes p { margin: 0 0 .2rem; font-size: .85rem; font-weight: 700; color: #16304D; }
+    .agenda-botoes a { padding: .5rem .8rem; border: 1px solid #16304D; border-radius: 2px; color: #16304D; font-weight: 700; font-size: .8rem; text-decoration: none; text-align: center; }
+    .agenda-botoes a:hover { background: #16304D; color: #fff; }
+    .agenda-ajuda { margin-top: .8rem; font-size: .84rem; line-height: 1.5; }
+    .agenda-ajuda summary { cursor: pointer; font-weight: 700; color: #16304D; }
+    .agenda-ajuda ul { margin: .5rem 0; padding-left: 1rem; }
+    .agenda-ajuda li { margin: .3rem 0; }
+    .agenda-copiar { padding: .45rem .8rem; border: 1px solid rgba(35,48,61,.3); border-radius: 2px; background: #fff; color: #16304D; font: 700 .8rem Montserrat, sans-serif; cursor: pointer; }
+    .fase-lado { margin-top: 1.2rem; padding-top: 1rem; border-top: 3px double #23303D; }
+    .fase-lado h3 { margin: .3rem 0 .3rem; font: 700 1.05rem 'Playfair Display', serif; color: #16304D; display: flex; gap: .5rem; align-items: center; }
+    .fase-lado p { margin: 0; font-size: .88rem; line-height: 1.55; color: #4A5562; }
+
+    /* Calendário do mês */
+    .cal-topo { display: flex; justify-content: space-between; align-items: center; gap: .5rem; margin-bottom: .9rem; padding-bottom: .5rem; border-bottom: 3px double #23303D; }
+    .cal-topo h2 { margin: 0; font: 800 1.35rem 'Playfair Display', serif; color: #16304D; }
+    .cal-topo div { display: flex; gap: .4rem; }
+    .cal-topo button { width: 2.2rem; height: 2.2rem; border: 1px solid rgba(35,48,61,.3); border-radius: 2px; background: #fff; color: #16304D; font-size: 1rem; cursor: pointer; }
+    .cal { display: grid; grid-template-columns: repeat(7, 1fr); gap: 1px; background: rgba(35,48,61,.15); border: 1px solid rgba(35,48,61,.15); }
+    .cal-sem { background: #FFFDF8; text-align: center; font: 700 .68rem Montserrat, sans-serif; color: #6A6458; text-transform: uppercase; padding: .4rem 0; }
+    .cal-dia { min-height: 88px; padding: 6px 7px; border: 0; border-top: 3px solid transparent; background: #FFFDF8; text-align: left;
+      font: inherit; color: #23303D; cursor: pointer; display: flex; flex-direction: column; gap: 3px; overflow: hidden; }
+    .cal-dia:hover { background: #F7F1E4; }
+    .cal-dia.fora { opacity: .4; }
+    .cal-dia.hoje { background: #F3EAD3; }
+    .cal-dia[aria-pressed="true"] { box-shadow: inset 0 0 0 2px #16304D; }
+    .cal-num { font: 700 .88rem Montserrat, sans-serif; display: flex; justify-content: space-between; align-items: center; }
     .cal-filtro { font: 600 .7rem/1.15 Montserrat, sans-serif; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .cal-muda { font: 500 .64rem/1.1 Montserrat, sans-serif; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; opacity: .85; }
-    .cal-pausa { margin-top: auto; padding: 1px 4px; border-radius: 4px; background: #D98C7A; color: #fff; font: 700 .64rem/1.3 Montserrat, sans-serif; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .cal-dica { display: none; margin: .5rem 0 0; font-size: .8rem; color: var(--texto); }
+    .cal-muda { font: 500 .64rem/1.1 Montserrat, sans-serif; color: #6A6458; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .cal-pausa { margin-top: auto; font: 700 .64rem/1.2 Montserrat, sans-serif; color: #B5654F; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .cal-dica { display: none; margin: .5rem 0 0; font-size: .8rem; color: #6A6458; }
     @media (max-width: 560px) {
-      .cal-dia { min-height: 64px; padding: 3px; }
-      .cal-num { font-size: .78rem; }
-      .cal-fase { font-size: .75rem; }
+      .cal-dia { min-height: 58px; padding: 4px; }
+      .cal-num { font-size: .76rem; }
       .cal-filtro, .cal-muda { display: none; }
-      .cal-pausa { font-size: 0; height: 6px; padding: 0; }
+      .cal-pausa { font-size: 0; height: 3px; background: #B5654F; }
       .cal-dica { display: block; }
     }
-    .cal-chaves { display: flex; flex-wrap: wrap; gap: .4rem 1rem; margin-top: .7rem; font-size: .8rem; color: var(--texto); }
-    .cal-chaves .p { display: inline-block; width: 1.4rem; height: .5rem; border-radius: 3px; background: #D98C7A; margin-right: .3rem; }
-    .cal-detalhe { margin-top: 1rem; padding: 1rem 1.1rem; border-radius: 12px; background: #F2EADA; line-height: 1.55; }
-    .cal-detalhe h3 { margin: 0 0 .4rem; color: #1E3A5F; font: 700 1.1rem 'Playfair Display', serif; }
+    .cal-chaves { display: flex; flex-wrap: wrap; gap: .4rem 1.2rem; margin-top: .7rem; font-size: .78rem; color: #6A6458; align-items: center; }
+    .cal-chaves i { display: inline-block; width: 1.2rem; height: 3px; vertical-align: middle; margin-right: .3rem; }
+    .cal-detalhe { margin-top: 1rem; padding: 1rem 1.1rem; border-left: 3px solid #C9A227; background: #F7F1E4; line-height: 1.55; font-size: .95rem; }
+    .cal-detalhe h3 { margin: 0 0 .4rem; color: #16304D; font: 700 1.1rem 'Playfair Display', serif; }
     .cal-detalhe h3::first-letter { text-transform: uppercase; }
     .cal-detalhe p { margin: .3rem 0; }
-    .cal-legenda { margin-top: 1rem; font-size: .85rem; }
-    .cal-legenda summary { cursor: pointer; font-weight: 700; color: #1E3A5F; }
-    .cal-legenda ul { list-style: none; margin: .6rem 0 0; padding: 0; display: grid; gap: .5rem; }
-    .cal-legenda li { display: grid; grid-template-columns: 1.3rem 1fr; gap: .6rem; align-items: start; }
-    .cal-legenda .bola { width: 1rem; height: 1rem; border-radius: 50%; margin-top: .15rem; }
+    .cal-legenda { margin-top: 1rem; font-size: .86rem; }
+    .cal-legenda summary { cursor: pointer; font-weight: 700; color: #16304D; }
+    .cal-legenda ul { list-style: none; margin: .6rem 0 0; padding: 0; display: grid; gap: .55rem; }
+    @media (min-width: 760px) { .cal-legenda ul { grid-template-columns: 1fr 1fr; gap: .6rem 1.4rem; } }
+    .cal-legenda li { display: grid; grid-template-columns: 1.1rem 1fr; gap: .6rem; align-items: start; line-height: 1.5; }
+    .cal-legenda .marca { width: .9rem; height: .9rem; margin-top: .2rem; border-radius: 1px; }
 
-    .h-convite { text-align: center; }
-    .h-convite .botoes { display: flex; gap: .6rem; justify-content: center; flex-wrap: wrap; margin-top: 1rem; }
-    .h-rodape { text-align: center; color: var(--texto); font-size: .8rem; }
+    .convite { text-align: center; }
+    .convite h2 { margin: 0 0 .4rem; font: 800 1.5rem 'Playfair Display', serif; color: #16304D; }
+    .convite .botoes { display: flex; gap: .6rem; justify-content: center; flex-wrap: wrap; margin-top: 1rem; }
+    .h-rodape { text-align: center; color: #6A6458; font-size: .8rem; margin: 0; }
   </style>
 </head>
 <body>
   <header class="h-topo">
-    <div class="ceu" aria-hidden="true">
-      <div class="ceu-estrelas ceu-estrelas--longe"></div>
-      <div class="ceu-estrelas ceu-estrelas--perto"></div>
-    </div>
     <div class="h-barra">
       <a href="../" aria-label="Entre Estrelas, início"><img src="../fonts/Logo%20Estrelas%20Novo%20Horizontal.png" alt="Entre Estrelas"></a>
       <a href="../minha-area.html">Minha área</a>
     </div>
-    <div class="h-hoje" aria-live="polite">
-      <p class="h-rotulo" id="h-data">Hoje</p>
-      <p class="h-pergunta">Qual filtro seu cliente escolheu para sair de casa hoje?</p>
-      <h1 id="h-filtro">Carregando…</h1>
-      <p class="h-texto" id="h-texto" hidden></p>
-      <p class="h-ate" id="h-ate"></p>
-      <p class="h-ate" style="opacity:.7;font-size:.82rem">Como no Instagram, todo mundo acorda e coloca um filtro. Até aquele cliente que você conhece bem pode chegar diferente hoje.</p>
+    <div class="h-chamada">
+      <div>
+        <p class="rotulo" id="h-data">Hoje</p>
+        <h1>Prepare-se para encontrar o seu público hoje</h1>
+        <p class="explica">Você já percebeu que tem dias em que as pessoas chegam apressadas, e outros em que só querem conversar? Às vezes é até o mesmo cliente, o mesmo aluno, aquela pessoa que você conhece bem: um dia está de um jeito, no outro, de outro.</p>
+        <p class="explica">É como se cada um escolhesse um filtro para sair de casa. Aqui você descobre o filtro do dia e recebe a dica certa para o seu trabalho.</p>
+      </div>
+      <article class="h-filtro" aria-live="polite">
+        <p class="rotulo">O filtro de hoje</p>
+        <h2 id="h-filtro">Carregando…</h2>
+        <dl>
+          <div><dt>Como as pessoas tendem a estar</dt><dd id="h-como"></dd></div>
+          <div><dt>Como lidar</dt><dd id="h-dica"></dd></div>
+        </dl>
+        <p class="ate" id="h-ate"></p>
+      </article>
     </div>
   </header>
 
   <main class="h-corpo">
-    <section class="cartao h-pausa" aria-labelledby="titulo-pausa">
-      <h2 id="titulo-pausa"><span aria-hidden="true">⏸</span> Janelas de Pausa da semana</h2>
-      <p class="suave" id="pausa-texto"></p>
-      <p class="h-pausa-status" id="pausa-status">…</p>
-      <div class="semana" id="semana"></div>
-      <p style="margin:1rem 0 0"><strong>Receba as Janelas de Pausa na sua agenda.</strong> Assine uma vez e elas aparecem sozinhas, no seu horário.</p>
+    <section class="bloco quem" aria-labelledby="titulo-quem">
+      <p class="rotulo">A coluna de hoje</p>
+      <h2 id="titulo-quem">Quem é você?</h2>
+      <div class="quem-opcoes" id="quem-opcoes" role="tablist" aria-label="Escolha o seu trabalho"></div>
+      <div id="coluna" role="tabpanel"></div>
+    </section>
+
+    <aside class="bloco pausa" aria-labelledby="titulo-pausa">
+      <p class="rotulo">Para você</p>
+      <h2 id="titulo-pausa">Janelas de Pausa</h2>
+      <p class="texto" id="pausa-texto"></p>
+      <p class="pausa-status" id="pausa-status">…</p>
+      <ul class="semana" id="semana"></ul>
       <div class="agenda-botoes">
+        <p>Receba na sua agenda</p>
         <a href="https://calendar.google.com/calendar/render?cid=https%3A%2F%2Fentreestrelas.com%2Fcalendario%2Fjanelas-de-pausa.ics" target="_blank" rel="noopener noreferrer">Google Agenda</a>
         <a href="https://outlook.live.com/calendar/0/addfromweb?url=https%3A%2F%2Fentreestrelas.com%2Fcalendario%2Fjanelas-de-pausa.ics&amp;name=Janelas%20de%20Pausa" target="_blank" rel="noopener noreferrer">Outlook</a>
         <a href="webcal://entreestrelas.com/calendario/janelas-de-pausa.ics">iPhone / Apple</a>
       </div>
       <details class="agenda-ajuda">
-        <summary>Não conseguiu? Veja como assinar</summary>
+        <summary>Não conseguiu assinar?</summary>
         <ul>
-          <li><strong>iPhone:</strong> toque em "iPhone / Apple" e depois em <em>Assinar</em>. As pausas aparecem no app Calendário.</li>
-          <li><strong>Google Agenda:</strong> o app do Google no celular não deixa assinar agendas. Faça uma vez pelo <strong>computador</strong>: clique em "Google Agenda" e depois em <em>Adicionar</em>. Em poucos minutos as pausas aparecem também no celular.</li>
-          <li><strong>Outlook:</strong> clique em "Outlook", entre na sua conta e confirme em <em>Importar</em> ou <em>Assinar</em>.</li>
-          <li><strong>Outra agenda:</strong> copie o link abaixo e cole na opção "Adicionar agenda pela internet" (ou "Assinar calendário", "Do URL").</li>
+          <li><strong>iPhone:</strong> toque em "iPhone / Apple" e depois em <em>Assinar</em>.</li>
+          <li><strong>Google Agenda:</strong> o app do celular não deixa assinar. Faça uma vez pelo <strong>computador</strong>: "Google Agenda" e depois <em>Adicionar</em>. Em minutos aparece também no celular.</li>
+          <li><strong>Outlook:</strong> entre na sua conta e confirme em <em>Importar</em> ou <em>Assinar</em>.</li>
+          <li><strong>Outra agenda:</strong> copie o link e use a opção "Adicionar agenda pela internet" ou "Do URL".</li>
         </ul>
         <button type="button" class="agenda-copiar" onclick="navigator.clipboard.writeText('https://entreestrelas.com/calendario/janelas-de-pausa.ics').then(()=>{this.textContent='Link copiado ✓'})">Copiar link da agenda</button>
       </details>
-    </section>
+      <div class="fase-lado" id="fase-lado" hidden></div>
+    </aside>
 
-    <section class="cartao jornal" aria-labelledby="titulo-jornal">
-      <div class="jornal-cabeca">
-        <h2 id="titulo-jornal">Colunas Entre Estrelas</h2>
-        <div class="jornal-linha"><span id="jornal-data">Hoje</span><span>entreestrelas.com/hoje</span></div>
-      </div>
-      <div id="colunas"></div>
-      <p class="jornal-breve" id="colunas-breve" hidden></p>
-    </section>
-
-    <section class="cartao" aria-labelledby="cal-titulo">
-      <div class="cal-fase-agora" id="fase-agora" hidden></div>
+    <section class="bloco largo" aria-labelledby="cal-titulo">
       <div class="cal-topo">
-        <button type="button" id="cal-antes" aria-label="Mês anterior">‹</button>
-        <h2 id="cal-titulo">Calendário</h2>
-        <button type="button" id="cal-depois" aria-label="Próximo mês">›</button>
+        <h2 id="cal-titulo">O mês</h2>
+        <div>
+          <button type="button" id="cal-antes" aria-label="Mês anterior">‹</button>
+          <button type="button" id="cal-depois" aria-label="Próximo mês">›</button>
+        </div>
       </div>
       <div class="cal" id="cal" role="grid"></div>
-      <p class="cal-dica">Cada cor é um filtro. Toque num dia para ver qual é.</p>
-      <div class="cal-chaves">
-        <span><span class="p"></span>Janela de Pausa</span>
-        <span>🌑 nova · 🌓 crescente · 🌕 cheia · 🌗 minguante</span>
-      </div>
+      <p class="cal-dica">A cor no alto de cada dia mostra o filtro. Toque num dia para ver qual é.</p>
+      <div class="cal-chaves" id="cal-chaves"></div>
       <div class="cal-detalhe" id="cal-detalhe" aria-live="polite"></div>
-      <details class="cal-legenda">
-        <summary>As fases do ciclo</summary>
-        <ul id="cal-fases"></ul>
-      </details>
       <details class="cal-legenda">
         <summary>Os 12 filtros</summary>
         <ul id="cal-filtros"></ul>
       </details>
+      <details class="cal-legenda">
+        <summary>As fases do ciclo</summary>
+        <ul id="cal-fases"></ul>
+      </details>
     </section>
 
-    <section class="cartao h-convite">
+    <section class="bloco largo convite">
       <h2>Quer se conhecer de verdade?</h2>
       <p class="suave">O Entre Estrelas é uma comunidade de autoconhecimento. Comece pelo seu Mapa da Vida: seus talentos, desafios e caminhos.</p>
       <div class="botoes">
@@ -232,18 +238,18 @@
       </div>
     </section>
 
-    <p class="h-rodape">Horários no fuso do seu aparelho · <a href="../">entreestrelas.com</a></p>
+    <p class="h-rodape largo">Horários no fuso do seu aparelho · <a href="../">entreestrelas.com</a></p>
   </main>
 
   <script type="module">
-    import { FILTROS, FASES, COLUNAS, PAUSA_TEXTO, carregarCeu, filtroEm, faseEm, diaISO } from '../js/hoje.js?v=20261129-filtros';
+    import { FILTROS, FASES, COLUNAS, PAUSA_TEXTO, carregarCeu, filtroEm, faseEm, fracaoEm, luaSVG, diaISO } from '../js/hoje.js?v=20261129-quem';
     import { postsDasColunas } from '../js/portal.js?v=20261129-hoje';
 
     const $ = (s) => document.querySelector(s);
     const escapar = (t) => String(t ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-    // ?agora=2026-12-03T10:00 simula outro momento (para conferir a página)
-    const simulado = new URLSearchParams(location.search).get('agora');
-    const agora = simulado ? new Date(simulado) : new Date();
+    // ?agora=2026-12-03T10:00 simula outro momento (para conferir a página); ?coluna=publico abre uma coluna
+    const params = new URLSearchParams(location.search);
+    const agora = params.get('agora') ? new Date(params.get('agora')) : new Date();
     const inicioDoDia = (d) => { const x = new Date(d); x.setHours(0, 0, 0, 0); return x; };
     const hora = (d) => d.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
     const quando = (d) => {
@@ -252,34 +258,35 @@
       return `${nome}, ${hora(d)}`;
     };
     const maiuscula = (t) => t.charAt(0).toUpperCase() + t.slice(1);
-    const nomeFiltro = (f) => f.nome.replace(/^Filtro do /, 'Filtro do <span>').replace(/^Filtro da /, 'Filtro da <span>') + '</span>';
+    const dataLonga = maiuscula(agora.toLocaleDateString('pt-BR', { weekday: 'long', day: 'numeric', month: 'long' }));
+    $('#h-data').textContent = `Hoje · ${dataLonga}`;
 
     let ceu;
     try { ceu = await carregarCeu('../'); } catch { ceu = null; }
+    let filtroHoje = null;
 
     if (!ceu) {
-      $('#h-filtro').textContent = 'Hoje';
-      $('#h-ate').textContent = 'Não conseguimos carregar agora. Tente de novo em instantes.';
+      $('#h-filtro').textContent = 'Volte em instantes';
+      $('#h-ate').textContent = 'Não conseguimos carregar agora.';
     } else {
-      // ----- Filtro do dia
+      // ----- O filtro de hoje
       const { atual, proxima } = filtroEm(ceu.mudancas, agora);
-      const filtro = atual.filtro;
-      $('#h-data').textContent = `Hoje · ${agora.toLocaleDateString('pt-BR', { weekday: 'long', day: 'numeric', month: 'long' })}`;
-      $('#h-filtro').innerHTML = nomeFiltro(filtro);
-      $('#h-texto').textContent = filtro.texto;
-      $('#h-texto').hidden = false;
-      $('#h-ate').textContent = `Vale até ${quando(proxima.entra)}. Depois: ${proxima.filtro.nome}.`;
+      const filtro = filtroHoje = atual.filtro;
+      $('#h-filtro').innerHTML = escapar(filtro.nome).replace(/^(Filtro d[oa] )/, '$1<span>') + '</span>';
+      $('#h-como').textContent = filtro.comoEsta;
+      $('#h-dica').textContent = filtro.dica;
+      $('#h-ate').textContent = `Vale até ${quando(proxima.entra)}. Depois entra o ${proxima.filtro.nome}.`;
       document.title = `${filtro.nome} · Hoje | Entre Estrelas`;
 
-      // ----- Janelas de Pausa: status e a semana
+      // ----- Janelas de Pausa: status e os 7 dias
       $('#pausa-texto').textContent = PAUSA_TEXTO;
       const pausaAgora = ceu.mudancas.find((m) => m.pausa <= agora && m.entra > agora);
       const proximaPausa = ceu.mudancas.find((m) => m.pausa > agora);
       if (pausaAgora) {
-        $('#pausa-status').classList.add('h-pausa-status--agora');
+        $('#pausa-status').classList.add('pausa-status--agora');
         $('#pausa-status').textContent = `Agora é momento de pausa, até ${quando(pausaAgora.entra)}.`;
       } else {
-        $('#pausa-status').textContent = `Próxima pausa: ${quando(proximaPausa.pausa)} até ${hora(proximaPausa.entra)}.`;
+        $('#pausa-status').textContent = `Próxima: ${quando(proximaPausa.pausa)} até ${hora(proximaPausa.entra)}.`;
       }
       const pausasDoDia = (dia) => {
         const ini = inicioDoDia(dia), fim = new Date(ini.getTime() + 86400000);
@@ -289,26 +296,30 @@
       $('#semana').innerHTML = Array.from({ length: 7 }, (_, i) => {
         const dia = new Date(inicioDoDia(agora).getTime() + i * 86400000 + 3600000);
         const ps = pausasDoDia(dia);
-        return `<div class="semana-dia${i === 0 ? ' hoje' : ''}"><span><b>${i === 0 ? 'hoje' : dia.toLocaleDateString('pt-BR', { weekday: 'short' }).replace('.', '')}</b>
-          <small>${dia.toLocaleDateString('pt-BR', { day: 'numeric', month: 'short' }).replace('.', '')}</small></span>
-          ${ps.length ? ps.map((p) => `<span class="faixa">⏸ ${trecho(p)}</span>`).join('') : '<span class="livre">sem pausa</span>'}</div>`;
+        const nome = i === 0 ? 'Hoje' : maiuscula(dia.toLocaleDateString('pt-BR', { weekday: 'short' }).replace('.', ''));
+        return `<li class="${i === 0 ? 'hoje' : ''}"><span class="dia">${nome}, ${dia.getDate()}</span>
+          ${ps.length ? `<span class="hora">${ps.map(trecho).join(' · ')}</span>` : '<span class="livre">sem pausa</span>'}</li>`;
       }).join('');
 
-      // ----- Fase de agora
+      // ----- Momento do ciclo (na lateral)
       const fase = faseEm(ceu.fases, agora);
+      const fracaoAgora = fracaoEm(ceu.fases, agora);
       if (fase) {
-        $('#fase-agora').hidden = false;
-        $('#fase-agora').innerHTML = `<span class="icone" aria-hidden="true">${fase.icone}</span><div><strong>${escapar(fase.periodo)}</strong> · ${escapar(fase.nome)}${fase.ate ? `, até ${escapar(quando(fase.ate))}` : ''}<p>${escapar(fase.dica)}</p></div>`;
+        $('#fase-lado').hidden = false;
+        $('#fase-lado').innerHTML = `<p class="rotulo">Momento do ciclo</p>
+          <h3>${fracaoAgora !== null ? luaSVG(fracaoAgora, 22) : ''} ${escapar(fase.periodo)}</h3>
+          <p>${escapar(fase.dica)}${fase.ate ? ` <span style="color:#6A6458">(${escapar(fase.nome.toLowerCase())}, até ${escapar(quando(fase.ate))})</span>` : ''}</p>`;
       }
 
-      // ----- Calendário do mês (o ciclo completo)
+      // ----- Calendário do mês
       let mesVisto = new Date(agora.getFullYear(), agora.getMonth(), 1);
       let diaEscolhido = inicioDoDia(agora);
+      const FRACAO = { nova: 0, crescente: 0.25, cheia: 0.5, minguante: 0.75 };
       const infoDoDia = (dia) => {
         const ini = inicioDoDia(dia), fim = new Date(ini.getTime() + 86400000);
         const meioDia = new Date(ini.getTime() + 12 * 3600000);
         return {
-          ini, fim,
+          ini, fim, meioDia,
           noInicio: filtroEm(ceu.mudancas, ini).atual?.filtro,
           principal: filtroEm(ceu.mudancas, meioDia).atual?.filtro,
           mudancas: ceu.mudancas.filter((m) => m.entra >= ini && m.entra < fim),
@@ -320,14 +331,14 @@
       const desenharDetalhe = () => {
         const d = infoDoDia(diaEscolhido);
         const linhas = [];
-        if (!d.mudancas.length) linhas.push(`<p>O dia todo no <strong>${escapar(d.noInicio?.nome)}</strong>: ${escapar(d.noInicio?.texto)}</p>`);
+        if (!d.mudancas.length) linhas.push(`<p><strong>${escapar(d.noInicio?.nome)}</strong> o dia todo. ${escapar(d.noInicio?.texto)}</p>`);
         else {
           linhas.push(`<p>Começa no <strong>${escapar(d.noInicio?.nome)}</strong>.</p>`);
           d.mudancas.forEach((m) => linhas.push(`<p>A partir das ${hora(m.entra)}: <strong>${escapar(m.filtro.nome)}</strong>. ${escapar(m.filtro.texto)}</p>`));
         }
-        d.pausas.forEach((p) => linhas.push(`<p>⏸ <strong>Janela de Pausa</strong> ${trecho(p)}.</p>`));
-        if (d.faseDoDia) linhas.push(`<p>${FASES[d.faseDoDia.tipo].icone} <strong>${FASES[d.faseDoDia.tipo].nome}</strong> às ${hora(d.faseDoDia.em)}: começa o ${escapar(FASES[d.faseDoDia.tipo].periodo.toLowerCase())}. ${escapar(FASES[d.faseDoDia.tipo].dica)}</p>`);
-        else if (d.periodo) linhas.push(`<p>${d.periodo.iconeDoDia} <strong>${escapar(d.periodo.periodo)}</strong>: ${escapar(d.periodo.dica)}</p>`);
+        d.pausas.forEach((p) => linhas.push(`<p><strong style="color:#B5654F">Janela de Pausa</strong> ${trecho(p)}.</p>`));
+        if (d.faseDoDia) linhas.push(`<p>${luaSVG(FRACAO[d.faseDoDia.tipo], 16)} <strong>${FASES[d.faseDoDia.tipo].nome}</strong> às ${hora(d.faseDoDia.em)}: começa o ${escapar(FASES[d.faseDoDia.tipo].periodo.toLowerCase())}. ${escapar(FASES[d.faseDoDia.tipo].dica)}</p>`);
+        else if (d.periodo) linhas.push(`<p>${luaSVG(fracaoEm(ceu.fases, d.meioDia) ?? 0, 16)} <strong>${escapar(d.periodo.periodo)}</strong>. ${escapar(d.periodo.dica)}</p>`);
         $('#cal-detalhe').innerHTML = `<h3>${diaEscolhido.toLocaleDateString('pt-BR', { weekday: 'long', day: 'numeric', month: 'long' })}</h3>${linhas.join('')}`;
       };
       const desenharCalendario = () => {
@@ -338,18 +349,17 @@
           const dia = new Date(inicio); dia.setDate(inicio.getDate() + i);
           if (i >= 35 && dia.getMonth() !== mesVisto.getMonth()) break;
           const d = infoDoDia(dia);
-          if (!d.principal) { celulas.push('<div></div>'); continue; }
+          if (!d.principal) { celulas.push('<div class="cal-sem"></div>'); continue; }
           const ultima = d.mudancas.at(-1);
           const pausa = d.pausas[0];
-          const icone = d.faseDoDia ? `<span class="cal-fase principal" title="${FASES[d.faseDoDia.tipo].nome}">${FASES[d.faseDoDia.tipo].icone}</span>`
-            : d.periodo ? `<span class="cal-fase" title="${escapar(d.periodo.periodo)}">${d.periodo.iconeDoDia}</span>` : '';
+          const fr = d.faseDoDia ? FRACAO[d.faseDoDia.tipo] : fracaoEm(ceu.fases, d.meioDia);
           celulas.push(`<button type="button" class="cal-dia${dia.getMonth() !== mesVisto.getMonth() ? ' fora' : ''}${diaISO(dia) === diaISO(agora) ? ' hoje' : ''}"
-            style="background:${d.principal.cor}" data-dia="${diaISO(dia)}" aria-pressed="${diaISO(dia) === diaISO(diaEscolhido)}"
+            style="border-top-color:${d.principal.cor}" data-dia="${diaISO(dia)}" aria-pressed="${diaISO(dia) === diaISO(diaEscolhido)}"
             aria-label="${dia.getDate()}: ${escapar(d.principal.nome)}${pausa ? ', com Janela de Pausa' : ''}">
-            <span class="cal-num">${dia.getDate()}${icone}</span>
-            <span class="cal-filtro">${escapar(d.principal.curto)}</span>
+            <span class="cal-num">${dia.getDate()}${fr !== null ? luaSVG(fr, d.faseDoDia ? 15 : 11) : ''}</span>
+            <span class="cal-filtro" style="color:${d.principal.cor}">${escapar(d.principal.curto)}</span>
             ${ultima && ultima.filtro !== d.principal ? `<span class="cal-muda">→ ${escapar(ultima.filtro.curto)} ${hora(ultima.entra)}</span>` : ''}
-            ${pausa ? `<span class="cal-pausa">⏸ ${trecho(pausa)}</span>` : ''}
+            ${pausa ? `<span class="cal-pausa">pausa ${trecho(pausa)}</span>` : ''}
           </button>`);
         }
         $('#cal').innerHTML = celulas.join('');
@@ -365,26 +375,38 @@
       });
       $('#cal-antes').addEventListener('click', () => { mesVisto = new Date(mesVisto.getFullYear(), mesVisto.getMonth() - 1, 1); desenharCalendario(); });
       $('#cal-depois').addEventListener('click', () => { mesVisto = new Date(mesVisto.getFullYear(), mesVisto.getMonth() + 1, 1); desenharCalendario(); });
-      $('#cal-fases').innerHTML = Object.values(FASES).map((f) => `<li><span>${f.icone}</span><span><strong>${escapar(f.periodo)}</strong> (${escapar(f.nome.toLowerCase())}): ${escapar(f.dica)}</span></li>`).join('');
-      $('#cal-filtros').innerHTML = FILTROS.map((f) => `<li><span class="bola" style="background:${f.cor}"></span><span><strong>${escapar(f.nome)}:</strong> ${escapar(f.texto)}</span></li>`).join('');
+      $('#cal-chaves').innerHTML = `<span><i style="background:#B5654F"></i>Janela de Pausa</span>`
+        + `<span>${luaSVG(0, 13)} nova</span><span>${luaSVG(.25, 13)} crescente</span><span>${luaSVG(.5, 13)} cheia</span><span>${luaSVG(.75, 13)} minguante</span>`;
+      $('#cal-filtros').innerHTML = FILTROS.map((f) => `<li><span class="marca" style="background:${f.cor}"></span><span><strong>${escapar(f.nome)}.</strong> ${escapar(f.texto)}</span></li>`).join('');
+      $('#cal-fases').innerHTML = Object.entries(FASES).map(([tipo, f]) => `<li><span>${luaSVG(FRACAO[tipo], 16)}</span><span><strong>${escapar(f.periodo)}</strong> (${escapar(f.nome.toLowerCase())}). ${escapar(f.dica)}</span></li>`).join('');
       desenharCalendario();
 
-      const textoZap = `✨ Hoje seu cliente saiu de casa com o ${filtro.nome}! ${filtro.texto}\n\nVeja as colunas e as Janelas de Pausa: https://entreestrelas.com/hoje/`;
+      const textoZap = `Como as pessoas vão estar hoje? ${filtro.nome}: ${filtro.comoEsta} ${filtro.dica}\n\nhttps://entreestrelas.com/hoje/`;
       $('#compartilhar').href = `https://wa.me/?text=${encodeURIComponent(textoZap)}`;
     }
 
-    // ----- Colunas (jornal)
-    $('#jornal-data').textContent = maiuscula(agora.toLocaleDateString('pt-BR', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }));
+    // ----- Quem é você? A pessoa escolhe e lê a coluna dela
     const desde = diaISO(new Date(agora.getTime() - 60 * 86400000));
     const posts = (await postsDasColunas(desde).catch(() => null)) || [];
     const hojeISO = diaISO(agora);
     const idYoutube = (v) => (v ? (v.match(/(?:shorts\/|v=|youtu\.be\/|embed\/)([\w-]{11})/)?.[1] || (/^[\w-]{11}$/.test(v) ? v : '')) : '');
-    $('#colunas').innerHTML = COLUNAS.filter((c) => c.colunista).map((col) => {
+    let escolhida = COLUNAS.find((c) => c.id === params.get('coluna'))?.id || localStorage.getItem('ee-coluna') || COLUNAS[0].id;
+    if (!COLUNAS.some((c) => c.id === escolhida)) escolhida = COLUNAS[0].id;
+
+    const htmlColuna = (col) => {
       const post = posts.find((p) => p.coluna === col.id && p.dia <= hojeISO);
-      const foto = col.foto ? `<img src="../${col.foto}" alt="" loading="lazy">` : `<span class="sem-foto">${escapar(col.colunista.charAt(0))}</span>`;
+      const foto = col.foto ? `<img src="../${col.foto}" alt="" loading="lazy">` : `<span class="sem-foto">✦</span>`;
+      const autor = col.colunista
+        ? `<div class="materia-autor">${foto}<div><strong>por ${escapar(col.colunista)}</strong><small>${escapar(col.para)}</small></div></div>`
+        : `<div class="materia-autor">${foto}<div><strong>Coluna em breve</strong><small>${escapar(col.para)}</small></div></div>`;
       let edicao = '', corpo;
-      if (!post) corpo = '<p class="materia-breve">A primeira coluna chega em breve. ✨</p>';
-      else {
+      if (!post) {
+        // Sem post: a dica geral do filtro de hoje segura o lugar
+        corpo = filtroHoje
+          ? `<p class="materia-breve"><strong>${escapar(filtroHoje.nome)}.</strong> ${escapar(filtroHoje.comoEsta)}</p><p class="materia-breve">${escapar(filtroHoje.dica)}</p>
+             <p class="materia-breve" style="font-size:.88rem;color:#6A6458">${col.colunista ? 'A primeira coluna chega em breve.' : 'Esta coluna ainda vai ganhar uma colunista. Enquanto isso, fica a dica geral do dia.'}</p>`
+          : '<p class="materia-breve">A coluna chega em breve.</p>';
+      } else {
         const [a, m, d] = post.dia.split('-').map(Number);
         if (post.dia !== hojeISO) edicao = ` · edição de ${new Date(a, m - 1, d).toLocaleDateString('pt-BR', { day: 'numeric', month: 'long' })}`;
         const yt = idYoutube(post.youtube);
@@ -398,17 +420,25 @@
           </div>${!yt && redes ? `<div class="materia-redes">${redes}</div>` : ''}`;
       }
       return `<article class="materia">
-        <p class="materia-chapeu">${escapar(col.nome)}${escapar(edicao)}</p>
+        <p class="rotulo">${escapar(col.nome)}${escapar(edicao)}</p>
         <h3>${escapar(post?.titulo || col.nome)}</h3>
-        <div class="materia-autor">${foto}<div><strong>por ${escapar(col.colunista)}</strong><small>${escapar(col.para)}</small></div></div>
+        ${autor}
         ${corpo}
       </article>`;
-    }).join('');
-    const embreve = COLUNAS.filter((c) => !c.colunista);
-    if (embreve.length) {
-      $('#colunas-breve').hidden = false;
-      $('#colunas-breve').innerHTML = `<strong>Em breve nesta página:</strong> ${embreve.map((c) => `${escapar(c.nome)} <span>(${escapar(c.para.replace(/^Para /, 'para ').replace(/\.$/, ''))})</span>`).join(' · ')}`;
-    }
+    };
+    const desenharQuem = () => {
+      $('#quem-opcoes').innerHTML = COLUNAS.map((c) => `<button type="button" role="tab" data-coluna="${c.id}" aria-selected="${c.id === escolhida}">
+        <strong>${escapar(c.quem)}</strong><small>${escapar(c.exemplo)}</small></button>`).join('');
+      $('#coluna').innerHTML = htmlColuna(COLUNAS.find((c) => c.id === escolhida));
+    };
+    $('#quem-opcoes').addEventListener('click', (e) => {
+      const b = e.target.closest('[data-coluna]');
+      if (!b) return;
+      escolhida = b.dataset.coluna;
+      try { localStorage.setItem('ee-coluna', escolhida); } catch { /* sem acesso */ }
+      desenharQuem();
+    });
+    desenharQuem();
     window.eePixel?.('ViewContent', { content_name: 'Hoje', content_type: 'conteudo', content_ids: ['hoje'] });
   </script>
 </body>
