@@ -275,8 +275,10 @@
   </main>
 
   <script type="module">
-    import { FILTROS, FASES, COLUNAS, PAUSA_TEXTO, carregarCeu, filtroEm, faseEm, fracaoEm, luaSVG, diaISO, conteudoDoDia, VIDEO_AMOSTRA } from '../js/hoje.js?v=20261129-perfis';
-    import { postsDasColunas } from '../js/portal.js?v=20261129-hoje';
+    import { FILTROS, FASES, COLUNAS, PAUSA_TEXTO, carregarCeu, filtroEm, faseEm, fracaoEm, luaSVG, diaISO, conteudoDoDia, VIDEO_AMOSTRA, aplicarAjustes } from '../js/hoje.js?v=20261130-filtros';
+    import { postsDasColunas, textosDosFiltros } from '../js/portal.js?v=20261130-filtros';
+    // Textos dos filtros alterados pela equipe (tela filtros.html)
+    aplicarAjustes(await textosDosFiltros().catch(() => null));
 
     const $ = (s) => document.querySelector(s);
     const escapar = (t) => String(t ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));

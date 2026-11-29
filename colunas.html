@@ -75,8 +75,8 @@
   </main>
 
   <script type="module">
-    import * as portal from './js/portal.js?v=20261129-hoje';
-    import { COLUNAS, carregarCeu, filtroEm, diaISO } from './js/hoje.js?v=20261129-hoje';
+    import * as portal from './js/portal.js?v=20261130-filtros';
+    import { COLUNAS, carregarCeu, filtroEm, diaISO, aplicarAjustes } from './js/hoje.js?v=20261130-filtros';
 
     const $ = (s) => document.querySelector(s);
     const escapar = (t) => String(t ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -146,6 +146,7 @@
     async function iniciar() {
       form.coluna.innerHTML = COLUNAS.map((c) => `<option value="${c.id}">${escapar(c.nome)}${c.colunista ? ` · ${escapar(c.colunista)}` : ' (em breve)'}</option>`).join('');
       form.dia.value = diaISO(new Date());
+      aplicarAjustes(await portal.textosDosFiltros().catch(() => null));
       ceu = await carregarCeu('').catch(() => null);
       if (!(await carregar())) return;
       $('#cartao-form').hidden = false;
@@ -187,6 +188,6 @@
       });
     }
   </script>
-  <script type="module" src="js/menu-equipe.js?v=20261130-menu"></script>
+  <script type="module" src="js/menu-equipe.js?v=20261130-filtros"></script>
 </body>
 </html>
