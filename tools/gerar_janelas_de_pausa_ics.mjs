@@ -4,6 +4,8 @@
 //
 // Uso (na pasta do projeto):  node tools/gerar_janelas_de_pausa_ics.mjs [meses=24]
 // Rode de novo de tempos em tempos para estender o período (ex.: a cada 6 meses).
+// Também gera calendario/lua.json, usado pela página da Lua (lua/): cada pausa termina
+// quando a Lua entra no signo seguinte (signo: 0 = Áries … 11 = Peixes).
 import { writeFileSync, mkdirSync } from 'node:fs';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { dirname, join } from 'node:path';
@@ -74,4 +76,8 @@ linhas.push('END:VCALENDAR');
 
 mkdirSync(join(raiz, 'calendario'), { recursive: true });
 writeFileSync(join(raiz, 'calendario', 'janelas-de-pausa.ics'), linhas.map(dobrar).join('\r\n') + '\r\n');
+writeFileSync(join(raiz, 'calendario', 'lua.json'), JSON.stringify({
+  gerado: new Date().toISOString(),
+  mudancas: janelas.map((p) => ({ pausa: paraData(p.startJd).toISOString(), entra: paraData(p.endJd).toISOString(), signo: p.signIndex }))
+}));
 console.log(`${janelas.length} janelas de ${utc(paraData(janelas[0].startJd))} a ${utc(paraData(janelas.at(-1).endJd))}`);
