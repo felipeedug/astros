@@ -1,0 +1,191 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="only light">
+  <title>Publicar nas colunas — Área da equipe — Entre Estrelas</title>
+  <meta name="robots" content="noindex">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/portal.css?v=20261126-presente-enviado">
+  <style>
+    .cf { display: grid; gap: .9rem; }
+    .cf .duas { display: grid; grid-template-columns: 1fr 1fr; gap: .9rem; }
+    @media (max-width: 560px) { .cf .duas { grid-template-columns: 1fr; } }
+    .cf label { display: grid; gap: .3rem; font-weight: 600; color: var(--azul-marca); font-size: .9rem; }
+    .cf small { color: var(--texto); font-weight: 400; }
+    .cf input, .cf select, .cf textarea { width: 100%; box-sizing: border-box; padding: .65rem .8rem; border: 1px solid rgba(44,62,80,.25);
+      border-radius: 10px; background: #fff; color: #2C3E50; font: 400 .95rem Montserrat, sans-serif; }
+    .cf textarea { line-height: 1.55; }
+    .cf-acoes { display: flex; flex-wrap: wrap; gap: .6rem; align-items: center; }
+    .cf-filtro { padding: .8rem 1rem; border-radius: 12px; background: #F2EADA; line-height: 1.5; font-size: .92rem; }
+    .cf-filtro .interno { color: #8A7A55; font-size: .8rem; }
+    .cf-lista { list-style: none; margin: 0; padding: 0; }
+    .cf-lista li { display: flex; justify-content: space-between; gap: .8rem; align-items: center; padding: .7rem 0; border-top: 1px solid var(--linha); }
+    .cf-lista li:first-child { border-top: 0; }
+    .cf-lista strong { color: var(--azul-marca); }
+  </style>
+</head>
+<body>
+  <header class="portal-topo">
+    <a href="index.html" aria-label="Entre Estrelas, início"><img src="fonts/Logo%20Estrelas%20Novo.png" alt="Entre Estrelas"></a>
+    <nav>
+      <a href="hoje/" target="_blank" rel="noopener">Ver a página Hoje</a>
+      <a href="minha-area.html">Minha área</a>
+    </nav>
+  </header>
+
+  <main class="portal-principal">
+    <section class="cartao">
+      <h1 style="margin-top:0">📰 Publicar nas colunas</h1>
+      <p class="suave">Publique o texto e/ou o vídeo do dia na sua coluna. Ele aparece na página <a href="hoje/" target="_blank" rel="noopener">entreestrelas.com/hoje</a>. Se num dia não houver post, a página mostra a última edição.</p>
+      <p class="aviso" id="aviso" role="status"></p>
+    </section>
+
+    <section class="cartao" id="cartao-form" hidden>
+      <form class="cf" id="form">
+        <div class="duas">
+          <label>Coluna <select name="coluna" required></select></label>
+          <label>Dia <input name="dia" type="date" required></label>
+        </div>
+        <div class="cf-filtro" id="filtro-do-dia"></div>
+        <label>Título <small>(opcional)</small> <input name="titulo" maxlength="120" placeholder="Ex.: Hoje, ouça antes de oferecer"></label>
+        <label>Texto da coluna <small>(até 2.000 letras · <span id="contador">0</span>/2000)</small>
+          <textarea name="texto" rows="9" maxlength="2000" placeholder="O que você quer dizer para quem atende o público hoje?"></textarea></label>
+        <label>Link do YouTube Shorts <small>(é o vídeo que toca dentro da página)</small>
+          <input name="youtube" type="url" inputmode="url" placeholder="https://youtube.com/shorts/..."></label>
+        <div class="duas">
+          <label>Link do Instagram <input name="instagram" type="url" inputmode="url" placeholder="https://www.instagram.com/reel/..."></label>
+          <label>Link do TikTok <input name="tiktok" type="url" inputmode="url" placeholder="https://www.tiktok.com/@.../video/..."></label>
+        </div>
+        <div class="cf-acoes">
+          <button class="botao botao-dourado" type="submit">Publicar</button>
+          <button class="botao botao-leve" type="button" id="apagar" hidden>Apagar este post</button>
+        </div>
+        <p class="aviso" id="aviso-form" role="status"></p>
+      </form>
+    </section>
+
+    <section class="cartao" id="cartao-lista" hidden>
+      <h2 style="margin-top:0">Últimos posts</h2>
+      <ul class="cf-lista" id="lista"></ul>
+    </section>
+  </main>
+
+  <script type="module">
+    import * as portal from './js/portal.js?v=20261129-hoje';
+    import { COLUNAS, carregarCeu, filtroEm, diaISO } from './js/hoje.js?v=20261129-hoje';
+
+    const $ = (s) => document.querySelector(s);
+    const escapar = (t) => String(t ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    const avisar = (alvo, texto, erro = false) => { alvo.innerHTML = texto; alvo.className = erro ? 'aviso aviso-erro' : 'aviso'; };
+    const form = $('#form');
+    const dataBonita = (iso) => { const [a, m, d] = iso.split('-').map(Number); return new Date(a, m - 1, d).toLocaleDateString('pt-BR', { weekday: 'short', day: 'numeric', month: 'short' }); };
+    let posts = [];
+    let ceu = null;
+
+    const sessao = await portal.sessaoAtual().catch(() => null);
+    if (!sessao) location.href = `entrar.html?voltar=${encodeURIComponent('colunas.html')}`;
+    else {
+      const eu = await portal.meuCadastro().catch(() => null);
+      if (!eu || !['admin', 'astrologa'].includes(eu.papel)) {
+        avisar($('#aviso'), 'Esta tela é só para a equipe do Entre Estrelas. Se você é colunista, peça para liberarem o seu acesso.', true);
+      } else await iniciar();
+    }
+
+    async function carregar() {
+      const lista = await portal.postsDasColunas(diaISO(new Date(Date.now() - 90 * 86400000)));
+      if (lista === null) {
+        avisar($('#aviso'), '<strong>Falta um passo no banco:</strong> rode o arquivo <code>supabase/036_colunas_do_dia.sql</code> no SQL Editor do Supabase.', true);
+        return false;
+      }
+      posts = lista;
+      return true;
+    }
+
+    function mostrarFiltro() {
+      if (!ceu || !form.dia.value) { $('#filtro-do-dia').hidden = true; return; }
+      const [a, m, d] = form.dia.value.split('-').map(Number);
+      const ini = new Date(a, m - 1, d), meio = new Date(a, m - 1, d, 12), fim = new Date(a, m - 1, d + 1);
+      const f = filtroEm(ceu.mudancas, meio).atual?.filtro;
+      const muda = ceu.mudancas.filter((x) => x.entra >= ini && x.entra < fim);
+      const pausas = ceu.mudancas.filter((x) => x.pausa < fim && x.entra > ini);
+      const hora = (x) => x.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+      $('#filtro-do-dia').hidden = !f;
+      if (!f) return;
+      $('#filtro-do-dia').innerHTML = `<strong>Neste dia: ${escapar(f.nome)}</strong> <span class="interno">(${escapar(f.interno)})</span><br>${escapar(f.texto)}`
+        + muda.map((x) => `<br>↪ Às ${hora(x.entra)} muda para <strong>${escapar(x.filtro.nome)}</strong> <span class="interno">(${escapar(x.filtro.interno)})</span>`).join('')
+        + pausas.map((x) => `<br>⏸ Janela de Pausa: ${x.pausa < ini ? 'desde a véspera' : hora(x.pausa)} até ${x.entra >= fim ? 'o dia seguinte' : hora(x.entra)}`).join('');
+    }
+
+    function preencher() {
+      const p = posts.find((x) => x.coluna === form.coluna.value && x.dia === form.dia.value);
+      form.titulo.value = p?.titulo || '';
+      form.texto.value = p?.texto || '';
+      form.youtube.value = p?.youtube || '';
+      form.instagram.value = p?.instagram || '';
+      form.tiktok.value = p?.tiktok || '';
+      $('#contador').textContent = form.texto.value.length;
+      $('#apagar').hidden = !p;
+      form.querySelector('[type=submit]').textContent = p ? 'Salvar alterações' : 'Publicar';
+      avisar($('#aviso-form'), '');
+      mostrarFiltro();
+    }
+
+    function desenharLista() {
+      $('#lista').innerHTML = posts.length ? posts.slice(0, 30).map((p) => {
+        const col = COLUNAS.find((c) => c.id === p.coluna);
+        return `<li><span><strong>${escapar(dataBonita(p.dia))}</strong> · ${escapar(col?.nome || p.coluna)}<br>
+          <span class="suave">${escapar(p.titulo || p.texto.slice(0, 70) || 'vídeo')}${p.youtube ? ' · 🎬' : ''}</span></span>
+          <button type="button" class="botao botao-leve botao-pequeno" data-editar="${escapar(p.coluna)}|${p.dia}">Editar</button></li>`;
+      }).join('') : '<li class="suave">Nenhum post ainda.</li>';
+    }
+
+    async function iniciar() {
+      form.coluna.innerHTML = COLUNAS.map((c) => `<option value="${c.id}">${escapar(c.nome)}${c.colunista ? ` · ${escapar(c.colunista)}` : ' (em breve)'}</option>`).join('');
+      form.dia.value = diaISO(new Date());
+      ceu = await carregarCeu('').catch(() => null);
+      if (!(await carregar())) return;
+      $('#cartao-form').hidden = false;
+      $('#cartao-lista').hidden = false;
+      preencher();
+      desenharLista();
+
+      form.coluna.addEventListener('change', preencher);
+      form.dia.addEventListener('change', preencher);
+      form.texto.addEventListener('input', () => { $('#contador').textContent = form.texto.value.length; });
+      $('#lista').addEventListener('click', (e) => {
+        const b = e.target.closest('[data-editar]');
+        if (!b) return;
+        const [coluna, dia] = b.dataset.editar.split('|');
+        form.coluna.value = coluna; form.dia.value = dia;
+        preencher();
+        $('#cartao-form').scrollIntoView({ behavior: 'smooth', block: 'start' });
+      });
+      form.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const botao = form.querySelector('[type=submit]');
+        botao.disabled = true;
+        try {
+          await portal.publicarColuna(Object.fromEntries(new FormData(form)));
+          await carregar();
+          preencher(); desenharLista();
+          avisar($('#aviso-form'), '✓ Publicado! <a href="hoje/" target="_blank" rel="noopener">Ver na página</a>');
+        } catch (erro) { avisar($('#aviso-form'), escapar(erro.message), true); }
+        finally { botao.disabled = false; }
+      });
+      $('#apagar').addEventListener('click', async () => {
+        if (!confirm('Apagar este post?')) return;
+        try {
+          await portal.apagarPostColuna(form.coluna.value, form.dia.value);
+          await carregar();
+          preencher(); desenharLista();
+          avisar($('#aviso-form'), 'Post apagado.');
+        } catch (erro) { avisar($('#aviso-form'), escapar(erro.message), true); }
+      });
+    }
+  </script>
+</body>
+</html>
