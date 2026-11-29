@@ -18,6 +18,26 @@
     .equipe-grupo ul { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--linha); }
     .equipe-grupo li a { display: block; padding: .55rem .2rem; border-bottom: 1px solid var(--linha); color: var(--azul-marca); font-weight: 600; text-decoration: none; }
     .equipe-grupo li a:hover { color: #B8902A; }
+    /* Jornada enxuta: ilustrações menores e o resto em lista de nomes */
+    .minha-jornada .jornada-item { flex-basis: 112px; }
+    .minha-jornada .jornada-item-imagem { width: 112px; border-radius: 12px; }
+    .minha-jornada .jornada-item h3 { font-size: .85rem; }
+    .minha-jornada .jornada-item-estado { font-size: .74rem; }
+    .jornada-mais { margin: .6rem 0 0; font-size: .88rem; color: var(--texto); line-height: 1.7; }
+    .jornada-mais a { display: inline-block; margin: 0 .35rem .35rem 0; padding: .2rem .7rem; border: 1px solid var(--linha); border-radius: 999px;
+      color: var(--azul-marca); font-weight: 600; text-decoration: none; background: #fff; }
+    .jornada-mais a:hover { border-color: #C9A227; }
+    /* O que vem pela frente: inscrever-se e votar */
+    .frente-bloco + .frente-bloco { margin-top: 1.8rem; padding-top: 1.4rem; border-top: 1px solid var(--linha); }
+    .frente-bloco h3 { margin: 0 0 .2rem; color: var(--azul-marca); font: 700 1.15rem 'Playfair Display', serif; }
+    .frente-bloco > p.suave { margin: 0 0 .9rem; }
+    .frente-bloco--vivencias { padding: 1.1rem 1.1rem 1.2rem; border-radius: 16px; background: #FBEDE7; border: 1px solid #F0CFC3; border-left: 5px solid #D98C7A; }
+    .frente-bloco--vivencias h3 { color: #8A3B22; }
+    .frente-bloco--vivencias + .frente-bloco { border-top: 0; }
+    .frente-bloco--vivencias .produto { background: #fff; }
+    .filtros-voto { display: flex; flex-wrap: wrap; gap: .4rem; margin: 0 0 .9rem; }
+    .filtros-voto button { padding: .4rem .9rem; border: 1px solid var(--linha); border-radius: 999px; background: #fff; color: var(--azul-marca); font: 700 .82rem Montserrat, sans-serif; cursor: pointer; }
+    .filtros-voto button[aria-pressed="true"] { background: #F0C75E; border-color: #F0C75E; }
     .menu-equipe { position: relative; }
     .menu-equipe summary { cursor: pointer; list-style: none; }
     .menu-equipe summary::-webkit-details-marker { display: none; }
@@ -102,9 +122,24 @@
 
       <section class="cartao" id="cartao-em-breve" hidden>
         <h2>★ O que vem pela frente</h2>
-        <p class="suave">O que estamos preparando para a sua jornada. Inscreva-se para receber as informações e participar.</p>
-        <div class="produtos" id="lista-em-breve"></div>
-        <button type="button" class="link-ver-todos" id="ver-todos-em-breve" hidden></button>
+        <div class="frente-bloco frente-bloco--vivencias" id="bloco-vivencias" hidden>
+          <h3>🌿 Vivências</h3>
+          <p class="suave">Encontros para viver na prática, com data marcada no nosso calendário. Inscreva-se para garantir o seu lugar.</p>
+          <div class="produtos" id="lista-vivencias"></div>
+        </div>
+        <div class="frente-bloco" id="bloco-inscrever">
+          <h3>✍️ Análises e novidades: inscreva-se</h3>
+          <p class="suave">Já têm data: inscreva-se para participar e receber as informações por WhatsApp e e-mail.</p>
+          <div class="produtos" id="lista-em-breve"></div>
+          <button type="button" class="link-ver-todos" id="ver-todos-em-breve" hidden></button>
+        </div>
+        <div class="frente-bloco" id="bloco-votar">
+          <h3>🗳️ Análises: vote no que você quer primeiro</h3>
+          <p class="suave">Ainda sem data: vote nas análises que você quer logo. As mais votadas saem antes.</p>
+          <div class="filtros-voto" id="filtros-voto" role="group" aria-label="Filtrar"></div>
+          <div class="produtos" id="lista-votar"></div>
+          <button type="button" class="link-ver-todos" id="ver-todos-votar" hidden></button>
+        </div>
       </section>
 
       <section class="cartao" id="cartao-aniversarios-comunidade" hidden>
@@ -492,6 +527,9 @@
         contagemVotos().catch(() => ({})), meusVotos(cliente.id).catch(() => new Set())
       ]);
       const tiposLancamento = { live: 'Live', aula: 'Aula', produto: 'Análise', vivencia: 'Vivência', ferramenta: 'Ferramenta' };
+      // Itens sem data marcada (e sem preço) vão para a votação; o resto, para a inscrição
+      const ehVotacao = (p) => p.tipo === 'produto' && !(p.preco_centavos && !p.liberado) && p.inscricoes_abertas
+        && !(p.preco_centavos || (p.previsao && (new Date(`${p.previsao}T00:00:00`) - new Date()) / 864e5 < 45));
       const cartaoEmBreve = (p) => {
         const quando = p.previsao
           ? new Date(`${p.previsao}T00:00:00`).toLocaleDateString('pt-BR', { day: 'numeric', month: 'long' })
@@ -500,7 +538,7 @@
           ? `<button class="botao botao-dourado botao-pequeno" data-comprar="${escapar(p.slug)}">★ Quero participar · ${formatarPreco(precoPara(p, false))}</button>`
           : !p.inscricoes_abertas
           ? '<span class="selo selo-cinza">Inscrições em breve</span>'
-          : !(p.preco_centavos || (p.previsao && (new Date(`${p.previsao}T00:00:00`) - new Date()) / 864e5 < 45))
+          : ehVotacao(p)
             ? (() => {
                 // Ainda sem data marcada: votação para priorizar
                 const n = votosEmBreve[p.id] || 0;
@@ -549,9 +587,37 @@
         if (!emBreveAberto) document.querySelector('#cartao-em-breve').scrollIntoView({ behavior: 'smooth', block: 'start' });
       });
       addEventListener('resize', () => { if (!document.querySelector('#cartao-em-breve').hidden) recolherEmBreve(); });
+      // Votação: filtros por tipo e "ver mais"
+      let filtroVoto = 'todos', votarAberto = false;
+      const GRUPO_VOTO = { produto: 'analises', vivencia: 'vivencias' };
+      const desenharVotacao = () => {
+        const votaveis = emBreve.filter(ehVotacao).sort((a, b) => (votosEmBreve[b.id] || 0) - (votosEmBreve[a.id] || 0));
+        const grupos = [['todos', 'Tudo'], ['analises', 'Análises'], ['vivencias', 'Vivências'], ['outros', 'Outros']]
+          .filter(([g]) => g === 'todos' || votaveis.some((p) => (GRUPO_VOTO[p.tipo] || 'outros') === g));
+        document.querySelector('#filtros-voto').innerHTML = grupos.length > 2
+          ? grupos.map(([g, nome]) => `<button type="button" data-filtro-voto="${g}" aria-pressed="${g === filtroVoto}">${nome}</button>`).join('') : '';
+        const lista = votaveis.filter((p) => filtroVoto === 'todos' || (GRUPO_VOTO[p.tipo] || 'outros') === filtroVoto);
+        const visiveis = votarAberto ? lista : lista.slice(0, 6);
+        document.querySelector('#lista-votar').innerHTML = visiveis.map(cartaoEmBreve).join('');
+        const mais = document.querySelector('#ver-todos-votar');
+        mais.hidden = lista.length <= 6;
+        mais.textContent = votarAberto ? 'Mostrar menos ↑' : `Ver todos (${lista.length}) ↓`;
+        document.querySelector('#bloco-votar').hidden = votaveis.length === 0;
+      };
+      document.querySelector('#filtros-voto').addEventListener('click', (e) => {
+        const b = e.target.closest('[data-filtro-voto]'); if (!b) return;
+        filtroVoto = b.dataset.filtroVoto; votarAberto = false; desenharVotacao();
+      });
+      document.querySelector('#ver-todos-votar').addEventListener('click', () => { votarAberto = !votarAberto; desenharVotacao(); });
       const desenharEmBreve = () => {
-        document.querySelector('#lista-em-breve').innerHTML = emBreve.map(cartaoEmBreve).join('');
+        const vivencias = emBreve.filter((p) => p.tipo === 'vivencia');
+        const paraInscrever = emBreve.filter((p) => p.tipo !== 'vivencia' && !ehVotacao(p));
+        document.querySelector('#lista-vivencias').innerHTML = vivencias.map(cartaoEmBreve).join('');
+        document.querySelector('#bloco-vivencias').hidden = vivencias.length === 0;
+        document.querySelector('#lista-em-breve').innerHTML = paraInscrever.map(cartaoEmBreve).join('');
+        document.querySelector('#bloco-inscrever').hidden = paraInscrever.length === 0;
         document.querySelector('#cartao-em-breve').hidden = emBreve.length === 0;
+        desenharVotacao();
         recolherEmBreve();
         desenharCalendario();
         desenharJornada();
@@ -647,7 +713,8 @@
         }
       });
       desenharEmBreve();
-      document.querySelector('#lista-em-breve').addEventListener('click', async (evento) => {
+      document.querySelector('#cartao-em-breve').addEventListener('click', async (evento) => {
+        if (!evento.target.closest('#lista-em-breve, #lista-votar, #lista-vivencias')) return;
         const comprar = evento.target.closest('[data-comprar]');
         if (comprar) { abrirPedido(comprar.dataset.comprar, false); return; }
         const voto = evento.target.closest('[data-votar], [data-tirar-voto]');
@@ -733,7 +800,14 @@
           estado: `✓ ${p.inscrito ? 'Inscrito(a)' : 'Incluído'} · ${p.previsao ? dataCurta(new Date(`${p.previsao}T12:00:00`)) : 'data a confirmar'}`,
           acao: `<a class="jornada-item-link" href="produto.html?p=${encodeURIComponent(p.slug)}">Detalhes</a>`
         }));
-        const minhaJornada = [...meus, ...abertos, ...eventos, ...lancamentos];
+        // Primeiro o que está para acontecer (lives e lançamentos), depois o que já é seu
+        const minhaJornada = [...eventos, ...lancamentos, ...meus, ...abertos];
+        const VISIVEIS = 5;
+        const nomesDe = [...eventosInscritos.map((e) => [e.titulo, `#dia-${chaveDia(new Date(e.inicio))}`]),
+          ...emBreve.filter((p) => (p.inscrito || (p.preco_centavos && p.liberado)) && !comLive.has(p.id) && !comLive.has(p.slug) && !comLive.has(imagemProduto(p.slug))).map((p) => [p.nome, `produto.html?p=${encodeURIComponent(p.slug)}`]),
+          ...pagos.filter((p) => p.liberado).map((p) => [p.nome, `produto.html?p=${encodeURIComponent(p.slug)}`]),
+          ...gratuitos.filter((p) => acessos.has(p.id)).map((p) => [p.nome, `produto.html?p=${encodeURIComponent(p.slug)}`])];
+        const resto = nomesDe.slice(VISIVEIS);
         const proximos = pagos.filter((p) => !p.liberado && (p.preco_centavos || p.link_pagamento)).map((p) => passo({
           slug: p.slug, icone: p.icone, nome: p.nome, destino: `produto.html?p=${encodeURIComponent(p.slug)}`,
           estado: p.preco_centavos ? formatarPreco(precoPara(p, false)) : '',
@@ -743,7 +817,8 @@
         }));
         document.querySelector('#lista-produtos').innerHTML = `
           ${minhaJornada.length
-            ? `<div class="jornada-faixa">${minhaJornada.join('')}</div>`
+            ? `<div class="jornada-faixa">${minhaJornada.slice(0, VISIVEIS).join('')}</div>
+               ${resto.length ? `<p class="jornada-mais"><strong>Também na sua jornada:</strong><br>${resto.map(([nome, href]) => `<a href="${escapar(href)}">${escapar(nome)}</a>`).join('')}</p>` : ''}`
             : '<p class="suave">Sua jornada começa aqui: o que você abrir, comprar ou se inscrever aparece neste lugar.</p>'}
           ${proximos.length ? `<h3 class="jornada-subtitulo">Para dar o próximo passo</h3>
             <div class="jornada-faixa jornada-faixa--proximos">${proximos.join('')}</div>` : ''}`;
