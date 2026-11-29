@@ -239,22 +239,31 @@
           ? seloFundador()
           : `<span class="selo">${escapar(a.planos?.nome || a.plano_id)}</span>`).join(' ');
       if (cliente.papel === 'admin') document.querySelector('#link-admin').hidden = false;
-      if (['admin', 'astrologa'].includes(cliente.papel)) {
+      // Área da equipe: Mapas e Ferramentas para administração e astrólogas; Conteúdo para administração e parceiras
+      const veMapas = ['admin', 'astrologa'].includes(cliente.papel);
+      const veConteudo = cliente.papel === 'admin' || Boolean(cliente.parceiro);
+      if (veMapas || veConteudo) {
         document.querySelector('#cartao-equipe').hidden = false;
         document.querySelector('#menu-equipe').hidden = false;
+        const grupos = [
+          veMapas && ['🗺️ Mapas', [['index.html?acesso-mapas=1#mapa', 'Gerar Mapa da Vida'], ['index.html?acesso-mapas=1&amp;modo=ano#mapa', 'Mapa do Ano'], ['sinastria.html', 'Sinastria · comparar mapas']]],
+          veMapas && ['🧭 Ferramentas', [['index.html?acesso-mapas=1#efemerides', 'Caminhar dos Planetas'], ['index.html?acesso-mapas=1#lua', 'Janelas de Pausa'], ['hoje/', 'Página Hoje']]],
+          veConteudo && ['🎬 Conteúdo', [['gravacoes.html', 'Vídeos e textos'], ['hoje/', 'Página Hoje'], ...(cliente.papel === 'admin' ? [['colunas.html', 'Publicar nas colunas']] : [])]]
+        ].filter(Boolean);
         document.querySelectorAll('[data-menu-equipe]').forEach((lugar) => {
-          lugar.innerHTML = [
-          ['🗺️ Mapas', [['index.html?acesso-mapas=1#mapa', 'Gerar Mapa da Vida'], ['index.html?acesso-mapas=1&amp;modo=ano#mapa', 'Mapa do Ano'], ['sinastria.html', 'Sinastria · comparar mapas']]],
-          ['🧭 Ferramentas', [['index.html?acesso-mapas=1#efemerides', 'Caminhar dos Planetas'], ['index.html?acesso-mapas=1#lua', 'Janelas de Pausa'], ['hoje/', 'Página Hoje']]],
-          ['🎬 Conteúdo', [['gravacoes.html', 'Vídeos e textos'], ['colunas.html', 'Publicar nas colunas']]]
-        ].map(([titulo, itens]) => `<div class="equipe-grupo"><h3>${titulo}</h3><ul>${itens.map(([href, nome]) => `<li><a href="${href}">${nome}</a></li>`).join('')}</ul></div>`).join('');
+          lugar.innerHTML = grupos.map(([titulo, itens]) => `<div class="equipe-grupo"><h3>${titulo}</h3><ul>${itens.map(([href, nome]) => `<li><a href="${href}">${nome}</a></li>`).join('')}</ul></div>`).join('');
         });
         document.addEventListener('click', (e) => { const m = document.querySelector('#menu-equipe'); if (m.open && !m.contains(e.target)) m.open = false; });
+      }
+      if (veMapas) {
         document.querySelector('#titulo-aniversarios-equipe').textContent =
           `🎂 Aniversariantes de ${new Date().toLocaleDateString('pt-BR', { month: 'long' })}`;
         aniversariantesDoMes()
           .then((lista) => { document.querySelector('#lista-aniversarios-equipe').innerHTML = htmlAniversariantes(lista); })
           .catch((e) => { document.querySelector('#lista-aniversarios-equipe').innerHTML = `<p class="suave">${escapar(e.message)}</p>`; });
+      } else {
+        document.querySelector('#titulo-aniversarios-equipe').hidden = true;
+        document.querySelector('#lista-aniversarios-equipe').hidden = true;
       }
       // Toda a comunidade (membros): nome e dia de quem faz aniversário no mês (a equipe já vê a lista completa)
       if (!['admin', 'astrologa'].includes(cliente.papel)) {
