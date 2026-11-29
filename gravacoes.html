@@ -63,6 +63,13 @@
     .lado-a-lado { display: grid; gap: 1rem; align-items: start; }
     @media (min-width: 900px) { .lado-a-lado { grid-template-columns: minmax(0, 1fr) 380px; } .col-ceu { position: sticky; top: 1rem; } }
     .col-ceu .ceu-do-dia { margin: 0; }
+    .troca { display: inline-flex; margin-bottom: .6rem; border: 1px solid #C9A227; border-radius: 999px; overflow: hidden; }
+    .troca button { padding: .4rem .9rem; border: 0; background: #FFFDF8; color: var(--azul-marca); font: 700 .82rem Montserrat, sans-serif; cursor: pointer; }
+    .troca button[aria-pressed="true"] { background: #F0C75E; }
+    .dicas-cartao { padding: .9rem 1rem; border-radius: 12px; background: #F7F1E4; border-left: 3px solid #C9A227; }
+    .dicas-cartao ul { margin: 0; padding-left: 1rem; font-size: .86rem; line-height: 1.5; color: #3E4A56; }
+    .dicas-cartao li { margin: .45rem 0; }
+    .dicas-cartao strong { color: var(--azul-marca); }
     .lado-a-lado textarea.roteiro { min-height: 24rem; }
     .col-ceu canvas { width: 100%; }
     #aba-escrever .com-dicas { grid-template-columns: 1fr !important; }
@@ -378,6 +385,23 @@
     // Mandala aberta, para a coluna da direita
     const ceuAberto = (v) => ((v.dia || v.prazo) ? `<details class="ceu-do-dia" open data-ceu="${escapar(v.dia || v.prazo)}"><summary>🌙 Mandala do dia (${escapar(dataBR(v.dia || v.prazo))}, São Paulo, 12h)</summary>
       <canvas width="840" height="840" aria-label="Mandala do céu do dia"></canvas><p class="ceu-resumo">Calculando…</p></details>` : '<p class="suave" style="font-size:.85rem">Sem data: sem mandala.</p>');
+    // Dicas de escrita (vêm do quadro de dicas da aba Escrever, que some do alto)
+    let DICAS_ESCRITA = '';
+    function colunaDireita(v) {
+      const temCeu = !ehTexto(v) && (v.dia || v.prazo);
+      return `<div class="col-ceu">
+        ${temCeu ? '<div class="troca" role="group" aria-label="Ver ao lado"><button type="button" data-ver="ceu" aria-pressed="true">🌙 Mandala</button><button type="button" data-ver="dicas" aria-pressed="false">💡 Dicas</button></div>' : ''}
+        ${temCeu ? `<div data-painel="ceu">${ceuAberto(v)}</div>` : ''}
+        <div data-painel="dicas" ${temCeu ? 'hidden' : ''}><div class="dicas-cartao"><strong>💡 Dicas para escrever</strong>${DICAS_ESCRITA}</div></div>
+      </div>`;
+    }
+    document.addEventListener('click', (e) => {
+      const b = e.target.closest('[data-ver]');
+      if (!b) return;
+      const col = b.closest('.col-ceu');
+      col.querySelectorAll('[data-ver]').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+      col.querySelectorAll('[data-painel]').forEach((painel) => { painel.hidden = painel.dataset.painel !== b.dataset.ver; });
+    });
     function cartaoEscrever(v) {
       return `<article class="video"><form class="f" data-video="${v.id}">${cabeca(v, v.prazo_roteiro || v.prazo, false)}
         ${v.comentario_revisao ? `<div class="devolvido"><strong>Pedido de ajuste:</strong> ${escapar(v.comentario_revisao)}</div>` : ''}
@@ -387,7 +411,7 @@
           <button type="button" class="botao botao-leve" data-acao="salvar">Salvar</button>
           <button type="button" class="botao botao-dourado" data-acao="enviar">✓ ${v.aprovador_roteiro_id ? `Enviar para aprovação${v.aprovador_roteiro ? ` (${escapar(nomePessoa(v.aprovador_roteiro))})` : ''}` : ehTexto(v) ? 'Concluir' : `Enviar para gravar${v.responsavel ? ` (${escapar(nomePessoa(v.responsavel))})` : ''}`}</button></div>
         <p class="aviso" role="status"></p></div>
-        <div class="col-ceu">${ehTexto(v) ? '' : ceuAberto(v)}</div></div></form></article>`;
+        ${colunaDireita(v)}</div></form></article>`;
     }
     function cartaoAprovar(v) {
       return `<article class="video"><form class="f" data-video="${v.id}">${cabeca(v, v.prazo_roteiro || v.prazo, false)}
@@ -398,7 +422,7 @@
         <div class="acoes"><button type="button" class="botao botao-dourado" data-acao="aprovar_roteiro">✓ Aprovar ${ehTexto(v) ? 'texto' : 'roteiro'}</button>
           <button type="button" class="botao botao-leve" data-acao="ajustar_roteiro">↩ Pedir ajuste</button></div>
         <p class="aviso" role="status"></p></div>
-        <div class="col-ceu">${ehTexto(v) ? '' : ceuAberto(v)}</div></div></form></article>`;
+        ${colunaDireita(v)}</div></form></article>`;
     }
     function cartaoGravar(v) {
       return `<article class="video"><form class="f" data-video="${v.id}">${cabeca(v, v.prazo)}
@@ -469,6 +493,12 @@
     }
 
     document.querySelectorAll('.dicas details').forEach((d) => { if (matchMedia('(max-width: 899px)').matches || d.closest('#aba-escrever')) d.open = false; });
+
+    {
+      const quadro = document.querySelector('#aba-escrever .dicas');
+      DICAS_ESCRITA = quadro?.querySelector('ul')?.outerHTML || '';
+      quadro?.remove();
+    }
 
     // Mandalas abertas: desenha uma de cada vez, só as que estão na aba visível
     async function desenharCeusAbertos() {
