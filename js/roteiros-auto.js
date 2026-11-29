@@ -9,7 +9,8 @@ import { FILTROS, FASES, filtroEm, faseEm } from './hoje.js?v=20261130-amostra';
 export const MODELOS_AUTO = {
   'bom-dia': 'Bom dia, comunidade (WhatsApp)',
   semana: 'A semana em um minuto (redes)',
-  reflexao: 'Reflexão da semana (redes)'
+  reflexao: 'Reflexão da semana (redes)',
+  produto: 'Convite para um produto (ex.: Mara)'
 };
 
 // Frases de autoconhecimento (texto próprio do Entre Estrelas). Uma por dia, sem repetir em seguida.
@@ -131,6 +132,14 @@ const PERGUNTAS = [
 const indiceDoDia = (dia) => { const [a, m, d] = dia.split('-').map(Number); return Math.round(Date.UTC(a, m - 1, d) / 86400000); };
 const recadoDoDia = (dia) => RECADOS[((indiceDoDia(dia) % RECADOS.length) + RECADOS.length) % RECADOS.length];
 const perguntaDoDia = (dia) => PERGUNTAS[((indiceDoDia(dia) % PERGUNTAS.length) + PERGUNTAS.length) % PERGUNTAS.length];
+// Um produto por semana, em rodízio: primeiro os que estão para chegar (com data), depois os demais
+function produtoDaSemana(produtos, dia) {
+  const lista = (produtos || []).filter((p) => p.ativo !== false && p.tipo !== 'live')
+    .sort((a, b) => (a.status === 'em_breve' ? 0 : 1) - (b.status === 'em_breve' ? 0 : 1) || String(a.previsao || '9999').localeCompare(String(b.previsao || '9999')));
+  if (!lista.length) return null;
+  const semana = Math.floor(indiceDoDia(dia) / 7);
+  return lista[((semana % lista.length) + lista.length) % lista.length];
+}
 // Boas-vindas uma vez por semana, na sexta: quem entrou de sábado a quinta (só o primeiro nome)
 function novosDe(novos, dia) {
   const fim = meioDia(dia); fim.setHours(0, 0, 0, 0);
@@ -176,6 +185,24 @@ export function roteiroAutomatico(modelo, dia, ceu, dados = {}) {
       aniver.length ? `ANIVERSÁRIO:\n"E hoje tem aniversário: ${nomes(aniver)}! Parabéns, que ${aniver.length > 1 ? 'o novo ciclo de vocês' : 'o seu novo ciclo'} seja lindo. 💛"` : '',
       `FECHAMENTO:\n"${perguntaDoDia(dia)} Me responde aqui no grupo. Até amanhã!"`
     ].filter(Boolean).join('\n\n');
+  }
+
+  if (modelo === 'produto') {
+    // O produto escolhido (dados.produto) ou, na série, um por semana em rodízio entre os que vêm por aí
+    const p = dados.produto || produtoDaSemana(dados.produtos, dia);
+    if (!p) return 'GANCHO:\n"[Escolha um produto para o convite]"';
+    const link = `entreestrelas.com/produto.html?p=${p.slug}`;
+    const emBreve = p.status === 'em_breve';
+    const quando = p.previsao
+      ? (() => { const [a, m, d] = p.previsao.split('-').map(Number); return new Date(a, m - 1, d).toLocaleDateString('pt-BR', { day: 'numeric', month: 'long' }); })()
+      : '';
+    return [
+      `GANCHO (3 segundos):\n"${p.slogan || '[Uma pergunta que a pessoa se faz e que esse produto responde]'}"`,
+      `O QUE É:\n"${p.nome}: ${p.descricao || '[o que é, em uma frase]'}"`,
+      'POR QUE EU QUERO QUE VOCÊ VIVA ISSO:\n"[Conte, com as suas palavras, por que esse tema é importante e o que a pessoa vai descobrir sobre si.]"',
+      `QUANDO:\n"${emBreve ? (quando ? `Chega em ${quando}.` : 'Chega em breve.') : 'Já está disponível para você.'}"`,
+      `CONVITE:\n"${emBreve ? `Entra no site, procura ${p.nome} e clica em Quero ser avisado, para você ser a primeira pessoa a saber.` : `Entra no site e conheça: ${p.nome}. O link está aqui embaixo.`}"\n[Na tela e na legenda: ${link}]`
+    ].join('\n\n');
   }
 
   if (modelo === 'semana') {
