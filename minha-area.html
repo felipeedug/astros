@@ -183,7 +183,7 @@
       produtosAVenda, irParaPagamento, meusPresentes, marcarPresenteEnviado, linkDePresente, linkDoArquivo, registrarIndicacaoPendente, aniversariantesDoMes, htmlAniversariantes,
       contagemVotos, meusVotos, votar, tirarVoto, imagemProduto, miniaturaProduto, slugDe, aniversariantesDaComunidade, htmlAniversariantesComunidade,
       acessarRegistrando, meusAcessos, pedidosDeVideo
-    } from './js/portal.js?v=20261129-fluxo';
+    } from './js/portal.js?v=20261129-aprovacao';
 
     // Ilustração da oferta no lugar do ícone, quando houver
     const miniatura = (slug) => (imagemProduto(slug)
@@ -212,7 +212,8 @@
         const meu = (campo, status) => lista.filter((p) => p[campo] === cliente.id && p.status === status).length;
         const partes = [
           [meu('roteirista_id', 'roteiro'), 'roteiro para escrever', 'roteiros para escrever'],
-          [meu('responsavel_id', 'gravar'), 'vídeo para gravar', 'vídeos para gravar'],
+          [meu('aprovador_roteiro_id', 'aprovar_roteiro'), 'roteiro para aprovar', 'roteiros para aprovar'],
+          [meu('responsavel_id', 'gravar'), 'vídeo para gravar e postar', 'vídeos para gravar e postar'],
           [meu('revisor_id', 'revisar'), 'vídeo para revisar', 'vídeos para revisar']
         ].filter(([n]) => n).map(([n, um, varios]) => `${n} ${n === 1 ? um : varios}`);
         document.querySelector('#resumo-gravacoes').textContent = partes.length

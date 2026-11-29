@@ -796,34 +796,37 @@ export async function pedidosDeVideo({ todos = false } = {}) {
   const eu = await meuCadastro();
   if (!eu) return [];
   const pessoa = (fk) => `${fk}:clientes!videos_pedidos_${fk}_id_fkey(id, nome, email)`;
-  const montar = (campos) => {
+  const tentativas = [
+    // 040: com quem aprova o roteiro
+    [`*, ${pessoa('responsavel')}, ${pessoa('roteirista')}, ${pessoa('revisor')}, ${pessoa('aprovador_roteiro')}`, 'responsavel_id,roteirista_id,revisor_id,aprovador_roteiro_id'],
+    // 039
+    [`*, ${pessoa('responsavel')}, ${pessoa('roteirista')}, ${pessoa('revisor')}`, 'responsavel_id,roteirista_id,revisor_id'],
+    // 037
+    ['*', 'responsavel_id']
+  ];
+  for (const [campos, quem] of tentativas) {
     let q = supabase.from('videos_pedidos').select(campos)
       .order('dia', { ascending: true, nullsFirst: false }).order('prazo', { ascending: true, nullsFirst: false }).limit(400);
-    if (!todos) q = q.or(`responsavel_id.eq.${eu.id},roteirista_id.eq.${eu.id},revisor_id.eq.${eu.id}`);
-    return q;
-  };
-  let { data, error } = await montar(`*, ${pessoa('responsavel')}, ${pessoa('roteirista')}, ${pessoa('revisor')}`);
-  if (error) {
-    // antes do 039 (sem roteirista/revisor)
-    ({ data, error } = await supabase.from('videos_pedidos').select('*').limit(400)
-      .or(todos ? 'id.not.is.null' : `responsavel_id.eq.${eu.id}`));
-    if (error) { console.error(error); return null; }
+    if (!todos) q = q.or(quem.split(',').map((c) => `${c}.eq.${eu.id}`).join(','));
+    const { data, error } = await q;
+    if (!error) return data || [];
   }
-  return data || [];
+  return null;
 }
 
-export async function salvarPedidoVideo({ id, responsavel, roteirista, revisor, titulo, roteiro, observacao, prazo, coluna, dia, status }) {
+export async function salvarPedidoVideo({ id, responsavel, roteirista, revisor, aprovador_roteiro, titulo, roteiro, observacao, prazo, coluna, dia, status }) {
   exigirConfiguracao();
   const { data, error } = await supabase.rpc('salvar_pedido_video', {
     p_id: id || null, p_responsavel: responsavel || null, p_titulo: titulo || '', p_roteiro: roteiro || '',
     p_observacao: observacao || '', p_prazo: prazo || null, p_coluna: coluna || '', p_dia: dia || null,
-    p_roteirista: roteirista || null, p_revisor: revisor || null, p_status: status || null
+    p_roteirista: roteirista || null, p_revisor: revisor || null, p_status: status || null,
+    ...(aprovador_roteiro !== undefined ? { p_aprovador_roteiro: aprovador_roteiro || null } : {})
   });
   falha(error, 'Não foi possível salvar o vídeo.');
   return data;
 }
 
-// acao: 'salvar' | 'enviar' | 'gravei' | 'publicar' | 'devolver'
+// acao: 'salvar' | 'enviar' | 'aprovar_roteiro' | 'ajustar_roteiro' | 'gravei' | 'publicar' | 'devolver'
 export async function avancarVideo({ id, acao, roteiro, texto, youtube, instagram, tiktok, comentario }) {
   exigirConfiguracao();
   const { data, error } = await supabase.rpc('avancar_video', {
@@ -847,12 +850,13 @@ export async function seriesDeVideo() {
   return data || [];
 }
 
-export async function salvarSerieVideo({ id, nome, coluna, frequencia, dias, tom, roteirista, gravador, revisor, antecedencia, inicio, ativo }) {
+export async function salvarSerieVideo({ id, nome, coluna, frequencia, dias, tom, roteirista, gravador, revisor, aprovador_roteiro, antecedencia, inicio, ativo }) {
   exigirConfiguracao();
   const { data, error } = await supabase.rpc('salvar_serie_video', {
     p_id: id || null, p_nome: nome || '', p_coluna: coluna || '', p_frequencia: frequencia || 'diaria', p_dias: dias || [],
     p_tom: tom || 'serio', p_roteirista: roteirista || null, p_gravador: gravador || null, p_revisor: revisor || null,
-    p_antecedencia: Number(antecedencia) || 0, p_inicio: inicio || null, p_ativo: ativo !== false
+    p_antecedencia: Number(antecedencia) || 0, p_inicio: inicio || null, p_ativo: ativo !== false,
+    ...(aprovador_roteiro !== undefined ? { p_aprovador_roteiro: aprovador_roteiro || null } : {})
   });
   falha(error, 'Não foi possível salvar a série.');
   return data;
