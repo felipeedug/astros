@@ -171,9 +171,11 @@
         <div class="tres">
           <label>Frequência
             <select name="frequencia"><option value="lua">Quando o filtro muda (a Lua entra num signo)</option><option value="diaria">Todo dia</option><option value="alternada">Dia sim, dia não</option><option value="semanal">Uma vez por semana</option><option value="dias">Em dias da semana escolhidos</option></select></label>
-          <label>Tom <select name="tom"><option value="serio">Sério</option><option value="divertido">Divertido</option></select></label>
+          <label>Tom <select name="tom"><option value="serio">Sério</option><option value="divertido">Divertido</option><option value="alternado">Alternar (sério e divertido)</option></select></label>
           <label>Gravação pronta até <small>(dias antes da publicação, no mínimo)</small><input name="antecedencia" type="number" min="0" max="14" value="1"></label>
         </div>
+        <label>Rubrica <small>(opcional: o jeito que você quer os vídeos. Ex.: tom acolhedor, humor leve, frases curtas, falar como amiga)</small>
+          <textarea name="rubrica" rows="2" maxlength="600"></textarea></label>
         <div class="dias-semana" id="dias-semana" hidden></div>
         <div class="previa-serie" id="previa-serie"></div>
         <div class="tres">
@@ -273,7 +275,7 @@
   </main>
 
   <script type="module">
-    import * as portal from './js/portal.js?v=20261130-videos';
+    import * as portal from './js/portal.js?v=20261130-rubrica';
     import { COLUNAS, FILTROS, FASES, SALA, carregarCeu, conteudoDoDia, roteiroBase, diaISO, filtroEm, aplicarAjustes } from './js/hoje.js?v=20261130-amostra';
     import { desenharMandalaDoDia } from './js/mandala-do-dia.js?v=20261130-planetas';
     import { roteiroAutomatico, MODELOS_AUTO } from './js/roteiros-auto.js?v=20261130-convites';
@@ -361,9 +363,23 @@
       dadosAuto = { eventos, aniversariantes: listas.flat(), novos, produtos };
       return dadosAuto;
     }
+    // Tom do dia: no "alternar", um dia sério e o próximo divertido
+    const tomDoDia = (s, dia) => {
+      if (s?.tom !== 'alternado') return s?.tom || 'serio';
+      const [a, m, d] = dia.split('-').map(Number);
+      return Math.round(Date.UTC(a, m - 1, d) / 86400000) % 2 ? 'divertido' : 'serio';
+    };
     async function roteiroDaSerie(s, dia) {
-      if (s?.modelo) return roteiroAutomatico(s.modelo, dia, ceu, { ...(await carregarDadosAuto()), diasDaSerie: s.frequencia === 'semanal' || s.frequencia === 'dias' ? s.dias_semana : [] });
-      return s?.coluna ? sugerirRoteiro(s.coluna, dia, s.tom) : '';
+      const tom = tomDoDia(s, dia);
+      const texto = s?.modelo
+        ? roteiroAutomatico(s.modelo, dia, ceu, { ...(await carregarDadosAuto()), diasDaSerie: s.frequencia === 'semanal' || s.frequencia === 'dias' ? s.dias_semana : [] })
+        : s?.coluna ? sugerirRoteiro(s.coluna, dia, tom) : '';
+      // A rubrica e o tom vão no alto, entre colchetes (não entram no "Copiar só a fala")
+      const orientacoes = [
+        s?.tom === 'alternado' && s?.coluna ? `[Tom deste vídeo: ${tom === 'divertido' ? 'divertido' : 'sério'}]` : '',
+        s?.rubrica ? `[Rubrica: ${s.rubrica}]` : ''
+      ].filter(Boolean).join('\n');
+      return orientacoes && texto ? `${orientacoes}\n\n${texto}` : texto;
     }
     async function gerarDasSeries() {
       if (!series?.length) return false;
@@ -666,7 +682,7 @@
       const b = e.target.closest('[data-serie]'); if (!b) return;
       const s = series.find((x) => x.id === b.dataset.serie);
       formS.id.value = s.id; formS.nome.value = s.nome; formS.coluna.value = s.coluna || ''; formS.frequencia.value = s.frequencia; formS.tom.value = s.tom;
-      formS.antecedencia.value = s.antecedencia; formS.roteirista.value = s.roteirista_id || ''; formS.gravador.value = s.gravador_id || ''; formS.revisor.value = s.revisor_id || ''; formS.aprovador_roteiro.value = s.aprovador_roteiro_id || ''; formS.modelo.value = s.modelo || '';
+      formS.antecedencia.value = s.antecedencia; formS.roteirista.value = s.roteirista_id || ''; formS.gravador.value = s.gravador_id || ''; formS.revisor.value = s.revisor_id || ''; formS.aprovador_roteiro.value = s.aprovador_roteiro_id || ''; formS.modelo.value = s.modelo || ''; formS.rubrica.value = s.rubrica || '';
       formS.inicio.value = s.inicio; formS.ativo.checked = s.ativo;
       document.querySelectorAll('#dias-semana input').forEach((c) => { c.checked = (s.dias_semana || []).includes(Number(c.value)); });
       mostrarDias(); previaSerie(); formS.scrollIntoView({ behavior: 'smooth' });
