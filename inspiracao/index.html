@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="color-scheme" content="only light">
+  <meta name="theme-color" content="#16304D">
+  <title>Inspira·Ação | Entre Estrelas</title>
+  <meta name="description" content="Inspira·Ação: os convites da Mara para olhar para dentro e os recados do Felipe para você não ficar de fora. Vídeos de autoconhecimento toda semana.">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Entre Estrelas">
+  <meta property="og:title" content="Inspira·Ação ✨ Entre Estrelas">
+  <meta property="og:description" content="A Mara inspira, o Felipe chama para a ação. Vídeos de autoconhecimento toda semana.">
+  <meta property="og:url" content="https://entreestrelas.com/inspiracao/">
+  <meta property="og:image" content="https://entreestrelas.com/images/compartilhar/hoje-publico.jpg">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="canonical" href="https://entreestrelas.com/inspiracao/">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&family=Playfair+Display:wght@700;800&family=Lora:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../css/portal.css?v=20261126-presente-enviado">
+  <script src="../js/pixel.js?v=20261125-pixel"></script>
+  <style>
+    body { background: #F5F1EA; color: #23303D; }
+    .v-topo { background: #16304D; color: #F5F1EA; padding: 1rem 1.2rem 5rem; }
+    .v-barra { display: flex; justify-content: space-between; align-items: center; max-width: 1040px; margin: 0 auto 2rem; padding-bottom: .9rem; border-bottom: 1px solid rgba(245,241,234,.18); }
+    .v-barra img { height: 42px; width: auto; }
+    .v-barra nav { display: flex; gap: 1.2rem; }
+    .v-barra a { color: #F5F1EA; font: 600 .88rem Montserrat, sans-serif; text-decoration: none; opacity: .85; }
+    .v-chamada { max-width: 1040px; margin: 0 auto; }
+    .v-chamada p.rotulo { margin: 0; font: 700 .72rem Montserrat, sans-serif; letter-spacing: .16em; text-transform: uppercase; color: #E2BF5A; }
+    .v-chamada h1 { margin: .5rem 0 .6rem; color: #F5F1EA; font: 800 clamp(2rem, 5vw, 3rem)/1.08 'Playfair Display', serif; }
+    .v-chamada .explica { margin: 0; max-width: 640px; font: 400 1.05rem/1.7 Lora, Georgia, serif; color: rgba(245,241,234,.88); }
+    .v-corpo { max-width: 1040px; margin: 0 auto; padding: 1.6rem 1.2rem 3rem; }
+    .v-chamada h1 .ponto { color: #E2BF5A; padding: 0 .05em; }
+    .v-chamada .explica strong { color: #E2BF5A; }
+    .v-chamada h1 .acao { color: #E2BF5A; }
+    .abas { display: grid; gap: .8rem; margin: -3.4rem 0 1.6rem; position: relative; }
+    @media (min-width: 640px) { .abas { grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); } }
+    .abas button { display: flex; gap: .9rem; align-items: center; padding: .9rem 1rem; border: 1px solid rgba(22,48,77,.12); border-radius: 16px; background: #fff;
+      color: #16304D; text-align: left; cursor: pointer; font: inherit; box-shadow: 0 8px 22px rgba(22,48,77,.08); }
+    .abas button img, .abas button .sem-foto { width: 58px; height: 58px; border-radius: 50%; object-fit: cover; flex: none; border: 3px solid #fff; box-shadow: 0 0 0 2px #E2BF5A; }
+    .abas button .sem-foto { display: grid; place-items: center; background: #F2EADA; font-size: 1.4rem; }
+    .abas button b { display: block; font: 800 1.25rem 'Playfair Display', serif; }
+    .abas button small { color: #6A7380; font-size: .82rem; }
+    .abas button[aria-selected="true"] { background: #E2BF5A; border-color: #E2BF5A; }
+    .abas button[aria-selected="true"] small { color: rgba(22,48,77,.75); }
+    .grade { display: grid; gap: 1.2rem; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); }
+    .video { background: #FFFDF8; border: 1px solid rgba(22,48,77,.1); border-radius: 14px; overflow: hidden; box-shadow: 0 6px 18px rgba(22,48,77,.06); }
+    .video .quadro { position: relative; aspect-ratio: 9 / 16; background: #16304D; }
+    .video iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+    .video .sem-video { position: absolute; inset: 0; display: grid; place-items: center; padding: 1rem; text-align: center; color: #F5F1EA; font: 700 1.05rem 'Playfair Display', serif;
+      background: radial-gradient(ellipse at 50% 30%, #2A5583 0%, #16304D 70%); }
+    .video .info { padding: .8rem .9rem 1rem; }
+    .video .data { margin: 0; font: 700 .7rem Montserrat, sans-serif; letter-spacing: .1em; text-transform: uppercase; color: #8A6A1A; }
+    .video h3 { margin: .25rem 0 .5rem; color: #16304D; font: 700 1rem/1.3 'Playfair Display', serif; }
+    .video .redes { display: flex; gap: .4rem; flex-wrap: wrap; }
+    .video .redes a { padding: .3rem .7rem; border: 1px solid rgba(22,48,77,.2); border-radius: 999px; color: #16304D; font: 700 .74rem Montserrat, sans-serif; text-decoration: none; }
+    .vazio { color: #6A6458; font: italic 1.05rem Lora, Georgia, serif; }
+    .convite { margin-top: 2.4rem; padding: 1.4rem; border-radius: 14px; background: #fff; text-align: center; border: 1px solid rgba(22,48,77,.1); }
+    .convite h2 { margin: 0 0 .4rem; font: 800 1.4rem 'Playfair Display', serif; color: #16304D; }
+    .convite .botoes { display: flex; gap: .6rem; justify-content: center; flex-wrap: wrap; margin-top: .9rem; }
+  </style>
+</head>
+<body>
+  <header class="v-topo">
+    <div class="v-barra">
+      <a href="../" aria-label="Entre Estrelas, início"><img src="../fonts/Logo%20Estrelas%20Novo%20Horizontal.png" alt="Entre Estrelas"></a>
+      <nav><a href="../hoje/">Hoje</a><a href="../minha-area.html">Minha área</a></nav>
+    </div>
+    <div class="v-chamada">
+      <p class="rotulo">Vídeos toda semana</p>
+      <h1>Inspira<span class="ponto">·</span><span class="acao">Ação</span></h1>
+      <p class="explica"><strong>Inspira:</strong> os convites da Mara para você olhar para dentro. <strong>Ação:</strong> os recados do Felipe para você não ficar de fora. Escolha e assista quando quiser.</p>
+    </div>
+  </header>
+
+  <main class="v-corpo">
+    <div class="abas" id="abas" role="tablist"></div>
+    <div class="grade" id="grade"></div>
+    <p class="vazio" id="vazio" hidden>Os primeiros vídeos chegam em breve. ✨</p>
+
+    <section class="convite">
+      <h2>Quer se conhecer de verdade?</h2>
+      <p class="suave">O Entre Estrelas é uma comunidade de autoconhecimento. Comece pelo seu Mapa da Vida: seus talentos, desafios e caminhos.</p>
+      <div class="botoes">
+        <a class="botao botao-dourado" href="../produto.html?p=mapa-da-vida">Conhecer o Mapa da Vida</a>
+        <a class="botao" href="../hoje/">Ver a dica de hoje</a>
+      </div>
+    </section>
+  </main>
+
+  <script type="module">
+    import { videosPublicados } from '../js/portal.js?v=20261130-videos';
+    const $ = (s) => document.querySelector(s);
+    const escapar = (t) => String(t ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    const idYoutube = (v) => (v ? (v.match(/(?:shorts\/|v=|youtu\.be\/|embed\/)([\w-]{11})/)?.[1] || (/^[\w-]{11}$/.test(v) ? v : '')) : '');
+    const dataBR = (iso) => { const [a, m, d] = String(iso).split('-').map(Number); return new Date(a, m - 1, d).toLocaleDateString('pt-BR', { day: 'numeric', month: 'long' }); };
+
+    const videos = (await videosPublicados().catch(() => null)) || [];
+    // Inspira (Mara) e Ação (Felipe). Outras séries viram abas próprias.
+    const GRUPOS = {
+      inspira: { nome: 'Inspira', sub: 'com a Mara · convites para olhar para dentro', foto: '../fonts/Participante-Mara.jpeg', modelos: ['produto', 'convite', 'reflexao'] },
+      acao: { nome: 'Ação', sub: 'com o Felipe · para você não ficar de fora', foto: '../fonts/Participante-Felipe.jpeg', modelos: ['bom-dia', 'semana'] }
+    };
+    const grupoDe = (v) => Object.keys(GRUPOS).find((g) => GRUPOS[g].modelos.includes(v.modelo)) || `serie:${v.serie_id}`;
+    const extras = [...new Map(videos.filter((v) => grupoDe(v).startsWith('serie:')).map((v) => [grupoDe(v), v.serie])).entries()];
+    const abas = [['inspira', GRUPOS.inspira], ['acao', GRUPOS.acao], ...extras.map(([id, nome]) => [id, { nome, sub: '', foto: '' }])];
+    const pedida = new URLSearchParams(location.search).get('aba');
+    let aba = abas.some(([id]) => id === pedida) ? pedida : (videos.length ? grupoDe(videos[0]) : 'inspira');
+
+    function desenhar() {
+      $('#abas').innerHTML = abas.map(([id, g]) => `<button type="button" role="tab" data-serie="${id}" aria-selected="${id === aba}">
+        ${g.foto ? `<img src="${g.foto}" alt="">` : '<span class="sem-foto">✦</span>'}<span><b>${escapar(g.nome)}</b><small>${escapar(g.sub)}</small></span></button>`).join('');
+      const lista = videos.filter((v) => grupoDe(v) === aba);
+      $('#vazio').hidden = lista.length > 0;
+      $('#grade').innerHTML = lista.map((v) => {
+        const yt = idYoutube(v.youtube);
+        const redes = [v.youtube && ['YouTube', v.youtube], v.instagram && ['Instagram', v.instagram], v.tiktok && ['TikTok', v.tiktok]].filter(Boolean);
+        return `<article class="video">
+          <div class="quadro">${yt ? `<iframe src="https://www.youtube-nocookie.com/embed/${escapar(yt)}?rel=0&modestbranding=1" title="${escapar(v.titulo)}" loading="lazy" allow="accelerometer; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe>`
+            : `<a class="sem-video" href="${escapar(redes[0]?.[1] || '#')}" target="_blank" rel="noopener noreferrer">▶ Assistir no ${escapar(redes[0]?.[0] || '')}</a>`}</div>
+          <div class="info"><p class="data">${escapar(dataBR(v.dia))}</p><h3>${escapar(v.titulo.replace(/ · .*$/, ''))}</h3>
+            <div class="redes">${redes.map(([n, u]) => `<a href="${escapar(u)}" target="_blank" rel="noopener noreferrer">${n}</a>`).join('')}</div></div>
+        </article>`;
+      }).join('');
+    }
+    $('#abas').addEventListener('click', (e) => { const b = e.target.closest('[data-serie]'); if (b) { aba = b.dataset.serie; desenhar(); } });
+    desenhar();
+    window.eePixel?.('ViewContent', { content_name: 'Inspira·Ação', content_type: 'video', content_ids: ['inspiracao'] });
+  </script>
+</body>
+</html>
