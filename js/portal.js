@@ -814,15 +814,16 @@ export async function pedidosDeVideo({ todos = false } = {}) {
   return null;
 }
 
-export async function salvarPedidoVideo({ id, responsavel, roteirista, revisor, aprovador_roteiro, titulo, roteiro, observacao, prazo, coluna, dia, status }) {
+export async function salvarPedidoVideo({ id, tipo, responsavel, roteirista, revisor, aprovador_roteiro, titulo, roteiro, observacao, prazo, coluna, dia, status }) {
   exigirConfiguracao();
   const { data, error } = await supabase.rpc('salvar_pedido_video', {
     p_id: id || null, p_responsavel: responsavel || null, p_titulo: titulo || '', p_roteiro: roteiro || '',
     p_observacao: observacao || '', p_prazo: prazo || null, p_coluna: coluna || '', p_dia: dia || null,
     p_roteirista: roteirista || null, p_revisor: revisor || null, p_status: status || null,
-    ...(aprovador_roteiro !== undefined ? { p_aprovador_roteiro: aprovador_roteiro || null } : {})
+    ...(aprovador_roteiro !== undefined ? { p_aprovador_roteiro: aprovador_roteiro || null } : {}),
+    ...(tipo ? { p_tipo: tipo } : {})
   });
-  falha(error, 'Não foi possível salvar o vídeo.');
+  falha(error, 'Não foi possível salvar.');
   return data;
 }
 
@@ -835,6 +836,17 @@ export async function avancarVideo({ id, acao, roteiro, texto, youtube, instagra
   });
   falha(error, 'Não foi possível atualizar o vídeo.');
   return data;
+}
+
+// Avisa por e-mail quem precisa agir (Edge Function avisar-aprovacao). evento: 'enviado' | 'ajuste' | 'aprovado'.
+// Nunca trava a tela: se o aviso falhar, só devolve null.
+export async function avisarAprovacao(id, evento) {
+  if (!configurado) return null;
+  try {
+    const { data, error } = await supabase.functions.invoke('avisar-aprovacao', { body: { id, evento } });
+    if (error) { console.warn('Aviso por e-mail não enviado:', error); return null; }
+    return data;
+  } catch (e) { console.warn('Aviso por e-mail não enviado:', e); return null; }
 }
 
 export async function apagarPedidoVideo(id) {

@@ -128,7 +128,7 @@
       </dialog>
 
       <section class="cartao" id="cartao-gravacoes" hidden>
-        <h2>🎬 Vídeos</h2>
+        <h2>🎬 Vídeos e textos</h2>
         <p class="suave" id="resumo-gravacoes"></p>
         <a class="botao botao-dourado" href="gravacoes.html">Ver pendências</a>
       </section>
@@ -156,7 +156,7 @@
           <a class="botao botao-leve" href="index.html?acesso-mapas=1#lua">Janelas de Pausa</a>
           <a class="botao botao-leve" href="hoje/">✨ Página Hoje (filtro, colunas e calendário)</a>
           <a class="botao botao-leve" href="colunas.html">📰 Publicar nas colunas</a>
-          <a class="botao botao-leve" href="gravacoes.html">🎬 Vídeos: roteiros, gravação e revisão</a>
+          <a class="botao botao-leve" href="gravacoes.html">🎬 Vídeos e textos: escrever, aprovar, gravar</a>
         </div>
         <h3 class="agenda-subtitulo" id="titulo-aniversarios-equipe" style="margin-top:1.4rem">🎂 Aniversariantes do mês</h3>
         <div id="lista-aniversarios-equipe"><p class="suave">Carregando…</p></div>
@@ -183,7 +183,7 @@
       produtosAVenda, irParaPagamento, meusPresentes, marcarPresenteEnviado, linkDePresente, linkDoArquivo, registrarIndicacaoPendente, aniversariantesDoMes, htmlAniversariantes,
       contagemVotos, meusVotos, votar, tirarVoto, imagemProduto, miniaturaProduto, slugDe, aniversariantesDaComunidade, htmlAniversariantesComunidade,
       acessarRegistrando, meusAcessos, pedidosDeVideo
-    } from './js/portal.js?v=20261129-aprovacao';
+    } from './js/portal.js?v=20261130-textos';
 
     // Ilustração da oferta no lugar do ícone, quando houver
     const miniatura = (slug) => (imagemProduto(slug)
@@ -211,8 +211,8 @@
         if (!lista?.length) return;
         const meu = (campo, status) => lista.filter((p) => p[campo] === cliente.id && p.status === status).length;
         const partes = [
-          [meu('roteirista_id', 'roteiro'), 'roteiro para escrever', 'roteiros para escrever'],
-          [meu('aprovador_roteiro_id', 'aprovar_roteiro'), 'roteiro para aprovar', 'roteiros para aprovar'],
+          [meu('roteirista_id', 'roteiro'), 'item para escrever', 'itens para escrever'],
+          [meu('aprovador_roteiro_id', 'aprovar_roteiro'), 'item para aprovar', 'itens para aprovar'],
           [meu('responsavel_id', 'gravar'), 'vídeo para gravar e postar', 'vídeos para gravar e postar'],
           [meu('revisor_id', 'revisar'), 'vídeo para revisar', 'vídeos para revisar']
         ].filter(([n]) => n).map(([n, um, varios]) => `${n} ${n === 1 ? um : varios}`);
