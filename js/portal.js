@@ -701,15 +701,26 @@ const COM_IMAGEM = new Set([
 const MESMA_IMAGEM = { 'arvore-de-natal-com-raizes': 'natal-2026' };
 export const slugDe = (texto) => String(texto || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '')
   .toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
-export function imagemProduto(slug) {
+// Acha a ilustração: pelo slug exato ou, se o título tiver palavras a mais
+// (ex.: "Live de Boas vindas e Próximos Passos (Dezembro)"), pela ilustração contida nele.
+function chaveDaImagem(slug) {
   const chave = MESMA_IMAGEM[slug] || slug;
-  return COM_IMAGEM.has(chave) ? `images/ofertas/${chave}.webp` : '';
+  if (COM_IMAGEM.has(chave)) return chave;
+  const s = String(slug || '').replace(/(^|-)(de|da|do|das|dos)(?=-)/g, '$1').replace(/-+/g, '-');
+  return [...COM_IMAGEM].sort((a, b) => b.length - a.length)
+    .find((c) => c.length >= 8 && (`-${slug}-`.includes(`-${c}-`) || `-${s}-`.includes(`-${c.replace(/(^|-)(de|da|do|das|dos)(?=-)/g, '$1').replace(/-+/g, '-')}-`))) || '';
+}
+export function imagemProduto(slug) {
+  const chave = chaveDaImagem(slug);
+  return chave ? `images/ofertas/${chave}.webp` : '';
 }
 // Versão leve (320 px) para listas e cards. Gerada por tools/gerar_miniaturas.ps1
 export function miniaturaProduto(slug) {
-  const chave = MESMA_IMAGEM[slug] || slug;
-  return COM_IMAGEM.has(chave) ? `images/ofertas/mini/${chave}.jpg` : '';
+  const chave = chaveDaImagem(slug);
+  return chave ? `images/ofertas/mini/${chave}.jpg` : '';
 }
+// Ilustrações que um evento pode usar (Painel → Agenda)
+export const IMAGENS_DISPONIVEIS = [...COM_IMAGEM].sort();
 
 export function iconeProduto(chave) {
   const desenho = ICONES[chave] || ICONES.estrela;

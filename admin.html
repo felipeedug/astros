@@ -53,6 +53,10 @@
               <select id="ev-produto"><option value="">Não (evento independente)</option></select>
             </label>
             <label>Link da live <input id="ev-link" type="url" placeholder="https://… (pode colocar depois)"></label>
+            <label>Imagem
+              <select id="ev-imagem" data-imagem-evento><option value="">Automática (pelo título)</option></select>
+              <span class="previa-imagem-evento" id="ev-imagem-previa"></span>
+            </label>
             <label style="grid-column:1/-1">Descrição <textarea id="ev-descricao" placeholder="O que a pessoa vai ver ou aprender."></textarea></label>
             <label class="caixa-consentimento"><input id="ev-destaque" type="checkbox"> ★ Destacar no "Em breve" do topo da Minha área</label>
             <div style="margin-bottom:1rem"><button class="botao" type="submit">Criar evento</button></div>
@@ -176,8 +180,8 @@
     import {
       configurado, sessaoAtual, meuCadastro, admListarClientes, admListarProdutos, admCriarCliente,
       admTornarFundador, admCancelarAssinatura, admRegistrarCompra, admEditarCliente, admEnviarAcesso, admDefinirIndicacao, linkDeIndicacao, admRegistrarRepasse, admExcluirRepasse, aniversariantesDoMes, htmlAniversariantes, escapar, seloFundador, MOTIVOS_LIBERACAO,
-      admListarLancamentos, admListarEventos, admSalvarEvento, admExcluirEvento
-    } from './js/portal.js?v=20261124-miniaturas';
+      admListarLancamentos, admListarEventos, admSalvarEvento, admExcluirEvento, IMAGENS_DISPONIVEIS, miniaturaProduto, slugDe
+    } from './js/portal.js?v=20261129-imagem';
 
     // Opções de motivo (pagamento, equipe/cofundadora, doação, cortesia) em todos os seletores.
     document.querySelectorAll('select[data-motivos]').forEach((select) => {
@@ -454,6 +458,21 @@
     const tiposEvento = { live: 'Live', coluna: 'Coluna', aula: 'Aula', encontro: 'Encontro' };
     const dataLocal = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
     let eventos = [];
+    // Imagem do evento: escolhida na lista ou automática pelo título (supabase/038)
+    const nomeImagem = (s) => s.replace(/-/g, ' ').replace(/^./, (c) => c.toUpperCase());
+    const opcoesImagem = (atual) => '<option value="">Automática (pelo título)</option>'
+      + IMAGENS_DISPONIVEIS.map((s) => `<option value="${s}" ${s === atual ? 'selected' : ''}>${escapar(nomeImagem(s))}</option>`).join('');
+    const previaImagem = (slug) => { const m = miniaturaProduto(slug); return m ? `<img src="${m}" alt="" style="width:64px;height:64px;object-fit:cover;border-radius:10px;margin-top:.4rem">` : '<small class="suave">sem ilustração: aparece a estrela</small>'; };
+    document.querySelector('#ev-imagem').innerHTML = opcoesImagem('');
+    document.addEventListener('change', (e) => {
+      const sel = e.target.closest('[data-imagem-evento]');
+      if (!sel) return;
+      const titulo = sel.closest('form, .grade-form')?.querySelector('#ev-titulo, [data-campo="titulo"]')?.value || '';
+      sel.parentElement.querySelector('.previa-imagem-evento').innerHTML = previaImagem(sel.value || slugDe(titulo));
+    });
+    document.querySelector('#ev-titulo').addEventListener('input', (e) => {
+      if (!document.querySelector('#ev-imagem').value) document.querySelector('#ev-imagem-previa').innerHTML = previaImagem(slugDe(e.target.value));
+    });
     async function desenharEventos() {
       try {
         eventos = await admListarEventos();
@@ -482,6 +501,9 @@
             <label style="grid-column:1/-1">Descrição <textarea data-campo="descricao">${escapar(e.descricao || '')}</textarea></label>
             <label>Link da live <input data-campo="link_acesso" type="url" value="${escapar(e.link_acesso || '')}"></label>
             <label>Link da gravação <input data-campo="link_gravacao" type="url" value="${escapar(e.link_gravacao || '')}" placeholder="Depois do evento"></label>
+            ${'imagem' in e ? `<label>Imagem
+              <select data-campo="imagem" data-imagem-evento>${opcoesImagem(e.imagem)}</select>
+              <span class="previa-imagem-evento">${previaImagem(e.imagem || slugDe(e.titulo))}</span></label>` : ''}
             <label class="caixa-consentimento"><input data-campo="inscricoes_abertas" type="checkbox" ${e.inscricoes_abertas ? 'checked' : ''}> Inscrições abertas</label>
             ${'destaque' in e ? `<label class="caixa-consentimento"><input data-campo="destaque" type="checkbox" ${e.destaque ? 'checked' : ''}> ★ Destacar no "Em breve" do topo</label>` : ''}
             <label class="caixa-consentimento"><input data-campo="ativo" type="checkbox" ${e.ativo ? 'checked' : ''}> Evento ativo (desmarque para cancelar)</label>
@@ -565,6 +587,7 @@
           publico: valor('#ev-publico'),
           ...(valor('#ev-produto') ? { produto_id: valor('#ev-produto') } : {}),
           ...(document.querySelector('#ev-destaque').checked ? { destaque: true } : {}),
+          ...(valor('#ev-imagem') ? { imagem: valor('#ev-imagem') } : {}),
           link_acesso: valor('#ev-link') || null,
           descricao: valor('#ev-descricao') || null
         });
