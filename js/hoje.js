@@ -89,14 +89,14 @@ FILTROS.forEach((f) => {
 
 // Fases: cada dia pertence a um período do ciclo, com uma dica para ele.
 export const FASES = {
-  nova: { icone: '🌑', nome: 'Lua nova', periodo: 'Tempo de plantar',
-    dica: 'Bom para definir intenções, planejar e começar com calma. Menos ação, mais clareza do que você quer.' },
+  nova: { icone: '🌑', nome: 'Lua nova', periodo: 'Tempo de começar',
+    dica: 'Abre o ciclo: fase de intenções e começos. Bom para iniciar um curso, um projeto ou uma nova rotina e para cuidar de si. Os resultados demoram a aparecer, então tenha paciência. Evite se prender ao passado.' },
   crescente: { icone: '🌓', nome: 'Quarto crescente', periodo: 'Tempo de agir',
-    dica: 'Bom para dar os passos, insistir e ajustar o rumo. O que você plantou precisa de energia para crescer.' },
-  cheia: { icone: '🌕', nome: 'Lua cheia', periodo: 'Tempo de mostrar e colher',
-    dica: 'Bom para lançar, aparecer e celebrar resultados. As emoções ficam mais intensas: respire antes de reagir.' },
-  minguante: { icone: '🌗', nome: 'Quarto minguante', periodo: 'Tempo de soltar',
-    dica: 'Bom para terminar, organizar, limpar e descansar. Corte o que não serve mais antes de começar algo novo.' }
+    dica: 'A energia cresce e as coisas andam rápido. Bom para lançar, divulgar, negociar, fechar acordos e tomar a iniciativa. Evite ficar parado esperando.' },
+  cheia: { icone: '🌕', nome: 'Lua cheia', periodo: 'Tempo de colher e aparecer',
+    dica: 'O auge do ciclo: hora de colher e de se mostrar. Bom para eventos, celebrações e vendas, com as pessoas mais abertas. As emoções ficam intensas: evite decisões polêmicas e compras por impulso.' },
+  minguante: { icone: '🌗', nome: 'Quarto minguante', periodo: 'Tempo de finalizar',
+    dica: 'A luz diminui e o ciclo se encerra. Bom para concluir, organizar, fazer balanço, renegociar dívidas e descansar. Evite lançar novidades ou fazer grandes eventos.' }
 };
 
 // Fração do ciclo (0 = nova, .25 = crescente, .5 = cheia, .75 = minguante) num instante
