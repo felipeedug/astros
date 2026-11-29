@@ -5,7 +5,7 @@ import { drawSynastryMandala } from './synastry-mandala.js?v=20261130-mandala';
 const SAO_PAULO = { nome: 'São Paulo, SP, Brasil', latitude: -23.5505, longitude: -46.6333, fuso: -3 };
 const SIGNOS = ['Áries', 'Touro', 'Gêmeos', 'Câncer', 'Leão', 'Virgem', 'Libra', 'Escorpião', 'Sagitário', 'Capricórnio', 'Aquário', 'Peixes'];
 const NOMES = { Sun: 'Sol', Moon: 'Lua', Mercury: 'Mercúrio', Venus: 'Vênus', Mars: 'Marte', Jupiter: 'Júpiter', Saturn: 'Saturno',
-  Uranus: 'Urano', Neptune: 'Netuno', Pluto: 'Plutão', Ascendant: 'Ascendente' };
+  Uranus: 'Urano', Neptune: 'Netuno', Pluto: 'Plutão' };
 
 let nucleo = null;
 function carregarNucleo() {
@@ -30,6 +30,7 @@ export async function desenharMandalaDoDia(canvas, dia) {
   // A fonte dos símbolos (Astrovida) precisa estar carregada antes de desenhar no canvas
   await Promise.all(['30px Astrovida', '700 12px "DM Mono"'].map((f) => document.fonts.load(f).catch(() => null)));
   drawSynastryMandala(canvas, mapa, '');
-  return ['Moon', 'Sun', 'Mercury', 'Venus', 'Mars', 'Ascendant']
+  // Só os planetas: ascendente e meio do céu dependem da hora (aqui é sempre 12h), então não entram
+  return ['Moon', 'Sun', 'Mercury', 'Venus', 'Mars', 'Jupiter', 'Saturn', 'Uranus', 'Neptune', 'Pluto']
     .map((p) => `${NOMES[p]} em ${posicao(mapa.longitudes[p])}`).join(' · ');
 }
