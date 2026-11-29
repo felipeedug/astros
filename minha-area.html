@@ -128,9 +128,9 @@
       </dialog>
 
       <section class="cartao" id="cartao-gravacoes" hidden>
-        <h2>🎬 Minhas gravações</h2>
+        <h2>🎬 Vídeos</h2>
         <p class="suave" id="resumo-gravacoes"></p>
-        <a class="botao botao-dourado" href="gravacoes.html">Ver roteiros e pendências</a>
+        <a class="botao botao-dourado" href="gravacoes.html">Ver pendências</a>
       </section>
 
       <section class="cartao" id="cartao-gratuitas" hidden>
@@ -156,7 +156,7 @@
           <a class="botao botao-leve" href="index.html?acesso-mapas=1#lua">Janelas de Pausa</a>
           <a class="botao botao-leve" href="hoje/">✨ Página Hoje (filtro, colunas e calendário)</a>
           <a class="botao botao-leve" href="colunas.html">📰 Publicar nas colunas</a>
-          <a class="botao botao-leve" href="gravacoes.html">🎬 Gravações e roteiros</a>
+          <a class="botao botao-leve" href="gravacoes.html">🎬 Vídeos: roteiros, gravação e revisão</a>
         </div>
         <h3 class="agenda-subtitulo" id="titulo-aniversarios-equipe" style="margin-top:1.4rem">🎂 Aniversariantes do mês</h3>
         <div id="lista-aniversarios-equipe"><p class="suave">Carregando…</p></div>
@@ -183,7 +183,7 @@
       produtosAVenda, irParaPagamento, meusPresentes, marcarPresenteEnviado, linkDePresente, linkDoArquivo, registrarIndicacaoPendente, aniversariantesDoMes, htmlAniversariantes,
       contagemVotos, meusVotos, votar, tirarVoto, imagemProduto, miniaturaProduto, slugDe, aniversariantesDaComunidade, htmlAniversariantesComunidade,
       acessarRegistrando, meusAcessos, pedidosDeVideo
-    } from './js/portal.js?v=20261129-gravacoes';
+    } from './js/portal.js?v=20261129-fluxo';
 
     // Ilustração da oferta no lugar do ícone, quando houver
     const miniatura = (slug) => (imagemProduto(slug)
@@ -206,13 +206,17 @@
         meusProdutos(), minhasAssinaturas(cliente.id), mapaProprio(cliente.id)
       ]);
 
-      // Pedidos de vídeo para esta pessoa (supabase/037): mostra o cartão só se houver algum
+      // Vídeos em que a pessoa participa (escreve, grava ou revisa): mostra o que está pendente com ela
       pedidosDeVideo().then((lista) => {
         if (!lista?.length) return;
-        const abertos = lista.filter((p) => p.status !== 'publicado').length;
-        document.querySelector('#resumo-gravacoes').textContent = abertos
-          ? `Você tem ${abertos} ${abertos === 1 ? 'vídeo pendente' : 'vídeos pendentes'} para gravar, com o roteiro pronto.`
-          : 'Tudo em dia! Veja os vídeos que você já publicou.';
+        const meu = (campo, status) => lista.filter((p) => p[campo] === cliente.id && p.status === status).length;
+        const partes = [
+          [meu('roteirista_id', 'roteiro'), 'roteiro para escrever', 'roteiros para escrever'],
+          [meu('responsavel_id', 'gravar'), 'vídeo para gravar', 'vídeos para gravar'],
+          [meu('revisor_id', 'revisar'), 'vídeo para revisar', 'vídeos para revisar']
+        ].filter(([n]) => n).map(([n, um, varios]) => `${n} ${n === 1 ? um : varios}`);
+        document.querySelector('#resumo-gravacoes').textContent = partes.length
+          ? `Você tem ${partes.join(', ')}.` : 'Tudo em dia! Veja os vídeos já publicados.';
         document.querySelector('#cartao-gravacoes').hidden = false;
       }).catch(() => {});
 

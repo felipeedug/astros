@@ -788,46 +788,80 @@ export async function apagarPostColuna(coluna, dia) {
   falha(error, 'Não foi possível apagar.');
 }
 
-// ----- Pedidos de vídeo e biblioteca de roteiros (supabase/037_pedidos_de_video.sql)
-// Pedidos que eu posso ver: os meus (e, para a equipe, todos). null = 037 ainda não instalado.
+// ----- Vídeos: séries, roteiro → gravação → revisão → publicação (supabase/037 e 039)
+// Vídeos em que eu participo (escrevo, gravo ou reviso); a equipe vê todos com { todos: true }.
+// null = tabelas ainda não instaladas.
 export async function pedidosDeVideo({ todos = false } = {}) {
   if (!configurado) return null;
-  let consulta = supabase.from('videos_pedidos')
-    .select('*, responsavel:clientes!videos_pedidos_responsavel_id_fkey(id, nome, email)')
-    .order('prazo', { ascending: true, nullsFirst: false }).order('criado_em', { ascending: false }).limit(300);
-  if (!todos) {
-    const eu = await meuCadastro();
-    if (!eu) return [];
-    consulta = consulta.eq('responsavel_id', eu.id);
+  const eu = await meuCadastro();
+  if (!eu) return [];
+  const pessoa = (fk) => `${fk}:clientes!videos_pedidos_${fk}_id_fkey(id, nome, email)`;
+  const montar = (campos) => {
+    let q = supabase.from('videos_pedidos').select(campos)
+      .order('dia', { ascending: true, nullsFirst: false }).order('prazo', { ascending: true, nullsFirst: false }).limit(400);
+    if (!todos) q = q.or(`responsavel_id.eq.${eu.id},roteirista_id.eq.${eu.id},revisor_id.eq.${eu.id}`);
+    return q;
+  };
+  let { data, error } = await montar(`*, ${pessoa('responsavel')}, ${pessoa('roteirista')}, ${pessoa('revisor')}`);
+  if (error) {
+    // antes do 039 (sem roteirista/revisor)
+    ({ data, error } = await supabase.from('videos_pedidos').select('*').limit(400)
+      .or(todos ? 'id.not.is.null' : `responsavel_id.eq.${eu.id}`));
+    if (error) { console.error(error); return null; }
   }
-  const { data, error } = await consulta;
-  if (error) { console.error(error); return null; }
   return data || [];
 }
 
-export async function salvarPedidoVideo({ id, responsavel, titulo, roteiro, observacao, prazo, coluna, dia }) {
+export async function salvarPedidoVideo({ id, responsavel, roteirista, revisor, titulo, roteiro, observacao, prazo, coluna, dia, status }) {
   exigirConfiguracao();
   const { data, error } = await supabase.rpc('salvar_pedido_video', {
     p_id: id || null, p_responsavel: responsavel || null, p_titulo: titulo || '', p_roteiro: roteiro || '',
-    p_observacao: observacao || '', p_prazo: prazo || null, p_coluna: coluna || '', p_dia: dia || null
+    p_observacao: observacao || '', p_prazo: prazo || null, p_coluna: coluna || '', p_dia: dia || null,
+    p_roteirista: roteirista || null, p_revisor: revisor || null, p_status: status || null
   });
-  falha(error, 'Não foi possível salvar o pedido.');
+  falha(error, 'Não foi possível salvar o vídeo.');
   return data;
 }
 
-export async function atualizarPedidoVideo({ id, roteiro, status, texto, youtube, instagram, tiktok }) {
+// acao: 'salvar' | 'enviar' | 'gravei' | 'publicar' | 'devolver'
+export async function avancarVideo({ id, acao, roteiro, texto, youtube, instagram, tiktok, comentario }) {
   exigirConfiguracao();
-  const { error } = await supabase.rpc('atualizar_pedido_video', {
-    p_id: id, p_roteiro: roteiro ?? null, p_status: status, p_texto: texto || '',
-    p_youtube: youtube || '', p_instagram: instagram || '', p_tiktok: tiktok || ''
+  const { data, error } = await supabase.rpc('avancar_video', {
+    p_id: id, p_acao: acao, p_roteiro: roteiro ?? null, p_texto: texto ?? null, p_youtube: youtube ?? null,
+    p_instagram: instagram ?? null, p_tiktok: tiktok ?? null, p_comentario: comentario ?? null
   });
-  falha(error, 'Não foi possível atualizar.');
+  falha(error, 'Não foi possível atualizar o vídeo.');
+  return data;
 }
 
 export async function apagarPedidoVideo(id) {
   exigirConfiguracao();
   const { error } = await supabase.rpc('apagar_pedido_video', { p_id: id });
-  falha(error, 'Não foi possível apagar o pedido.');
+  falha(error, 'Não foi possível apagar o vídeo.');
+}
+
+export async function seriesDeVideo() {
+  if (!configurado) return null;
+  const { data, error } = await supabase.from('videos_series').select('*').order('criado_em');
+  if (error) return null; // 039 ainda não instalado
+  return data || [];
+}
+
+export async function salvarSerieVideo({ id, nome, coluna, frequencia, dias, tom, roteirista, gravador, revisor, antecedencia, inicio, ativo }) {
+  exigirConfiguracao();
+  const { data, error } = await supabase.rpc('salvar_serie_video', {
+    p_id: id || null, p_nome: nome || '', p_coluna: coluna || '', p_frequencia: frequencia || 'diaria', p_dias: dias || [],
+    p_tom: tom || 'serio', p_roteirista: roteirista || null, p_gravador: gravador || null, p_revisor: revisor || null,
+    p_antecedencia: Number(antecedencia) || 0, p_inicio: inicio || null, p_ativo: ativo !== false
+  });
+  falha(error, 'Não foi possível salvar a série.');
+  return data;
+}
+
+export async function criarDiaDaSerie(serie, dia, titulo, roteiro) {
+  exigirConfiguracao();
+  const { error } = await supabase.rpc('criar_dia_da_serie', { p_serie: serie, p_dia: dia, p_titulo: titulo, p_roteiro: roteiro || '' });
+  falha(error, 'Não foi possível criar os vídeos da série.');
 }
 
 export async function pessoasParaPedido(busca = '') {
