@@ -27,6 +27,8 @@ export async function desenharMandalaDoDia(canvas, dia) {
   const mapa = JSON.parse(modulo.computeJsonApi('Céu do dia', dia, '12:00', SAO_PAULO.nome, false,
     SAO_PAULO.latitude, SAO_PAULO.longitude, SAO_PAULO.fuso));
   if (!mapa.longitudes) throw new Error('Não foi possível calcular o céu deste dia.');
+  // A fonte dos símbolos (Astrovida) precisa estar carregada antes de desenhar no canvas
+  await Promise.all(['30px Astrovida', '700 12px "DM Mono"'].map((f) => document.fonts.load(f).catch(() => null)));
   drawSynastryMandala(canvas, mapa, '');
   return ['Moon', 'Sun', 'Mercury', 'Venus', 'Mars', 'Ascendant']
     .map((p) => `${NOMES[p]} em ${posicao(mapa.longitudes[p])}`).join(' · ');
