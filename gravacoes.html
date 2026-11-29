@@ -273,7 +273,7 @@
   </main>
 
   <script type="module">
-    import * as portal from './js/portal.js?v=20261130-novos';
+    import * as portal from './js/portal.js?v=20261130-videos';
     import { COLUNAS, FILTROS, FASES, SALA, carregarCeu, conteudoDoDia, roteiroBase, diaISO, filtroEm, aplicarAjustes } from './js/hoje.js?v=20261130-amostra';
     import { desenharMandalaDoDia } from './js/mandala-do-dia.js?v=20261130-planetas';
     import { roteiroAutomatico, MODELOS_AUTO } from './js/roteiros-auto.js?v=20261130-convites';
@@ -367,9 +367,10 @@
     }
     async function gerarDasSeries() {
       if (!series?.length) return false;
-      const ate = new Date(Date.now() + 14 * 86400000);
       let criou = false;
       for (const s of series.filter((x) => x.ativo && (ehAdmin() || x.roteirista_id === eu.id))) {
+        // 14 dias de folga além da antecedência: quem grava com uma semana de antecedência já recebe a semana seguinte
+        const ate = new Date(Date.now() + (14 + (Number(s.antecedencia) || 0) + 2) * 86400000);
         for (const dia of diasDaSerie(s, ate)) {
           if (videos.some((v) => v.serie_id === s.id && v.dia === dia)) continue;
           await portal.criarDiaDaSerie(s.id, dia, `${s.nome} · ${dataBR(dia)}`, await roteiroDaSerie(s, dia));
@@ -605,10 +606,11 @@
     const mostrarDias = () => { $('#dias-semana').hidden = !['semanal', 'dias'].includes(formS.frequencia.value); };
     formS.frequencia.addEventListener('change', () => { mostrarDias(); previaSerie(); });
     formS.modelo.addEventListener('change', () => {
-      const sugestao = { 'bom-dia': ['Bom dia, comunidade', 'dias', [1, 2, 3, 4, 5]], semana: ['A semana em um minuto', 'semanal', [1]], reflexao: ['Reflexão da semana', 'semanal', [4]], produto: ['Convites da Mara', 'dias', [2, 5]] }[formS.modelo.value];
+      const sugestao = { 'bom-dia': ['Bom dia, comunidade', 'dias', [1, 2, 3, 4, 5]], semana: ['A semana em um minuto', 'semanal', [1]], reflexao: ['Reflexão da semana', 'semanal', [4]], produto: ['Convites da Mara', 'dias', [2, 5], 7] }[formS.modelo.value];
       if (!sugestao) return;
       if (!formS.nome.value.trim()) formS.nome.value = sugestao[0];
       formS.frequencia.value = sugestao[1];
+      if (sugestao[3] !== undefined) formS.antecedencia.value = sugestao[3];
       document.querySelectorAll('#dias-semana input').forEach((c) => { c.checked = sugestao[2].includes(Number(c.value)); });
       if (!formS.id.value) formS.coluna.value = '';
       mostrarDias(); previaSerie();

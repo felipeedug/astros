@@ -935,3 +935,11 @@ export async function novosMembros(desde) {
   if (error) return [];
   return data || [];
 }
+
+// Vídeos postados das séries (página videos/). null = 047 ainda não instalado.
+export async function videosPublicados() {
+  if (!configurado) return null;
+  const { data, error } = await supabase.rpc('videos_publicados', { p_limite: 300 });
+  if (error) return null;
+  return data || [];
+}
