@@ -67,7 +67,7 @@
 
   <main class="portal-principal">
     <section class="cartao">
-      <h1 style="margin-top:0">🎬 Vídeos</h1>
+      <h1 style="margin-top:0">🎬 Vídeos e textos</h1>
       <p class="suave">Cada vídeo passa por: <strong>roteiro</strong> → <strong>aprovação do roteiro</strong> → <strong>gravação e postagem</strong>. Quem grava posta no próprio perfil, em colaboração com o Entre Estrelas: se não gostarmos, é só não aceitar a colaboração. Quem está indicado é sugestão: qualquer pessoa da equipe pode escrever e ajudar.</p>
       <div class="resumo" id="resumo"></div>
       <label class="so-meus" id="so-meus-caixa" hidden><input type="checkbox" id="so-meus"> Mostrar só o que está indicado para mim</label>
@@ -75,10 +75,10 @@
       <p class="aviso" id="aviso" role="status"></p>
     </section>
 
-    <section class="cartao" id="aba-escrever" hidden><h2 style="margin-top:0">✍️ Roteiros para escrever</h2>
-      <p class="suave">O roteiro já vem sugerido: ajuste o que quiser e envie para quem vai gravar.</p><div id="lista-escrever"></div></section>
-    <section class="cartao" id="aba-aprovar" hidden><h2 style="margin-top:0">✅ Roteiros para aprovar</h2>
-      <p class="suave">Leia o roteiro: aprove para ir para a gravação ou peça um ajuste com um comentário. Se quiser, ajuste você mesma o texto antes de aprovar.</p><div id="lista-aprovar"></div></section>
+    <section class="cartao" id="aba-escrever" hidden><h2 style="margin-top:0">✍️ Para escrever</h2>
+      <p class="suave">Roteiros de vídeo (muitos já vêm sugeridos) e textos. Ajuste o que quiser e envie para aprovação.</p><div id="lista-escrever"></div></section>
+    <section class="cartao" id="aba-aprovar" hidden><h2 style="margin-top:0">✅ Para aprovar</h2>
+      <p class="suave">Leia o roteiro ou o texto: aprove ou peça um ajuste com um comentário. Se quiser, ajuste você mesma antes de aprovar.</p><div id="lista-aprovar"></div></section>
     <section class="cartao" id="aba-gravar" hidden><h2 style="margin-top:0">🎥 Para gravar</h2>
       <p class="suave">Copie o roteiro (ou só a fala, para o teleprompter), grave e poste no seu perfil <strong>em colaboração com o Entre Estrelas</strong>. Depois cole os links aqui.</p><div id="lista-gravar"></div></section>
     <section class="cartao" id="aba-revisar" hidden><h2 style="margin-top:0">🚀 Aprovar para ir ao ar</h2>
@@ -118,9 +118,11 @@
     </section>
 
     <section class="cartao" id="aba-avulso" hidden>
-      <h2 style="margin-top:0" id="titulo-avulso">➕ Vídeo avulso</h2>
+      <h2 style="margin-top:0" id="titulo-avulso">➕ Novo vídeo ou texto</h2>
       <form class="f" id="form-pedido">
         <input type="hidden" name="id">
+        <label>O que é
+          <select name="tipo" id="campo-tipo"><option value="video">🎬 Vídeo (roteiro → aprovação → gravar e postar)</option><option value="texto">📝 Texto para aprovar (produto, coluna, post…)</option></select></label>
         <div class="duas" style="padding:.8rem;border-radius:12px;background:#F7F1E4">
           <label>Começar de um roteiro pronto <select id="modelo-pronto"><option value="">Escolha um modelo…</option></select></label>
           <label>Sobre qual live? <small>(para os modelos de live)</small><select id="live-do-pedido"><option value="">Nenhuma</option></select></label>
@@ -129,17 +131,17 @@
         <div class="tres">
           <label>Quem escreve <small>(sugestão)</small><select name="roteirista" data-pessoas><option value="">Qualquer pessoa da equipe</option></select></label>
           <label>Quem aprova o roteiro <select name="aprovador_roteiro" data-pessoas><option value="">Sem aprovação</option></select></label>
-          <label>Quem grava <small>(sugestão)</small><select name="responsavel" data-pessoas><option value="">Eu mesmo</option></select></label>
+          <label data-so-video>Quem grava <small>(sugestão)</small><select name="responsavel" data-pessoas><option value="">Eu mesmo</option></select></label>
         </div>
         <input type="hidden" name="revisor" value="">
         <small class="suave">Não achou a pessoa? Busque pelo nome ou e-mail: <input id="busca-pessoa" placeholder="mín. 3 letras" style="max-width:240px;padding:.4rem .6rem;border-radius:8px;border:1px solid var(--linha)"></small>
         <div class="tres">
-          <label>Prazo para gravar <input name="prazo" type="date"></label>
+          <label><span id="rotulo-prazo">Prazo para gravar</span> <input name="prazo" type="date"></label>
           <label>Coluna <small>(opcional)</small><select name="coluna" data-colunas><option value="">Nenhuma</option></select></label>
           <label>Dia da coluna <input name="dia" type="date"></label>
         </div>
         <div class="dia-info" id="info-dia" hidden></div>
-        <label>Roteiro <textarea class="roteiro" name="roteiro" maxlength="8000" placeholder="Escreva, use um modelo pronto ou o sugerido do dia."></textarea></label>
+        <label><span id="rotulo-roteiro">Roteiro</span> <textarea class="roteiro" name="roteiro" maxlength="8000" placeholder="Escreva, use um modelo pronto ou o sugerido do dia."></textarea></label>
         <div class="acoes">
           <button type="button" class="botao botao-leve" id="sugerir">✨ Sugerir roteiro do dia</button>
           <button type="button" class="botao botao-leve" data-copiar="tudo">📋 Copiar</button>
@@ -154,7 +156,7 @@
       <h2 style="margin-top:0">📋 Todos os vídeos</h2>
       <div class="acoes" style="margin-bottom:.8rem">
         <select id="filtro-status" style="padding:.5rem;border-radius:10px;border:1px solid var(--linha)">
-          <option value="abertos">Em andamento</option><option value="roteiro">Roteiro</option><option value="aprovar_roteiro">Aprovar roteiro</option><option value="gravar">Gravar</option><option value="revisar">Aprovar para o ar</option><option value="publicado">Publicados</option><option value="">Todos</option>
+          <option value="abertos">Em andamento</option><option value="roteiro">Roteiro</option><option value="aprovar_roteiro">Aprovar</option><option value="gravar">Gravar</option><option value="revisar">Aprovar para o ar</option><option value="publicado">Publicados</option><option value="">Todos</option>
         </select>
       </div>
       <ul class="lista-simples" id="todos"></ul>
@@ -181,7 +183,7 @@
   </main>
 
   <script type="module">
-    import * as portal from './js/portal.js?v=20261129-aprovacao';
+    import * as portal from './js/portal.js?v=20261130-textos';
     import { COLUNAS, FILTROS, FASES, SALA, carregarCeu, conteudoDoDia, roteiroBase, diaISO } from './js/hoje.js?v=20261129-perfis';
 
     const $ = (s) => document.querySelector(s);
@@ -189,7 +191,7 @@
     const avisar = (alvo, texto, erro = false) => { alvo.innerHTML = texto; alvo.className = erro ? 'aviso aviso-erro' : 'aviso'; };
     const dataBR = (iso) => { if (!iso) return ''; const [a, m, d] = iso.split('-').map(Number); return new Date(a, m - 1, d).toLocaleDateString('pt-BR', { weekday: 'short', day: 'numeric', month: 'short' }); };
     const meioDia = (iso) => { const [a, m, d] = iso.split('-').map(Number); return new Date(a, m - 1, d, 12); };
-    const ETAPA = { roteiro: 'Roteiro', aprovar_roteiro: 'Aprovar roteiro', gravar: 'Gravar', revisar: 'Aprovar para o ar', publicado: 'Publicado' };
+    const ETAPA = { roteiro: 'Roteiro', aprovar_roteiro: 'Aprovar', gravar: 'Gravar', revisar: 'Aprovar para o ar', publicado: 'Publicado' };
     const nomeColuna = (id) => COLUNAS.find((c) => c.id === id)?.nome || '';
     const nomePessoa = (p) => p?.nome || p?.email || '';
     const idYoutube = (v) => (v ? (v.match(/(?:shorts\/|v=|youtu\.be\/|embed\/)([\w-]{11})/)?.[1] || (/^[\w-]{11}$/.test(v) ? v : '')) : '');
@@ -250,7 +252,7 @@
     const souAprovadorRoteiro = (v) => indicado(v, 'aprovador_roteiro_id') || (ehAdmin() && !soMeus());
     const souRevisor = (v) => indicado(v, 'revisor_id') || (ehAdmin() && !soMeus());
     function quemFaz(v) {
-      return [v.roteirista && `escreve: ${nomePessoa(v.roteirista)}`, v.aprovador_roteiro && `aprova o roteiro: ${nomePessoa(v.aprovador_roteiro)}`,
+      return [v.roteirista && `escreve: ${nomePessoa(v.roteirista)}`, v.aprovador_roteiro && `aprova: ${nomePessoa(v.aprovador_roteiro)}`,
         v.responsavel && `grava: ${nomePessoa(v.responsavel)}`, v.revisor && `aprova para o ar: ${nomePessoa(v.revisor)}`].filter(Boolean).join(' · ');
     }
     function cabeca(v, prazo) {
@@ -258,27 +260,28 @@
       return `<div class="video-topo"><div><h3>${escapar(v.titulo)}</h3>
         <p class="meta">${prazo ? `Prazo: <span class="${prazo < hoje ? 'atrasado' : ''}">${escapar(dataBR(prazo))}</span>` : 'Sem prazo'}
         ${v.coluna ? ` · ${escapar(nomeColuna(v.coluna))}${v.dia ? `, ${escapar(dataBR(v.dia))}` : ''}` : ''}${quemFaz(v) ? `<br>${escapar(quemFaz(v))}` : ''}</p></div>
-        <span class="selo-st st-${v.status}">${ETAPA[v.status]}</span></div>
+        <span class="selo-st st-${v.status}">${ehTexto(v) ? '📝 ' : ''}${v.tipo === 'texto' && v.status === 'publicado' ? 'Aprovado' : ETAPA[v.status]}</span></div>
         ${v.observacao ? `<p style="margin:.6rem 0 0;font-size:.9rem">💬 ${escapar(v.observacao)}</p>` : ''}
         ${v.coluna && v.dia ? `<div class="dia-info">${htmlInfo(infoDoDia(v.coluna, v.dia, series.find((s) => s.id === v.serie_id)?.tom), v.coluna)}</div>` : ''}`;
     }
     const botoesCopiar = `<button type="button" class="botao botao-leve" data-copiar="tudo">📋 Copiar roteiro</button>
       <button type="button" class="botao botao-leve" data-copiar="fala" title="Sem as marcações, para o teleprompter (ex.: Clipchamp)">🎙️ Copiar só a fala</button>`;
+    const ehTexto = (v) => v.tipo === 'texto';
     function cartaoEscrever(v) {
       return `<article class="video"><form class="f" data-video="${v.id}">${cabeca(v, v.prazo_roteiro || v.prazo)}
         ${v.comentario_revisao ? `<div class="devolvido"><strong>Pedido de ajuste:</strong> ${escapar(v.comentario_revisao)}</div>` : ''}
-        <label>Roteiro<textarea class="roteiro" name="roteiro" maxlength="8000">${escapar(v.roteiro)}</textarea></label>
-        <div class="acoes">${botoesCopiar}${v.coluna && v.dia ? '<button type="button" class="botao botao-leve" data-resugerir>✨ Sugerir de novo</button>' : ''}
+        <label>${ehTexto(v) ? '📝 Texto' : 'Roteiro'}<textarea class="roteiro" name="roteiro" maxlength="8000">${escapar(v.roteiro)}</textarea></label>
+        <div class="acoes">${ehTexto(v) ? '<button type="button" class="botao botao-leve" data-copiar="tudo">📋 Copiar texto</button>' : botoesCopiar}${v.coluna && v.dia && !ehTexto(v) ? '<button type="button" class="botao botao-leve" data-resugerir>✨ Sugerir de novo</button>' : ''}
           <button type="button" class="botao botao-leve" data-acao="salvar">Salvar</button>
-          <button type="button" class="botao botao-dourado" data-acao="enviar">✓ ${v.aprovador_roteiro_id ? `Enviar para aprovação${v.aprovador_roteiro ? ` (${escapar(nomePessoa(v.aprovador_roteiro))})` : ''}` : `Enviar para gravar${v.responsavel ? ` (${escapar(nomePessoa(v.responsavel))})` : ''}`}</button></div>
+          <button type="button" class="botao botao-dourado" data-acao="enviar">✓ ${v.aprovador_roteiro_id ? `Enviar para aprovação${v.aprovador_roteiro ? ` (${escapar(nomePessoa(v.aprovador_roteiro))})` : ''}` : ehTexto(v) ? 'Concluir' : `Enviar para gravar${v.responsavel ? ` (${escapar(nomePessoa(v.responsavel))})` : ''}`}</button></div>
         <p class="aviso" role="status"></p></form></article>`;
     }
     function cartaoAprovar(v) {
       return `<article class="video"><form class="f" data-video="${v.id}">${cabeca(v, v.prazo_roteiro || v.prazo)}
-        <label>Roteiro <small>(pode ajustar antes de aprovar)</small><textarea class="roteiro" name="roteiro" maxlength="8000">${escapar(v.roteiro)}</textarea></label>
-        <div class="acoes">${botoesCopiar}</div>
+        <label>${ehTexto(v) ? '📝 Texto' : '🎬 Roteiro'} <small>(pode ajustar antes de aprovar)</small><textarea class="roteiro" name="roteiro" maxlength="8000">${escapar(v.roteiro)}</textarea></label>
+        <div class="acoes">${ehTexto(v) ? '<button type="button" class="botao botao-leve" data-copiar="tudo">📋 Copiar texto</button>' : botoesCopiar}</div>
         <label>Comentário <small>(obrigatório para pedir ajuste)</small><textarea name="comentario" rows="2" maxlength="1000"></textarea></label>
-        <div class="acoes"><button type="button" class="botao botao-dourado" data-acao="aprovar_roteiro">✓ Aprovar roteiro</button>
+        <div class="acoes"><button type="button" class="botao botao-dourado" data-acao="aprovar_roteiro">✓ Aprovar ${ehTexto(v) ? 'texto' : 'roteiro'}</button>
           <button type="button" class="botao botao-leve" data-acao="ajustar_roteiro">↩ Pedir ajuste</button></div>
         <p class="aviso" role="status"></p></form></article>`;
     }
@@ -337,8 +340,8 @@
       const n = (x) => x.length;
       const daSemana = l.escrever.filter((v) => (v.dia || v.prazo || '') <= semana).length;
       $('#resumo').innerHTML = [
-        n(l.escrever) && `<span>✍️ <strong>${n(l.escrever)}</strong> ${n(l.escrever) === 1 ? 'roteiro' : 'roteiros'} para escrever${daSemana ? ` (${daSemana} desta semana)` : ''}</span>`,
-        n(l.aprovar) && `<span>✅ <strong>${n(l.aprovar)}</strong> ${n(l.aprovar) === 1 ? 'roteiro' : 'roteiros'} para aprovar</span>`,
+        n(l.escrever) && `<span>✍️ <strong>${n(l.escrever)}</strong> para escrever${daSemana ? ` (${daSemana} desta semana)` : ''}</span>`,
+        n(l.aprovar) && `<span>✅ <strong>${n(l.aprovar)}</strong> para aprovar</span>`,
         n(l.gravar) && `<span>🎥 <strong>${n(l.gravar)}</strong> para gravar e postar</span>`,
         n(l.revisar) && `<span>🚀 <strong>${n(l.revisar)}</strong> para aprovar e ir ao ar</span>`
       ].filter(Boolean).join('') || '<span class="suave">Tudo em dia por aqui. 🎉</span>';
@@ -382,9 +385,11 @@
       try {
         const novo = await portal.avancarVideo({ id: v.id, acao, roteiro: campo('roteiro'), texto: campo('texto'), youtube: campo('youtube'), instagram: campo('instagram'), tiktok: campo('tiktok'), comentario: campo('comentario') });
         await carregar();
-        const msg = { salvar: '✓ Salvo.', enviar: novo === 'aprovar_roteiro' ? '✓ Roteiro enviado para aprovação.' : '✓ Roteiro enviado para gravar.',
-          aprovar_roteiro: '✓ Roteiro aprovado: já está com quem grava.', ajustar_roteiro: '↩ Roteiro devolvido para ajuste.', gravei: novo === 'publicado' ? `✓ Postado!${v.coluna ? ' Já está na página Hoje.' : ''}` : '✓ Enviado para revisão.', publicar: `✓ Publicado${v.coluna ? ' e já está na página Hoje' : ''}.`, devolver: '↩ Devolvido para regravar.' }[acao];
+        const msg = { salvar: '✓ Salvo.', enviar: novo === 'aprovar_roteiro' ? '✓ Enviado para aprovação.' : novo === 'publicado' ? '✓ Concluído.' : '✓ Roteiro enviado para gravar.',
+          aprovar_roteiro: ehTexto(v) ? '✓ Texto aprovado.' : '✓ Roteiro aprovado: já está com quem grava.', ajustar_roteiro: '↩ Devolvido para ajuste.', gravei: novo === 'publicado' ? `✓ Postado!${v.coluna ? ' Já está na página Hoje.' : ''}` : '✓ Enviado para revisão.', publicar: `✓ Publicado${v.coluna ? ' e já está na página Hoje' : ''}.`, devolver: '↩ Devolvido para regravar.' }[acao];
         avisar($('#aviso'), `${msg} <span class="suave">(${escapar(v.titulo)})</span>`);
+        const evento = acao === 'enviar' && novo === 'aprovar_roteiro' ? 'enviado' : acao === 'ajustar_roteiro' ? 'ajuste' : acao === 'aprovar_roteiro' ? 'aprovado' : '';
+        if (evento) portal.avisarAprovacao(v.id, evento).then((r) => { if (r?.enviado) $('#aviso').insertAdjacentHTML('beforeend', ` <span class="suave">· ✉️ ${escapar(r.para)} foi avisada por e-mail.</span>`); });
       } catch (erro) { avisar(form.querySelector('.aviso'), escapar(erro.message), true); b.disabled = false; }
     });
 
@@ -559,16 +564,25 @@ CHAMADA:
     });
     let buscaTempo;
     $('#busca-pessoa').addEventListener('input', (e) => { clearTimeout(buscaTempo); buscaTempo = setTimeout(async () => preencherPessoas(await portal.pessoasParaPedido(e.target.value).catch(() => pessoas)), 350); });
-    function limparPedido() { formP.reset(); formP.id.value = ''; $('#titulo-avulso').textContent = '➕ Vídeo avulso'; mostrarInfoPedido(); avisar($('#aviso-pedido'), ''); }
+    function mostrarTipo() {
+      const texto = formP.tipo.value === 'texto';
+      document.querySelectorAll('[data-so-video]').forEach((el) => { el.hidden = texto; });
+      $('#rotulo-roteiro').textContent = texto ? 'Texto' : 'Roteiro';
+      $('#rotulo-prazo').textContent = texto ? 'Prazo' : 'Prazo para gravar';
+    }
+    formP.tipo.addEventListener('change', mostrarTipo);
+    function limparPedido() { formP.reset(); setTimeout(mostrarTipo); formP.id.value = ''; $('#titulo-avulso').textContent = '➕ Vídeo avulso'; mostrarInfoPedido(); avisar($('#aviso-pedido'), ''); }
     $('#limpar').addEventListener('click', limparPedido);
     formP.addEventListener('submit', async (e) => {
       e.preventDefault();
       const d = Object.fromEntries(new FormData(formP));
-      if (!d.id) d.status = !d.roteiro.trim() ? 'roteiro' : (d.aprovador_roteiro ? 'aprovar_roteiro' : 'gravar');
+      if (!d.id) d.status = !d.roteiro.trim() ? 'roteiro' : (d.aprovador_roteiro ? 'aprovar_roteiro' : (d.tipo === 'texto' ? 'publicado' : 'gravar'));
+      if (d.tipo === 'texto') d.responsavel = '';
       try {
-        await portal.salvarPedidoVideo(d);
+        const novoId = await portal.salvarPedidoVideo(d);
+        if (!d.id && d.status === 'aprovar_roteiro' && novoId) portal.avisarAprovacao(novoId, 'enviado');
         await carregar(); limparPedido();
-        avisar($('#aviso-pedido'), `✓ Vídeo salvo. Ele aparece em "${{ roteiro: 'Escrever', aprovar_roteiro: 'Aprovar roteiro', gravar: 'Gravar' }[d.status] || 'Todos'}".`);
+        avisar($('#aviso-pedido'), `✓ Salvo. Ele aparece em "${{ roteiro: 'Escrever', aprovar_roteiro: 'Aprovar', gravar: 'Gravar' }[d.status] || 'Todos'}"${d.status === 'aprovar_roteiro' ? ', e quem aprova recebe um e-mail' : ''}.`);
       } catch (erro) { avisar($('#aviso-pedido'), escapar(erro.message), true); }
     });
 
@@ -578,7 +592,7 @@ CHAMADA:
       const lista = videos.filter((v) => (f === 'abertos' ? v.status !== 'publicado' : !f || v.status === f));
       $('#todos').innerHTML = lista.length ? lista.map((v) => `<li><span><strong>${escapar(v.titulo)}</strong><br>
           <span class="suave" style="font-size:.84rem">${escapar(quemFaz(v))}${v.dia ? ` · ${escapar(dataBR(v.dia))}` : ''}</span></span>
-        <span class="acoes"><span class="selo-st st-${v.status}">${ETAPA[v.status]}</span>
+        <span class="acoes"><span class="selo-st st-${v.status}">${v.tipo === 'texto' ? '📝 ' : ''}${v.tipo === 'texto' && v.status === 'publicado' ? 'Aprovado' : ETAPA[v.status]}</span>
           <button type="button" class="botao botao-leve botao-pequeno" data-editar="${v.id}">Editar</button>
           <button type="button" class="botao botao-leve botao-pequeno" data-apagar="${v.id}">Apagar</button></span></li>`).join('')
         : '<li class="vazio">Nenhum vídeo aqui.</li>';
@@ -589,7 +603,7 @@ CHAMADA:
       if (ed) {
         const v = videos.find((x) => x.id === ed.dataset.editar);
         [v.responsavel, v.roteirista, v.revisor, v.aprovador_roteiro].forEach(garantirPessoa);
-        formP.id.value = v.id; formP.titulo.value = v.titulo; formP.responsavel.value = v.responsavel_id || ''; formP.roteirista.value = v.roteirista_id || '';
+        formP.id.value = v.id; formP.tipo.value = v.tipo || 'video'; mostrarTipo(); formP.titulo.value = v.titulo; formP.responsavel.value = v.responsavel_id || ''; formP.roteirista.value = v.roteirista_id || '';
         formP.revisor.value = v.revisor_id || ''; formP.aprovador_roteiro.value = v.aprovador_roteiro_id || ''; formP.prazo.value = v.prazo || ''; formP.coluna.value = v.coluna || ''; formP.dia.value = v.dia || '';
         formP.roteiro.value = v.roteiro; formP.observacao.value = v.observacao;
         $('#titulo-avulso').textContent = '✏️ Editar vídeo'; mostrarInfoPedido(); abrirAba('avulso');
@@ -655,9 +669,9 @@ CHAMADA:
       const opcoesColunas = COLUNAS.map((c) => `<option value="${c.id}">${escapar(c.nome)}${c.colunista ? ` · ${escapar(c.colunista)}` : ''}</option>`).join('');
       document.querySelectorAll('[data-colunas]').forEach((s) => s.insertAdjacentHTML('beforeend', opcoesColunas));
       opcoesFiltro(); limparSerie();
-      const abas = [['escrever', '✍️ Escrever'], ['aprovar', '✅ Aprovar roteiro'], ['gravar', '🎥 Gravar e postar']];
+      const abas = [['escrever', '✍️ Escrever'], ['aprovar', '✅ Aprovar'], ['gravar', '🎥 Gravar e postar']];
       if (ehEquipe()) { $('#so-meus-caixa').hidden = false; $('#so-meus').addEventListener('change', desenharEtapas); }
-      if (ehAdmin()) abas.push(['series', '🔁 Séries'], ['avulso', '➕ Vídeo avulso'], ['todos', '📋 Todos']);
+      if (ehAdmin()) abas.push(['series', '🔁 Séries'], ['avulso', '➕ Novo'], ['todos', '📋 Todos']);
       if (ehEquipe()) abas.push(['biblioteca', '📚 Biblioteca']);
       $('#abas').innerHTML = abas.map(([id, t]) => `<button type="button" role="tab" data-aba="${id}">${t}</button>`).join('');
       $('#abas').addEventListener('click', (e) => { const b = e.target.closest('[data-aba]'); if (b) abrirAba(b.dataset.aba); });
