@@ -141,7 +141,7 @@ export const COLUNAS = [
     id: 'publico',
     quem: 'Atendo o público',
     exemplo: 'loja, shopping, salão, consultório, balcão',
-    nome: 'Como está o seu público',
+    nome: 'Prepare-se para o seu público',
     colunista: 'Ana Lia',
     foto: 'fonts/Participante-Ana%20Lia.jpeg',
     para: 'Para quem atende gente: loja, shopping, salão, consultório, balcão.'
