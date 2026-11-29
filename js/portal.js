@@ -862,13 +862,14 @@ export async function seriesDeVideo() {
   return data || [];
 }
 
-export async function salvarSerieVideo({ id, nome, coluna, frequencia, dias, tom, roteirista, gravador, revisor, aprovador_roteiro, antecedencia, inicio, ativo }) {
+export async function salvarSerieVideo({ id, nome, coluna, frequencia, dias, tom, roteirista, gravador, revisor, aprovador_roteiro, antecedencia, inicio, ativo, modelo }) {
   exigirConfiguracao();
   const { data, error } = await supabase.rpc('salvar_serie_video', {
     p_id: id || null, p_nome: nome || '', p_coluna: coluna || '', p_frequencia: frequencia || 'diaria', p_dias: dias || [],
     p_tom: tom || 'serio', p_roteirista: roteirista || null, p_gravador: gravador || null, p_revisor: revisor || null,
     p_antecedencia: Number(antecedencia) || 0, p_inicio: inicio || null, p_ativo: ativo !== false,
-    ...(aprovador_roteiro !== undefined ? { p_aprovador_roteiro: aprovador_roteiro || null } : {})
+    ...(aprovador_roteiro !== undefined ? { p_aprovador_roteiro: aprovador_roteiro || null } : {}),
+    ...(modelo ? { p_modelo: modelo } : {})
   });
   falha(error, 'Não foi possível salvar a série.');
   return data;
