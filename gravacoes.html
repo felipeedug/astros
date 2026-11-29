@@ -272,10 +272,10 @@
   </main>
 
   <script type="module">
-    import * as portal from './js/portal.js?v=20261130-auto';
+    import * as portal from './js/portal.js?v=20261130-novos';
     import { COLUNAS, FILTROS, FASES, SALA, carregarCeu, conteudoDoDia, roteiroBase, diaISO, filtroEm, aplicarAjustes } from './js/hoje.js?v=20261130-amostra';
     import { desenharMandalaDoDia } from './js/mandala-do-dia.js?v=20261130-planetas';
-    import { roteiroAutomatico, MODELOS_AUTO } from './js/roteiros-auto.js?v=20261130-auto4';
+    import { roteiroAutomatico, MODELOS_AUTO } from './js/roteiros-auto.js?v=20261130-boasvindas';
 
     const $ = (s) => document.querySelector(s);
     const escapar = (t) => String(t ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -351,10 +351,12 @@
       const hoje = new Date();
       const meses = [hoje.getMonth() + 1, ((hoje.getMonth() + 1) % 12) + 1, ((hoje.getMonth() + 2) % 12) + 1];
       const [eventos, ...listas] = await Promise.all([
-        portal.minhaAgenda(60).catch(() => []),
+        // a administração vê os eventos com o número de inscritos (para o convite da live)
+        (ehAdmin() ? portal.admListarEventos().then((l) => l.filter((e) => e.ativo)) : portal.minhaAgenda(60)).catch(() => portal.minhaAgenda(60).catch(() => [])),
         ...meses.map((m) => portal.aniversariantesDoMes(m).catch(() => []))
       ]);
-      dadosAuto = { eventos, aniversariantes: listas.flat() };
+      const novos = ehAdmin() ? await portal.novosMembros(new Date(Date.now() - 9 * 86400000).toISOString()).catch(() => []) : [];
+      dadosAuto = { eventos, aniversariantes: listas.flat(), novos };
       return dadosAuto;
     }
     async function roteiroDaSerie(s, dia) {
@@ -540,7 +542,7 @@
 
     // Copiar roteiro (inteiro ou só a fala)
     const soFala = (t) => t.split('\n')
-      .filter((l) => !/^\s*[A-ZÁÉÍÓÚÂÊÔÃÕÇ ]{3,}(\(.*\))?\s*:\s*$/.test(l))
+      .filter((l) => !/^\s*[A-ZÁÉÍÓÚÂÊÔÃÕÇ ]{3,}(\(.*\))?\s*:\s*$/.test(l) && !/^\s*\[/.test(l)) // tira marcações e instruções [entre colchetes]
       .map((l) => l.trim().replace(/^["“]|["”]$/g, '').replace(/^\*|\*$/g, ''))
       .join('\n').replace(/\n{3,}/g, '\n\n').trim();
     document.addEventListener('click', async (e) => {

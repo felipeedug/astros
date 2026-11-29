@@ -106,6 +106,54 @@ function aniversariantesDe(aniversariantes, dia) {
   return (aniversariantes || []).filter((p) => p.data_nascimento?.slice(5) === `${m}-${d}`).map((p) => primeiro(p.nome)).filter(Boolean);
 }
 
+// ----- Recados do "Bom dia": um por dia, em rodízio (edite à vontade; cada roteiro também pode ser ajustado)
+// Linhas entre [colchetes] são instruções para quem grava e não entram em "Copiar só a fala".
+export const RECADOS = [
+  '"Teve algum problema no site? Agora tem o botão Precisa de ajuda, no cantinho da tela. Você escolhe o que aconteceu e a mensagem já chega pra gente no WhatsApp."\n[Na tela: print do botão Precisa de ajuda]',
+  '"Sabia que dá para dar o Mapa da Vida de presente? Você compra, recebe um link e manda pelo WhatsApp. A pessoa recebe na hora."\n[Na tela: print do botão Dar de presente]',
+  '"Perdeu alguma live? A gravação fica na sua Minha área, com capítulos para você ir direto no trecho que quiser."\n[Na tela: print da gravação na Minha área]',
+  '"Todo dia tem uma dica nova em entreestrelas.com/hoje: como o seu público vai estar e o que fazer. Salva aí nos favoritos."\n[Na tela: print da página Hoje]',
+  '"Você pode receber as Janelas de Pausa direto na sua agenda do celular. É só entrar no site e clicar em assinar, uma vez só."\n[Na tela: print dos botões de agenda]',
+  '"Já entrou na sua Minha área hoje? Lá está tudo o que é seu: o seu mapa, as gravações, a agenda e os presentes."\n[Na tela: print da Minha área]',
+  '"Viu a agenda do mês? Entra na Minha área e clica em Quero participar nos encontros que você quer ir. Assim a gente te avisa na hora."\n[Na tela: print da agenda com o botão Quero participar]',
+  '"Deixa o seu comentário na página da gravação da live: a gente lê todos e responde."\n[Na tela: print dos comentários na página da gravação]',
+  '"Na Minha área você vê quem faz aniversário no mês. Que tal mandar um carinho para alguém da comunidade hoje?"\n[Na tela: print dos aniversariantes]'
+];
+const PERGUNTAS = [
+  'Como você está chegando hoje? Me manda um emoji.',
+  'Qual foi a melhor coisa da sua semana até agora?',
+  'O que você quer cuidar em você hoje?',
+  'Você já usou alguma dica do filtro do dia? Me conta.',
+  'Qual palavra resume o seu dia de hoje?',
+  'O que você aprendeu sobre você esta semana?',
+  'Tem alguma pergunta para a próxima live? Manda aqui.'
+];
+const indiceDoDia = (dia) => { const [a, m, d] = dia.split('-').map(Number); return Math.round(Date.UTC(a, m - 1, d) / 86400000); };
+const recadoDoDia = (dia) => RECADOS[((indiceDoDia(dia) % RECADOS.length) + RECADOS.length) % RECADOS.length];
+const perguntaDoDia = (dia) => PERGUNTAS[((indiceDoDia(dia) % PERGUNTAS.length) + PERGUNTAS.length) % PERGUNTAS.length];
+// Boas-vindas uma vez por semana, na segunda: quem entrou nos últimos 7 dias (só o primeiro nome)
+function novosDe(novos, dia) {
+  const fim = meioDia(dia); fim.setHours(0, 0, 0, 0);
+  if (fim.getDay() !== 1) return [];
+  const ini = new Date(fim.getTime() - 7 * 86400000);
+  return (novos || []).filter((p) => { const t = new Date(p.criado_em); return t >= ini && t < fim; })
+    .map((p) => primeiro(p.nome || '')).filter(Boolean).filter((n, i, l) => l.indexOf(n) === i);
+}
+// A próxima live nos próximos dias (com o número de inscritos, quando a tela tiver essa informação)
+function proximaLive(eventos, dia, dias) {
+  const ini = meioDia(dia); ini.setHours(0, 0, 0, 0);
+  const fim = new Date(ini.getTime() + dias * 86400000);
+  return (eventos || []).filter((e) => { const t = new Date(e.inicio); return t >= ini && t < fim; })
+    .sort((a, b) => new Date(a.inicio) - new Date(b.inicio))[0] || null;
+}
+function recadoDaLive(e) {
+  const t = new Date(e.inicio);
+  const quando = `${t.toLocaleDateString('pt-BR', { weekday: 'long' })}, às ${t.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' }).replace(':00', 'h')}`;
+  const n = Array.isArray(e.inscricoes_eventos) ? e.inscricoes_eventos.length : null;
+  const inscritos = n === null ? '' : n === 0 ? ' Ainda não tem ninguém inscrito: seja a primeira pessoa!' : ` Até agora ${n === 1 ? 'só uma pessoa se inscreveu' : `são ${n} pessoas inscritas`}… e você, vai participar?`;
+  return `"${quando.charAt(0).toUpperCase()}${quando.slice(1)}, tem live: ${e.titulo}.${inscritos} Entra no site, vai na sua agenda e clica em Quero participar."\n[Na tela: print do botão Quero participar]`;
+}
+
 // ceu: { mudancas, fases } de carregarCeu(); dados: { eventos, aniversariantes }
 export function roteiroAutomatico(modelo, dia, ceu, dados = {}) {
   const instante = meioDia(dia);
@@ -114,16 +162,19 @@ export function roteiroAutomatico(modelo, dia, ceu, dados = {}) {
   const ehSegunda = instante.getDay() === 1;
 
   if (modelo === 'bom-dia') {
-    const eventos = eventosDe(dados.eventos, dia, ehSegunda ? 7 : 3);
+    // Curto (30 a 45 segundos) e para engajar: um recado prático por dia.
+    const dias = ['domingo', 'segunda', 'terça', 'quarta', 'quinta', 'sexta', 'sábado'];
+    const live = proximaLive(dados.eventos, dia, 4);
     const aniver = aniversariantesDe(dados.aniversariantes, dia);
+    const novos = novosDe(dados.novos, dia);
+    const recado = live ? recadoDaLive(live) : recadoDoDia(dia);
     return [
-      `ABERTURA:\n"Bom dia, Entre Estrelas! Hoje é ${dataLonga(dia)}."`,
-      filtro ? `O DIA:\n"Hoje é dia de usar o filtro do ${filtro.voce}: ${filtro.comoEsta.charAt(0).toLowerCase()}${filtro.comoEsta.slice(1)} ${filtro.dica}"` : '',
-      fase && (ehSegunda || fase.desde && Math.abs(fase.desde - instante) < 36 * 3600000) ? `O MOMENTO:\n"Estamos no ${fase.periodo.toLowerCase()}. ${fase.dica}"` : '',
-      `RECADOS:\n${eventos.length ? eventos.map((e) => `"${e}."`).join('\n') : '"[Algum recado para a comunidade hoje?]"'}`,
-      aniver.length ? `ANIVERSÁRIO:\n"Hoje é aniversário de ${nomes(aniver)}! Parabéns, que o novo ciclo ${aniver.length > 1 ? 'de vocês' : 'seu'} seja lindo. 💛"` : '',
-      `FRASE DO DIA:\n"${frasePara(dia)}"`,
-      'DESPEDIDA:\n"Um ótimo dia para você, e se cuida. Até amanhã!"'
+      `ABERTURA:\n"Bom dia, Entre Estrelas! Feliz ${dias[instante.getDay()]}!"`,
+      filtro ? `O DIA:\n"Hoje é dia de usar o filtro do ${filtro.voce}. ${filtro.espelho}"` : '',
+      `O RECADO DO DIA:\n${recado}`,
+      novos.length ? `BOAS-VINDAS:\n"E um bem-vindo especial para quem chegou nesta semana: ${nomes(novos)}! Que bom ter ${novos.length > 1 ? 'vocês' : 'você'} aqui com a gente."` : '',
+      aniver.length ? `ANIVERSÁRIO:\n"E hoje tem aniversário: ${nomes(aniver)}! Parabéns, que ${aniver.length > 1 ? 'o novo ciclo de vocês' : 'o seu novo ciclo'} seja lindo. 💛"` : '',
+      `FECHAMENTO:\n"${perguntaDoDia(dia)} Me responde aqui no grupo. Até amanhã!"`
     ].filter(Boolean).join('\n\n');
   }
 

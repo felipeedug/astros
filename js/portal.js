@@ -926,3 +926,12 @@ export async function salvarTextosDosFiltros(valor) {
     .upsert({ chave: 'filtros', valor, atualizado_por: eu?.id || null, atualizado_em: new Date().toISOString() }, { onConflict: 'chave' });
   falha(error, 'Não foi possível salvar os textos.');
 }
+
+// Quem se cadastrou a partir de uma data (para as boas-vindas do vídeo "Bom dia"). Só a administração.
+export async function novosMembros(desde) {
+  if (!configurado) return [];
+  const { data, error } = await supabase.from('clientes').select('nome, email, criado_em')
+    .gte('criado_em', desde).order('criado_em').limit(200);
+  if (error) return [];
+  return data || [];
+}
