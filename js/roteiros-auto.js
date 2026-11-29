@@ -121,7 +121,7 @@ export function roteiroAutomatico(modelo, dia, ceu, dados = {}) {
       filtro ? `O DIA:\n"Hoje é dia de usar o filtro do ${filtro.voce}: ${filtro.comoEsta.charAt(0).toLowerCase()}${filtro.comoEsta.slice(1)} ${filtro.dica}"` : '',
       fase && (ehSegunda || fase.desde && Math.abs(fase.desde - instante) < 36 * 3600000) ? `O MOMENTO:\n"Estamos no ${fase.periodo.toLowerCase()}. ${fase.dica}"` : '',
       `RECADOS:\n${eventos.length ? eventos.map((e) => `"${e}."`).join('\n') : '"[Algum recado para a comunidade hoje?]"'}`,
-      aniver.length ? `ANIVERSÁRIO:\n"Hoje é aniversário de ${nomes(aniver)}! Parabéns, que o seu novo ciclo seja lindo. 💛"` : '',
+      aniver.length ? `ANIVERSÁRIO:\n"Hoje é aniversário de ${nomes(aniver)}! Parabéns, que o novo ciclo ${aniver.length > 1 ? 'de vocês' : 'seu'} seja lindo. 💛"` : '',
       `FRASE DO DIA:\n"${frasePara(dia)}"`,
       'DESPEDIDA:\n"Um ótimo dia para você, e se cuida. Até amanhã!"'
     ].filter(Boolean).join('\n\n');
