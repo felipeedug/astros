@@ -91,6 +91,12 @@
     .h-perfil .tom button[aria-pressed="true"] { background: #E2BF5A; }
     .h-filtro .perfil-escolhido { margin: 0 0 .2rem; font-size: .8rem; color: rgba(245,241,234,.7); }
     .materia { border-top: 3px double #23303D; padding-top: 1rem; }
+    .materia + .materia { margin-top: 1.6rem; }
+    .materia.menor { border-top-width: 1px; border-top-style: solid; }
+    .materia.menor h3 { font-size: 1.25rem; }
+    .materia.menor .materia-autor img, .materia.menor .materia-autor .sem-foto { width: 40px; height: 40px; }
+    .materia.menor .materia-texto, .materia.menor .materia-breve { font-size: .93rem; }
+    .materia.menor .materia-texto { column-count: 1; }
     .materia h3 { margin: .35rem 0 .7rem; color: #16304D; font: 800 clamp(1.5rem, 4vw, 2.2rem)/1.12 'Playfair Display', serif; }
     .materia-autor { display: flex; gap: .7rem; align-items: center; margin-bottom: 1rem; padding-bottom: .8rem; border-bottom: 1px solid rgba(35,48,61,.2); }
     .materia-autor img, .materia-autor .sem-foto { width: 50px; height: 50px; border-radius: 50%; object-fit: cover; flex: none; }
@@ -288,7 +294,7 @@
   </main>
 
   <script type="module">
-    import { FILTROS, FASES, COLUNAS, PAUSA_TEXTO, carregarCeu, filtroEm, faseEm, fracaoEm, luaSVG, diaISO, conteudoDoDia, VIDEO_AMOSTRA, aplicarAjustes } from '../js/hoje.js?v=20261130-filtros';
+    import { FILTROS, FASES, COLUNAS, PAUSA_TEXTO, carregarCeu, filtroEm, faseEm, fracaoEm, luaSVG, diaISO, conteudoDoDia, VIDEO_AMOSTRA, aplicarAjustes } from '../js/hoje.js?v=20261130-nomes';
     import { postsDasColunas, textosDosFiltros } from '../js/portal.js?v=20261130-filtros';
     // Textos dos filtros alterados pela equipe (tela filtros.html)
     aplicarAjustes(await textosDosFiltros().catch(() => null));
@@ -498,7 +504,9 @@
     const desenharQuem = () => {
       $('#quem-opcoes').innerHTML = COLUNAS.map((c) => `<button type="button" role="tab" data-coluna="${c.id}" aria-selected="${c.id === escolhida}">
         <strong>${escapar(c.quem)}</strong><small>${escapar(c.exemplo)}</small></button>`).join('');
-      $('#coluna').innerHTML = htmlColuna(COLUNAS.find((c) => c.id === escolhida));
+      // As três colunas, uma embaixo da outra: a do perfil escolhido primeiro, as outras menores
+      const ordem = [COLUNAS.find((c) => c.id === escolhida), ...COLUNAS.filter((c) => c.id !== escolhida)];
+      $('#coluna').innerHTML = ordem.map((c, i) => htmlColuna(c).replace('<article class="materia">', `<article class="materia${i ? ' menor' : ''}">`)).join('');
     };
     $('#quem-opcoes').addEventListener('click', (e) => {
       const b = e.target.closest('[data-coluna]');
