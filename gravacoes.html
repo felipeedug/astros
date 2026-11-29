@@ -9,6 +9,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@500;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="css/portal.css?v=20261126-presente-enviado">
   <style>
     .abas { display: flex; flex-wrap: wrap; gap: .4rem; margin: 0 0 .4rem; }
@@ -53,6 +54,11 @@
     .lista-simples strong { color: var(--azul-marca); }
     .vazio { color: var(--texto); font-style: italic; }
     .so-meus { display: inline-flex; gap: .4rem; align-items: center; margin-top: .6rem; font-size: .85rem; color: var(--texto); }
+    @font-face { font-family: 'Astrovida'; src: url('fonts/astrovida.TTF') format('truetype'); font-display: swap; }
+    .ceu-do-dia { margin: .7rem 0; }
+    .ceu-do-dia summary { cursor: pointer; font-weight: 700; color: var(--azul-marca); font-size: .9rem; }
+    .ceu-do-dia canvas { display: block; width: min(560px, 100%); height: auto; margin: .6rem 0 .3rem; border-radius: 12px; border: 1px solid var(--linha); }
+    .ceu-do-dia p { margin: .2rem 0 0; font-size: .82rem; color: var(--texto); }
     .grupo-dia { margin: 1.2rem 0 .5rem; font: 700 .78rem Montserrat, sans-serif; letter-spacing: .1em; text-transform: uppercase; color: #8A7A55; }
   </style>
 </head>
@@ -185,6 +191,7 @@
   <script type="module">
     import * as portal from './js/portal.js?v=20261130-textos';
     import { COLUNAS, FILTROS, FASES, SALA, carregarCeu, conteudoDoDia, roteiroBase, diaISO } from './js/hoje.js?v=20261129-perfis';
+    import { desenharMandalaDoDia } from './js/mandala-do-dia.js?v=20261130-mandala';
 
     const $ = (s) => document.querySelector(s);
     const escapar = (t) => String(t ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -198,13 +205,13 @@
 
     let eu = null, ceu = null, videos = [], modelos = [], series = [], pessoas = [], lives = [];
     const ehAdmin = () => eu?.papel === 'admin';
-    const ehEquipe = () => ['admin', 'astrologa'].includes(eu?.papel);
+    const ehEquipe = () => eu?.papel === 'admin' || Boolean(eu?.parceiro);
 
     // ---------- Dia da coluna e roteiro sugerido
     const infoDoDia = (coluna, dia, tom = 'serio') => (ceu && coluna && dia ? conteudoDoDia(coluna, ceu, meioDia(dia), tom) : null);
     function htmlInfo(c, coluna) {
       if (!c) return '';
-      const f = coluna !== 'negociar' && ehEquipe() ? FILTROS.find((x) => x.id === c.filtroId) : null;
+      const f = coluna !== 'negociar' ? FILTROS.find((x) => x.id === c.filtroId) : null;
       return `<strong>${escapar(c.destaque ? `${c.chamada} ${c.destaque}` : c.chamada)}</strong>${f ? ` <span class="suave">(${escapar(f.interno)})</span>` : ''}<br>${escapar(c.porque)} ${escapar(c.como)}<br><em>Espelho: “${escapar(c.espelho)}”</em>`;
     }
     function sugerirRoteiro(coluna, dia, tom = 'serio') {
@@ -262,7 +269,9 @@
         ${v.coluna ? ` · ${escapar(nomeColuna(v.coluna))}${v.dia ? `, ${escapar(dataBR(v.dia))}` : ''}` : ''}${quemFaz(v) ? `<br>${escapar(quemFaz(v))}` : ''}</p></div>
         <span class="selo-st st-${v.status}">${ehTexto(v) ? '📝 ' : ''}${v.tipo === 'texto' && v.status === 'publicado' ? 'Aprovado' : ETAPA[v.status]}</span></div>
         ${v.observacao ? `<p style="margin:.6rem 0 0;font-size:.9rem">💬 ${escapar(v.observacao)}</p>` : ''}
-        ${v.coluna && v.dia ? `<div class="dia-info">${htmlInfo(infoDoDia(v.coluna, v.dia, series.find((s) => s.id === v.serie_id)?.tom), v.coluna)}</div>` : ''}`;
+        ${v.coluna && v.dia ? `<div class="dia-info">${htmlInfo(infoDoDia(v.coluna, v.dia, series.find((s) => s.id === v.serie_id)?.tom), v.coluna)}</div>` : ''}
+        ${(v.dia || v.prazo) && v.status !== 'publicado' ? `<details class="ceu-do-dia" data-ceu="${escapar(v.dia || v.prazo)}"><summary>🌙 Mandala do dia (${escapar(dataBR(v.dia || v.prazo))}, São Paulo, 12h)</summary>
+          <canvas width="840" height="840" aria-label="Mandala do céu do dia"></canvas><p class="ceu-resumo">Calculando…</p></details>` : ''}`;
     }
     const botoesCopiar = `<button type="button" class="botao botao-leve" data-copiar="tudo">📋 Copiar roteiro</button>
       <button type="button" class="botao botao-leve" data-copiar="fala" title="Sem as marcações, para o teleprompter (ex.: Clipchamp)">🎙️ Copiar só a fala</button>`;
@@ -352,6 +361,15 @@
       });
     }
 
+    // Mandala do dia: desenha quando a pessoa abre
+    document.addEventListener('toggle', async (e) => {
+      const caixa = e.target.closest?.('[data-ceu]');
+      if (!caixa || !caixa.open || caixa.dataset.desenhada) return;
+      caixa.dataset.desenhada = '1';
+      try { caixa.querySelector('.ceu-resumo').textContent = await desenharMandalaDoDia(caixa.querySelector('canvas'), caixa.dataset.ceu); }
+      catch (erro) { caixa.querySelector('.ceu-resumo').textContent = erro.message; }
+    }, true);
+
     // Copiar roteiro (inteiro ou só a fala)
     const soFala = (t) => t.split('\n')
       .filter((l) => !/^\s*[A-ZÁÉÍÓÚÂÊÔÃÕÇ ]{3,}(\(.*\))?\s*:\s*$/.test(l))
@@ -399,7 +417,7 @@
       document.querySelectorAll('[data-pessoas]').forEach((sel) => {
         const atual = sel.value;
         const primeira = sel.querySelector('option')?.outerHTML || '';
-        sel.innerHTML = primeira + lista.map((x) => `<option value="${x.id}">${escapar(x.nome || x.email)}${x.papel === 'astrologa' ? ' · astróloga' : x.papel === 'admin' ? ' · equipe' : ''}</option>`).join('');
+        sel.innerHTML = primeira + lista.map((x) => `<option value="${x.id}">${escapar(x.nome || x.email)}${x.papel === 'parceira' ? ' · parceira' : x.papel === 'admin' ? ' · equipe' : ''}</option>`).join('');
         sel.value = atual;
       });
     }

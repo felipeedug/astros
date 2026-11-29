@@ -58,12 +58,12 @@ Deno.serve(async (req) => {
   const { data: { user } } = await comoUsuario.auth.getUser();
   if (!user) return resposta({ erro: 'Entre no site.' }, 401);
   const servidor = createClient(SUPABASE_URL, SERVICE_KEY);
-  const { data: eu } = await servidor.from('clientes').select('id, nome, email, papel').eq('user_id', user.id).single();
+  const { data: eu } = await servidor.from('clientes').select('id, nome, email, papel, parceiro').eq('user_id', user.id).single();
   if (!eu) return resposta({ erro: 'Cadastro não encontrado.' }, 400);
 
   const { data: v } = await servidor.from('videos_pedidos').select('*').eq('id', id).single();
   if (!v) return resposta({ erro: 'Item não encontrado.' }, 404);
-  const equipe = ['admin', 'astrologa'].includes(eu.papel);
+  const equipe = eu.papel === 'admin' || eu.parceiro === true;
   if (!equipe && ![v.responsavel_id, v.roteirista_id, v.revisor_id, v.aprovador_roteiro_id].includes(eu.id)) {
     return resposta({ erro: 'Sem permissão.' }, 403);
   }
