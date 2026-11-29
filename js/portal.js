@@ -184,7 +184,7 @@ export function htmlAniversariantes(lista, assinatura = 'Felipe e Mara, do Entre
     const primeiro = (p.nome || '').split(' ')[0];
     const numero = String(p.whatsapp || '').replace(/\D/g, '');
     const fone = numero.length >= 10 && numero.length <= 11 ? `55${numero}` : numero;
-    const texto = encodeURIComponent(`${primeiro}, feliz aniversário! ★ Hoje o Sol volta ao ponto exato do céu em que você nasceu, e a gente quis estar presente nesse momento. Que seu novo ciclo seja lindo! Com carinho, ${assinatura} 💛`);
+    const texto = encodeURIComponent(`${primeiro}, feliz aniversário! ★ Hoje começa um novo ciclo na sua vida, e a gente quis estar presente nesse momento. Que ele seja lindo! Com carinho, ${assinatura} 💛`);
     const quando = dia === diaHoje ? 'hoje' : dia < diaHoje ? 'passou' : 'vem';
     return `<li class="aniversario-item aniversario-item--${quando}">
       <span class="aniversario-dia">${String(dia).padStart(2, '0')}/${String(mes).padStart(2, '0')}</span>
@@ -749,26 +749,30 @@ export async function apagarComentario(id) {
   falha(error, 'Não foi possível apagar o comentário.');
 }
 
-// ----- Conteúdos das colunas da página da Lua (supabase/035_conteudos_da_lua.sql)
-export async function conteudosDaLua() {
+// ----- Colunas do dia (página hoje/ e tela colunas.html; supabase/036_colunas_do_dia.sql)
+// Posts de todas as colunas a partir de uma data (AAAA-MM-DD), do mais novo para o mais antigo.
+export async function postsDasColunas(desde) {
   if (!configurado) return null;
-  const { data, error } = await supabase.from('conteudos_lua')
-    .select('coluna, signo, dica, youtube, instagram, tiktok, atualizado_em');
-  if (error) return null; // tabela ainda não instalada: a página usa só o que está em js/colunas-lua.js
+  let consulta = supabase.from('colunas_posts')
+    .select('coluna, dia, titulo, texto, youtube, instagram, tiktok, atualizado_em')
+    .order('dia', { ascending: false }).limit(200);
+  if (desde) consulta = consulta.gte('dia', desde);
+  const { data, error } = await consulta;
+  if (error) return null; // tabela ainda não instalada
   return data || [];
 }
 
-export async function salvarConteudoLua({ coluna, signo, dica, youtube, instagram, tiktok }) {
+export async function publicarColuna({ coluna, dia, titulo, texto, youtube, instagram, tiktok }) {
   exigirConfiguracao();
-  const { error } = await supabase.rpc('salvar_conteudo_lua', {
-    p_coluna: coluna, p_signo: signo, p_dica: dica || '', p_youtube: youtube || '',
-    p_instagram: instagram || '', p_tiktok: tiktok || ''
+  const { error } = await supabase.rpc('publicar_coluna', {
+    p_coluna: coluna, p_dia: dia, p_titulo: titulo || '', p_texto: texto || '',
+    p_youtube: youtube || '', p_instagram: instagram || '', p_tiktok: tiktok || ''
   });
-  falha(error, 'Não foi possível salvar o conteúdo.');
+  falha(error, 'Não foi possível publicar.');
 }
 
-export async function apagarConteudoLua(coluna, signo) {
+export async function apagarPostColuna(coluna, dia) {
   exigirConfiguracao();
-  const { error } = await supabase.rpc('apagar_conteudo_lua', { p_coluna: coluna, p_signo: signo });
-  falha(error, 'Não foi possível apagar o conteúdo.');
+  const { error } = await supabase.rpc('apagar_post_coluna', { p_coluna: coluna, p_dia: dia });
+  falha(error, 'Não foi possível apagar.');
 }

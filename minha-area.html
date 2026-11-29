@@ -40,9 +40,9 @@
 
       <section class="cartao cartao-aniversario" id="cartao-aniversario" hidden>
         <div class="aniversario-ceu" aria-hidden="true"></div>
-        <p class="aniversario-chamada">☉ Feliz Revolução Solar</p>
+        <p class="aniversario-chamada">✨ Um novo ciclo começa</p>
         <h2 id="aniversario-titulo">Feliz aniversário!</h2>
-        <p class="aniversario-texto">Hoje o Sol volta exatamente ao ponto do céu em que você nasceu. Que este novo ciclo traga luz, crescimento e encontros que façam sentido para a sua jornada.</p>
+        <p class="aniversario-texto">Hoje começa um novo ciclo na sua vida. Que ele traga luz, crescimento e encontros que façam sentido para a sua jornada.</p>
         <p class="aniversario-assinatura">Com carinho, Felipe e Mara<br><small>e toda a família Entre Estrelas ★</small></p>
       </section>
 
@@ -148,8 +148,8 @@
           <a class="botao botao-leve" href="sinastria.html">Sinastria · comparar mapas</a>
           <a class="botao botao-leve" href="index.html?acesso-mapas=1#efemerides">Caminhar dos Planetas</a>
           <a class="botao botao-leve" href="index.html?acesso-mapas=1#lua">Janelas de Pausa</a>
-          <a class="botao botao-leve" href="lua/">🌙 A Lua de hoje (colunas)</a>
-          <a class="botao botao-leve" href="lua-conteudos.html">🎬 Cadastrar vídeos da Lua</a>
+          <a class="botao botao-leve" href="hoje/">✨ Página Hoje (filtro, colunas e calendário)</a>
+          <a class="botao botao-leve" href="colunas.html">📰 Publicar nas colunas</a>
         </div>
         <h3 class="agenda-subtitulo" id="titulo-aniversarios-equipe" style="margin-top:1.4rem">🎂 Aniversariantes do mês</h3>
         <div id="lista-aniversarios-equipe"><p class="suave">Carregando…</p></div>
@@ -253,7 +253,7 @@
         if (diasDepois >= 0 && diasDepois <= 6) {
           if (diasDepois > 0) {
             document.querySelector('.aniversario-texto').textContent =
-              `No dia ${festa.toLocaleDateString('pt-BR', { day: 'numeric', month: 'long' })}, o Sol voltou exatamente ao ponto do céu em que você nasceu. Que este novo ciclo traga luz, crescimento e encontros que façam sentido para a sua jornada.`;
+              `No dia ${festa.toLocaleDateString('pt-BR', { day: 'numeric', month: 'long' })}, começou um novo ciclo na sua vida. Que ele traga luz, crescimento e encontros que façam sentido para a sua jornada.`;
           }
           const primeiroNome = (nomeExibido || '').split(' ')[0];
           document.querySelector('#aniversario-titulo').innerHTML = primeiroNome
