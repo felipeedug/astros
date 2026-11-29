@@ -43,6 +43,10 @@
     .h-filtro dl { margin: 0; display: grid; gap: .8rem; }
     .h-filtro dt { font: 700 .7rem Montserrat, sans-serif; letter-spacing: .12em; text-transform: uppercase; color: rgba(245,241,234,.6); }
     .h-filtro dd { margin: .2rem 0 0; font: 400 1rem/1.6 Lora, Georgia, serif; }
+    .tom { display: inline-flex; margin-bottom: .9rem; border: 1px solid rgba(245,241,234,.3); border-radius: 999px; overflow: hidden; }
+    .tom button { padding: .35rem .9rem; border: 0; background: transparent; color: rgba(245,241,234,.75); font: 700 .72rem Montserrat, sans-serif; letter-spacing: .06em; cursor: pointer; }
+    .tom button[aria-pressed="true"] { background: #E2BF5A; color: #16304D; }
+    .h-filtro .espelho { font-style: italic; color: #E2BF5A; }
     .h-filtro .ate { margin: 1rem 0 0; padding-top: .8rem; border-top: 1px solid rgba(245,241,234,.15); font-size: .85rem; color: rgba(245,241,234,.75); }
 
     /* Corpo em duas colunas: a coluna escolhida e, ao lado, as pausas */
@@ -159,14 +163,19 @@
         <p class="rotulo" id="h-data">Hoje</p>
         <h1>Prepare-se para encontrar o seu público hoje</h1>
         <p class="explica">Você já percebeu que tem dias em que as pessoas chegam apressadas, e outros em que só querem conversar? Às vezes é até o mesmo cliente, o mesmo aluno, aquela pessoa que você conhece bem: um dia está de um jeito, no outro, de outro.</p>
-        <p class="explica">É como se cada um escolhesse um filtro para sair de casa. Aqui você descobre o filtro do dia e recebe a dica certa para o seu trabalho.</p>
+        <p class="explica">E você também pode escolher o seu filtro. Aqui você descobre qual usar hoje para receber bem quem chega, e a dica certa para o seu trabalho.</p>
       </div>
       <article class="h-filtro" aria-live="polite">
+        <div class="tom" role="group" aria-label="Tom do texto">
+          <button type="button" data-tom="serio" aria-pressed="true">Sério</button>
+          <button type="button" data-tom="divertido" aria-pressed="false">Divertido</button>
+        </div>
         <p class="rotulo">O filtro de hoje</p>
         <h2 id="h-filtro">Carregando…</h2>
         <dl>
-          <div><dt>Como as pessoas tendem a estar</dt><dd id="h-como"></dd></div>
-          <div><dt>Como lidar</dt><dd id="h-dica"></dd></div>
+          <div><dt>Por quê</dt><dd id="h-como"></dd></div>
+          <div><dt>Como fazer</dt><dd id="h-dica"></dd></div>
+          <div><dt>Diga no espelho</dt><dd class="espelho" id="h-espelho"></dd></div>
         </dl>
         <p class="ate" id="h-ate"></p>
       </article>
@@ -242,7 +251,7 @@
   </main>
 
   <script type="module">
-    import { FILTROS, FASES, COLUNAS, PAUSA_TEXTO, carregarCeu, filtroEm, faseEm, fracaoEm, luaSVG, diaISO } from '../js/hoje.js?v=20261129-quem';
+    import { FILTROS, FASES, COLUNAS, PAUSA_TEXTO, carregarCeu, filtroEm, faseEm, fracaoEm, luaSVG, diaISO } from '../js/hoje.js?v=20261129-voce';
     import { postsDasColunas } from '../js/portal.js?v=20261129-hoje';
 
     const $ = (s) => document.querySelector(s);
@@ -264,6 +273,12 @@
     let ceu;
     try { ceu = await carregarCeu('../'); } catch { ceu = null; }
     let filtroHoje = null;
+    // Tom do texto: sério ou divertido (a colunista vai escolher; por enquanto ficam os dois)
+    let tom = params.get('tom') || localStorage.getItem('ee-tom') || 'serio';
+    if (!['serio', 'divertido'].includes(tom)) tom = 'serio';
+    const txt = (f) => (tom === 'divertido' ? { ...f.divertido } : { comoEsta: f.comoEsta, dica: f.dica, espelho: f.espelho });
+    const titulo = (f) => (tom === 'divertido' ? `o modo ${f.apelido}` : `o filtro do ${f.voce}`);
+    const aoTrocarTom = [];
 
     if (!ceu) {
       $('#h-filtro').textContent = 'Volte em instantes';
@@ -272,10 +287,18 @@
       // ----- O filtro de hoje
       const { atual, proxima } = filtroEm(ceu.mudancas, agora);
       const filtro = filtroHoje = atual.filtro;
-      $('#h-filtro').innerHTML = escapar(filtro.nome).replace(/^(Filtro d[oa] )/, '$1<span>') + '</span>';
-      $('#h-como').textContent = filtro.comoEsta;
-      $('#h-dica').textContent = filtro.dica;
-      $('#h-ate').textContent = `Vale até ${quando(proxima.entra)}. Depois entra o ${proxima.filtro.nome}.`;
+      const desenharFiltro = () => {
+        const t = txt(filtro);
+        $('#h-filtro').innerHTML = tom === 'divertido'
+          ? `Hoje o seu cliente acordou no modo <span>${escapar(filtro.apelido)}</span>`
+          : `Hoje é dia de usar o filtro do <span>${escapar(filtro.voce)}</span>`;
+        $('#h-como').textContent = t.comoEsta;
+        $('#h-dica').textContent = t.dica;
+        $('#h-espelho').textContent = `“${t.espelho}”`;
+        $('#h-ate').textContent = `Vale até ${quando(proxima.entra)}. Depois: ${titulo(proxima.filtro)}.`;
+      };
+      desenharFiltro();
+      aoTrocarTom.push(desenharFiltro);
       document.title = `${filtro.nome} · Hoje | Entre Estrelas`;
 
       // ----- Janelas de Pausa: status e os 7 dias
@@ -331,10 +354,11 @@
       const desenharDetalhe = () => {
         const d = infoDoDia(diaEscolhido);
         const linhas = [];
-        if (!d.mudancas.length) linhas.push(`<p><strong>${escapar(d.noInicio?.nome)}</strong> o dia todo. ${escapar(d.noInicio?.texto)}</p>`);
+        const frase = (f) => { const t = txt(f); return `${escapar(t.comoEsta)} ${escapar(t.dica)} <em>“${escapar(t.espelho)}”</em>`; };
+        if (!d.mudancas.length) linhas.push(`<p>O dia todo: <strong>${escapar(titulo(d.noInicio))}</strong>. ${frase(d.noInicio)}</p>`);
         else {
-          linhas.push(`<p>Começa no <strong>${escapar(d.noInicio?.nome)}</strong>.</p>`);
-          d.mudancas.forEach((m) => linhas.push(`<p>A partir das ${hora(m.entra)}: <strong>${escapar(m.filtro.nome)}</strong>. ${escapar(m.filtro.texto)}</p>`));
+          linhas.push(`<p>Começa com <strong>${escapar(titulo(d.noInicio))}</strong>.</p>`);
+          d.mudancas.forEach((m) => linhas.push(`<p>A partir das ${hora(m.entra)}: <strong>${escapar(titulo(m.filtro))}</strong>. ${frase(m.filtro)}</p>`));
         }
         d.pausas.forEach((p) => linhas.push(`<p><strong style="color:#B5654F">Janela de Pausa</strong> ${trecho(p)}.</p>`));
         if (d.faseDoDia) linhas.push(`<p>${luaSVG(FRACAO[d.faseDoDia.tipo], 16)} <strong>${FASES[d.faseDoDia.tipo].nome}</strong> às ${hora(d.faseDoDia.em)}: começa o ${escapar(FASES[d.faseDoDia.tipo].periodo.toLowerCase())}. ${escapar(FASES[d.faseDoDia.tipo].dica)}</p>`);
@@ -357,8 +381,8 @@
             style="border-top-color:${d.principal.cor}" data-dia="${diaISO(dia)}" aria-pressed="${diaISO(dia) === diaISO(diaEscolhido)}"
             aria-label="${dia.getDate()}: ${escapar(d.principal.nome)}${pausa ? ', com Janela de Pausa' : ''}">
             <span class="cal-num">${dia.getDate()}${fr !== null ? luaSVG(fr, d.faseDoDia ? 15 : 11) : ''}</span>
-            <span class="cal-filtro" style="color:${d.principal.cor}">${escapar(d.principal.curto)}</span>
-            ${ultima && ultima.filtro !== d.principal ? `<span class="cal-muda">→ ${escapar(ultima.filtro.curto)} ${hora(ultima.entra)}</span>` : ''}
+            <span class="cal-filtro" style="color:${d.principal.cor}">${escapar(tom === 'divertido' ? d.principal.apelido : d.principal.curto)}</span>
+            ${ultima && ultima.filtro !== d.principal ? `<span class="cal-muda">→ ${escapar(tom === 'divertido' ? ultima.filtro.apelido : ultima.filtro.curto)} ${hora(ultima.entra)}</span>` : ''}
             ${pausa ? `<span class="cal-pausa">pausa ${trecho(pausa)}</span>` : ''}
           </button>`);
         }
@@ -377,11 +401,15 @@
       $('#cal-depois').addEventListener('click', () => { mesVisto = new Date(mesVisto.getFullYear(), mesVisto.getMonth() + 1, 1); desenharCalendario(); });
       $('#cal-chaves').innerHTML = `<span><i style="background:#B5654F"></i>Janela de Pausa</span>`
         + `<span>${luaSVG(0, 13)} nova</span><span>${luaSVG(.25, 13)} crescente</span><span>${luaSVG(.5, 13)} cheia</span><span>${luaSVG(.75, 13)} minguante</span>`;
-      $('#cal-filtros').innerHTML = FILTROS.map((f) => `<li><span class="marca" style="background:${f.cor}"></span><span><strong>${escapar(f.nome)}.</strong> ${escapar(f.texto)}</span></li>`).join('');
+      const desenharLegenda = () => {
+        $('#cal-filtros').innerHTML = FILTROS.map((f) => { const t = txt(f); return `<li><span class="marca" style="background:${f.cor}"></span><span><strong>${escapar(maiuscula(titulo(f)))}.</strong> ${escapar(t.comoEsta)} ${escapar(t.dica)} <em>“${escapar(t.espelho)}”</em></span></li>`; }).join('');
+      };
+      desenharLegenda();
+      aoTrocarTom.push(desenharLegenda, () => desenharCalendario());
       $('#cal-fases').innerHTML = Object.entries(FASES).map(([tipo, f]) => `<li><span>${luaSVG(FRACAO[tipo], 16)}</span><span><strong>${escapar(f.periodo)}</strong> (${escapar(f.nome.toLowerCase())}). ${escapar(f.dica)}</span></li>`).join('');
       desenharCalendario();
 
-      const textoZap = `Como as pessoas vão estar hoje? ${filtro.nome}: ${filtro.comoEsta} ${filtro.dica}\n\nhttps://entreestrelas.com/hoje/`;
+      const textoZap = `Hoje é dia de usar o filtro do ${filtro.voce}. ${filtro.comoEsta} ${filtro.dica}\n\nhttps://entreestrelas.com/hoje/`;
       $('#compartilhar').href = `https://wa.me/?text=${encodeURIComponent(textoZap)}`;
     }
 
@@ -403,7 +431,7 @@
       if (!post) {
         // Sem post: a dica geral do filtro de hoje segura o lugar
         corpo = filtroHoje
-          ? `<p class="materia-breve"><strong>${escapar(filtroHoje.nome)}.</strong> ${escapar(filtroHoje.comoEsta)}</p><p class="materia-breve">${escapar(filtroHoje.dica)}</p>
+          ? `<p class="materia-breve"><strong>${escapar(maiuscula(titulo(filtroHoje)))}.</strong> ${escapar(txt(filtroHoje).comoEsta)}</p><p class="materia-breve">${escapar(txt(filtroHoje).dica)}</p>
              <p class="materia-breve" style="font-size:.88rem;color:#6A6458">${col.colunista ? 'A primeira coluna chega em breve.' : 'Esta coluna ainda vai ganhar uma colunista. Enquanto isso, fica a dica geral do dia.'}</p>`
           : '<p class="materia-breve">A coluna chega em breve.</p>';
       } else {
@@ -439,6 +467,17 @@
       desenharQuem();
     });
     desenharQuem();
+    aoTrocarTom.push(desenharQuem);
+    const marcarTom = () => document.querySelectorAll('[data-tom]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.tom === tom)));
+    marcarTom();
+    document.querySelector('.tom').addEventListener('click', (e) => {
+      const b = e.target.closest('[data-tom]');
+      if (!b || b.dataset.tom === tom) return;
+      tom = b.dataset.tom;
+      try { localStorage.setItem('ee-tom', tom); } catch { /* sem acesso */ }
+      marcarTom();
+      aoTrocarTom.forEach((f) => f());
+    });
     window.eePixel?.('ViewContent', { content_name: 'Hoje', content_type: 'conteudo', content_ids: ['hoje'] });
   </script>
 </body>
