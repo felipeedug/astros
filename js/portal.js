@@ -748,3 +748,27 @@ export async function apagarComentario(id) {
   const { error } = await supabase.rpc('apagar_comentario', { p_id: id });
   falha(error, 'Não foi possível apagar o comentário.');
 }
+
+// ----- Conteúdos das colunas da página da Lua (supabase/035_conteudos_da_lua.sql)
+export async function conteudosDaLua() {
+  if (!configurado) return null;
+  const { data, error } = await supabase.from('conteudos_lua')
+    .select('coluna, signo, dica, youtube, instagram, tiktok, atualizado_em');
+  if (error) return null; // tabela ainda não instalada: a página usa só o que está em js/colunas-lua.js
+  return data || [];
+}
+
+export async function salvarConteudoLua({ coluna, signo, dica, youtube, instagram, tiktok }) {
+  exigirConfiguracao();
+  const { error } = await supabase.rpc('salvar_conteudo_lua', {
+    p_coluna: coluna, p_signo: signo, p_dica: dica || '', p_youtube: youtube || '',
+    p_instagram: instagram || '', p_tiktok: tiktok || ''
+  });
+  falha(error, 'Não foi possível salvar o conteúdo.');
+}
+
+export async function apagarConteudoLua(coluna, signo) {
+  exigirConfiguracao();
+  const { error } = await supabase.rpc('apagar_conteudo_lua', { p_coluna: coluna, p_signo: signo });
+  falha(error, 'Não foi possível apagar o conteúdo.');
+}
