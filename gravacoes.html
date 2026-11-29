@@ -59,6 +59,16 @@
     .ceu-do-dia summary { cursor: pointer; font-weight: 700; color: var(--azul-marca); font-size: .9rem; }
     .ceu-do-dia canvas { display: block; width: min(560px, 100%); height: auto; margin: .6rem 0 .3rem; border-radius: 12px; border: 1px solid var(--linha); }
     .ceu-do-dia p { margin: .2rem 0 0; font-size: .82rem; color: var(--texto); }
+    .com-dicas { display: grid; gap: 1.2rem; }
+    .com-dicas > div { min-width: 0; }
+    @media (min-width: 900px) { .com-dicas { grid-template-columns: 1fr 290px; align-items: start; } .dicas { position: sticky; top: 1rem; order: 2; } }
+    @media (max-width: 899px) { .dicas { order: -1; } }
+    .dicas details { padding: .9rem 1rem; border-radius: 12px; background: #F7F1E4; border-left: 3px solid #C9A227; }
+    .dicas details + details { margin-top: .8rem; }
+    .dicas summary { cursor: pointer; font-weight: 700; color: var(--azul-marca); }
+    .dicas ul { margin: .6rem 0 0; padding-left: 1rem; font-size: .86rem; line-height: 1.5; color: #3E4A56; }
+    .dicas li { margin: .45rem 0; }
+    .dicas strong { color: var(--azul-marca); }
     .grupo-dia { margin: 1.2rem 0 .5rem; font: 700 .78rem Montserrat, sans-serif; letter-spacing: .1em; text-transform: uppercase; color: #8A7A55; }
   </style>
 </head>
@@ -82,11 +92,50 @@
     </section>
 
     <section class="cartao" id="aba-escrever" hidden><h2 style="margin-top:0">✍️ Para escrever</h2>
-      <p class="suave">Roteiros de vídeo (muitos já vêm sugeridos) e textos. Ajuste o que quiser e envie para aprovação.</p><div id="lista-escrever"></div></section>
+      <p class="suave">Roteiros de vídeo (muitos já vêm sugeridos) e textos. Ajuste o que quiser e envie para aprovação.</p>
+      <div class="com-dicas"><div id="lista-escrever"></div>
+      <aside class="dicas" aria-label="Dicas para escrever">
+        <details open><summary>💡 Dicas para escrever</summary>
+        <ul>
+          <li><strong>Gancho nos 3 primeiros segundos.</strong> Uma pergunta ou frase em que a pessoa se reconhece: “Você já percebeu que…”.</li>
+          <li><strong>Fale com uma pessoa só.</strong> Use “você”, como numa conversa.</li>
+          <li><strong>Uma ideia por vídeo.</strong> O que não couber vira outro roteiro.</li>
+          <li><strong>Escreva para ser falado.</strong> Frases curtas e palavras simples. Leia em voz alta antes de enviar.</li>
+          <li><strong>Tamanho:</strong> 30 a 60 segundos dá umas 80 a 150 palavras.</li>
+          <li><strong>Termine com uma ação.</strong> A frase do espelho e a chamada: “a dica de todo dia está em entreestrelas.com/hoje”.</li>
+          <li><strong>Sem astrologiquês.</strong> Fale do filtro do dia e do comportamento das pessoas. A mandala é a sua base, não o assunto.</li>
+          <li><strong>Confira o céu.</strong> Abra a mandala do dia e veja se o roteiro conversa com ela.</li>
+          <li><strong>Humor sem ofender.</strong> No tom divertido, a brincadeira é com a situação, nunca com o cliente.</li>
+        </ul></details>
+      </aside></div></section>
     <section class="cartao" id="aba-aprovar" hidden><h2 style="margin-top:0">✅ Para aprovar</h2>
       <p class="suave">Leia o roteiro ou o texto: aprove ou peça um ajuste com um comentário. Se quiser, ajuste você mesma antes de aprovar.</p><div id="lista-aprovar"></div></section>
     <section class="cartao" id="aba-gravar" hidden><h2 style="margin-top:0">🎥 Para gravar</h2>
-      <p class="suave">Copie o roteiro (ou só a fala, para o teleprompter), grave e poste no seu perfil <strong>em colaboração com o Entre Estrelas</strong>. Depois cole os links aqui.</p><div id="lista-gravar"></div></section>
+      <p class="suave">Copie o roteiro (ou só a fala, para o teleprompter), grave e poste no seu perfil <strong>em colaboração com o Entre Estrelas</strong>. Depois cole os links aqui.</p>
+      <div class="com-dicas"><div id="lista-gravar"></div>
+      <aside class="dicas" aria-label="Dicas para gravar e postar">
+        <details open><summary>💡 Dicas para gravar</summary>
+        <ul>
+          <li><strong>Vertical,</strong> com a câmera na altura dos olhos. Olhe para a lente, não para a tela.</li>
+          <li><strong>Luz de frente:</strong> fique de frente para a janela. Fundo arrumado e simples.</li>
+          <li><strong>Som limpo:</strong> lugar silencioso; se tiver microfone de lapela, use.</li>
+          <li><strong>Teleprompter:</strong> use “Copiar só a fala” e cole no Clipchamp ou no CapCut.</li>
+          <li><strong>Comece direto no gancho,</strong> sem “oi, gente”. Os 3 primeiros segundos decidem se a pessoa fica.</li>
+          <li><strong>Texto na tela e legendas.</strong> Muita gente assiste sem som: coloque o tema escrito e ative as legendas automáticas.</li>
+          <li><strong>Feito é melhor que perfeito.</strong> Constância vale mais do que um vídeo impecável.</li>
+        </ul></details>
+        <details open><summary>📲 Dicas para postar</summary>
+        <ul>
+          <li><strong>Grave uma vez, poste em três:</strong> Instagram Reels, TikTok e YouTube Shorts.</li>
+          <li><strong>No Instagram, use a Colaboração:</strong> na hora de postar, em “Marcar pessoas”, convide o perfil do Entre Estrelas como colaborador. O vídeo aparece para os seguidores dos dois.</li>
+          <li><strong>Sem marca d’água:</strong> poste o arquivo original em cada rede, e não o vídeo baixado de outra (as redes entregam menos).</li>
+          <li><strong>Legenda curta</strong> com a chamada “A dica de todo dia está em entreestrelas.com/hoje”.</li>
+          <li><strong>Hashtags:</strong> #autoconhecimento #desenvolvimentopessoal #entreestrelas. Nada de #astrologia.</li>
+          <li><strong>Capa:</strong> escolha um quadro com o seu rosto e o tema escrito.</li>
+          <li><strong>Responda os comentários</strong> na primeira hora: isso ajuda o vídeo a chegar em mais gente.</li>
+          <li><strong>Depois, cole os links aqui</strong> e clique em “Postei”.</li>
+        </ul></details>
+      </aside></div></section>
     <section class="cartao" id="aba-revisar" hidden><h2 style="margin-top:0">🚀 Aprovar para ir ao ar</h2>
       <p class="suave">Assista: se estiver bom, publique. Se precisar ajustar, devolva com um comentário.</p><div id="lista-revisar"></div></section>
 
@@ -360,6 +409,8 @@
         if (qtd) b.insertAdjacentHTML('beforeend', `<span class="n">${qtd}</span>`);
       });
     }
+
+    if (matchMedia('(max-width: 899px)').matches) document.querySelectorAll('.dicas details').forEach((d) => { d.open = false; });
 
     // Mandala do dia: desenha quando a pessoa abre
     document.addEventListener('toggle', async (e) => {
