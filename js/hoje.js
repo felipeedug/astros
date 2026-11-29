@@ -127,6 +127,10 @@ export function faseEm(fases, instante) {
   return { ...FASES[atual.tipo], tipo: atual.tipo, desde: atual.em, ate: proxima?.em, iconeDoDia: meio };
 }
 
+// Vídeo de amostra no topo da página Hoje (link ou id do YouTube). Vazio = usa o vídeo mais recente
+// publicado numa coluna; sem nenhum, aparece um pôster.
+export const VIDEO_AMOSTRA = '';
+
 export const PAUSA_TEXTO = 'Um intervalo curto, a cada dois ou três dias, para parar. Não é hora de começar nada novo nem de tomar '
   + 'decisões importantes: cuide de você, descanse e termine o que já está em andamento.';
 
@@ -174,4 +178,98 @@ export async function carregarCeu(base = '') {
 export function filtroEm(mudancas, instante) {
   const i = mudancas.findLastIndex((m) => m.entra <= instante);
   return { atual: mudancas[i], proxima: mudancas[i + 1], indice: i };
+}
+
+// ----- Coluna "Clima da sala": o filtro de quem ensina (mesma ordem dos FILTROS / signos)
+export const SALA = [
+  { voce: "Firme", comoEsta: "A turma vai estar agitada e impaciente, querendo tudo rápido e com dificuldade de esperar a vez.", dica: "Instruções curtas, combinados claros logo no início e atividades dinâmicas. Firmeza com calma, sem gritar.", espelho: "Hoje eu conduzo com firmeza e calma.",
+    apelido: "Foguete", divertido: { comoEsta: "Ninguém para quieto na cadeira e todo mundo quer ser o primeiro.", dica: "Canaliza a energia: quem termina primeiro ajuda o colega.", espelho: "Hoje eu sou o maestro do caos." } },
+  { voce: "Paciente", comoEsta: "A turma vai estar mais lenta, com preguiça de começar e resistente a novidades.", dica: "Retome o que já conhecem antes de trazer o novo, use exemplos concretos e dê tempo para cada etapa.", espelho: "Hoje eu respeito o ritmo da turma.",
+    apelido: "Mais Cinco Minutinhos", divertido: { comoEsta: "Todo mundo pede mais cinco minutinhos para começar.", dica: "Começa pelo fácil e deixa o difícil para quando aquecer.", espelho: "Hoje eu sou paciente como instrutor de autoescola." } },
+  { voce: "Dinâmico", comoEsta: "Muita conversa paralela, curiosidade e atenção curta.", dica: "Varie as atividades, faça perguntas, proponha debates em dupla e traga a conversa para o conteúdo.", espelho: "Hoje eu transformo a conversa em aula.",
+    apelido: "Rádio", divertido: { comoEsta: "A conversa paralela tem mais audiência que a sua aula.", dica: "Entra na conversa e puxa para o tema, com pergunta-relâmpago.", espelho: "Hoje eu falo mais alto que o intervalo." } },
+  { voce: "Acolhedor", comoEsta: "Os alunos vão estar mais sensíveis e emotivos, magoando-se por pouco.", dica: "Acolha antes de ensinar: cuide do tom de voz, elogie em público e corrija em particular.", espelho: "Hoje eu acolho antes de ensinar.",
+    apelido: "Coração Mole", divertido: { comoEsta: "Qualquer bronca vira drama e qualquer elogio vira abraço.", dica: "Fala macio e lembra do nome de cada um.", espelho: "Hoje eu sou colo e lousa ao mesmo tempo." } },
+  { voce: "Mestre de Cerimônias", comoEsta: "Os alunos vão querer aparecer, ser notados e disputar o protagonismo.", dica: "Dê palco: apresentações, papéis de liderança e elogios específicos. Quem não for visto vai chamar atenção do jeito errado.", espelho: "Hoje eu vejo cada aluno.",
+    apelido: "Celebridade", divertido: { comoEsta: "Todo mundo quer ser o protagonista da aula, inclusive o do fundão.", dica: "Distribui microfone: cada um tem o seu minuto de fama.", espelho: "Hoje eu distribuo holofote para todo mundo." } },
+  { voce: "Organizado", comoEsta: "A turma vai estar mais crítica, questionando regras, critérios de nota e até os erros do professor.", dica: "Chegue com a aula bem estruturada, critérios claros e material revisado. Se errar, admita e corrija.", espelho: "Hoje eu chego preparado nos detalhes.",
+    apelido: "Fiscal", divertido: { comoEsta: "Vão achar o erro de digitação no seu slide antes de você.", dica: "Revisa o material e transforma a crítica em participação.", espelho: "Hoje meu slide não tem nem vírgula fora do lugar." } },
+  { voce: "Mediador", comoEsta: "A turma vai estar mais tranquila e cooperativa, boa para trabalhos em grupo, mas indecisa.", dica: "Proponha atividades em grupo e ajude a decidir com opções claras e prazos curtos.", espelho: "Hoje eu construo junto.",
+    apelido: "Diplomata", divertido: { comoEsta: "Ninguém briga, mas ninguém escolhe o tema do trabalho.", dica: "Dá duas opções e um cronômetro.", espelho: "Hoje eu sou o juiz de paz da sala." } },
+  { voce: "Justo", comoEsta: "O clima vai estar mais tenso: alunos intensos, desconfiados e sensíveis a qualquer injustiça.", dica: "Seja coerente e transparente nas regras, evite expor alguém na frente da turma e resolva conflitos em particular.", espelho: "Hoje eu sou justo com todos.",
+    apelido: "Detetive", divertido: { comoEsta: "Desconfiam até da prova surpresa que nem existe.", dica: "Mostra as regras do jogo antes de começar.", espelho: "Hoje eu não deixo pista de pegadinha." } },
+  { voce: "Inspirador", comoEsta: "A turma vai estar animada e curiosa, com vontade de ir além do conteúdo.", dica: "Conte histórias, traga exemplos do mundo real e proponha desafios. Bom dia para projetos e saídas do roteiro.", espelho: "Hoje eu inspiro.",
+    apelido: "Excursão", divertido: { comoEsta: "A cabeça de todo mundo já está no passeio do fim do ano.", dica: "Transforma a aula numa viagem: história, mapa e desafio.", espelho: "Hoje minha aula é uma aventura." } },
+  { voce: "Objetivo", comoEsta: "A turma vai estar mais séria e focada em nota e resultado.", dica: "Bom dia para conteúdo pesado, revisão e prova. Seja objetivo e mostre para que serve o que você ensina.", espelho: "Hoje eu mostro para que serve.",
+    apelido: "Concurseiro", divertido: { comoEsta: "Só querem saber se isso cai na prova.", dica: "Diz que cai. E mostra por quê.", espelho: "Hoje tudo cai na prova." } },
+  { voce: "Aberto", comoEsta: "Os alunos vão estar questionadores, querendo fazer do próprio jeito e com ideias fora da caixa.", dica: "Abra espaço para opinião e criatividade e explique o porquê das regras. Proibir sem explicar vira guerra.", espelho: "Hoje eu escuto as ideias novas.",
+    apelido: "Revolucionário", divertido: { comoEsta: "Questionam a regra, o horário e a existência da chamada.", dica: "Deixa a turma propor e combina junto.", espelho: "Hoje eu negocio até a chamada." } },
+  { voce: "Didático", comoEsta: "A turma vai estar cansada e distraída, com a cabeça longe.", dica: "Use imagens, música e atividades práticas, repita as instruções e confirme se todos entenderam.", espelho: "Hoje eu explico de novo, com carinho.",
+    apelido: "Sonhador", divertido: { comoEsta: "Metade da turma está sonhando acordada.", dica: "Traz para o concreto: mão na massa e instrução no quadro.", espelho: "Hoje eu repito sem perder a paciência." } }
+];
+
+// ----- Coluna "Hora de negociar": vendas longas seguem o momento do ciclo e as Janelas de Pausa
+export const NEGOCIAR = {
+  nova: { titulo: "Hoje é dia de preparar", porque: "O ciclo está começando: é tempo de plantar, não de colher.", dica: "Pesquise o cliente, prepare a proposta e prospecte novos contatos. Evite fechar contrato hoje: plante a semente.", espelho: "Hoje eu planto.",
+    divertido: { titulo: "Hoje é dia de stalkear o cliente", dica: "No LinkedIn, com elegância. Quem pesquisa hoje, fecha amanhã.", espelho: "Hoje eu sou o detetive das oportunidades." } },
+  crescente: { titulo: "Hoje é dia de marcar reunião e apresentar projeto", porque: "O ciclo está crescendo: o que você leva adiante agora tende a ganhar força.", dica: "Marque reuniões, apresente propostas e faça follow-up. Bom momento para mostrar o projeto e criar interesse.", espelho: "Hoje eu apresento.",
+    divertido: { titulo: "Hoje é dia de lotar a agenda", dica: "Reunião de manhã, apresentação à tarde e follow-up no café.", espelho: "Hoje minha agenda é um tetris." } },
+  cheia: { titulo: "Hoje é dia de fechar negócio", porque: "O ciclo está no auge: é tempo de colher e mostrar resultados.", dica: "Bom para fechamento, assinatura e apresentação de resultados. As emoções ficam mais intensas: negocie com calma.", espelho: "Hoje eu fecho.",
+    divertido: { titulo: "Hoje é dia da caneta", dica: "Contrato na mesa, caneta na mão.", espelho: "Hoje eu assino até o recibo do cafezinho." } },
+  minguante: { titulo: "Hoje é dia de revisar e renegociar", porque: "O ciclo está terminando: é tempo de soltar e organizar.", dica: "Revise contratos, renegocie, cobre pendências e limpe o funil. Evite começar negociações novas agora.", espelho: "Hoje eu organizo e solto.",
+    divertido: { titulo: "Hoje é dia de faxina no funil", dica: "Aquele lead que nunca responde? Hoje ele vai embora.", espelho: "Hoje eu desapego do lead fantasma." } }
+};
+
+// O conteúdo do dia para cada público (usado no quadro da página Hoje e nos roteiros-base)
+export function conteudoDoDia(colunaId, ceu, instante, tom = 'serio') {
+  const div = tom === 'divertido';
+  const { atual, proxima, indice } = filtroEm(ceu.mudancas, instante);
+  if (!atual) return null;
+  const i = FILTROS.indexOf(atual.filtro);
+  const fmt = (d) => d.toLocaleString('pt-BR', { weekday: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' });
+  if (colunaId === 'negociar') {
+    const fase = faseEm(ceu.fases, instante);
+    const n = NEGOCIAR[fase?.tipo || 'crescente'];
+    const ini = new Date(instante); ini.setHours(0, 0, 0, 0);
+    const fim = new Date(ini.getTime() + 86400000);
+    const pausas = ceu.mudancas.filter((m) => m.pausa < fim && m.entra > ini);
+    const hora = (d) => d.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+    const aviso = pausas.length
+      ? ` Atenção: hoje tem Janela de Pausa ${pausas.map((m) => `${m.pausa < ini ? 'até' : `das ${hora(m.pausa)} às`} ${m.entra >= fim ? 'o fim do dia' : hora(m.entra)}`).join(' e ')}. Não marque fechamento nem assinatura nesse intervalo.`
+      : ' Hoje não tem Janela de Pausa: o dia todo está livre para reuniões.';
+    return {
+      chamada: div ? n.divertido.titulo : n.titulo, destaque: '',
+      porque: n.porque, como: (div ? n.divertido.dica : n.dica) + aviso, espelho: div ? n.divertido.espelho : n.espelho,
+      ate: fase?.ate ? `Vale até ${fmt(fase.ate)}, quando começa um novo momento do ciclo.` : '',
+      rotulos: ['O momento', 'O que fazer', 'Diga no espelho'], fase: fase?.tipo
+    };
+  }
+  const base = colunaId === 'sala' ? SALA[i] : atual.filtro;
+  const prox = colunaId === 'sala' ? SALA[FILTROS.indexOf(proxima.filtro)] : proxima.filtro;
+  const t = div ? base.divertido : base;
+  const quem = colunaId === 'sala' ? 'a turma' : 'o seu cliente';
+  return {
+    chamada: div ? `Hoje ${quem} acordou no modo` : 'Hoje é dia de usar o filtro do',
+    destaque: div ? base.apelido : base.voce,
+    porque: t.comoEsta, como: t.dica, espelho: t.espelho,
+    ate: `Vale até ${fmt(proxima.entra)}. Depois: ${div ? `o modo ${prox.apelido}` : `o filtro do ${prox.voce}`}.`,
+    rotulos: ['Por quê', 'Como fazer', 'Diga no espelho'], filtroId: atual.filtro.id, indice
+  };
+}
+
+// Roteiro-base gerado a partir do conteúdo do dia (quando a biblioteca não tem um roteiro para o filtro)
+export function roteiroBase(colunaId, c, tom = 'serio') {
+  const titulo = c.destaque ? `${c.chamada} ${c.destaque}` : c.chamada;
+  const gancho = colunaId === 'negociar'
+    ? (tom === 'divertido' ? `"${titulo}!"` : '"Antes de marcar a sua próxima reunião, olha só como está o dia."')
+    : colunaId === 'sala'
+      ? (tom === 'divertido' ? '"Professor, professora: prepara o coração, que hoje a turma acordou diferente."' : '"Você já percebeu que tem dias em que a turma chega completamente diferente?"')
+      : (tom === 'divertido' ? '"Se hoje o seu cliente chegar estranho, não é com você. É o filtro do dia."' : '"Você já percebeu que tem dias em que os clientes chegam diferentes?"');
+  return [
+    `GANCHO (3 segundos):\n${gancho}`,
+    `O DIA:\n"${titulo}. ${c.porque}"`,
+    `A DICA:\n"${c.como}"`,
+    `ESPELHO:\n"Olha no espelho e fala: ${c.espelho.replace(/\.$/, '').toLowerCase()}."`,
+    'CHAMADA:\n"A dica de todo dia está em entreestrelas.com/hoje."'
+  ].join('\n\n');
 }
