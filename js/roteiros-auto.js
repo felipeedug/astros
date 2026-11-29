@@ -131,10 +131,10 @@ const PERGUNTAS = [
 const indiceDoDia = (dia) => { const [a, m, d] = dia.split('-').map(Number); return Math.round(Date.UTC(a, m - 1, d) / 86400000); };
 const recadoDoDia = (dia) => RECADOS[((indiceDoDia(dia) % RECADOS.length) + RECADOS.length) % RECADOS.length];
 const perguntaDoDia = (dia) => PERGUNTAS[((indiceDoDia(dia) % PERGUNTAS.length) + PERGUNTAS.length) % PERGUNTAS.length];
-// Boas-vindas uma vez por semana, na segunda: quem entrou nos últimos 7 dias (só o primeiro nome)
+// Boas-vindas uma vez por semana, na sexta: quem entrou de sábado a quinta (só o primeiro nome)
 function novosDe(novos, dia) {
   const fim = meioDia(dia); fim.setHours(0, 0, 0, 0);
-  if (fim.getDay() !== 1) return [];
+  if (fim.getDay() !== 5) return [];
   const ini = new Date(fim.getTime() - 7 * 86400000);
   return (novos || []).filter((p) => { const t = new Date(p.criado_em); return t >= ini && t < fim; })
     .map((p) => primeiro(p.nome || '')).filter(Boolean).filter((n, i, l) => l.indexOf(n) === i);
