@@ -63,6 +63,11 @@
     .proximos .pausa-linha { color: var(--texto); font-size: .88rem; }
     .agenda-botoes { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: .8rem; }
     .agenda-botoes a { padding: .55rem 1rem; border-radius: 999px; background: var(--azul-marca); color: #fff; font-weight: 700; font-size: .85rem; text-decoration: none; }
+    .agenda-ajuda{margin-top:.9rem;font-size:.9rem;line-height:1.5}
+    .agenda-ajuda summary{cursor:pointer;font-weight:700;color:#1E3A5F}
+    .agenda-ajuda ul{margin:.6rem 0;padding-left:1.1rem}
+    .agenda-ajuda li{margin:.35rem 0}
+    .agenda-copiar{padding:.5rem 1rem;border:1px solid rgba(44,62,80,.3);border-radius:999px;background:#fff;color:#1E3A5F;font:700 .85rem Montserrat,sans-serif;cursor:pointer}
     .lua-convite { text-align: center; }
     .lua-convite .botoes { display: flex; gap: .6rem; justify-content: center; flex-wrap: wrap; margin-top: 1rem; }
     .lua-compartilhar { margin-top: 1rem; }
@@ -101,10 +106,20 @@
       <ul class="proximos" id="proximos"></ul>
       <p style="margin:1.2rem 0 0"><strong>Receba as Janelas de Pausa na sua agenda.</strong> Assine uma vez e elas aparecem sozinhas, no seu horário.</p>
       <div class="agenda-botoes">
-        <a href="https://calendar.google.com/calendar/render?cid=webcal%3A%2F%2Fentreestrelas.com%2Fcalendario%2Fjanelas-de-pausa.ics" target="_blank" rel="noopener noreferrer">Google Agenda</a>
+        <a href="https://calendar.google.com/calendar/render?cid=https%3A%2F%2Fentreestrelas.com%2Fcalendario%2Fjanelas-de-pausa.ics" target="_blank" rel="noopener noreferrer">Google Agenda</a>
         <a href="https://outlook.live.com/calendar/0/addfromweb?url=https%3A%2F%2Fentreestrelas.com%2Fcalendario%2Fjanelas-de-pausa.ics&amp;name=Janelas%20de%20Pausa" target="_blank" rel="noopener noreferrer">Outlook</a>
         <a href="webcal://entreestrelas.com/calendario/janelas-de-pausa.ics">iPhone / Apple</a>
       </div>
+      <details class="agenda-ajuda">
+          <summary>Não conseguiu? Veja como assinar</summary>
+          <ul>
+            <li><strong>iPhone:</strong> toque em "iPhone / Apple" e depois em <em>Assinar</em>. As pausas aparecem no app Calendário.</li>
+            <li><strong>Google Agenda:</strong> o app do Google no celular não deixa assinar agendas. Faça uma vez pelo <strong>computador</strong>: clique em "Google Agenda" e depois em <em>Adicionar</em>. Em poucos minutos as pausas aparecem também no celular.</li>
+            <li><strong>Outlook:</strong> clique em "Outlook", entre na sua conta e confirme em <em>Importar</em> ou <em>Assinar</em>.</li>
+            <li><strong>Outra agenda:</strong> copie o link abaixo e cole na opção "Adicionar agenda pela internet" (ou "Assinar calendário", "Do URL").</li>
+          </ul>
+          <button type="button" class="agenda-copiar" onclick="navigator.clipboard.writeText('https://entreestrelas.com/calendario/janelas-de-pausa.ics').then(()=>{this.textContent='Link copiado ✓'})">Copiar link da agenda</button>
+        </details>
     </section>
 
     <section class="cartao lua-convite">
