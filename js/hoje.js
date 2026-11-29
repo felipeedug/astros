@@ -141,7 +141,7 @@ export const COLUNAS = [
     id: 'publico',
     quem: 'Atendo o público',
     exemplo: 'loja, shopping, salão, consultório, balcão',
-    nome: 'Prepare-se para o seu público',
+    nome: 'Esteja pronto para o seu cliente',
     colunista: 'Ana Lia',
     foto: 'fonts/Participante-Ana%20Lia.jpeg',
     para: 'Para quem atende gente: loja, shopping, salão, consultório, balcão.'
@@ -150,14 +150,14 @@ export const COLUNAS = [
     id: 'negociar',
     quem: 'Faço vendas e negociações',
     exemplo: 'vendas longas, reuniões, propostas, contratos',
-    nome: 'Hora de negociar', colunista: '', foto: '',
+    nome: 'Esteja pronto para negociar', colunista: '', foto: '',
     para: 'Para vendas longas, reuniões, propostas e contratos.'
   },
   {
     id: 'sala',
     quem: 'Trabalho com alunos',
     exemplo: 'escola, sala de aula, cursos',
-    nome: 'Clima da sala', colunista: '', foto: '',
+    nome: 'Esteja pronto para a sua aula', colunista: '', foto: '',
     para: 'Para professoras e professores: como a turma tende a estar.'
   }
 ];

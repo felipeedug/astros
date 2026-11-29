@@ -1,4 +1,4 @@
-# Coluna "Prepare-se para o seu público" · Ana Lia
+# Coluna "Esteja pronto para o seu cliente" · Ana Lia
 ## Roteiros de exemplo para os vídeos do dia (Reels, TikTok e Shorts)
 
 **Formato:** vídeo vertical, 30 a 60 segundos, olhando para a câmera.
