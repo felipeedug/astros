@@ -166,6 +166,8 @@
           <label>Nome da série <input name="nome" required maxlength="120" placeholder="Ex.: Coluna da Ana Lia"></label>
           <label>Coluna da página Hoje <small>(opcional)</small><select name="coluna" data-colunas><option value="">Nenhuma</option></select></label>
         </div>
+        <label>Roteiro automático <small>(o roteiro de cada dia já vem pronto)</small>
+          <select name="modelo"><option value="">Pela coluna escolhida (ou nenhum)</option><option value="bom-dia">☀️ Bom dia, comunidade: filtro do dia, recados da agenda, aniversariantes e frase</option><option value="semana">📅 A semana em um minuto: momento do ciclo e filtros da semana</option><option value="reflexao">💭 Reflexão da semana: frase, reflexão e pergunta</option></select></label>
         <div class="tres">
           <label>Frequência
             <select name="frequencia"><option value="lua">Quando o filtro muda (a Lua entra num signo)</option><option value="diaria">Todo dia</option><option value="alternada">Dia sim, dia não</option><option value="semanal">Uma vez por semana</option><option value="dias">Em dias da semana escolhidos</option></select></label>
@@ -270,9 +272,10 @@
   </main>
 
   <script type="module">
-    import * as portal from './js/portal.js?v=20261130-filtros';
+    import * as portal from './js/portal.js?v=20261130-auto';
     import { COLUNAS, FILTROS, FASES, SALA, carregarCeu, conteudoDoDia, roteiroBase, diaISO, filtroEm, aplicarAjustes } from './js/hoje.js?v=20261130-amostra';
     import { desenharMandalaDoDia } from './js/mandala-do-dia.js?v=20261130-planetas';
+    import { roteiroAutomatico, MODELOS_AUTO } from './js/roteiros-auto.js?v=20261130-auto3';
 
     const $ = (s) => document.querySelector(s);
     const escapar = (t) => String(t ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -341,6 +344,23 @@
       }
       return dias;
     }
+    // Dados para os roteiros automáticos (agenda e aniversariantes), carregados uma vez
+    let dadosAuto = null;
+    async function carregarDadosAuto() {
+      if (dadosAuto) return dadosAuto;
+      const hoje = new Date();
+      const meses = [hoje.getMonth() + 1, ((hoje.getMonth() + 1) % 12) + 1, ((hoje.getMonth() + 2) % 12) + 1];
+      const [eventos, ...listas] = await Promise.all([
+        portal.minhaAgenda(60).catch(() => []),
+        ...meses.map((m) => portal.aniversariantesDoMes(m).catch(() => []))
+      ]);
+      dadosAuto = { eventos, aniversariantes: listas.flat() };
+      return dadosAuto;
+    }
+    async function roteiroDaSerie(s, dia) {
+      if (s?.modelo) return roteiroAutomatico(s.modelo, dia, ceu, await carregarDadosAuto());
+      return s?.coluna ? sugerirRoteiro(s.coluna, dia, s.tom) : '';
+    }
     async function gerarDasSeries() {
       if (!series?.length) return false;
       const ate = new Date(Date.now() + 14 * 86400000);
@@ -348,7 +368,7 @@
       for (const s of series.filter((x) => x.ativo && (ehAdmin() || x.roteirista_id === eu.id))) {
         for (const dia of diasDaSerie(s, ate)) {
           if (videos.some((v) => v.serie_id === s.id && v.dia === dia)) continue;
-          await portal.criarDiaDaSerie(s.id, dia, `${s.nome} · ${dataBR(dia)}`, s.coluna ? sugerirRoteiro(s.coluna, dia, s.tom) : '');
+          await portal.criarDiaDaSerie(s.id, dia, `${s.nome} · ${dataBR(dia)}`, await roteiroDaSerie(s, dia));
           criou = true;
         }
       }
@@ -407,7 +427,7 @@
         ${v.comentario_revisao ? `<div class="devolvido"><strong>Pedido de ajuste:</strong> ${escapar(v.comentario_revisao)}</div>` : ''}
         <div class="lado-a-lado"><div class="f">
         <label>${ehTexto(v) ? '📝 Texto' : 'Roteiro'}<textarea class="roteiro" name="roteiro" maxlength="8000">${escapar(v.roteiro)}</textarea></label>
-        <div class="acoes">${ehTexto(v) ? '<button type="button" class="botao botao-leve" data-copiar="tudo">📋 Copiar texto</button>' : botoesCopiar}${v.coluna && v.dia && !ehTexto(v) ? '<button type="button" class="botao botao-leve" data-resugerir>✨ Sugerir de novo</button>' : ''}
+        <div class="acoes">${ehTexto(v) ? '<button type="button" class="botao botao-leve" data-copiar="tudo">📋 Copiar texto</button>' : botoesCopiar}${v.dia && !ehTexto(v) && (v.coluna || series.find((x) => x.id === v.serie_id)?.modelo) ? '<button type="button" class="botao botao-leve" data-resugerir>✨ Sugerir de novo</button>' : ''}
           <button type="button" class="botao botao-leve" data-acao="salvar">Salvar</button>
           <button type="button" class="botao botao-dourado" data-acao="enviar">✓ ${v.aprovador_roteiro_id ? `Enviar para aprovação${v.aprovador_roteiro ? ` (${escapar(nomePessoa(v.aprovador_roteiro))})` : ''}` : ehTexto(v) ? 'Concluir' : `Enviar para gravar${v.responsavel ? ` (${escapar(nomePessoa(v.responsavel))})` : ''}`}</button></div>
         <p class="aviso" role="status"></p></div>
@@ -537,7 +557,10 @@
       const re = e.target.closest('[data-resugerir]');
       if (re) {
         const form = re.closest('form'); const v = videos.find((x) => x.id === form.dataset.video);
-        if (confirm('Trocar o roteiro pelo sugerido do dia?')) form.roteiro.value = sugerirRoteiro(v.coluna, v.dia, series.find((s) => s.id === v.serie_id)?.tom);
+        if (confirm('Trocar o roteiro pelo sugerido do dia?')) {
+          const serie = series.find((s) => s.id === v.serie_id) || { coluna: v.coluna };
+          roteiroDaSerie({ ...serie, coluna: serie.coluna || v.coluna }, v.dia).then((texto) => { form.roteiro.value = texto; });
+        }
         return;
       }
       const b = e.target.closest('[data-video] [data-acao]');
@@ -577,6 +600,15 @@
     $('#dias-semana').innerHTML = DIAS.map((d, i) => `<label><input type="checkbox" value="${i}"> ${d}</label>`).join('');
     const mostrarDias = () => { $('#dias-semana').hidden = !['semanal', 'dias'].includes(formS.frequencia.value); };
     formS.frequencia.addEventListener('change', () => { mostrarDias(); previaSerie(); });
+    formS.modelo.addEventListener('change', () => {
+      const sugestao = { 'bom-dia': ['Bom dia, comunidade', 'dias', [1, 2, 3, 4, 5]], semana: ['A semana em um minuto', 'semanal', [1]], reflexao: ['Reflexão da semana', 'semanal', [4]] }[formS.modelo.value];
+      if (!sugestao) return;
+      if (!formS.nome.value.trim()) formS.nome.value = sugestao[0];
+      formS.frequencia.value = sugestao[1];
+      document.querySelectorAll('#dias-semana input').forEach((c) => { c.checked = sugestao[2].includes(Number(c.value)); });
+      if (!formS.id.value) formS.coluna.value = '';
+      mostrarDias(); previaSerie();
+    });
     function previaSerie() {
       const f = formS.frequencia.value;
       const dias = [...document.querySelectorAll('#dias-semana input:checked')].map((c) => Number(c.value));
@@ -594,7 +626,7 @@
     function desenharSeries() {
       const nome = (id) => nomePessoa(pessoas.find((p) => p.id === id)) || '—';
       $('#lista-series').innerHTML = series?.length ? series.map((s) => `<li><span><strong>${escapar(s.nome)}</strong>${s.ativo ? '' : ' <span class="suave">(pausada)</span>'}<br>
-          <span class="suave" style="font-size:.84rem">${escapar(FREQ[s.frequencia])}${s.dias_semana?.length ? ` (${s.dias_semana.map((d) => DIAS[d]).join(', ')})` : ''}${s.coluna ? ` · ${escapar(nomeColuna(s.coluna))}` : ''}
+          <span class="suave" style="font-size:.84rem">${s.modelo ? `${escapar(MODELOS_AUTO[s.modelo])} · ` : ''}${escapar(FREQ[s.frequencia])}${s.dias_semana?.length ? ` (${s.dias_semana.map((d) => DIAS[d]).join(', ')})` : ''}${s.coluna ? ` · ${escapar(nomeColuna(s.coluna))}` : ''}
           · escreve: ${escapar(s.roteirista_id ? nome(s.roteirista_id) : 'equipe')} · aprova o roteiro: ${escapar(s.aprovador_roteiro_id ? nome(s.aprovador_roteiro_id) : 'sem aprovação')} · grava: ${escapar(s.gravador_id ? nome(s.gravador_id) : 'equipe')}</span></span>
         <button type="button" class="botao botao-leve botao-pequeno" data-serie="${s.id}">Editar</button></li>`).join('')
         : '<li class="vazio">Nenhuma série ainda.</li>';
@@ -617,7 +649,7 @@
       try {
         for (const [i, dia] of dias.entries()) {
           avisar($('#aviso-periodo'), `Criando ${i + 1} de ${dias.length}…`);
-          await portal.criarDiaDaSerie(s.id, dia, `${s.nome} · ${dataBR(dia)}`, s.coluna ? sugerirRoteiro(s.coluna, dia, s.tom) : '');
+          await portal.criarDiaDaSerie(s.id, dia, `${s.nome} · ${dataBR(dia)}`, await roteiroDaSerie(s, dia));
         }
         await carregar();
         avisar($('#aviso-periodo'), `✓ ${dias.length} ${dias.length === 1 ? 'vídeo criado' : 'vídeos criados'}, já com o roteiro sugerido. Eles estão em "Escrever".`);
@@ -628,7 +660,7 @@
       const b = e.target.closest('[data-serie]'); if (!b) return;
       const s = series.find((x) => x.id === b.dataset.serie);
       formS.id.value = s.id; formS.nome.value = s.nome; formS.coluna.value = s.coluna || ''; formS.frequencia.value = s.frequencia; formS.tom.value = s.tom;
-      formS.antecedencia.value = s.antecedencia; formS.roteirista.value = s.roteirista_id || ''; formS.gravador.value = s.gravador_id || ''; formS.revisor.value = s.revisor_id || ''; formS.aprovador_roteiro.value = s.aprovador_roteiro_id || '';
+      formS.antecedencia.value = s.antecedencia; formS.roteirista.value = s.roteirista_id || ''; formS.gravador.value = s.gravador_id || ''; formS.revisor.value = s.revisor_id || ''; formS.aprovador_roteiro.value = s.aprovador_roteiro_id || ''; formS.modelo.value = s.modelo || '';
       formS.inicio.value = s.inicio; formS.ativo.checked = s.ativo;
       document.querySelectorAll('#dias-semana input').forEach((c) => { c.checked = (s.dias_semana || []).includes(Number(c.value)); });
       mostrarDias(); previaSerie(); formS.scrollIntoView({ behavior: 'smooth' });
@@ -745,6 +777,17 @@ CHAMADA:
     ];
     function aplicarModelo() {
       const escolhido = $('#modelo-pronto').value;
+      if (escolhido.startsWith('auto:')) {
+        const modelo = escolhido.slice(5);
+        if (formP.roteiro.value.trim() && !confirm('Trocar o roteiro atual pelo roteiro automático?')) { $('#modelo-pronto').value = ''; return; }
+        formP.tipo.value = 'video'; mostrarTipo();
+        const dia = formP.dia.value || formP.prazo.value || diaISO(new Date(Date.now() + 86400000));
+        if (!formP.prazo.value) formP.prazo.value = dia;
+        formP.titulo.value = `${MODELOS_AUTO[modelo].replace(/ \(.*\)$/, '')} · ${dataBR(dia)}`; formP.titulo.dataset.automatico = '1';
+        roteiroDaSerie({ modelo }, dia).then((texto) => { formP.roteiro.value = texto; });
+        mostrarInfoPedido();
+        return;
+      }
       if (escolhido.startsWith('coluna:')) {
         const col = escolhido.slice(7);
         if (formP.roteiro.value.trim() && !confirm('Trocar o roteiro atual pelo roteiro do dia da coluna?')) { $('#modelo-pronto').value = ''; return; }
@@ -770,6 +813,7 @@ CHAMADA:
     function preencherModelosProntos() {
       const gerais = modelos.filter((m) => !m.coluna);
       $('#modelo-pronto').innerHTML = '<option value="">Escolha um modelo…</option>'
+        + `<optgroup label="Automáticos (roteiro do dia)">${Object.entries(MODELOS_AUTO).map(([id, nome]) => `<option value="auto:${id}">${escapar(nome)}</option>`).join('')}</optgroup>`
         + `<optgroup label="Colunas (roteiro do dia)">${COLUNAS.map((c) => `<option value="coluna:${c.id}">${escapar(c.nome)}${c.colunista ? ` · ${escapar(c.colunista)}` : ''}</option>`).join('')}</optgroup>`
         + `<optgroup label="Prontos">${MODELOS_PRONTOS.map((m) => `<option value="${m.id}">${escapar(m.nome)}</option>`).join('')}</optgroup>`
         + (gerais.length ? `<optgroup label="Da biblioteca">${gerais.map((m) => `<option value="${m.id}">${escapar(m.titulo || m.texto.slice(0, 50))}</option>`).join('')}</optgroup>` : '');
