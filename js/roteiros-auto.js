@@ -210,8 +210,8 @@ const CRESCER = [
   { faca: 'comente no nosso último post', como: 'Conte o que você achou. O seu comentário ajuda o post a chegar a mais gente.', tela: 'Comente no último post', conta: 'comentários no último post' },
   { faca: 'curta e salve o nosso último post', como: 'É rápido e ajuda mais gente a encontrar o Entre Estrelas.', tela: 'Curta e salve o último post', conta: 'curtidas no último post' }
 ];
-// Fim de ano (de 30/11 a 24/12): presentear com autoconhecimento, às quartas
-const PRESENTE = { faca: 'presenteie alguém com autoconhecimento', como: 'Fim de ano é tempo de dar presente, e autoconhecimento também é presente: faz bem para a pessoa, para você e para quem está por perto. Em entreestrelas.com, abra o Mapa da Vida e escolha dar de presente.', tela: '🎁 Autoconhecimento também é presente · entreestrelas.com', conta: 'presentes novos' };
+// Natal e amigo secreto (de 30/11 a 24/12): presentear com autoconhecimento, às quartas
+const PRESENTE = { faca: 'escolha alguém para presentear com autoconhecimento neste Natal', como: 'Pode ser no amigo secreto, para a família ou para os filhos: autoconhecimento também é presente! Não tem frete nem espera. Em entreestrelas.com, abra o Mapa da Vida, escolha dar de presente e mande o link pelo WhatsApp.', tela: '🎄 Natal e amigo secreto: autoconhecimento também é presente · entreestrelas.com', conta: 'presentes novos' };
 const epocaDePresente = (dia) => dia.slice(5) >= '11-30' && dia.slice(5) <= '12-24';
 const MAXIMO_DE_METAS = 3; // no vídeo de segunda: mais do que isso ninguém lembra
 const FUSO = 'America/Sao_Paulo';
