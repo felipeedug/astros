@@ -131,6 +131,19 @@ function aniversariantesDe(aniversariantes, dia) {
   return (aniversariantes || []).filter((p) => p.data_nascimento?.slice(5) === `${m}-${d}`).map((p) => primeiro(p.nome)).filter(Boolean);
 }
 
+// Último dia útil do mês: é quando o vídeo lembra de todos os aniversariantes (inclusive os de sábado e domingo)
+export function ultimoVideoDoMes(dia) {
+  const d = meioDia(dia);
+  if (d.getDay() === 0 || d.getDay() === 6) return false;
+  const proximo = new Date(d); proximo.setDate(d.getDate() + (d.getDay() === 5 ? 3 : 1));
+  return proximo.getMonth() !== d.getMonth();
+}
+// Os outros aniversariantes do mês (sem os de hoje, que já ganham parabéns à parte)
+function outrosDoMes(aniversariantes, dia) {
+  return (aniversariantes || []).filter((p) => p.data_nascimento?.slice(5, 7) === dia.slice(5, 7) && p.data_nascimento.slice(5) !== dia.slice(5))
+    .sort((a, b) => a.data_nascimento.slice(8).localeCompare(b.data_nascimento.slice(8))).map((p) => primeiro(p.nome)).filter(Boolean);
+}
+
 // ----- Recados do "Bom dia": um por dia, em rodízio (edite à vontade; cada roteiro também pode ser ajustado)
 // Linhas entre [colchetes] são instruções para quem grava e não entram em "Copiar só a fala".
 export const RECADOS = [
@@ -174,25 +187,32 @@ function novosDe(novos, dia) {
 }
 // ---------- A semana da Ação do dia
 // Segunda: placar da semana passada, metas da semana e ações · terça a sexta: ações do dia.
-// Até duas por dia, para ninguém esquecer: a principal (explicada) e uma rapidinha.
+// Até duas por dia, em equilíbrio: uma para cuidar de quem está com a gente e uma para o Entre Estrelas crescer.
 // Na sexta, se houver encontro até segunda, a única ação é o último lembrete dele.
 // Cada ação tem: o pedido, o passo a passo, o que aparece na tela e o que dá para contar no placar.
 // Para pedir outra coisa (ex.: responder a uma pesquisa), acrescente uma linha aqui ou edite o roteiro do dia.
-const ACOES = [
+// CUIDADO: ações boas para a própria pessoa. A semana sempre começa pela primeira que ainda não saiu no rodízio.
+const CUIDADO = [
+  { faca: 'leia o seu Mapa da Vida', como: 'Ele fica em Minha jornada, na Minha área. Ficou com alguma dúvida? Clique em Precisa de ajuda e mande para a gente.', tela: 'print do Mapa da Vida e do botão Precisa de ajuda', conta: 'dúvidas recebidas sobre o Mapa da Vida' },
   { faca: 'vote na análise que você quer ver primeiro', como: 'Na Minha área, vá em O que vem pela frente e clique em Quero primeiro.', tela: 'print do botão Quero primeiro', conta: 'votos novos' },
+  { faca: 'entre na sua Minha área', como: 'É em entreestrelas.com, no botão Entrar, com o seu e-mail. Tudo o que é seu está lá.', tela: 'Entre em entreestrelas.com', conta: 'pessoas que entraram no portal pela primeira vez' },
   { faca: 'coloque a sua foto na Minha área', como: 'Toque no círculo ao lado do seu nome e escolha uma foto. Ela só aparece no Quem somos se você for Membro Fundador e autorizar.', tela: 'print do círculo da foto', conta: 'fotos novas' },
-  { faca: 'deixe um comentário na gravação de uma live', como: 'Abra a gravação na Minha área e conte qual parte mais tocou você.', tela: 'print dos comentários da gravação', conta: 'comentários novos' },
-  { faca: 'responda este vídeo com uma palavra sobre a sua semana', como: 'Escreva nos comentários. Pode ser uma palavra só.', tela: 'Responda com uma palavra', conta: 'comentários no vídeo' },
-  { faca: 'compartilhe este vídeo com uma pessoa', como: 'Pense em alguém que ia gostar e mande agora.', tela: 'Compartilhe com uma pessoa', conta: 'compartilhamentos do vídeo' },
+  { faca: 'cadastre os seus dados de nascimento', como: 'É no topo da Minha área, uma vez só. Já cadastrou? Ajude alguém a cadastrar.', tela: 'print do botão Cadastrar meus dados', conta: 'cadastros completos novos' },
+  { faca: 'deixe um comentário na gravação de uma live', como: 'Abra a gravação na Minha área e conte qual parte mais tocou você.', tela: 'print dos comentários da gravação', conta: 'comentários nas gravações' },
+  { faca: 'conte em uma palavra como está a sua semana', como: 'Escreva nos comentários deste vídeo. A gente quer saber de você.', tela: 'Sua semana em uma palavra', conta: 'comentários no vídeo' },
   { faca: 'entre no grupo dos Fundadores no WhatsApp', como: 'É para quem já é Membro Fundador: só a equipe publica. O convite está no seu e-mail. Não achou? Fale com a gente.', tela: 'Grupo dos Fundadores · o convite está no seu e-mail', conta: 'pessoas novas no grupo dos Fundadores' }
 ];
-// Essenciais: voltam toda semana como a rapidinha de segunda a quinta (sempre tem gente nova)
-const ESSENCIAIS = [
-  { faca: 'siga o Entre Estrelas no Instagram e reposte um post nosso', como: 'Já segue? Então curta, reposte e encaminhe para uma pessoa.', tela: 'Siga, curta, reposte e encaminhe', conta: 'seguidores novos no Instagram' },
-  { faca: 'entre na sua Minha área', como: 'É em entreestrelas.com, no botão Entrar, com o seu e-mail.', tela: 'Entre em entreestrelas.com', conta: 'pessoas que entraram no portal pela primeira vez' },
-  { faca: 'leia o seu Mapa da Vida', como: 'Ele fica em Minha jornada. Já leu? Releia a parte que mais tocou você.', tela: 'print do Mapa da Vida na Minha área', conta: 'pessoas que contaram que leram o Mapa da Vida' },
-  { faca: 'cadastre os seus dados de nascimento', como: 'É no topo da Minha área, uma vez só. Já cadastrou? Ajude alguém a cadastrar.', tela: 'print do botão Cadastrar meus dados', conta: 'cadastros completos novos' }
+// CRESCER: divulgação e vendas. Segunda é sempre o Instagram; os outros dias, em rodízio.
+const INSTAGRAM = { faca: 'siga o Entre Estrelas no Instagram e reposte o nosso post de hoje', como: 'Já segue? Então curta, reposte e encaminhe para uma pessoa.', tela: 'Siga · curta · reposte · encaminhe', conta: 'seguidores novos no Instagram', prioridade: true };
+const CRESCER = [
+  { faca: 'encaminhe este vídeo para uma pessoa', como: 'Pense em alguém que ia gostar e mande agora.', tela: 'Encaminhe para uma pessoa', conta: 'compartilhamentos do vídeo' },
+  { faca: 'reposte um post nosso nos seus stories', como: 'Escolha o que mais tocou você e marque o Entre Estrelas.', tela: 'Reposte nos stories e marque a gente', conta: 'stories que marcaram o Entre Estrelas' },
+  { faca: 'comente no nosso último post', como: 'Conte o que você achou. O seu comentário ajuda o post a chegar a mais gente.', tela: 'Comente no último post', conta: 'comentários no último post' },
+  { faca: 'curta e salve o nosso último post', como: 'É rápido e ajuda mais gente a encontrar o Entre Estrelas.', tela: 'Curta e salve o último post', conta: 'curtidas no último post' }
 ];
+// Fim de ano (de 30/11 a 24/12): presentear com autoconhecimento, às quartas
+const PRESENTE = { faca: 'presenteie alguém com autoconhecimento', como: 'Fim de ano é tempo de dar presente, e autoconhecimento também é presente: faz bem para a pessoa, para você e para quem está por perto. Em entreestrelas.com, abra o Mapa da Vida e escolha dar de presente.', tela: '🎁 Autoconhecimento também é presente · entreestrelas.com', conta: 'presentes novos' };
+const epocaDePresente = (dia) => dia.slice(5) >= '11-30' && dia.slice(5) <= '12-24';
 const MAXIMO_DE_METAS = 3; // no vídeo de segunda: mais do que isso ninguém lembra
 const FUSO = 'America/Sao_Paulo';
 const diaDe = (data) => new Intl.DateTimeFormat('en-CA', { timeZone: FUSO, year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date(data));
@@ -242,20 +262,25 @@ export function planoDaSemana(dia, dados = {}) {
     const vaga = [1, 2, 3, 0, 4].find((i) => i <= limite && !plano[i]);
     if (vaga !== undefined) plano[vaga] = acaoDoEncontro(e, somaDias(segunda, vaga));
   }
-  // Campanha de Membro Fundador: só enquanto a venda estiver aberta no banco (sem falar a data)
+  // O cuidado dos outros dias, em rodízio. Na semana de 30/11/2026, começa pelo Mapa da Vida.
+  const semanas = Math.round((indiceDoDia(segunda) - indiceDoDia('2026-11-30')) / 7);
+  const girar = (lista, passo) => { const n = (((semanas * passo) % lista.length) + lista.length) % lista.length; return [...lista.slice(n), ...lista.slice(0, n)]; };
+  const cuidados = girar(CUIDADO, 3);
+  const cuidado = plano.map((a) => a || cuidados.shift());
+
+  // Crescer: Instagram na segunda, campanha de Fundador na terça (só com a venda aberta no banco, sem falar a data)
+  const crescer = [INSTAGRAM, null, null, null, null];
   const fundador = (dados.produtos || []).find((x) => x.slug === 'membro-fundador');
-  const vaga = plano.indexOf(null);
-  if (vaga >= 0 && fundador && fundador.ativo !== false && fundador.venda_ate && somaDias(segunda, vaga) <= diaDe(fundador.venda_ate)) {
-    plano[vaga] = { faca: 'convide uma pessoa para ser Membro Fundador', como: 'Pense em alguém que ia gostar de se conhecer melhor e mande o link entreestrelas.com/fundador.',
+  if (fundador && fundador.ativo !== false && fundador.venda_ate && segunda <= diaDe(fundador.venda_ate)) {
+    // Se a venda terminar na própria segunda, o convite vai para a segunda e o Instagram, para a terça
+    const diaDoConvite = somaDias(segunda, 1) <= diaDe(fundador.venda_ate) ? 1 : 0;
+    if (diaDoConvite === 0) crescer[1] = INSTAGRAM;
+    crescer[diaDoConvite] = { faca: 'convide uma pessoa para ser Membro Fundador', como: 'Pense em alguém que ia gostar de se conhecer melhor e mande o link entreestrelas.com/fundador.',
       tela: 'Convide uma pessoa · entreestrelas.com/fundador', conta: 'novos Membros Fundadores', prioridade: true };
   }
-  // O resto vem do banco acima, em rodízio e sem repetir na semana. A primeira semana começa pela primeira ação.
-  const semanas = Math.round((indiceDoDia(segunda) - indiceDoDia('2026-11-30')) / 7);
-  let i = (((semanas * 5) % ACOES.length) + ACOES.length) % ACOES.length;
-  const principais = plano.map((a) => a || ACOES[i++ % ACOES.length]);
-  // A rapidinha: primeiro as essenciais, depois o que sobrou do rodízio, sem repetir na semana
-  const rapidinhas = [...ESSENCIAIS, ...ACOES.map((_, n) => ACOES[(i + n) % ACOES.length])].filter((a) => !principais.includes(a));
-  return principais.map((a) => (a.sozinha ? [a] : [a, rapidinhas.shift()].filter(Boolean)));
+  if (epocaDePresente(somaDias(segunda, 2))) crescer[2] = PRESENTE;
+  const divulgar = girar(CRESCER, 1);
+  return cuidado.map((a, i) => (a.sozinha ? [a] : [a, crescer[i] || divulgar.shift()]));
 }
 
 // As metas escritas no roteiro de uma segunda ("chegar a 20 votos novos;"), já com os números preenchidos.
@@ -280,6 +305,10 @@ export function roteiroAutomatico(modelo, dia, ceu, dados = {}) {
     const abertura = `ABERTURA:\n"Oi, aqui é o Felipe, do Entre Estrelas! Feliz ${dias[ds]}!"`;
     const parabens = aniver.length ? `ANIVERSÁRIO:\n"E hoje tem aniversário: ${nomes(aniver)}! Parabéns, que ${aniver.length > 1 ? 'o novo ciclo de vocês' : 'o seu novo ciclo'} seja lindo. 💛"` : '';
 
+    const doMes = ultimoVideoDoMes(dia) ? outrosDoMes(dados.aniversariantes, dia) : [];
+    const mes = instante.toLocaleDateString('pt-BR', { month: 'long' });
+    const parabensDoMes = doMes.length ? `ANIVERSARIANTES DO MÊS:\n[Na tela: 🎂 Aniversariantes de ${mes}. Se alguém preferir não aparecer, tire o nome.]\n"E, para ninguém ficar de fora, um abraço para todo mundo que faz aniversário em ${mes}: ${nomes(doMes)}. Feliz novo ciclo! 💛"` : '';
+
     // Sábado e domingo (se a série tiver): só um recado leve, sem ação
     if (ds === 0 || ds === 6) {
       return [abertura, `O RECADO DO DIA:\n${recadoDoDia(dia)}`, parabens,
@@ -287,7 +316,7 @@ export function roteiroAutomatico(modelo, dia, ceu, dados = {}) {
     }
 
     const plano = planoDaSemana(dia, dados);
-    const [acao, rapidinha] = plano[ds - 1];
+    const [acao, crescer] = plano[ds - 1];
     const blocos = [abertura];
     if (ds === 1) {
       // Poucas metas: primeiro a campanha e os encontros, depois as ações principais da semana
@@ -312,11 +341,12 @@ export function roteiroAutomatico(modelo, dia, ceu, dados = {}) {
     blocos.push(
       ds === 5 && novos.length ? `BOAS-VINDAS:\n"E as nossas boas-vindas para quem chegou nesta semana: ${nomes(novos)}! Que bom ter ${novos.length > 1 ? 'vocês' : 'você'} aqui com a gente."` : '',
       parabens,
-      rapidinha
-        ? `AÇÕES DO DIA:\n[Na tela: ✅ Ações do dia · 1️⃣ ${acao.tela} · 2️⃣ ${rapidinha.tela}]\n"Hoje são duas ações. A primeira: ${acao.faca}. ${acao.como}\nE a segunda é rapidinha: ${rapidinha.faca}. ${rapidinha.como}"`
+      parabensDoMes,
+      crescer
+        ? `AÇÕES DO DIA:\n[Na tela: ✅ Ações do dia · 1️⃣ ${acao.tela} · 2️⃣ ${crescer.tela}]\n"Hoje são duas ações. A primeira é para você: ${acao.faca}. ${acao.como}\nE a segunda é para ajudar a nossa constelação a crescer: ${crescer.faca}. ${crescer.como}"`
         : `AÇÃO DO DIA:\n[Na tela: ✅ Ação do dia · ${acao.tela}]\n"${acao.gancho || `A ação do dia é: ${acao.faca}.`} ${acao.como}"`,
-      rapidinha
-        ? `FECHAMENTO:\n"Então, as ações do dia são: um, ${acao.faca}; e dois, ${rapidinha.faca}. ${fecho}"`
+      crescer
+        ? `FECHAMENTO:\n"Então, as ações do dia são: um, ${acao.faca}; e dois, ${crescer.faca}. ${fecho}"`
         : `FECHAMENTO:\n"Então, a ação do dia é: ${acao.faca}. ${fecho}"`
     );
     return blocos.filter(Boolean).join('\n\n');

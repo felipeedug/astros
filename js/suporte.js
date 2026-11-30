@@ -34,6 +34,11 @@ const ASSUNTOS = [
     dica: 'O e-mail de entrada pode levar alguns minutos. Olhe também a caixa de spam e a aba "Promoções".',
     campos: []
   },
+  {
+    id: 'duvida-mapa', titulo: 'Tenho uma dúvida sobre o meu Mapa da Vida',
+    dica: 'A gente junta as dúvidas para responder a toda a comunidade, sem dizer de quem são. Não é um atendimento individual: para um olhar só para você, existem as Horas de Acompanhamento.',
+    campos: [['Qual é a sua dúvida?', 'text']]
+  },
   { id: 'outro', titulo: 'Outra coisa', dica: '', campos: [] }
 ];
 
