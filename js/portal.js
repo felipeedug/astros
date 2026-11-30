@@ -864,7 +864,7 @@ export async function pedidosDeVideo({ todos = false } = {}) {
   ];
   for (const [campos, quem] of tentativas) {
     let q = supabase.from('videos_pedidos').select(campos)
-      .order('dia', { ascending: true, nullsFirst: false }).order('prazo', { ascending: true, nullsFirst: false }).limit(400);
+      .order('dia', { ascending: true, nullsFirst: false }).order('prazo', { ascending: true, nullsFirst: false }).limit(1000);
     if (!todos) q = q.or(quem.split(',').map((c) => `${c}.eq.${eu.id}`).join(','));
     const { data, error } = await q;
     if (!error) return data || [];
