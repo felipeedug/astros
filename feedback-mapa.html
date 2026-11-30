@@ -1,0 +1,233 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="only light">
+  <title>Você já leu o seu Mapa da Vida? — Entre Estrelas</title>
+  <meta name="robots" content="noindex">
+  <meta name="description" content="Conte para a gente em cerca de 1 minuto. A sua resposta ajuda a melhorar o Mapa da Vida.">
+  <meta property="og:title" content="Você já leu o seu Mapa da Vida? 💛">
+  <meta property="og:description" content="Conte para a gente em cerca de 1 minuto. A sua resposta ajuda a melhorar o Mapa da Vida.">
+  <meta property="og:image" content="https://entreestrelas.com/images/ofertas/mini/mapa-da-vida.jpg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/portal.css?v=20261126-presente-enviado">
+  <style>
+    .fb { max-width: 720px; }
+    .fb [hidden] { display: none !important; }
+    .fb h1 { margin: 0 0 .5rem; }
+    .fb form:not([hidden]) { display: grid; gap: 1.6rem; }
+    .fb fieldset { min-width: 0; margin: 0; padding: 0; border: 0; }
+    .fb legend, .fb .pergunta { display: block; margin: 0 0 .7rem; padding: 0; color: var(--azul-marca); font: 700 1.08rem/1.4 Montserrat, sans-serif; }
+    .fb .opcoes { display: grid; gap: .55rem; }
+    .fb .opcoes label { display: flex; gap: .75rem; align-items: center; margin: 0; padding: .8rem 1rem; border: 1px solid rgba(44,62,80,.2); border-radius: 12px; background: #fff; color: #2C3E50; font-weight: 500; cursor: pointer; }
+    .fb .opcoes input, .fb .notas input { width: 1.15rem; height: 1.15rem; flex: none; margin: 0; accent-color: #1E3A5F; }
+    .fb label:has(input:checked) { border-color: #C9A227; background: #FBF3DC; }
+    .fb :is(input, textarea, button, a):focus-visible { outline: 3px solid #F0C75E; outline-offset: 2px; }
+    .fb .notas { display: grid; grid-template-columns: repeat(5, 1fr); gap: .45rem; }
+    .fb .notas label { display: grid; justify-items: center; gap: .4rem; margin: 0; padding: .7rem .2rem; border: 1px solid rgba(44,62,80,.2); border-radius: 12px; background: #fff; color: #1E3A5F; font-weight: 700; cursor: pointer; }
+    .fb .pontas { display: flex; justify-content: space-between; gap: 1rem; margin: .4rem 0 0; color: #5C6670; font-size: .82rem; }
+    .fb textarea { width: 100%; box-sizing: border-box; min-height: 6.5rem; padding: .8rem; border: 1px solid rgba(44,62,80,.28); border-radius: 12px; background: #fff; color: #2C3E50; font: 400 1rem/1.5 Montserrat, sans-serif; }
+    .fb .barra { margin: 0 0 .9rem; }
+    .fb .barra p { display: flex; justify-content: space-between; gap: 1rem; margin: 0 0 .3rem; }
+    .fb .barra div { height: 12px; overflow: hidden; border-radius: 999px; background: #EEF2F6; }
+    .fb .barra div span { display: block; height: 100%; border-radius: 999px; background: #F0C75E; }
+    .fb .comentarios { display: grid; gap: .6rem; margin: 0 0 1.4rem; padding: 0; list-style: none; }
+    .fb .comentarios li { padding: .8rem 1rem; border-radius: 12px; background: #F7F3EE; white-space: pre-wrap; overflow-wrap: anywhere; }
+    .fb .resultado h3 { margin: 1.6rem 0 .7rem; color: var(--azul-marca); }
+  </style>
+</head>
+<body>
+  <header class="portal-topo">
+    <a href="index.html" aria-label="Entre Estrelas, início"><img src="fonts/Logo%20Estrelas%20Novo.png" alt="Entre Estrelas"></a>
+    <nav>
+      <a href="index.html">Site</a>
+      <a href="minha-area.html">Minha área</a>
+    </nav>
+  </header>
+
+  <main class="portal-principal fb">
+    <section class="cartao">
+      <h1>Você já leu o seu Mapa da Vida?</h1>
+      <p>Conte para a gente em <strong>cerca de 1 minuto</strong>. Não existe resposta certa: até um “ainda não” ajuda muito. 💛</p>
+      <p class="aviso aviso-info" id="aviso" role="status">Carregando…</p>
+
+      <form id="form" hidden novalidate>
+        <fieldset>
+          <legend>Você já leu o seu Mapa da Vida?</legend>
+          <div class="opcoes">
+            <label><input type="radio" name="leitura" value="tudo"> Sim, li tudo</label>
+            <label><input type="radio" name="leitura" value="parte"> Li uma parte</label>
+            <label><input type="radio" name="leitura" value="nao"> Ainda não li</label>
+          </div>
+        </fieldset>
+
+        <fieldset id="bloco-motivos" hidden>
+          <legend id="titulo-motivos"></legend>
+          <div class="opcoes" id="motivos"></div>
+        </fieldset>
+
+        <div style="display:contents">
+          <fieldset data-leu>
+            <legend>Quanto você se identificou com o que leu?</legend>
+            <div class="notas" data-notas="identificacao"></div>
+            <p class="pontas"><span>1 = quase nada</span><span>5 = muito</span></p>
+          </fieldset>
+          <fieldset data-leu>
+            <legend>O texto foi fácil de entender?</legend>
+            <div class="notas" data-notas="clareza"></div>
+            <p class="pontas"><span>1 = muito difícil</span><span>5 = muito fácil</span></p>
+          </fieldset>
+          <label data-leu><span class="pergunta">O que mais tocou ou ajudou você? <small class="suave">(opcional)</small></span>
+            <textarea name="gostou" maxlength="1500"></textarea></label>
+        </div>
+
+        <label id="bloco-melhorar" hidden><span class="pergunta"><span id="titulo-melhorar"></span> <small class="suave">(opcional)</small></span>
+          <textarea name="melhorar" maxlength="1500"></textarea></label>
+
+        <div id="bloco-enviar" hidden>
+          <p class="suave">Sua resposta fica ligada ao seu cadastro, para que cada pessoa tenha só uma. A administração vê os totais e os comentários <strong>sem o seu nome</strong>. Por isso, evite escrever nomes ou informações muito pessoais. Os comentários são usados só para melhorar o Mapa da Vida e <strong>não serão divulgados</strong>.</p>
+          <button type="submit" class="botao botao-dourado" id="enviar">Enviar resposta</button>
+          <p class="aviso" id="aviso-form" role="status"></p>
+        </div>
+      </form>
+
+      <div id="obrigado" hidden tabindex="-1">
+        <h2>Obrigado por responder! 💛</h2>
+        <p id="texto-obrigado"></p>
+        <p><a class="botao botao-dourado" href="minha-area.html">Ir para a Minha área</a>
+          <button type="button" class="botao botao-leve" id="mudar">Mudar a minha resposta</button></p>
+      </div>
+    </section>
+
+    <section class="cartao resultado" id="resultado" hidden>
+      <h2 style="margin-top:0">📊 Resultados</h2>
+      <p class="suave">Só a administração vê esta parte. Os percentuais são <strong>de quem respondeu</strong>, e não de todas as pessoas que têm o Mapa.</p>
+      <div id="resultado-corpo"></div>
+      <button type="button" class="botao botao-leve" id="atualizar">Atualizar</button>
+    </section>
+  </main>
+
+  <script type="module">
+    import { sessaoAtual, supabase } from './js/portal.js?v=20261130-filtros';
+
+    const MOTIVOS = {
+      tempo: 'Faltou tempo', nao_achei: 'Não encontrei o Mapa no site', entrar: 'Tive dificuldade para entrar no site',
+      dados: 'Ainda não cadastrei meus dados de nascimento', longo: 'Achei muito longo', dificil: 'Achei difícil de entender',
+      nao_sabia: 'Não sabia que já podia ler', interesse: 'Não tive muito interesse', outro: 'Outro motivo'
+    };
+    // Cada opção só aparece para quem ela faz sentido
+    const SO_NAO_LEU = ['nao_achei', 'entrar', 'dados', 'nao_sabia'];
+    const $ = (s) => document.querySelector(s);
+    const escapar = (t) => String(t ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    const avisar = (alvo, texto, tipo = '') => { alvo.textContent = texto; alvo.className = tipo ? `aviso aviso-${tipo}` : 'aviso'; };
+    const form = $('#form');
+
+    $('#motivos').innerHTML = Object.entries(MOTIVOS).map(([id, nome]) => `<label data-motivo="${id}"><input type="checkbox" name="motivos" value="${id}"> ${escapar(nome)}</label>`).join('');
+    document.querySelectorAll('[data-notas]').forEach((d) => {
+      d.innerHTML = [1, 2, 3, 4, 5].map((n) => `<label><input type="radio" name="${d.dataset.notas}" value="${n}"> ${n}</label>`).join('');
+    });
+
+    const leitura = () => form.elements.leitura.value;
+    function ajustar() {
+      const l = leitura(), leu = l === 'tudo' || l === 'parte';
+      document.querySelectorAll('[data-leu]').forEach((x) => { x.hidden = !leu; });
+      $('#bloco-motivos').hidden = !l || l === 'tudo';
+      $('#titulo-motivos').textContent = l === 'parte' ? 'O que fez você parar? Pode marcar mais de uma opção.' : 'O que impediu você de ler? Pode marcar mais de uma opção.';
+      document.querySelectorAll('[data-motivo]').forEach((x) => {
+        x.hidden = l === 'parte' && SO_NAO_LEU.includes(x.dataset.motivo);
+        x.style.display = x.hidden ? 'none' : '';
+        if (x.hidden) x.querySelector('input').checked = false;
+      });
+      $('#bloco-melhorar').hidden = !l;
+      $('#titulo-melhorar').textContent = leu ? 'O que ficou confuso ou poderia melhorar?' : 'O que ajudaria você a ler o seu Mapa?';
+      $('#bloco-enviar').hidden = !l;
+    }
+    form.addEventListener('change', (e) => { if (e.target.name === 'leitura') ajustar(); });
+
+    function preencher(r) {
+      form.reset();
+      if (r) {
+        form.elements.leitura.value = r.leitura;
+        if (r.identificacao) form.elements.identificacao.value = String(r.identificacao);
+        if (r.clareza) form.elements.clareza.value = String(r.clareza);
+        form.elements.gostou.value = r.gostou || ''; form.elements.melhorar.value = r.melhorar || '';
+        form.querySelectorAll('[name="motivos"]').forEach((x) => { x.checked = (r.motivos || []).includes(x.value); });
+      }
+      ajustar();
+    }
+    function agradecer(l) {
+      $('#texto-obrigado').textContent = l === 'nao' ? 'Sua resposta vai nos ajudar a facilitar esse caminho. O seu Mapa está na Minha área. Se precisar, clique em “Precisa de ajuda?”.'
+        : l === 'parte' ? 'Sua resposta vai nos ajudar a melhorar o Mapa. Você pode continuar a leitura quando quiser, no seu tempo.'
+          : 'Sua resposta vai nos ajudar a melhorar o Mapa. Você pode voltar a ele sempre que quiser.';
+      form.hidden = true; $('#obrigado').hidden = false; avisar($('#aviso'), '');
+    }
+    $('#mudar').addEventListener('click', () => { $('#obrigado').hidden = true; form.hidden = false; avisar($('#aviso-form'), ''); });
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const l = leitura(), leu = l === 'tudo' || l === 'parte';
+      const nota = (n) => Number(form.elements[n].value) || null;
+      const motivos = l === 'tudo' ? [] : [...form.querySelectorAll('[name="motivos"]:checked')].map((x) => x.value);
+      const falta = !l ? 'Conte se você já leu o seu Mapa.'
+        : leu && (!nota('identificacao') || !nota('clareza')) ? 'Falta responder às duas perguntas de 1 a 5.'
+          : !leu && !motivos.length ? 'Marque pelo menos uma opção sobre o que impediu você de ler.' : '';
+      if (falta) return avisar($('#aviso-form'), falta, 'erro');
+      $('#enviar').disabled = true; avisar($('#aviso-form'), 'Enviando…', 'info');
+      try {
+        const { error } = await supabase.rpc('salvar_feedback_mapa', {
+          p_leitura: l, p_motivos: motivos, p_identificacao: leu ? nota('identificacao') : null, p_clareza: leu ? nota('clareza') : null,
+          p_gostou: leu ? form.elements.gostou.value : '', p_melhorar: form.elements.melhorar.value
+        });
+        if (error) throw error;
+        agradecer(l); $('#obrigado').focus();
+        if (!$('#resultado').hidden) mostrarResultados();
+      } catch (erro) {
+        console.error(erro);
+        avisar($('#aviso-form'), /Mapa da Vida|Entre com/.test(erro.message || '') ? erro.message : 'Não foi possível enviar. Sua resposta continua na tela: confira a internet e tente de novo.', 'erro');
+      } finally { $('#enviar').disabled = false; }
+    });
+
+    // ---------- Resultados (o banco só entrega para a administração)
+    const pct = (n, total) => (total ? Math.round((100 * n) / total) : 0);
+    const barra = (nome, n, total) => `<div class="barra"><p><span>${escapar(nome)}</span><strong>${pct(n, total)}% <small class="suave">(${n})</small></strong></p><div><span style="width:${pct(n, total)}%"></span></div></div>`;
+    const lista = (titulo, itens) => (itens?.length ? `<h3>${titulo}</h3><ul class="comentarios">${itens.map((t) => `<li>${escapar(t)}</li>`).join('')}</ul>` : '');
+    async function mostrarResultados() {
+      $('#resultado').hidden = false;
+      const { data: r, error } = await supabase.rpc('resultado_feedback_mapa');
+      if (error || !r) { $('#resultado-corpo').textContent = 'Não foi possível carregar os resultados. Tente de novo.'; return; }
+      if (!r.total) { $('#resultado-corpo').innerHTML = '<p>Ainda não há respostas.</p>'; return; }
+      const semTudo = r.parte + r.nao;
+      const nota = (x) => (x == null ? 'sem notas' : `${Number(x).toLocaleString('pt-BR')} de 5`);
+      $('#resultado-corpo').innerHTML = `
+        <p><strong>${r.total}</strong> ${r.total === 1 ? 'resposta' : 'respostas'} · <strong>${pct(r.fundadores_responderam, r.fundadores)}%</strong> dos Membros Fundadores responderam (${r.fundadores_responderam} de ${r.fundadores})</p>
+        ${r.total < 10 ? '<p class="aviso aviso-info">Com menos de 10 respostas, cada pessoa muda muito o percentual. Espere mais respostas antes de divulgar ou decidir algo.</p>' : ''}
+        <h3>Quem já leu</h3>${barra('Leu tudo', r.tudo, r.total)}${barra('Leu uma parte', r.parte, r.total)}${barra('Ainda não leu', r.nao, r.total)}
+        <h3>Notas de quem leu tudo ou uma parte</h3><p>Identificação: <strong>${nota(r.identificacao)}</strong> · Facilidade de entender: <strong>${nota(r.clareza)}</strong></p>
+        ${semTudo ? `<h3>O que atrapalhou a leitura</h3><p class="suave">Percentual de quem leu uma parte ou ainda não leu. Cada pessoa pode marcar mais de um motivo.</p>${Object.entries(r.motivos || {}).sort((a, b) => b[1] - a[1]).map(([m, n]) => barra(MOTIVOS[m] || m, n, semTudo)).join('') || '<p>Ninguém marcou um motivo.</p>'}` : ''}
+        ${lista('🔧 O que pode melhorar', r.melhorar)}${lista('💛 O que mais tocou ou ajudou', r.gostou)}`;
+    }
+    $('#atualizar').addEventListener('click', mostrarResultados);
+
+    // ---------- Começa
+    const sessao = await sessaoAtual().catch(() => null);
+    if (!sessao) location.href = `entrar.html?voltar=${encodeURIComponent('feedback-mapa.html')}`;
+    else {
+      const { data, error } = await supabase.rpc('meu_feedback_mapa');
+      if (error) avisar($('#aviso'), /meu_feedback_mapa|schema cache|does not exist/i.test(error.message || '')
+        ? 'O formulário ainda não está aberto. Volte em breve.' : 'Não foi possível abrir o formulário. Confira a internet e recarregue a página.', 'info');
+      else {
+        if (data.pode) {
+          avisar($('#aviso'), '');
+          preencher(data.resposta);
+          if (data.resposta) agradecer(data.resposta.leitura); else form.hidden = false;
+        } else avisar($('#aviso'), 'Este formulário é para quem tem o Mapa da Vida. Se você já tem, confira se entrou com o mesmo e-mail da compra.', 'info');
+        if (data.admin) mostrarResultados();
+      }
+    }
+  </script>
+  <script type="module" src="js/suporte.js?v=20261130-duvida"></script>
+</body>
+</html>
