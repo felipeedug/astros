@@ -395,6 +395,7 @@ label { display:block; margin-top:20px; color:var(--muted); font-size:10px; font
 .participant-card-heading { min-width:0; }
 .participant-card-header h3 { margin:0; color:#1E3A5F; font:700 24px/1.3 var(--fonte-titulo); }
 .participant-role { margin:6px 0 0; color:#987420; font:700 11px/1.5 var(--fonte-corpo); letter-spacing:.12em; text-transform:uppercase; }
+.participant-tag { margin:3px 0 0; color:#6A7380; font:500 12px/1.4 var(--fonte-corpo); }
 .participant-bio p { margin:0 0 14px; color:#5A6270; font:400 16px/1.7 var(--fonte-corpo); }
 .participant-bio p:last-child { margin-bottom:0; }
 .participant-quote { margin:20px 0 18px; padding:12px 0 12px 16px; border-left:2px solid #C9A227; color:#1E3A5F; font:600 16px/1.65 var(--fonte-titulo); font-style:italic; }
