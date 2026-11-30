@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&family=Noto+Sans+Symbols+2&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css?v=20261130-fundadoras">
+<link rel="stylesheet" href="styles.css?v=20261130-menu">
 <link rel="stylesheet" href="css/location-picker.css?v=20261124-location-picker2">
 <link rel="stylesheet" href="print.css?v=20261125-logo-novo">
   <script src="js/pixel.js?v=20261125-pixel"></script>
@@ -30,10 +30,11 @@
         <span class="brand-home-label">Início</span>
       </a>
       <nav class="nav" aria-label="Navegação principal">
-        <a class="nav-link" href="minha-area.html">Minha área</a>
+        <a class="nav-link nav-link--destaque" data-view="fundador" href="#fundador"><span aria-hidden="true">⭐</span> Membro Fundador</a>
+        <a class="nav-link" href="produto.html?p=mapa-da-vida">Mapa da Vida</a>
         <a class="nav-link" data-view="quem-somos" href="#quem-somos">Quem somos</a>
         <a class="nav-link" data-view="servicos" href="#servicos">O que oferecemos</a>
-        <a class="nav-link" data-view="fundador" href="#fundador"><span aria-hidden="true">⭐</span> Membro Fundador</a>
+        <a class="nav-link nav-link--entrar" href="minha-area.html">Entrar</a>
       </nav>
     </header>
 
@@ -688,8 +689,12 @@
             <span class="hero-logo-frame">
             <img class="hero-logo" src="fonts/Logo%20Estrelas%20Novo%20Horizontal.png" alt="Entre Estrelas">
             </span>
-            <h1 class="hero-tagline"><span>Todos somos feitos do pó de estrelas.</span><span>Por isso, Entre Estrelas.</span></h1>
-            <p class="hero-intro"><span>Uma comunidade de autoconhecimento que une astrologia,</span><span>tecnologia e desenvolvimento humano.</span></p>
+            <p class="hero-campanha">⭐ Campanha Membro Fundador · últimos dias</p>
+            <h1 class="hero-tagline"><span>Entre para essa constelação.</span></h1>
+            <p class="hero-intro"><span>Seja Membro Fundador: acesso a tudo do Entre Estrelas,</span><span>por R$ 49,85, valor único, e um Mapa da Vida para presentear.</span></p>
+            <div class="hero-actions">
+              <a class="hero-btn hero-btn--entrar" data-founder-checkout href="minha-area.html?comprar=membro-fundador">⭐ Quero ser Membro Fundador</a>
+            </div>
           </div>
         </section>
         <section class="home-section founder-opening-section" aria-label="Convite para Membros Fundadores">
@@ -812,7 +817,7 @@
 <script src="js/location-picker.js?v=20261124-location-picker2"></script>
 <script type="module" src="js/oferecemos.js?v=20261127-fundador"></script>
 <script type="module" src="js/compra-direta.js?v=20261125-telefone"></script>
-<script src="app.js?v=20261127-fundador"></script>
+<script src="app.js?v=20261130-menu"></script>
   <script type="module">
     import('./js/saved-map-picker.js').then(({ attachSavedMapPicker }) => {
       const root = document.querySelector('[data-saved-map-picker]');

@@ -2200,8 +2200,8 @@ if (privateMapsAccess && privateMapViews.includes(requestedView)) {
 } else if (publicViews.includes(requestedView)) {
   showView(requestedView);
 } else {
-  window.history.replaceState(null, '', `${window.location.pathname}${window.location.search}`);
-  showView('inicio');
+  // Durante a campanha, quem chega no site cai direto em Membro Fundador
+  showView('fundador');
 }
 
 ['map-type', 'solar-year', 'solar-place', 'solar-layout', 'solar-inner'].forEach((id) => {
