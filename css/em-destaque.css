@@ -1,0 +1,27 @@
+/* Faixa "Em destaque agora" (js/em-destaque.js) */
+.em-destaque { width: min(1040px, 100%); margin: 0 auto; padding: 1.6rem clamp(1rem, 4vw, 2rem); box-sizing: border-box; }
+.em-destaque-rotulo { margin: 0 0 .8rem; color: #1E3A5F; font: 700 .8rem/1.4 Montserrat, sans-serif; letter-spacing: .14em; text-transform: uppercase; text-align: center; }
+.em-destaque-lista { display: grid; gap: .8rem; }
+@media (min-width: 720px) { .em-destaque-lista { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+.em-destaque-item { display: flex; gap: .85rem; align-items: center; padding: .7rem; border: 1px solid rgba(30, 58, 95, .14); border-radius: 16px;
+  background: #fff; color: #16304D; text-decoration: none; box-shadow: 0 6px 18px rgba(22, 48, 77, .07); transition: transform .2s, box-shadow .2s, border-color .2s; }
+.em-destaque-item:hover, .em-destaque-item:focus-visible { transform: translateY(-2px); border-color: #F0C75E; box-shadow: 0 10px 24px rgba(22, 48, 77, .12); }
+.em-destaque-item img { width: 64px; height: 64px; flex: none; border-radius: 12px; object-fit: cover; }
+.em-destaque-item b { display: block; font: 700 1rem/1.25 'Playfair Display', serif; }
+.em-destaque-item small { display: block; margin-top: .2rem; color: #6A7380; font: 500 .82rem/1.35 Montserrat, sans-serif; }
+.em-destaque-item--aqui { border-color: #F0C75E; background: #FBF3DC; box-shadow: none; }
+.em-destaque-item--aqui small { color: #7A5C0F; font-weight: 700; }
+/* Sobre fundo azul (página do Site) */
+.em-destaque--escuro .em-destaque-rotulo { color: #F0C75E; }
+
+/* Menu do site na página de produto */
+.portal-topo .menu-site { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: .2rem .4rem; font-size: .85rem; font-weight: 700; }
+.portal-topo .menu-site a { padding: .5rem .6rem; border-radius: 8px; white-space: nowrap; }
+.portal-topo .menu-site a[aria-current="page"] { color: #F0C75E; background: #1E3A5F; }
+.portal-topo .menu-site .menu-site-entrar { margin-left: .2rem; padding: .5rem 1rem; border: 1px solid #C9A227; border-radius: 999px; color: #0D1B2A; background: linear-gradient(180deg, #F0C75E, #DDB24B); }
+.portal-topo .menu-site .menu-site-entrar:hover { color: #0D1B2A; background: #F0C75E; }
+@media (max-width: 720px) {
+  .portal-topo { flex-wrap: wrap; justify-content: center; }
+  .portal-topo .menu-site { justify-content: center; font-size: .78rem; gap: .1rem .2rem; }
+  .portal-topo .menu-site a { padding: .45rem .45rem; }
+}
