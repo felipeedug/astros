@@ -44,6 +44,17 @@
     .menu-equipe-painel { position: absolute; right: 0; top: calc(100% + .6rem); z-index: 50; width: min(320px, 86vw); padding: 1rem; border-radius: 14px;
       background: #FFFDF8; box-shadow: 0 14px 40px rgba(13,27,42,.25); }
     .menu-equipe-painel .equipe-grupo li a { color: var(--azul-marca); }
+    /* Foto de perfil */
+    .com-foto { display: flex; gap: 1rem; align-items: flex-start; }
+    .minha-foto-circulo { position: relative; width: 84px; height: 84px; flex: none; padding: 0; border: 3px solid #F0C75E; border-radius: 50%;
+      background: #1E3A5F; color: #F0C75E; font: 700 1.6rem 'Playfair Display', serif; cursor: pointer; overflow: visible; }
+    .minha-foto-circulo img { width: 100%; height: 100%; border-radius: 50%; object-fit: cover; display: block; }
+    .minha-foto-camera { position: absolute; right: -4px; bottom: -4px; display: grid; place-items: center; width: 30px; height: 30px; border-radius: 50%;
+      background: #fff; font-size: .9rem; box-shadow: 0 2px 6px rgba(22,48,77,.2); }
+    .foto-opcoes { display: flex; flex-wrap: wrap; gap: .3rem 1rem; align-items: center; margin-top: .5rem; font-size: .85rem; }
+    .foto-autoriza { display: flex; gap: .4rem; align-items: center; cursor: pointer; }
+    .foto-opcoes .link-ver-todos { margin: 0; }
+    @media (max-width: 560px) { .minha-foto-circulo { width: 68px; height: 68px; font-size: 1.3rem; } }
   </style>
 </head>
 <body>
@@ -65,6 +76,14 @@
 
     <div id="area" hidden>
       <div class="cabecalho-area">
+        <div class="com-foto">
+          <!-- Foto de perfil (supabase/050): só aparece quando o recurso está ativo -->
+          <div class="minha-foto" id="minha-foto" hidden>
+            <button type="button" class="minha-foto-circulo" id="foto-trocar" aria-label="Colocar ou trocar minha foto">
+              <img id="foto-img" alt="" hidden><span id="foto-iniciais" aria-hidden="true"></span><span class="minha-foto-camera" aria-hidden="true">📷</span>
+            </button>
+            <input type="file" id="foto-arquivo" accept="image/*" hidden>
+          </div>
         <div>
           <!-- Nome e, ao lado, os selos da pessoa (Membro Fundador e outros que vierem) -->
           <div class="saudacao-linha">
@@ -73,6 +92,12 @@
           </div>
           <p class="suave" id="email-usuario"></p>
           <div class="nascimento-topo" id="nascimento-conteudo"></div>
+          <div class="foto-opcoes" id="foto-opcoes" hidden>
+            <label class="foto-autoriza" id="foto-autoriza-linha" hidden><input type="checkbox" id="foto-autoriza"> Mostrar minha foto no <a href="index.html#quem-somos">Quem somos</a>, junto dos Membros Fundadores</label>
+            <button type="button" class="link-ver-todos" id="foto-remover" hidden>Tirar minha foto</button>
+            <span class="suave" id="foto-aviso" role="status"></span>
+          </div>
+        </div>
         </div>
       </div>
 
@@ -225,14 +250,65 @@
       inscrever, cancelarInscricao, minhaAgenda, inscreverEvento, cancelarEvento,
       produtosAVenda, irParaPagamento, meusPresentes, marcarPresenteEnviado, linkDePresente, linkDoArquivo, registrarIndicacaoPendente, aniversariantesDoMes, htmlAniversariantes,
       contagemVotos, meusVotos, votar, tirarVoto, imagemProduto, miniaturaProduto, slugDe, aniversariantesDaComunidade, htmlAniversariantesComunidade,
-      acessarRegistrando, meusAcessos, pedidosDeVideo
-    } from './js/portal.js?v=20261130-textos';
+      acessarRegistrando, meusAcessos, pedidosDeVideo, minhaFoto, prepararFoto, enviarMinhaFoto, salvarAutorizacaoFoto, removerMinhaFoto
+    } from './js/portal.js?v=20261130-foto';
 
     // Ilustração da oferta no lugar do ícone, quando houver
     const miniatura = (slug) => (imagemProduto(slug)
       ? `<img class="produto-miniatura" src="${miniaturaProduto(slug)}" alt="" loading="lazy" decoding="async">` : '');
     const carregando = document.querySelector('#carregando');
     const erro = (texto) => { carregando.textContent = texto; carregando.className = 'aviso aviso-erro'; };
+
+    // ---------- Foto de perfil ----------
+    async function iniciarFoto(nome, fundador) {
+      const foto = await minhaFoto().catch(() => null);
+      if (!foto) return; // recurso ainda não ativado no banco
+      const $ = (s) => document.querySelector(s);
+      let atual = foto;
+      const iniciais = (nome || '?').split(/\s+/).filter(Boolean).map((p) => p[0]).slice(0, 2).join('').toUpperCase();
+      const aviso = (texto) => { $('#foto-aviso').textContent = texto; };
+      const desenhar = () => {
+        $('#foto-img').hidden = !atual.foto_url;
+        if (atual.foto_url) $('#foto-img').src = atual.foto_url;
+        $('#foto-iniciais').textContent = atual.foto_url ? '' : iniciais;
+        $('#foto-trocar').title = atual.foto_url ? 'Trocar minha foto' : 'Colocar minha foto';
+        $('#foto-autoriza-linha').hidden = !(fundador && atual.foto_url);
+        $('#foto-autoriza').checked = !!atual.foto_publica;
+        $('#foto-remover').hidden = !atual.foto_url;
+        $('#foto-opcoes').hidden = false;
+        if (!atual.foto_url) aviso('Toque no círculo para colocar sua foto.');
+      };
+      $('#minha-foto').hidden = false;
+      desenhar();
+      $('#foto-trocar').addEventListener('click', () => $('#foto-arquivo').click());
+      $('#foto-arquivo').addEventListener('change', async (e) => {
+        const arquivo = e.target.files?.[0];
+        e.target.value = '';
+        if (!arquivo) return;
+        aviso('Enviando sua foto…');
+        try {
+          const blob = await prepararFoto(arquivo);
+          // Fundador que coloca a foto pela primeira vez: já vem marcado para aparecer no Quem somos
+          const publica = atual.foto_url ? atual.foto_publica : fundador;
+          const url = await enviarMinhaFoto(blob, publica);
+          atual = { foto_url: url, foto_publica: publica };
+          desenhar();
+          aviso(fundador && publica ? 'Foto salva! Ela aparece no Quem somos, junto dos Membros Fundadores.' : 'Foto salva!');
+        } catch (erro) { aviso(erro.message || 'Não foi possível enviar a foto. Tente outra imagem.'); }
+      });
+      $('#foto-autoriza').addEventListener('change', async (e) => {
+        try {
+          await salvarAutorizacaoFoto(atual.foto_url, e.target.checked);
+          atual.foto_publica = e.target.checked;
+          aviso(e.target.checked ? 'Sua foto vai aparecer no Quem somos.' : 'Sua foto não aparece mais no Quem somos.');
+        } catch (erro) { e.target.checked = !e.target.checked; aviso(erro.message); }
+      });
+      $('#foto-remover').addEventListener('click', async () => {
+        if (!confirm('Tirar sua foto?')) return;
+        try { await removerMinhaFoto(); atual = { foto_url: null, foto_publica: false }; desenhar(); aviso('Foto retirada.'); }
+        catch (erro) { aviso(erro.message); }
+      });
+    }
 
     async function iniciar() {
       if (!configurado) return erro('O login ainda está sendo configurado. Volte em breve.');
@@ -269,6 +345,7 @@
       document.querySelector('#email-usuario').textContent = cliente.email;
       document.querySelector('#contato-nome').value = nomeExibido;
       document.querySelector('#contato-whatsapp').value = cliente.whatsapp || '';
+      iniciarFoto(nomeExibido, assinaturas.some((a) => a.plano_id === 'fundador' && a.status === 'ativa'));
       document.querySelector('#selos').innerHTML = assinaturas
         .map((a) => a.plano_id === 'fundador'
           ? seloFundador()

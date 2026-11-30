@@ -940,3 +940,9 @@ body.mapa-bloqueado--convite #mapa { display:block !important; padding:clamp(28p
 @media (max-width:800px) { .sidebar .nav .nav-link.nav-link--entrar { margin-left:2px; padding:8px 6px; border-radius:999px; } }
 .home-page .hero-fundador .hero-campanha { margin:0 0 14px; color:#F0C75E; font:700 13px/1.4 var(--fonte-corpo); letter-spacing:.14em; text-transform:uppercase; }
 .home-page .hero-fundador .hero-actions { margin-top:28px; }
+
+/* Quem somos: rostos dos Membros Fundadores que autorizaram a foto */
+.fundadores-rostos { display:flex; flex-wrap:wrap; justify-content:center; gap:14px 10px; max-width:980px; margin:6px auto 16px; padding:0; list-style:none; }
+.fundadores-rostos li { display:grid; justify-items:center; gap:4px; width:72px; }
+.fundadores-rostos img { width:58px; height:58px; border-radius:50%; object-fit:cover; border:2px solid #F0C75E; box-shadow:0 4px 10px rgba(22,48,77,.15); }
+.fundadores-rostos span { max-width:72px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; color:#1E3A5F; font:600 11px var(--fonte-corpo); }
