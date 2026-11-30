@@ -1,5 +1,5 @@
 // Roteiros automáticos das séries de vídeo (tela gravacoes.html).
-//   'bom-dia'  → Ação do dia (segunda: placar da semana passada + metas + ação; terça a sexta: uma ação por dia)
+//   'bom-dia'  → Ação do dia (segunda: placar da semana passada + metas + ações; terça a sexta: até duas ações por dia)
 //   'semana'   → A semana em um minuto (segunda, para Instagram, TikTok e Shorts)
 //   'reflexao' → Reflexão da semana (quinta, para Instagram, TikTok e Shorts)
 // O roteiro já vem com o filtro do dia, o momento do ciclo, os eventos da agenda,
@@ -7,7 +7,7 @@
 import { FILTROS, FASES, filtroEm, faseEm } from './hoje.js?v=20261130-amostra';
 
 export const MODELOS_AUTO = {
-  'bom-dia': 'Ação do dia (placar e metas na segunda, uma ação por dia)',
+  'bom-dia': 'Ação do dia (placar e metas na segunda, até duas ações por dia)',
   semana: 'A semana em um minuto (redes)',
   reflexao: 'Reflexão da semana (redes)',
   produto: 'Convites da Mara: produto e reflexão (2 por semana)',
@@ -173,20 +173,27 @@ function novosDe(novos, dia) {
     .map((p) => primeiro(p.nome || '')).filter(Boolean).filter((n, i, l) => l.indexOf(n) === i);
 }
 // ---------- A semana da Ação do dia
-// Segunda: placar da semana passada, metas da semana e ação 1 · terça a sexta: uma ação por dia.
-// Na sexta, se houver encontro até segunda, a ação é o último lembrete dele.
+// Segunda: placar da semana passada, metas da semana e ações · terça a sexta: ações do dia.
+// Até duas por dia, para ninguém esquecer: a principal (explicada) e uma rapidinha.
+// Na sexta, se houver encontro até segunda, a única ação é o último lembrete dele.
 // Cada ação tem: o pedido, o passo a passo, o que aparece na tela e o que dá para contar no placar.
-// São mais de cinco para variar de uma semana para a outra. Só entra aqui o que dá para contar.
+// Para pedir outra coisa (ex.: responder a uma pesquisa), acrescente uma linha aqui ou edite o roteiro do dia.
 const ACOES = [
   { faca: 'vote na análise que você quer ver primeiro', como: 'Na Minha área, vá em O que vem pela frente e clique em Quero primeiro.', tela: 'print do botão Quero primeiro', conta: 'votos novos' },
   { faca: 'coloque a sua foto na Minha área', como: 'Toque no círculo ao lado do seu nome e escolha uma foto. Ela só aparece no Quem somos se você for Membro Fundador e autorizar.', tela: 'print do círculo da foto', conta: 'fotos novas' },
   { faca: 'deixe um comentário na gravação de uma live', como: 'Abra a gravação na Minha área e conte qual parte mais tocou você.', tela: 'print dos comentários da gravação', conta: 'comentários novos' },
-  { faca: 'cadastre os seus dados de nascimento', como: 'Se aparecer Falta um passo na Minha área, clique em Cadastrar meus dados. Já cadastrou? Ajude alguém da comunidade a fazer isso.', tela: 'print do botão Cadastrar meus dados', conta: 'cadastros completos novos' },
   { faca: 'responda este vídeo com uma palavra sobre a sua semana', como: 'Escreva nos comentários. Pode ser uma palavra só.', tela: 'Responda com uma palavra', conta: 'comentários no vídeo' },
-  { faca: 'siga o Entre Estrelas no Instagram', como: 'Já segue? Então mande o nosso perfil para uma pessoa que você quer ver por lá.', tela: 'print do nosso perfil no Instagram', conta: 'seguidores novos no Instagram' },
   { faca: 'compartilhe este vídeo com uma pessoa', como: 'Pense em alguém que ia gostar e mande agora.', tela: 'Compartilhe com uma pessoa', conta: 'compartilhamentos do vídeo' },
   { faca: 'entre no grupo dos Fundadores no WhatsApp', como: 'É para quem já é Membro Fundador: só a equipe publica. O convite está no seu e-mail. Não achou? Fale com a gente.', tela: 'Grupo dos Fundadores · o convite está no seu e-mail', conta: 'pessoas novas no grupo dos Fundadores' }
 ];
+// Essenciais: voltam toda semana como a rapidinha de segunda a quinta (sempre tem gente nova)
+const ESSENCIAIS = [
+  { faca: 'siga o Entre Estrelas no Instagram e reposte um post nosso', como: 'Já segue? Então curta, reposte e encaminhe para uma pessoa.', tela: 'Siga, curta, reposte e encaminhe', conta: 'seguidores novos no Instagram' },
+  { faca: 'entre na sua Minha área', como: 'É em entreestrelas.com, no botão Entrar, com o seu e-mail.', tela: 'Entre em entreestrelas.com', conta: 'pessoas que entraram no portal pela primeira vez' },
+  { faca: 'leia o seu Mapa da Vida', como: 'Ele fica em Minha jornada. Já leu? Releia a parte que mais tocou você.', tela: 'print do Mapa da Vida na Minha área', conta: 'pessoas que contaram que leram o Mapa da Vida' },
+  { faca: 'cadastre os seus dados de nascimento', como: 'É no topo da Minha área, uma vez só. Já cadastrou? Ajude alguém a cadastrar.', tela: 'print do botão Cadastrar meus dados', conta: 'cadastros completos novos' }
+];
+const MAXIMO_DE_METAS = 3; // no vídeo de segunda: mais do que isso ninguém lembra
 const FUSO = 'America/Sao_Paulo';
 const diaDe = (data) => new Intl.DateTimeFormat('en-CA', { timeZone: FUSO, year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date(data));
 const somaDias = (dia, n) => { const [a, m, d] = dia.split('-').map(Number); return new Date(Date.UTC(a, m - 1, d + n)).toISOString().slice(0, 10); };
@@ -218,10 +225,10 @@ const acaoDoEncontro = (e, dia, lembrete = false) => ({
   faca: `inscreva-se no encontro ${e.titulo}`,
   gancho: lembrete ? `Ainda não se inscreveu no encontro ${e.titulo}? Então se inscreva agora!` : '',
   como: `${chegaQuando(e, dia)} Na Minha área, clique em Quero participar.${lembrete ? ' A gente quer estar junto com você. Não perca!' : ''}`,
-  tela: `${e.titulo} · ${quandoEvento(e)}`, conta: `inscritos em ${e.titulo}`, total: true
+  tela: `${e.titulo} · ${quandoEvento(e)}`, conta: `inscritos em ${e.titulo}`, prioridade: true, sozinha: lembrete
 });
 
-// As cinco ações (segunda a sexta). O mesmo plano vale para os cinco vídeos da semana.
+// As ações de segunda a sexta: uma lista por dia, com uma ou duas. O mesmo plano vale para os cinco vídeos.
 export function planoDaSemana(dia, dados = {}) {
   const segunda = somaDias(dia, -((meioDia(dia).getDay() + 6) % 7));
   const sexta = somaDias(segunda, 4);
@@ -240,12 +247,15 @@ export function planoDaSemana(dia, dados = {}) {
   const vaga = plano.indexOf(null);
   if (vaga >= 0 && fundador && fundador.ativo !== false && fundador.venda_ate && somaDias(segunda, vaga) <= diaDe(fundador.venda_ate)) {
     plano[vaga] = { faca: 'convide uma pessoa para ser Membro Fundador', como: 'Pense em alguém que ia gostar de se conhecer melhor e mande o link entreestrelas.com/fundador.',
-      tela: 'Convide uma pessoa · entreestrelas.com/fundador', conta: 'novos Membros Fundadores' };
+      tela: 'Convide uma pessoa · entreestrelas.com/fundador', conta: 'novos Membros Fundadores', prioridade: true };
   }
   // O resto vem do banco acima, em rodízio e sem repetir na semana. A primeira semana começa pela primeira ação.
   const semanas = Math.round((indiceDoDia(segunda) - indiceDoDia('2026-11-30')) / 7);
-  let i = (((semanas * 3) % ACOES.length) + ACOES.length) % ACOES.length;
-  return plano.map((a) => a || ACOES[i++ % ACOES.length]);
+  let i = (((semanas * 5) % ACOES.length) + ACOES.length) % ACOES.length;
+  const principais = plano.map((a) => a || ACOES[i++ % ACOES.length]);
+  // A rapidinha: primeiro as essenciais, depois o que sobrou do rodízio, sem repetir na semana
+  const rapidinhas = [...ESSENCIAIS, ...ACOES.map((_, n) => ACOES[(i + n) % ACOES.length])].filter((a) => !principais.includes(a));
+  return principais.map((a) => (a.sozinha ? [a] : [a, rapidinhas.shift()].filter(Boolean)));
 }
 
 // As metas escritas no roteiro de uma segunda ("chegar a 20 votos novos;"), já com os números preenchidos.
@@ -262,7 +272,7 @@ export function roteiroAutomatico(modelo, dia, ceu, dados = {}) {
   const fase = ceu ? faseEm(ceu.fases, instante) : null;
 
   if (modelo === 'bom-dia') {
-    // Curto e para engajar: placar e metas na segunda; uma ação por dia, de segunda a sexta.
+    // Curto e para engajar: placar e metas na segunda; até duas ações por dia, de segunda a sexta.
     const dias = ['domingo', 'segunda', 'terça', 'quarta', 'quinta', 'sexta', 'sábado'];
     const ds = instante.getDay();
     const aniver = aniversariantesDe(dados.aniversariantes, dia);
@@ -277,10 +287,15 @@ export function roteiroAutomatico(modelo, dia, ceu, dados = {}) {
     }
 
     const plano = planoDaSemana(dia, dados);
-    const acao = plano[ds - 1];
+    const [acao, rapidinha] = plano[ds - 1];
     const blocos = [abertura];
     if (ds === 1) {
-      const metas = plano.filter((a, i, l) => l.findIndex((x) => x.conta === a.conta) === i);
+      // Poucas metas: primeiro a campanha e os encontros, depois as ações principais da semana
+      const todas = [...plano.map((d) => d[0]), ...plano.map((d) => d[1]).filter(Boolean)]
+        .filter((a, i, l) => l.findIndex((x) => x.conta === a.conta) === i);
+      const ordem = [...todas.filter((a) => a.prioridade), ...todas.filter((a) => !a.prioridade)];
+      const metas = ordem.slice(0, MAXIMO_DE_METAS);
+      const outras = ordem.slice(MAXIMO_DE_METAS);
       const combinadas = metasDoRoteiro(dados.roteiroAnterior);
       if (combinadas.length) {
         blocos.push(`PLACAR DA SEMANA PASSADA:\n[Antes de gravar: troque cada [Y] pelo resultado e escolha uma frase. Conseguimos = bateu a meta. Faltou pouco = da metade para cima. Vamos tentar de novo = menos da metade.]\n[Na tela: 📊 Placar da semana passada, com 🟢, 🟡 ou 🔴 em cada linha]\n"Vamos ao placar da semana passada?\n${
@@ -289,17 +304,20 @@ export function roteiroAutomatico(modelo, dia, ceu, dados = {}) {
       } else if (dia > '2026-11-30') {
         blocos.push('[Se houve metas na semana passada, conte aqui o resultado de cada uma, só com os totais.]');
       }
-      blocos.push(`METAS DA SEMANA:\n[Antes de gravar: troque cada [X] pela meta e anote os números de hoje, para comparar na próxima segunda. Depois, salve o roteiro: o próximo placar usa estas metas. Se estiver longo, fale só duas e deixe as outras na tela.]\n[Na tela: 🎯 Metas da semana · ${
+      blocos.push(`METAS DA SEMANA:\n[Antes de gravar: troque cada [X] pela meta e anote os números de hoje, para comparar na próxima segunda. Depois, salve o roteiro: o próximo placar usa estas metas.]\n[Para trocar ou acrescentar uma meta, escreva uma linha como: chegar a 20 votos novos; Outras ideias: ${outras.map((a) => a.conta).join(', ')}.]\n[Na tela: 🎯 Metas da semana · ${
         metas.map((a) => `[X] ${a.conta}`).join(' · ')}]\n"E as metas desta semana? Juntos, a gente quer:\n${
-        metas.map((a) => `chegar a [X] ${a.conta}`).join(';\n')}.\nVai ser uma ação por dia, e na próxima segunda eu trago o placar!"`);
+        metas.map((a) => `chegar a [X] ${a.conta}`).join(';\n')}.\nTodo dia tem ação, e na próxima segunda eu trago o placar!"`);
     }
-    const fecho = { 1: 'Amanhã tem outra ação.', 2: 'Amanhã tem outra ação.', 3: 'Amanhã tem outra ação.', 4: 'Amanhã tem outra ação.',
-      5: 'Bom fim de semana! Na segunda eu volto com o placar e as novas metas.' }[ds];
+    const fecho = ds === 5 ? 'Bora? Bom fim de semana! Na segunda eu volto com o placar e as novas metas.' : 'Amanhã tem mais. Bora?';
     blocos.push(
       ds === 5 && novos.length ? `BOAS-VINDAS:\n"E as nossas boas-vindas para quem chegou nesta semana: ${nomes(novos)}! Que bom ter ${novos.length > 1 ? 'vocês' : 'você'} aqui com a gente."` : '',
       parabens,
-      `AÇÃO DO DIA:\n[Na tela: ✅ Ação do dia · ${acao.tela}]\n"${acao.gancho || `A ação do dia é: ${acao.faca}.`} ${acao.como}"`,
-      `FECHAMENTO:\n"Então, a ação do dia é: ${acao.faca}. ${ds === 5 ? `Bora? ${fecho}` : `${fecho} Bora?`}"`
+      rapidinha
+        ? `AÇÕES DO DIA:\n[Na tela: ✅ Ações do dia · 1️⃣ ${acao.tela} · 2️⃣ ${rapidinha.tela}]\n"Hoje são duas ações. A primeira: ${acao.faca}. ${acao.como}\nE a segunda é rapidinha: ${rapidinha.faca}. ${rapidinha.como}"`
+        : `AÇÃO DO DIA:\n[Na tela: ✅ Ação do dia · ${acao.tela}]\n"${acao.gancho || `A ação do dia é: ${acao.faca}.`} ${acao.como}"`,
+      rapidinha
+        ? `FECHAMENTO:\n"Então, as ações do dia são: um, ${acao.faca}; e dois, ${rapidinha.faca}. ${fecho}"`
+        : `FECHAMENTO:\n"Então, a ação do dia é: ${acao.faca}. ${fecho}"`
     );
     return blocos.filter(Boolean).join('\n\n');
   }
