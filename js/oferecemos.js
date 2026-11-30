@@ -87,6 +87,18 @@ function cartaoEmBreve(p, maximo, rotuloVoto = '★ Quero que venha primeiro') {
     </div>
   </article>`;
   }
+  // Vivência não tem votação: sem data, a pessoa pede para ser avisada
+  if (p.tipo === 'vivencia') {
+    return `<article class="oferta">
+    <div class="oferta-quando">${figura(p)}<span>${escapar(quando(p))}</span>${antesFundadores(p)}</div>
+    <div class="oferta-corpo">
+      <p class="oferta-categoria">${escapar(categoria(p))}</p>
+      ${titulo(p)}
+      <p>${escapar(p.descricao || '')}</p>
+      <div class="oferta-acoes"><a class="oferta-voto" href="${pagina}">★ Quero ser avisado(a)</a><a class="oferta-link" href="${pagina}">Conhecer →</a></div>
+    </div>
+  </article>`;
+  }
   const botaoVoto = votei
     ? `<button type="button" class="oferta-voto oferta-voto--feito" data-tirar-voto="${p.id}" title="Clique para tirar seu voto">✓ Você votou</button>`
     : cliente
