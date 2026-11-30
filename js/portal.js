@@ -212,6 +212,64 @@ export async function fundadoresPublicos() {
   falha(error, 'Não foi possível carregar os Membros Fundadores.');
   return (data || []).map((l) => l.nome).filter(Boolean);
 }
+// Os mesmos, com a foto de quem autorizou (supabase/050)
+export async function fundadoresComFoto() {
+  exigirConfiguracao();
+  const { data, error } = await supabase.rpc('fundadores_publicos');
+  if (error) return [];
+  return (data || []).filter((l) => l.nome);
+}
+
+// ---------- Foto de perfil (supabase/050) ----------
+// null = recurso ainda não ativado no banco
+export async function minhaFoto() {
+  exigirConfiguracao();
+  const { data, error } = await supabase.rpc('minha_foto');
+  if (error) return null;
+  return data?.[0] || { foto_url: null, foto_publica: false };
+}
+// Reduz a imagem para um quadrado de 320 px (centro da foto) em WebP leve
+export async function prepararFoto(arquivo) {
+  const imagem = await createImageBitmap(arquivo);
+  const lado = Math.min(imagem.width, imagem.height);
+  const canvas = Object.assign(document.createElement('canvas'), { width: 320, height: 320 });
+  // Retrato: puxa um pouco para cima, onde costuma estar o rosto
+  const y = imagem.height > imagem.width ? Math.max(0, (imagem.height - lado) * 0.3) : (imagem.height - lado) / 2;
+  canvas.getContext('2d').drawImage(imagem, (imagem.width - lado) / 2, y, lado, lado, 0, 0, 320, 320);
+  const blob = await new Promise((ok) => canvas.toBlob(ok, 'image/webp', 0.85));
+  return blob || new Promise((ok) => canvas.toBlob(ok, 'image/jpeg', 0.85));
+}
+export async function enviarMinhaFoto(blob, publica) {
+  exigirConfiguracao();
+  const sessao = await sessaoAtual();
+  if (!sessao) throw new Error('Entre para colocar sua foto.');
+  const pasta = sessao.user.id;
+  const extensao = blob.type === 'image/jpeg' ? 'jpg' : 'webp';
+  const caminho = `${pasta}/${Date.now()}.${extensao}`;
+  const { error } = await supabase.storage.from('fotos').upload(caminho, blob, { contentType: blob.type, upsert: true });
+  falha(error, 'Não foi possível enviar a foto.');
+  const url = supabase.storage.from('fotos').getPublicUrl(caminho).data.publicUrl;
+  const { error: e2 } = await supabase.rpc('salvar_minha_foto', { p_url: url, p_publica: !!publica });
+  falha(e2, 'Não foi possível salvar a foto.');
+  // Apaga as fotos antigas da pasta
+  const { data: antigas } = await supabase.storage.from('fotos').list(pasta);
+  const sobras = (antigas || []).map((f) => `${pasta}/${f.name}`).filter((c) => c !== caminho);
+  if (sobras.length) await supabase.storage.from('fotos').remove(sobras);
+  return url;
+}
+export async function salvarAutorizacaoFoto(url, publica) {
+  exigirConfiguracao();
+  const { error } = await supabase.rpc('salvar_minha_foto', { p_url: url || '', p_publica: !!publica });
+  falha(error, 'Não foi possível salvar.');
+}
+export async function removerMinhaFoto() {
+  exigirConfiguracao();
+  const sessao = await sessaoAtual();
+  const { error } = await supabase.rpc('salvar_minha_foto', { p_url: '', p_publica: false });
+  falha(error, 'Não foi possível tirar a foto.');
+  const { data: antigas } = await supabase.storage.from('fotos').list(sessao.user.id);
+  if (antigas?.length) await supabase.storage.from('fotos').remove(antigas.map((f) => `${sessao.user.id}/${f.name}`));
+}
 export function htmlAniversariantesComunidade(lista) {
   const diaHoje = new Date().getDate();
   return `<ul class="lista-aniversarios">${lista.map((p) => {

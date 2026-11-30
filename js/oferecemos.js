@@ -433,6 +433,16 @@ function desenharFundadores() {
   }).join('');
 }
 
+// Fundadores que autorizaram a foto (Minha área): rostos acima da nuvem de nomes
+async function desenharRostos() {
+  const lugar = document.querySelector('[data-fundadores-rostos]');
+  if (!lugar || typeof portal.fundadoresComFoto !== 'function') return;
+  const comFoto = (await portal.fundadoresComFoto()).filter((f) => f.foto);
+  if (!comFoto.length) return;
+  lugar.innerHTML = comFoto.map((f) => `<li><img src="${escapar(f.foto)}" alt="" loading="lazy" decoding="async"><span>${escapar(f.nome.split(' ')[0])}</span></li>`).join('');
+  lugar.hidden = false;
+}
+
 async function carregarFundadores() {
   const bloco = document.querySelector('[data-fundadores-site]');
   if (!bloco || !configurado) return;
@@ -442,6 +452,7 @@ async function carregarFundadores() {
     if (!nomesFundadores.length) return;
     bloco.hidden = false;
     desenharFundadores();
+    desenharRostos();
     let espera;
     window.addEventListener('resize', () => { clearTimeout(espera); espera = setTimeout(desenharFundadores, 150); });
     window.addEventListener('hashchange', () => setTimeout(desenharFundadores, 50));
