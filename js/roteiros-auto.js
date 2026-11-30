@@ -210,8 +210,14 @@ const CRESCER = [
   { faca: 'comente no nosso último post', como: 'Conte o que você achou. O seu comentário ajuda o post a chegar a mais gente.', tela: 'Comente no último post', conta: 'comentários no último post' },
   { faca: 'curta e salve o nosso último post', como: 'É rápido e ajuda mais gente a encontrar o Entre Estrelas.', tela: 'Curta e salve o último post', conta: 'curtidas no último post' }
 ];
-// Natal e amigo secreto (de 30/11 a 24/12): presentear com autoconhecimento, às quartas
-const PRESENTE = { faca: 'escolha alguém para presentear com autoconhecimento neste Natal', como: 'Pode ser no amigo secreto, para a família ou para os filhos: autoconhecimento também é presente! Não tem frete nem espera. Em entreestrelas.com, abra o Mapa da Vida, escolha dar de presente e mande o link pelo WhatsApp.', tela: '🎄 Natal e amigo secreto: autoconhecimento também é presente · entreestrelas.com', conta: 'presentes novos' };
+// Presentes de Natal (de 30/11 a 24/12), às quartas, em duas fases:
+// até 13/12, o amigo secreto do trabalho e da escola (é antes das férias); depois, a família.
+const COMO_PRESENTEAR = 'Não tem frete nem espera: em entreestrelas.com, abra o Mapa da Vida, escolha dar de presente e mande o link pelo WhatsApp.';
+const presenteDoDia = (dia) => (dia.slice(5) <= '12-13'
+  ? { faca: 'dê autoconhecimento no seu amigo secreto', como: `Vai ter amigo secreto no trabalho ou na escola antes das férias? Autoconhecimento também é presente! ${COMO_PRESENTEAR}`,
+    tela: '🤫 Amigo secreto do trabalho e da escola · entreestrelas.com', conta: 'presentes novos' }
+  : { faca: 'dê autoconhecimento para alguém da família neste Natal', como: `Pode ser no amigo secreto da família ou na troca de presentes. Autoconhecimento também é presente! ${COMO_PRESENTEAR}`,
+    tela: '🎄 Natal em família: autoconhecimento também é presente · entreestrelas.com', conta: 'presentes novos' });
 const epocaDePresente = (dia) => dia.slice(5) >= '11-30' && dia.slice(5) <= '12-24';
 const MAXIMO_DE_METAS = 3; // no vídeo de segunda: mais do que isso ninguém lembra
 const FUSO = 'America/Sao_Paulo';
@@ -278,7 +284,8 @@ export function planoDaSemana(dia, dados = {}) {
     crescer[diaDoConvite] = { faca: 'convide uma pessoa para ser Membro Fundador', como: 'Pense em alguém que ia gostar de se conhecer melhor e mande o link entreestrelas.com/fundador.',
       tela: 'Convide uma pessoa · entreestrelas.com/fundador', conta: 'novos Membros Fundadores', prioridade: true };
   }
-  if (epocaDePresente(somaDias(segunda, 2))) crescer[2] = PRESENTE;
+  const quarta = somaDias(segunda, 2);
+  if (epocaDePresente(quarta)) crescer[2] = presenteDoDia(quarta);
   const divulgar = girar(CRESCER, 1);
   return cuidado.map((a, i) => (a.sozinha ? [a] : [a, crescer[i] || divulgar.shift()]));
 }
