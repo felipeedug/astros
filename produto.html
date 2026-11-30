@@ -9,15 +9,20 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="css/portal.css?v=20261126-presente-enviado">
+  <link rel="stylesheet" href="css/em-destaque.css?v=20261130-destaque">
   <script src="js/pixel.js?v=20261125-pixel"></script>
   <noscript><img height="1" width="1" style="display:none" alt="" src="https://www.facebook.com/tr?id=1664681518623718&ev=PageView&noscript=1"></noscript>
 </head>
 <body>
   <header class="portal-topo">
 <a href="index.html" aria-label="Entre Estrelas, início"><img src="fonts/Logo%20Estrelas%20Novo.png" alt="Entre Estrelas"></a>
-    <nav>
-      <a href="index.html">Site</a>
-      <a href="minha-area.html" id="link-area">Minha área</a>
+    <nav class="menu-site" aria-label="Navegação principal">
+      <a href="index.html#fundador" data-menu="membro-fundador">⭐ Membro Fundador</a>
+      <a href="produto.html?p=mapa-da-vida" data-menu="mapa-da-vida">Mapa da Vida</a>
+      <a href="produto.html?p=natal-2026" data-menu="natal-2026">Árvore de Natal</a>
+      <a href="index.html#quem-somos">Quem somos</a>
+      <a href="index.html#servicos">O que oferecemos</a>
+      <a class="menu-site-entrar" href="minha-area.html" id="link-area">Entrar</a>
     </nav>
   </header>
 
@@ -38,6 +43,7 @@
     <article class="cartao pagina-produto-texto" id="texto" hidden></article>
     <p class="aviso" id="aviso" role="status"></p>
   </main>
+  <div data-em-destaque></div>
 
   <script type="module">
     import {
@@ -242,6 +248,16 @@
 
     iniciar().catch((e) => mostrar(e.message, 'erro'));
   </script>
+<script>
+  // Marca no menu e na faixa de destaques o produto desta página
+  (() => {
+    const slug = new URLSearchParams(location.search).get('p') || '';
+    document.querySelector(`[data-menu="${CSS.escape(slug)}"]`)?.setAttribute('aria-current', 'page');
+    const faixa = document.querySelector('[data-em-destaque]');
+    if (faixa) faixa.dataset.emDestaque = slug;
+  })();
+</script>
+<script type="module" src="js/em-destaque.js?v=20261130-destaque"></script>
 <script type="module" src="js/compra-direta.js?v=20261125-telefone"></script>
   <script type="module" src="js/suporte.js?v=20261128-suporte"></script>
 </body>
