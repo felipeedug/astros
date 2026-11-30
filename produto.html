@@ -188,10 +188,10 @@
         // A ilustração abre a explicação (no cartão claro, combina com a aquarela)
         const ilustracao = imagemProduto(p.slug)
           ? `<img class="pagina-produto-imagem" src="${imagemProduto(p.slug)}" alt="${escapar(p.nome)}">` : '';
-        // Black Friday (até 30/11): convite para a jornada completa, só na página do Mapa da Vida
-        const fundadorAberto = p.slug === 'mapa-da-vida' && new Date() < new Date('2026-12-01T00:00:00-03:00') && !membro;
+        // Campanha de Membro Fundador: convite para a jornada completa, só na página do Mapa da Vida
+        const fundadorAberto = p.slug === 'mapa-da-vida' && new Date() < new Date('2026-12-15T00:00:00-03:00') && !membro;
         const blocoFundador = fundadorAberto ? `<section class="bloco-fundador-bf">
-            <p class="bloco-fundador-bf-selo">★ Black Friday · só até 30/11</p>
+            <p class="bloco-fundador-bf-selo">★ Membro Fundador · últimos dias</p>
             <h2>Quer a jornada completa?</h2>
             <p>Seja <strong>Membro Fundador</strong> por <strong>R$ 49,85, valor único</strong>: o seu Mapa da Vida, o Mapa do Ano antes de todo mundo, a Árvore de Natal com Raízes, voto nos próximos passos e acesso a tudo o que vem pela frente.</p>
             <p><strong>E mais: um Mapa da Vida para você presentear quem quiser.</strong></p>

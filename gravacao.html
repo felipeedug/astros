@@ -65,7 +65,7 @@
         </div>
         <div class="gravacao-oferta" id="oferta-fundador">
           <strong>⭐ Membro Fundador</strong>
-          <span>Acesso a tudo, valor único. Só até 30/11.</span>
+          <span>Acesso a tudo, valor único. Últimos dias.</span>
           <a class="botao botao-dourado" href="minha-area.html?comprar=membro-fundador" data-founder-checkout>Quero ser Fundador · R$ 49,85</a>
         </div>
       </div>
@@ -112,7 +112,7 @@
       $('#gravacao-resumo').textContent = g.resumo;
       $('#gravacao-proximos').innerHTML = g.proximos?.length
         ? `<h3 class="agenda-subtitulo">O que vem por aí</h3><ul class="gravacao-proximos">${g.proximos.map((p) => `<li>${escapar(p)}</li>`).join('')}</ul>` : '';
-      if (new Date() >= new Date('2026-12-01T00:00:00-03:00')) $('#oferta-fundador').remove();
+      if (new Date() >= new Date('2026-12-15T00:00:00-03:00')) $('#oferta-fundador').remove();
 
       // Player: troca de parte e pula para o capítulo clicado
       let parteAtual = 0;
