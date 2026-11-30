@@ -1,5 +1,5 @@
 // Roteiros automáticos das séries de vídeo (tela gravacoes.html).
-//   'bom-dia'  → Bom dia, comunidade (segunda a sexta, para o grupo de Avisos do WhatsApp)
+//   'bom-dia'  → Ação do dia (segunda: metas + ação 1; terça a quinta: uma ação por dia; sexta: placar)
 //   'semana'   → A semana em um minuto (segunda, para Instagram, TikTok e Shorts)
 //   'reflexao' → Reflexão da semana (quinta, para Instagram, TikTok e Shorts)
 // O roteiro já vem com o filtro do dia, o momento do ciclo, os eventos da agenda,
@@ -7,7 +7,7 @@
 import { FILTROS, FASES, filtroEm, faseEm } from './hoje.js?v=20261130-amostra';
 
 export const MODELOS_AUTO = {
-  'bom-dia': 'Bom dia, comunidade (WhatsApp)',
+  'bom-dia': 'Ação do dia (metas, uma ação por dia e placar)',
   semana: 'A semana em um minuto (redes)',
   reflexao: 'Reflexão da semana (redes)',
   produto: 'Convites da Mara: produto e reflexão (2 por semana)',
@@ -172,19 +172,61 @@ function novosDe(novos, dia) {
   return (novos || []).filter((p) => { const t = new Date(p.criado_em); return t >= ini && t < fim; })
     .map((p) => primeiro(p.nome || '')).filter(Boolean).filter((n, i, l) => l.indexOf(n) === i);
 }
-// A próxima live nos próximos dias (com o número de inscritos, quando a tela tiver essa informação)
-function proximaLive(eventos, dia, dias) {
-  const ini = meioDia(dia); ini.setHours(0, 0, 0, 0);
-  const fim = new Date(ini.getTime() + dias * 86400000);
-  return (eventos || []).filter((e) => { const t = new Date(e.inicio); return t >= ini && t < fim; })
-    .sort((a, b) => new Date(a.inicio) - new Date(b.inicio))[0] || null;
-}
-function recadoDaLive(e) {
+// ---------- A semana da Ação do dia
+// Segunda: metas + ação 1 · terça a quinta: uma ação por dia · sexta: placar.
+// Cada ação tem: o pedido, o passo a passo, o que aparece na tela e o que dá para contar no placar.
+// São mais de quatro para variar de uma semana para a outra. Só entra aqui o que dá para contar.
+const ACOES = [
+  { faca: 'vote na análise que você quer ver primeiro', como: 'Na Minha área, vá em O que vem pela frente e clique em Quero primeiro.', tela: 'print do botão Quero primeiro', conta: 'votos novos' },
+  { faca: 'coloque a sua foto na Minha área', como: 'Toque no círculo ao lado do seu nome e escolha uma foto. Ela só aparece no Quem somos se você for Membro Fundador e autorizar.', tela: 'print do círculo da foto', conta: 'fotos novas' },
+  { faca: 'deixe um comentário na gravação de uma live', como: 'Abra a gravação na Minha área e conte qual parte mais tocou você.', tela: 'print dos comentários da gravação', conta: 'comentários novos' },
+  { faca: 'cadastre os seus dados de nascimento', como: 'Se aparecer Falta um passo na Minha área, clique em Cadastrar meus dados. Já cadastrou? Ajude alguém da comunidade a fazer isso.', tela: 'print do botão Cadastrar meus dados', conta: 'cadastros completos novos' },
+  { faca: 'responda este vídeo com uma palavra sobre a sua semana', como: 'Escreva nos comentários. Pode ser uma palavra só.', tela: 'Responda com uma palavra', conta: 'comentários no vídeo' }
+];
+const FUSO = 'America/Sao_Paulo';
+const diaDe = (data) => new Intl.DateTimeFormat('en-CA', { timeZone: FUSO, year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date(data));
+const somaDias = (dia, n) => { const [a, m, d] = dia.split('-').map(Number); return new Date(Date.UTC(a, m - 1, d + n)).toISOString().slice(0, 10); };
+function quandoEvento(e) {
   const t = new Date(e.inicio);
-  const quando = `${t.toLocaleDateString('pt-BR', { weekday: 'long' })}, às ${t.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' }).replace(':00', 'h')}`;
-  const n = Array.isArray(e.inscricoes_eventos) ? e.inscricoes_eventos.length : null;
-  const inscritos = n === null ? '' : n === 0 ? ' Ainda não tem ninguém inscrito: seja a primeira pessoa!' : ` Até agora ${n === 1 ? 'só uma pessoa se inscreveu' : `são ${n} pessoas inscritas`}… e você, vai participar?`;
-  return `"${quando.charAt(0).toUpperCase()}${quando.slice(1)}, tem live: ${e.titulo}.${inscritos} Entra no site, vai na sua agenda e clica em Quero participar."\n[Na tela: print do botão Quero participar]`;
+  const p = Object.fromEntries(new Intl.DateTimeFormat('pt-BR', { timeZone: FUSO, weekday: 'long', day: 'numeric', month: 'numeric', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' })
+    .formatToParts(t).map((x) => [x.type, x.value]));
+  return `${p.weekday}, dia ${Number(p.day)}/${Number(p.month)}${e.semHora ? '' : `, às ${Number(p.hour)}h${p.minute === '00' ? '' : p.minute}`}`;
+}
+const semAcento = (t) => String(t || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+function eventosEntre(dados, ini, fim) {
+  const agenda = (dados.eventos || []).filter((e) => e.inicio && e.titulo);
+  // Vivência com data que ainda não está na Agenda (aí não sabemos o horário)
+  const vivencias = (dados.produtos || [])
+    .filter((x) => x.tipo === 'vivencia' && x.previsao && !agenda.some((e) => semAcento(e.titulo).includes(semAcento(x.nome))))
+    .map((x) => ({ titulo: x.nome, inicio: `${x.previsao}T12:00:00-03:00`, semHora: true }));
+  return [...agenda, ...vivencias]
+    .filter((e) => { const d = diaDe(e.inicio); return d >= ini && d <= fim; })
+    .sort((a, b) => new Date(a.inicio) - new Date(b.inicio));
+}
+
+// As quatro ações (segunda a quinta). O mesmo plano vale para os cinco vídeos da semana.
+export function planoDaSemana(dia, dados = {}) {
+  const segunda = somaDias(dia, -((meioDia(dia).getDay() + 6) % 7));
+  const plano = [null, null, null, null];
+  // Encontros da semana (até dois): na terça, se der tempo; senão, no último dia livre antes ou no próprio dia
+  for (const e of eventosEntre(dados, segunda, somaDias(segunda, 6)).slice(0, 2)) {
+    const limite = Math.min(3, Math.round((Date.parse(diaDe(e.inicio)) - Date.parse(segunda)) / 86400000));
+    const vaga = [1, 2, 3, 0].find((i) => i <= limite && !plano[i]);
+    if (vaga === undefined) continue;
+    plano[vaga] = { faca: `inscreva-se no encontro ${e.titulo}`, como: `Vai ser ${quandoEvento(e)}. Na Minha área, clique em Quero participar.`,
+      tela: `${e.titulo} · ${quandoEvento(e)}`, conta: `inscritos em ${e.titulo}`, total: true };
+  }
+  // Campanha de Membro Fundador: só enquanto a venda estiver aberta no banco (sem falar a data)
+  const fundador = (dados.produtos || []).find((x) => x.slug === 'membro-fundador');
+  const vaga = plano.indexOf(null);
+  if (vaga >= 0 && fundador?.ativo !== false && fundador?.venda_ate && somaDias(segunda, vaga) <= diaDe(fundador.venda_ate)) {
+    plano[vaga] = { faca: 'convide uma pessoa para ser Membro Fundador', como: 'Pense em alguém que ia gostar de se conhecer melhor e mande o link entreestrelas.com/fundador.',
+      tela: 'Convide uma pessoa · entreestrelas.com/fundador', conta: 'novos Membros Fundadores' };
+  }
+  // O resto vem do banco acima, em rodízio e sem repetir na semana
+  const semanas = Math.round((indiceDoDia(segunda) - indiceDoDia('2026-11-30')) / 7); // a primeira semana começa pela primeira ação
+  let i = (((semanas * 3) % ACOES.length) + ACOES.length) % ACOES.length;
+  return plano.map((a) => a || ACOES[i++ % ACOES.length]);
 }
 
 // ceu: { mudancas, fases } de carregarCeu(); dados: { eventos, aniversariantes }
@@ -192,22 +234,49 @@ export function roteiroAutomatico(modelo, dia, ceu, dados = {}) {
   const instante = meioDia(dia);
   const filtro = ceu ? filtroEm(ceu.mudancas, instante).atual?.filtro : null;
   const fase = ceu ? faseEm(ceu.fases, instante) : null;
-  const ehSegunda = instante.getDay() === 1;
 
   if (modelo === 'bom-dia') {
-    // Curto (30 a 45 segundos) e para engajar: um recado prático por dia.
+    // Curto e para engajar: metas na segunda, uma ação por dia até quinta e placar na sexta.
     const dias = ['domingo', 'segunda', 'terça', 'quarta', 'quinta', 'sexta', 'sábado'];
-    const live = proximaLive(dados.eventos, dia, 4);
+    const ds = instante.getDay();
     const aniver = aniversariantesDe(dados.aniversariantes, dia);
     const novos = novosDe(dados.novos, dia);
-    const recado = live ? recadoDaLive(live) : recadoDoDia(dia);
+    const abertura = `ABERTURA:\n"Oi, aqui é o Felipe, do Entre Estrelas! Feliz ${dias[ds]}!"`;
+    const parabens = aniver.length ? `ANIVERSÁRIO:\n"E hoje tem aniversário: ${nomes(aniver)}! Parabéns, que ${aniver.length > 1 ? 'o novo ciclo de vocês' : 'o seu novo ciclo'} seja lindo. 💛"` : '';
+    const boasVindas = novos.length ? `BOAS-VINDAS:\n"E as nossas boas-vindas para quem chegou nesta semana: ${nomes(novos)}! Que bom ter ${novos.length > 1 ? 'vocês' : 'você'} aqui com a gente."` : '';
+
+    // Sábado e domingo (se a série tiver): só um recado leve, sem ação
+    if (ds === 0 || ds === 6) {
+      return [abertura, `O RECADO DO DIA:\n${recadoDoDia(dia)}`, parabens,
+        `FECHAMENTO:\n"${perguntaDoDia(dia)} Me conta nos comentários. ${ds === 0 ? 'Amanhã tem as novas metas da semana!' : 'Até segunda!'}"`].filter(Boolean).join('\n\n');
+    }
+
+    const plano = planoDaSemana(dia, dados);
+    const metas = plano.filter((a, i, l) => l.findIndex((x) => x.conta === a.conta) === i);
+
+    if (ds === 5) {
+      // O que ainda vai acontecer: de hoje até segunda
+      const proximos = eventosEntre(dados, dia, somaDias(dia, 3)).slice(0, 2);
+      return [
+        abertura,
+        `PLACAR DA SEMANA:\n[Antes de gravar: troque [X] pela meta e [Y] pelo resultado. Conseguimos = bateu a meta. Falta pouco = da metade para cima. Vamos virar = menos da metade.]\n[Na tela: 📊 Placar da semana, com 🟢, 🟡 ou 🔴 em cada linha]\n"Chegou a hora do placar! Vamos ver como foi a nossa semana?\n${metas.map((a) => (a.total
+          ? `A meta era chegar a [X] ${a.conta}, e chegamos a [Y]. [Conseguimos! / Falta pouco! / Vamos virar esse placar!]`
+          : `A meta era [X] ${a.conta}, e foram [Y]. [Conseguimos! / Falta pouco! / Vamos virar esse placar!]`)).join('\n')}"\n[Mostre só os totais, nunca quem fez ou deixou de fazer. Se um número estiver baixo, conte só quantas pessoas chegaram.]`,
+        'OBRIGADO:\n"Obrigado a todo mundo que participou! É assim que a gente constrói o Entre Estrelas junto."',
+        boasVindas, parabens,
+        proximos.length ? `AINDA DÁ TEMPO:\n[Na tela: ${proximos.map((e) => `${e.titulo} · ${quandoEvento(e)}`).join(' | ')}]\n"E ainda dá tempo! ${proximos.map((e) => `${e.titulo} vai ser ${quandoEvento(e)}`).join('. ')}. Entre na Minha área e clique em Quero participar."` : '',
+        'FECHAMENTO:\n"Na segunda eu volto com as novas metas da semana. Bom fim de semana!"'
+      ].filter(Boolean).join('\n\n');
+    }
+
+    const acao = plano[ds - 1];
     return [
-      `ABERTURA:\n"Bom dia, Entre Estrelas! Feliz ${dias[instante.getDay()]}!"`,
-      filtro ? `O DIA:\n"Hoje é dia de usar o filtro do ${filtro.voce}. ${filtro.espelho}"` : '',
-      `O RECADO DO DIA:\n${recado}`,
-      novos.length ? `BOAS-VINDAS:\n"E um bem-vindo especial para quem chegou nesta semana: ${nomes(novos)}! Que bom ter ${novos.length > 1 ? 'vocês' : 'você'} aqui com a gente."` : '',
-      aniver.length ? `ANIVERSÁRIO:\n"E hoje tem aniversário: ${nomes(aniver)}! Parabéns, que ${aniver.length > 1 ? 'o novo ciclo de vocês' : 'o seu novo ciclo'} seja lindo. 💛"` : '',
-      `FECHAMENTO:\n"${perguntaDoDia(dia)} Me responde aqui no grupo. Até amanhã!"`
+      abertura,
+      ds === 1 ? '[Se tiver um resultado do fim de semana para contar, fale dele aqui em uma frase.]' : '',
+      ds === 1 ? `METAS DA SEMANA:\n[Antes de gravar: troque cada [X] pela meta e anote os números de hoje, para comparar na sexta. Se estiver longo, fale só duas metas e deixe as outras na tela.]\n[Na tela: 🎯 Metas da semana · ${metas.map((a) => `[X] ${a.conta}`).join(' · ')}]\n"Vamos às metas da semana? Juntos, a gente quer:\n${metas.map((a) => `chegar a [X] ${a.conta}`).join(';\n')}.\nVai ser uma ação por dia, e na sexta eu trago o placar!"` : '',
+      parabens,
+      `AÇÃO DO DIA:\n[Na tela: ✅ Ação do dia · ${acao.tela}]\n"A ação do dia é: ${acao.faca}. ${acao.como}"`,
+      `FECHAMENTO:\n"Então, a ação do dia é: ${acao.faca}. ${ds === 4 ? 'E amanhã tem o placar da semana!' : 'Amanhã tem outra ação, e na sexta, o placar.'} Bora?"`
     ].filter(Boolean).join('\n\n');
   }
 

@@ -27,7 +27,7 @@ export function mostrarAcaoDoDia(cartao, videos, hoje = hojeEmBrasilia()) {
     : linkSeguro(v.instagram) ? ['Instagram', v.instagram] : ['TikTok', v.tiktok];
   // Sem a data no fim e sem repetir "Ação do dia:", que já aparece em cima
   const semRotulo = String(v.titulo || '').replace(/ · .*$/, '').replace(/^ação do dia\s*:\s*/i, '');
-  const titulo = semRotulo.charAt(0).toUpperCase() + semRotulo.slice(1);
+  const titulo = /^ação do dia$/i.test(semRotulo.trim()) ? 'O recado de hoje' : semRotulo.charAt(0).toUpperCase() + semRotulo.slice(1);
   cartao.innerHTML = `
     ${yt ? `<button type="button" class="acao-dia-video" aria-label="Assistir: ${escapar(titulo)}">
         <img src="https://i.ytimg.com/vi/${yt}/hqdefault.jpg" alt=""><span aria-hidden="true">▶</span></button>`
@@ -35,7 +35,7 @@ export function mostrarAcaoDoDia(cartao, videos, hoje = hojeEmBrasilia()) {
     <div class="acao-dia-texto">
       <p class="acao-dia-rotulo">✅ Ação do dia</p>
       <h2>${escapar(titulo)}</h2>
-      <p>O recado de hoje, com o Felipe, para você não ficar de fora.</p>
+      <p>Com o Felipe, para você não ficar de fora.</p>
       <p class="acao-dia-links">
         <a class="botao botao-dourado botao-pequeno" href="${escapar(link)}" target="_blank" rel="noopener noreferrer">Assistir no ${rede}</a>
         <a href="inspiracao/?aba=acao">Ver os anteriores no Inspira·Ação</a>
