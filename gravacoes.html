@@ -278,7 +278,7 @@
     import * as portal from './js/portal.js?v=20261130-rubrica';
     import { COLUNAS, FILTROS, FASES, SALA, carregarCeu, conteudoDoDia, roteiroBase, diaISO, filtroEm, aplicarAjustes } from './js/hoje.js?v=20261130-amostra';
     import { desenharMandalaDoDia } from './js/mandala-do-dia.js?v=20261130-planetas';
-    import { roteiroAutomatico, MODELOS_AUTO } from './js/roteiros-auto.js?v=20261130-semana';
+    import { roteiroAutomatico, MODELOS_AUTO } from './js/roteiros-auto.js?v=20261130-segunda';
 
     const $ = (s) => document.querySelector(s);
     const escapar = (t) => String(t ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -369,17 +369,27 @@
       const [a, m, d] = dia.split('-').map(Number);
       return Math.round(Date.UTC(a, m - 1, d) / 86400000) % 2 ? 'divertido' : 'serio';
     };
+    // Placar da segunda: lê as metas no roteiro salvo da segunda anterior, na mesma série.
+    // Ao gerar várias semanas de uma vez, usa o que acabou de ser criado (ainda não está em "videos").
+    const roteirosCriados = new Map();
+    function roteiroDaSemanaAnterior(s, dia) {
+      const [a, m, d] = dia.split('-').map(Number);
+      const anterior = new Date(Date.UTC(a, m - 1, d - 7)).toISOString().slice(0, 10);
+      return videos.find((v) => v.serie_id === s.id && v.dia === anterior)?.roteiro || roteirosCriados.get(`${s.id}|${anterior}`) || '';
+    }
     async function roteiroDaSerie(s, dia) {
       const tom = tomDoDia(s, dia);
       const texto = s?.modelo
-        ? roteiroAutomatico(s.modelo, dia, ceu, { ...(await carregarDadosAuto()), diasDaSerie: s.frequencia === 'semanal' || s.frequencia === 'dias' ? s.dias_semana : [] })
+        ? roteiroAutomatico(s.modelo, dia, ceu, { ...(await carregarDadosAuto()), roteiroAnterior: roteiroDaSemanaAnterior(s, dia), diasDaSerie: s.frequencia === 'semanal' || s.frequencia === 'dias' ? s.dias_semana : [] })
         : s?.coluna ? sugerirRoteiro(s.coluna, dia, tom) : '';
       // A rubrica e o tom vão no alto, entre colchetes (não entram no "Copiar só a fala")
       const orientacoes = [
         s?.tom === 'alternado' && s?.coluna ? `[Tom deste vídeo: ${tom === 'divertido' ? 'divertido' : 'sério'}]` : '',
         s?.rubrica ? `[Rubrica: ${s.rubrica}]` : ''
       ].filter(Boolean).join('\n');
-      return orientacoes && texto ? `${orientacoes}\n\n${texto}` : texto;
+      const completo = orientacoes && texto ? `${orientacoes}\n\n${texto}` : texto;
+      if (s?.id) roteirosCriados.set(`${s.id}|${dia}`, completo);
+      return completo;
     }
     async function gerarDasSeries() {
       if (!series?.length) return false;
