@@ -288,12 +288,12 @@
         aviso('Enviando sua foto…');
         try {
           const blob = await prepararFoto(arquivo);
-          // Fundador que coloca a foto pela primeira vez: já vem marcado para aparecer no Quem somos
-          const publica = atual.foto_url ? atual.foto_publica : fundador;
+          // Só aparece no Quem somos se a pessoa marcar a autorização
+          const publica = atual.foto_url ? atual.foto_publica : false;
           const url = await enviarMinhaFoto(blob, publica);
           atual = { foto_url: url, foto_publica: publica };
           desenhar();
-          aviso(fundador && publica ? 'Foto salva! Ela aparece no Quem somos, junto dos Membros Fundadores.' : 'Foto salva!');
+          aviso(!fundador ? 'Foto salva!' : publica ? 'Foto salva! Ela aparece no Quem somos.' : 'Foto salva! Para aparecer no Quem somos, marque a opção ao lado.');
         } catch (erro) { aviso(erro.message || 'Não foi possível enviar a foto. Tente outra imagem.'); }
       });
       $('#foto-autoriza').addEventListener('change', async (e) => {
