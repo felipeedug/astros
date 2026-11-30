@@ -933,3 +933,11 @@ body.mapa-bloqueado--convite #mapa { display:block !important; padding:clamp(28p
 .convite-mapa a.convite-mapa-link, .convite-mapa a.convite-mapa-link:visited { color:#F0C75E !important; }
 /* "Tipo de mapa" só aparece na ferramenta do Mapa do Ano (setMapMode tira o hidden) */
 #map-type-control[hidden] { display:none !important; }
+
+/* Menu: campanha em destaque e Entrar em dourado, no fim */
+.nav-link.nav-link--destaque { color:#F0C75E; }
+.nav-link.nav-link--entrar { margin-left:6px; padding:9px 16px; border:1px solid #C9A227; border-radius:999px; color:#0D1B2A; background:linear-gradient(180deg,#F0C75E,#DDB24B); }
+.nav-link.nav-link--entrar:hover,.nav-link.nav-link--entrar:focus-visible { color:#0D1B2A; background:#F0C75E; }
+@media (max-width:800px) { .sidebar .nav .nav-link.nav-link--entrar { margin-left:2px; padding:8px 6px; border-radius:999px; } }
+.home-page .hero-fundador .hero-campanha { margin:0 0 14px; color:#F0C75E; font:700 13px/1.4 var(--fonte-corpo); letter-spacing:.14em; text-transform:uppercase; }
+.home-page .hero-fundador .hero-actions { margin-top:8px; }
