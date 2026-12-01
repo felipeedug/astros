@@ -187,6 +187,7 @@
       admTornarFundador, admCancelarAssinatura, admRegistrarCompra, admEditarCliente, admEnviarAcesso, admDefinirIndicacao, linkDeIndicacao, admRegistrarRepasse, admExcluirRepasse, aniversariantesDoMes, htmlAniversariantes, escapar, seloFundador, MOTIVOS_LIBERACAO,
       admListarLancamentos, admListarEventos, admSalvarEvento, admExcluirEvento, IMAGENS_DISPONIVEIS, miniaturaProduto, slugDe
     } from './js/portal.js?v=20261129-imagem';
+    import { abrirPedidosDoCliente } from './js/pedidos-cliente.js?v=20261201';
 
     // Opções de motivo (pagamento, equipe/cofundadora, doação, cortesia) em todos os seletores.
     document.querySelectorAll('select[data-motivos]').forEach((select) => {
@@ -269,7 +270,7 @@
 
     function desenhar() {
       const termo = document.querySelector('#busca').value.trim().toLowerCase();
-      const visiveis = clientes.filter((c) => (!termo || [c.email, c.nome, c.whatsapp].some((v) => (v || '').toLowerCase().includes(termo)))
+      const visiveis = clientes.filter((c) => (!termo || [c.email, c.nome, c.whatsapp, c.mapas_nascimento.find((m) => m.proprio)?.nome].some((v) => (v || '').toLowerCase().includes(termo)))
         && (!filtro || FILTROS[filtro].teste(c)));
       desenharResumo();
       const chip = document.querySelector('#filtro-ativo');
@@ -295,6 +296,7 @@
               ? `<button class="botao botao-leve botao-pequeno" data-acao="cancelar-fundador" data-id="${fundador.id}">Remover Fundador</button>`
               : `<button class="botao botao-dourado botao-pequeno" data-acao="fundador" data-id="${c.id}">★ Tornar Fundador</button>`}
             <button class="botao botao-leve botao-pequeno" data-acao="editar" data-id="${c.id}">${c.nome ? 'Editar cadastro' : '✎ Completar cadastro'}</button>
+            <button class="botao botao-leve botao-pequeno" data-acao="pedidos" data-id="${c.id}">🧾 Pedidos e presentes</button>
             <button class="botao botao-leve botao-pequeno" data-acao="compra" data-id="${c.id}">Registrar compra</button>
             <button class="botao botao-leve botao-pequeno" data-acao="acesso" data-id="${c.id}">✉ Enviar acesso</button>
             <a class="botao botao-leve botao-pequeno" href="index.html?cliente=${encodeURIComponent(c.id)}#mapa">${temNascimento ? 'Ver mapa' : 'Cadastrar nascimento'}</a>
@@ -876,6 +878,9 @@
           document.querySelector('#editar-codigo').value = clienteEmEdicao.codigo_indicacao
             || (clienteEmEdicao.nome || '').split(' ')[0].normalize('NFD').replace(/[^\w]/g, '').toLowerCase();
           dialogoEditar.showModal();
+          return;
+        } else if (acao === 'pedidos') {
+          abrirPedidosDoCliente(clientes.find((c) => c.id === id), nomeDe);
           return;
         } else if (acao === 'compra') {
           clienteDaCompra = clientes.find((c) => c.id === id);
