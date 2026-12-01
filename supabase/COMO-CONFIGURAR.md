@@ -115,6 +115,20 @@ sozinho: a compra aparece na Minha jornada; o presente gera um link para enviar.
    presente para R$ 1,00 (`update public.produtos set preco_presente_membro_centavos = 100 where slug = 'mapa-da-vida';`),
    compre, confira se o presente aparece em "Meus presentes", estorne pelo app e volte o preço (`2690`).
 
+### E-mail automático da compra e presente registrado pela equipe
+Faça nesta ordem. A função dos pagamentos só muda no fim, depois que o teste do e-mail der certo.
+
+1. **Banco:** rode [`059_email_da_compra_e_presente_da_equipe.sql`](059_email_da_compra_e_presente_da_equipe.sql).
+   As duas últimas colunas do resultado precisam dar `false`.
+2. **Função nova:** em Edge Functions, crie **`email-compra`** com o conteúdo de
+   `functions/email-compra/index.ts` e **desligue "Verify JWT"** (a própria função confere quem pode usar cada opção).
+   Ela usa os mesmos segredos da `avisar-aprovacao`: `RESEND_API_KEY`, `RESEND_FROM` e `SITE_URL`.
+3. **Teste sem pagar:** Painel → Clientes → **Pedidos e presentes** → **Registrar presente** (motivo: teste)
+   → **E-mail para quem vai dar**. Para receber o presente, abra o link com **outra** conta.
+4. **Só depois que o teste der certo:** guarde uma cópia do código atual de **`aviso-infinitepay`** e troque
+   pelo conteúdo de `functions/aviso-infinitepay/index.ts`. Confira se o "Verify JWT" continua desligado.
+   Se o e-mail falhar, a compra é liberada do mesmo jeito, e dá para enviar de novo pelo Painel.
+
 ### Livro digital da Mara
 - Envie o PDF em **Storage → arquivos → pasta `livros`** com o nome
   `astrologia-e-o-poder-de-comer-sem-culpa.pdf`.

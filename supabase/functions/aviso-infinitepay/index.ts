@@ -23,6 +23,21 @@ const CORS = {
 const resposta = (corpo: unknown, status = 200) =>
   new Response(JSON.stringify(corpo), { status, headers: { ...CORS, 'Content-Type': 'application/json' } });
 
+// Pede o e-mail da compra (função email-compra) sem esperar por ele.
+// Se o e-mail falhar, o pagamento e a liberação continuam iguais. Repetir não manda outro e-mail.
+function pedirEmailDaCompra(pedidoId: string) {
+  try {
+    const envio = fetch(`${SUPABASE_URL}/functions/v1/email-compra`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ pedido_id: pedidoId })
+    }).then(async (r) => { if (!r.ok) console.error('email-compra', pedidoId, r.status); await r.body?.cancel(); })
+      .catch((erro) => console.error('email-compra', pedidoId, erro));
+    // Mantém a função ativa até o pedido do e-mail terminar, sem atrasar a resposta
+    (globalThis as { EdgeRuntime?: { waitUntil(p: Promise<unknown>): void } }).EdgeRuntime?.waitUntil(envio);
+  } catch (erro) { console.error('email-compra', pedidoId, erro); }
+}
+
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 Deno.serve(async (req) => {
@@ -41,7 +56,10 @@ Deno.serve(async (req) => {
   const { data: pedido } = await servidor.from('pedidos')
     .select('id, status, total_centavos').eq('id', order_nsu).single();
   if (!pedido) return resposta({ ok: false, motivo: 'pedido desconhecido' }); // 200: não adianta repetir
-  if (pedido.status === 'pago') return resposta({ ok: true, ja_liberado: true });
+  if (pedido.status === 'pago') {
+    pedirEmailDaCompra(order_nsu); // só envia se ainda não foi
+    return resposta({ ok: true, ja_liberado: true });
+  }
 
   // Conferência com a InfinitePay: só libera com paid = true e valor certo
   const conferencia = await fetch('https://api.checkout.infinitepay.io/payment_check', {
@@ -71,5 +89,6 @@ Deno.serve(async (req) => {
     console.error('Falha ao liberar', order_nsu, error);
     return resposta({ erro: 'Falha ao liberar.' }, 500); // a InfinitePay tenta de novo
   }
+  pedirEmailDaCompra(order_nsu);
   return resposta({ ok: true });
 });
