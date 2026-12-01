@@ -28,7 +28,7 @@ function htmlPresente(g, nomeDe) {
     ? situacao('info', `Já foi resgatado${g.destinatario_id ? ` por <strong>${escapar(nomeDe(g.destinatario_id))}</strong>` : ''} em ${quando(g.resgatado_em)}. Por isso, o link não aparece mais para quem comprou.`)
     : !g.visivel ? situacao('info', 'Está escondido na Minha área.')
       : situacao('ok', g.enviado_em ? `Link ativo. Já foi marcado como enviado em ${quando(g.enviado_em)}: na Minha área, o botão agora se chama “Reenviar”.`
-        : 'Link ativo. Deve aparecer em “Presentear alguém” → “Meus presentes”.');
+        : 'Link ativo. Deve aparecer no topo da Minha área e em “Presentear alguém” → “Meus presentes”.');
   return `<strong>${escapar(g.produtos?.nome || 'Produto')}</strong><br>
     <span class="suave">${escapar(ORIGEM_PRESENTE[g.origem] || g.origem)} · ${quando(g.criado_em)}</span>${s}
     ${!g.resgatado_em && g.visivel ? `<button type="button" class="botao botao-dourado botao-pequeno" style="margin-top:.5rem" data-copiar-link="${escapar(linkDePresente(g.codigo))}">Copiar link</button>` : ''}`;
