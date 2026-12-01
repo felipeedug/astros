@@ -19,6 +19,11 @@
     .equipe-grupo li a { display: block; padding: .55rem .2rem; border-bottom: 1px solid var(--linha); color: var(--azul-marca); font-weight: 600; text-decoration: none; }
     .equipe-grupo li a:hover { color: #B8902A; }
     /* Jornada enxuta: ilustrações menores e o resto em lista de nomes */
+    .presente-pronto { margin-bottom: 1.4rem; border: 2px solid #C9A227; background: #FFF8E6; }
+    .presente-pronto h2 { margin: 0 0 .4rem; }
+    .presente-pronto .meu-presente:last-child { border-bottom: 0; padding-bottom: 0; }
+    .presente-pronto .meu-presente--enviado .suave { color: #1d5a2c !important; font-weight: 600; }
+    .presente-pronto .botao { min-height: 44px; }
     .minha-jornada .jornada-item { flex-basis: 112px; }
     .minha-jornada .jornada-item-imagem { width: 112px; border-radius: 12px; }
     .minha-jornada .jornada-item h3 { font-size: .85rem; }
@@ -88,6 +93,12 @@
     <p class="aviso aviso-info" id="carregando">Carregando sua área…</p>
 
     <div id="area" hidden>
+      <!-- Presentes comprados e ainda não enviados: sempre no topo -->
+      <section class="cartao presente-pronto" id="cartao-presente-pronto" aria-labelledby="presente-pronto-titulo" hidden>
+        <h2 id="presente-pronto-titulo"></h2>
+        <div id="presente-pronto-corpo"></div>
+      </section>
+
       <div class="cabecalho-area">
         <div class="com-foto">
           <!-- Foto de perfil (supabase/050): só aparece quando o recurso está ativo -->
@@ -140,9 +151,9 @@
         </div>
       </section>
 
-      <section class="cartao">
-        <h2>Minha jornada</h2>
-        <p class="suave">O que você já tem, o que já abriu e onde se inscreveu.</p>
+      <section class="cartao" id="cartao-jornada">
+        <h2 id="jornada-titulo">Minha jornada</h2>
+        <p class="suave" id="jornada-texto">O que você já tem, o que já abriu e onde se inscreveu.</p>
         <div class="minha-jornada" id="lista-produtos"></div>
       </section>
 
@@ -194,11 +205,16 @@
         <p class="festivo-chamada">🎄 Natal e amigo secreto · autoconhecimento também é presente</p>
         <h2>🎁 Presentear alguém</h2>
         <p class="festivo-texto">Amigo secreto, família, filhos: neste Natal, dê autoconhecimento de presente. Faz bem para a pessoa, para você e para todo mundo, sem frete e sem esperar a entrega. Você paga, recebe um link e envia para quem quiser: a pessoa abre, entra com o próprio e-mail e recebe.</p>
-        <div class="produtos" id="lista-presentear"></div>
-        <div id="bloco-meus-presentes" hidden>
+        <div id="bloco-meus-presentes" style="margin-bottom:1.6rem" hidden>
           <h3 class="agenda-subtitulo">Meus presentes</h3>
           <div id="lista-meus-presentes"></div>
         </div>
+        <div class="produtos" id="lista-presentear"></div>
+      </section>
+
+      <section class="cartao" id="cartao-proximos" hidden>
+        <h2>Para o seu autoconhecimento</h2>
+        <div class="minha-jornada" id="lista-proximos"></div>
       </section>
 
       <dialog id="dialogo-pedido" class="cartao dialogo-pedido">
@@ -357,6 +373,16 @@
         document.querySelector('#cartao-gravacoes').hidden = false;
       }).catch(() => {});
 
+      // Quem não é membro (nem da equipe) costuma vir para comprar ou presentear: o que comprou
+      // e os presentes vêm primeiro. A agenda e o resto continuam na página, mais abaixo.
+      const contaSimples = !assinaturas.length && cliente.papel === 'cliente' && !cliente.parceiro;
+      if (contaSimples) {
+        document.querySelector('#jornada-titulo').textContent = 'O que é seu';
+        document.querySelector('#jornada-texto').textContent = 'O que você comprou ou ganhou, o que já abriu e onde se inscreveu.';
+        document.querySelector('#cartao-acao-dia').before(
+          document.querySelector('#cartao-jornada'), document.querySelector('#cartao-presentear'), document.querySelector('#cartao-proximos'));
+      }
+
       const nomeExibido = cliente.nome || nascimento?.nome || '';
       document.querySelector('#saudacao').textContent = nomeExibido ? `Olá, ${nomeExibido.split(' ')[0]}!` : 'Olá!';
       document.querySelector('#email-usuario').textContent = cliente.email;
@@ -453,6 +479,8 @@
             <span>📅 ${data}</span><span>🕐 ${escapar(nascimento.hora_nascimento.slice(0, 5))}</span><span>📍 ${local}</span>
           </span>
           <span class="nascimento-nota">Estes dados são essenciais para muitas das análises que fazemos para você. Algum dado errado? Fale com a gente pelo WhatsApp que corrigimos.</span>`;
+      } else if (contaSimples && !produtos.some((p) => p.liberado && (p.nivel || 'pago') === 'pago' && p.status !== 'em_breve')) {
+        nascimentoConteudo.hidden = true; // ainda não tem nada que precise desses dados
       } else {
         nascimentoConteudo.classList.add('nascimento-topo--faltando');
         nascimentoConteudo.innerHTML = `
@@ -914,9 +942,13 @@
           ${minhaJornada.length
             ? `<div class="jornada-faixa">${minhaJornada.slice(0, VISIVEIS).join('')}</div>
                ${resto.length ? `<p class="jornada-mais"><strong>Também na sua jornada:</strong><br>${resto.map(([nome, href]) => `<a href="${escapar(href)}">${escapar(nome)}</a>`).join('')}</p>` : ''}`
-            : '<p class="suave">Sua jornada começa aqui: o que você abrir, comprar ou se inscrever aparece neste lugar.</p>'}
-          ${proximos.length ? `<h3 class="jornada-subtitulo">Para dar o próximo passo</h3>
+            : `<p class="suave">${contaSimples ? 'O que você comprar ou ganhar para você aparece aqui. Os presentes que você comprou para outras pessoas ficam em “Meus presentes”.' : 'Sua jornada começa aqui: o que você abrir, comprar ou se inscrever aparece neste lugar.'}</p>`}
+          ${proximos.length && !contaSimples ? `<h3 class="jornada-subtitulo">Para dar o próximo passo</h3>
             <div class="jornada-faixa jornada-faixa--proximos">${proximos.join('')}</div>` : ''}`;
+        if (contaSimples) {
+          document.querySelector('#lista-proximos').innerHTML = `<div class="jornada-faixa jornada-faixa--proximos">${proximos.join('')}</div>`;
+          document.querySelector('#cartao-proximos').hidden = !proximos.length;
+        }
       };
       desenharJornada();
       if (gratuitos.length) {
@@ -954,13 +986,25 @@
         try { localStorage.setItem('ee-presentes-enviados', JSON.stringify([...presentesEnviados])); } catch { /* ok */ }
         marcarPresenteEnviado(codigo).catch(() => {});
       };
+      const foiEnviado = (g) => g.enviado || presentesEnviados.has(g.codigo);
+      const doTopo = new Set(); // continuam no topo até a pessoa sair da página, caso precise reenviar
+      const DIAS_LEMBRETE = 15; // por quanto tempo o topo lembra dos enviados que ainda não foram abertos
       const desenharMeusPresentes = async () => {
-        const presentes = await meusPresentes().catch(() => []);
-        document.querySelector('#bloco-meus-presentes').hidden = presentes.length === 0;
-        document.querySelector('#lista-meus-presentes').innerHTML = presentes.map((g) => {
+        const cartaoTopo = document.querySelector('#cartao-presente-pronto');
+        let presentes;
+        try { presentes = await meusPresentes(); } catch (e) {
+          console.error(e);
+          if (doTopo.size) return; // já estava na tela: mantém os botões
+          document.querySelector('#presente-pronto-titulo').textContent = '🎁 Comprou um presente?';
+          document.querySelector('#presente-pronto-corpo').innerHTML = `<p>Não foi possível carregar os seus presentes agora.</p>
+            <button type="button" class="botao botao-dourado botao-pequeno" data-tentar-presentes>Tentar de novo</button>`;
+          cartaoTopo.hidden = false;
+          return;
+        }
+        const htmlPresente = (g) => {
           const link = linkDePresente(g.codigo);
           const texto = encodeURIComponent(`Tenho um presente para você ★ ${g.produto_nome}, do Entre Estrelas. Abra este link para receber: ${link}`);
-          const enviado = g.enviado || presentesEnviados.has(g.codigo);
+          const enviado = foiEnviado(g);
           const status = g.resgatado ? `✓ Recebido${g.para_quem ? ` por ${escapar(g.para_quem)}` : ''}`
             : enviado ? '✓ Enviado · aguardando a pessoa abrir' : 'Aguardando você enviar';
           return `<div class="meu-presente${enviado && !g.resgatado ? ' meu-presente--enviado' : ''}">
@@ -971,21 +1015,45 @@
               <button class="botao botao-leve botao-pequeno" data-copiar-presente="${escapar(link)}" data-codigo="${escapar(g.codigo)}">Copiar link</button>
               ${enviado ? '' : `<button class="botao botao-leve botao-pequeno" data-ja-enviei="${escapar(g.codigo)}">Já enviei ✓</button>`}</div>`}
           </div>`;
-        }).join('');
+        };
+        document.querySelector('#bloco-meus-presentes').hidden = presentes.length === 0;
+        if (presentes.length) document.querySelector('#cartao-presentear').hidden = false;
+        document.querySelector('#lista-meus-presentes').innerHTML = presentes.map(htmlPresente).join('');
+
+        presentes.forEach((g) => { if (!g.resgatado && !foiEnviado(g)) doTopo.add(g.codigo); });
+        const noTopo = presentes.filter((g) => !g.resgatado && doTopo.has(g.codigo));
+        const faltam = noTopo.filter((g) => !foiEnviado(g)).length;
+        const esperando = presentes.filter((g) => !g.resgatado && foiEnviado(g) && !doTopo.has(g.codigo)
+          && Date.now() - new Date(g.criado_em) < DIAS_LEMBRETE * 86400000).length;
+        document.querySelector('#presente-pronto-titulo').textContent = faltam > 1 ? `🎁 Você tem ${faltam} presentes prontos para enviar`
+          : faltam ? '🎁 Seu presente está pronto para enviar!' : '🎁 Seus presentes';
+        document.querySelector('#presente-pronto-corpo').innerHTML = `
+          ${faltam ? `<p>Envie pelo WhatsApp ou copie o link e mande <strong>só para quem vai receber</strong>. A pessoa abre o link, entra com o próprio e-mail e recebe o presente.
+            ${nascimento ? '' : '<br><strong>Para presentear, você não precisa cadastrar os seus dados de nascimento.</strong>'}</p>` : ''}
+          ${noTopo.map(htmlPresente).join('')}
+          ${esperando ? `<p class="suave" style="margin:.8rem 0 0">✓ ${esperando === 1 ? 'Um presente enviado ainda não foi aberto' : `${esperando} presentes enviados ainda não foram abertos`}. <a href="#bloco-meus-presentes">Ver ou reenviar</a></p>` : ''}`;
+        cartaoTopo.hidden = !noTopo.length && !esperando;
       };
       await desenharMeusPresentes();
-      document.querySelector('#lista-meus-presentes').addEventListener('click', async (evento) => {
+      const aoClicarNoPresente = async (evento) => {
+        if (evento.target.closest('[data-tentar-presentes]')) { desenharMeusPresentes(); return; }
         const jaEnviei = evento.target.closest('[data-ja-enviei]');
         if (jaEnviei) { marcarEnviado(jaEnviei.dataset.jaEnviei); desenharMeusPresentes(); return; }
         const enviar = evento.target.closest('[data-enviar-presente]');
         if (enviar) { marcarEnviado(enviar.dataset.enviarPresente); setTimeout(desenharMeusPresentes, 800); return; }
         const b = evento.target.closest('[data-copiar-presente]');
         if (!b) return;
-        await navigator.clipboard.writeText(b.dataset.copiarPresente);
+        try { await navigator.clipboard.writeText(b.dataset.copiarPresente); } catch {
+          // Alguns navegadores (como o de dentro do Instagram) não deixam copiar: mostra o link
+          window.prompt('Copie o link do presente:', b.dataset.copiarPresente);
+          return;
+        }
         b.textContent = 'Link copiado ✓';
         marcarEnviado(b.dataset.codigo);
         setTimeout(desenharMeusPresentes, 1500);
-      });
+      };
+      document.querySelector('#lista-meus-presentes').addEventListener('click', aoClicarNoPresente);
+      document.querySelector('#presente-pronto-corpo').addEventListener('click', aoClicarNoPresente);
 
       // Diálogo do pedido, com o "leve também"
       const dialogo = document.querySelector('#dialogo-pedido');
@@ -1069,6 +1137,10 @@
       document.addEventListener('click', (evento) => {
         const acesso = evento.target.closest('[data-acesso]');
         if (acesso) acessarRegistrando(evento, acesso);
+      });
+      document.querySelector('#lista-proximos').addEventListener('click', (evento) => {
+        const comprar = evento.target.closest('[data-comprar]');
+        if (comprar) { evento.preventDefault(); abrirPedido(comprar.dataset.comprar, false); }
       });
       document.querySelector('#lista-produtos').addEventListener('click', async (evento) => {
         const comprar = evento.target.closest('[data-comprar]');

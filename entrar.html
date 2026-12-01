@@ -92,6 +92,15 @@
       form.before(document.querySelector('.portal-entrada-subtitulo'), document.querySelector('.portal-entrada-texto'));
     }
 
+    // Acabou de comprar sem login: já deixa preenchido o e-mail da compra
+    if (new URLSearchParams(location.search).get('compra') === '1') {
+      let emailDaCompra = '';
+      try { emailDaCompra = localStorage.getItem('ee-email-compra') || ''; } catch { /* ok */ }
+      const campo = document.querySelector('#email');
+      if (emailDaCompra && !campo.value) campo.value = emailDaCompra;
+      document.querySelector('#chamada').textContent = 'Entre com o mesmo e-mail que você usou na compra:';
+    }
+
     if (!configurado) {
       mostrar('O login ainda está sendo configurado. Volte em breve.', 'info');
     } else if (await sessaoAtual()) {

@@ -134,7 +134,7 @@ document.addEventListener('click', async (evento) => {
   d.querySelector('.cd-preco').textContent = fundador ? 'R$ 49,85, valor único. Pix ou cartão.'
     : `${link.dataset.preco ? `${link.dataset.preco}. ` : ''}Pix ou cartão.`;
   d.querySelector('.cd-nota').textContent = presente
-    ? 'Depois de pagar, entre no site com este mesmo e-mail: o link do presente para enviar estará em Minha área → Meus presentes.'
+    ? 'Depois de pagar, entre no site com este mesmo e-mail: o link para enviar o presente vai aparecer no topo da sua área. Você não precisa cadastrar os seus dados de nascimento.'
     : `Depois de pagar, é só entrar no site com este mesmo e-mail: ${fundador ? 'o seu acesso de Membro Fundador' : 'a sua compra'} já vai estar lá.`;
   d.querySelector('.cd-erro').hidden = true;
   if (email && !d.querySelector('[name=email]').value) d.querySelector('[name=email]').value = email;
