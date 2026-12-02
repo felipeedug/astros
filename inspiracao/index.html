@@ -45,9 +45,12 @@
     .abas button small { color: #6A7380; font-size: .82rem; }
     .abas button[aria-selected="true"] { background: #E2BF5A; border-color: #E2BF5A; }
     .abas button[aria-selected="true"] small { color: rgba(22,48,77,.75); }
-    .grade { display: grid; gap: 1.2rem; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); }
+    .grade { display: grid; gap: 1.2rem; align-items: start; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); }
     .video { background: #FFFDF8; border: 1px solid rgba(22,48,77,.1); border-radius: 14px; overflow: hidden; box-shadow: 0 6px 18px rgba(22,48,77,.06); }
     .video .quadro { position: relative; aspect-ratio: 9 / 16; background: #16304D; }
+    /* Vídeo deitado (link do YouTube que não é de Shorts): 16:9 e, com espaço, ocupa duas colunas */
+    .video.deitado .quadro { aspect-ratio: 16 / 9; }
+    @media (min-width: 640px) { .video.deitado { grid-column: span 2; } }
     .video iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
     .video .sem-video { position: absolute; inset: 0; display: grid; place-items: center; padding: 1rem; text-align: center; color: #F5F1EA; font: 700 1.05rem 'Playfair Display', serif;
       background: radial-gradient(ellipse at 50% 30%, #2A5583 0%, #16304D 70%); }
@@ -95,6 +98,7 @@
     const $ = (s) => document.querySelector(s);
     const escapar = (t) => String(t ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
     const idYoutube = (v) => (v ? (v.match(/(?:shorts\/|v=|youtu\.be\/|embed\/)([\w-]{11})/)?.[1] || (/^[\w-]{11}$/.test(v) ? v : '')) : '');
+    const deitado = (u) => Boolean(idYoutube(u)) && !/shorts\//i.test(u) && !/^[\w-]{11}$/.test(u);
     const dataBR = (iso) => { const [a, m, d] = String(iso).split('-').map(Number); return new Date(a, m - 1, d).toLocaleDateString('pt-BR', { day: 'numeric', month: 'long' }); };
 
     const videos = (await videosPublicados().catch(() => null)) || [];
@@ -117,7 +121,7 @@
       $('#grade').innerHTML = lista.map((v) => {
         const yt = idYoutube(v.youtube);
         const redes = [v.youtube && ['YouTube', v.youtube], v.instagram && ['Instagram', v.instagram], v.tiktok && ['TikTok', v.tiktok]].filter(Boolean);
-        return `<article class="video">
+        return `<article class="video${deitado(v.youtube) ? ' deitado' : ''}">
           <div class="quadro">${yt ? `<iframe src="https://www.youtube-nocookie.com/embed/${escapar(yt)}?rel=0&modestbranding=1" title="${escapar(v.titulo)}" loading="lazy" allow="accelerometer; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe>`
             : `<a class="sem-video" href="${escapar(redes[0]?.[1] || '#')}" target="_blank" rel="noopener noreferrer">▶ Assistir no ${escapar(redes[0]?.[0] || '')}</a>`}</div>
           <div class="info"><p class="data">${escapar(dataBR(v.dia))}</p><h3>${escapar(v.titulo.replace(/ · .*$/, ''))}</h3>

@@ -48,6 +48,7 @@
     .roteiro-lido { white-space: pre-line; font-family: Georgia, serif; font-size: .95rem; line-height: 1.55; padding: .8rem; background: #FAF8F5; border-radius: 10px; max-height: 18rem; overflow: auto; }
     .previa-video { position: relative; width: min(240px, 100%); aspect-ratio: 9 / 16; border-radius: 10px; overflow: hidden; background: #16304D; margin: .6rem 0; }
     .previa-video iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+    .previa-video.deitado { width: min(420px, 100%); aspect-ratio: 16 / 9; }
     .lista-simples { list-style: none; margin: 0; padding: 0; }
     .lista-simples li { display: flex; justify-content: space-between; gap: .8rem; align-items: center; padding: .65rem 0; border-top: 1px solid var(--linha); }
     .lista-simples li:first-child { border-top: 0; }
@@ -291,6 +292,8 @@
     const nomeColuna = (id) => COLUNAS.find((c) => c.id === id)?.nome || '';
     const nomePessoa = (p) => p?.nome || p?.email || '';
     const idYoutube = (v) => (v ? (v.match(/(?:shorts\/|v=|youtu\.be\/|embed\/)([\w-]{11})/)?.[1] || (/^[\w-]{11}$/.test(v) ? v : '')) : '');
+    // Link de Shorts é vídeo em pé; youtu.be e watch?v= são vídeos deitados (o site mostra cada um no formato certo)
+    const deitado = (u) => Boolean(idYoutube(u)) && !/shorts\//i.test(u) && !/^[\w-]{11}$/.test(u);
 
     let eu = null, ceu = null, videos = [], modelos = [], series = [], pessoas = [], lives = [];
     const ehAdmin = () => eu?.papel === 'admin';
@@ -484,7 +487,7 @@
         <div class="acoes">${botoesCopiar}<button type="button" class="botao botao-leve" data-acao="salvar">Salvar roteiro</button></div>
         <details ${v.youtube || v.instagram || v.tiktok ? 'open' : ''}><summary style="cursor:pointer;font-weight:700;color:var(--azul-marca)">Postei: colar os links</summary>
           <div class="f" style="margin-top:.6rem">
-            <label>YouTube (Shorts) <input name="youtube" type="url" value="${escapar(v.youtube)}" placeholder="https://youtube.com/shorts/..."></label>
+            <label>YouTube <small>(em pé: link de Shorts · deitado: youtu.be)</small> <input name="youtube" type="url" value="${escapar(v.youtube)}" placeholder="Cole o link que o YouTube der"></label>
             <div class="duas"><label>Instagram <input name="instagram" type="url" value="${escapar(v.instagram)}"></label>
               <label>TikTok <input name="tiktok" type="url" value="${escapar(v.tiktok)}"></label></div>
             ${v.coluna ? `<label>Texto que acompanha o vídeo na página <small>(opcional)</small><textarea name="texto" rows="3" maxlength="2000">${escapar(v.texto)}</textarea></label>` : ''}
@@ -495,7 +498,7 @@
     function cartaoRevisar(v) {
       const yt = idYoutube(v.youtube);
       return `<article class="video"><form class="f" data-video="${v.id}">${cabeca(v, v.dia || v.prazo)}
-        ${yt ? `<div class="previa-video"><iframe src="https://www.youtube-nocookie.com/embed/${escapar(yt)}?rel=0" title="${escapar(v.titulo)}" loading="lazy" allowfullscreen></iframe></div>` : ''}
+        ${yt ? `<div class="previa-video${deitado(v.youtube) ? ' deitado' : ''}"><iframe src="https://www.youtube-nocookie.com/embed/${escapar(yt)}?rel=0" title="${escapar(v.titulo)}" loading="lazy" allowfullscreen></iframe></div>` : ''}
         <p style="margin:.3rem 0;font-size:.88rem">${[v.youtube && `<a href="${escapar(v.youtube)}" target="_blank" rel="noopener">YouTube</a>`, v.instagram && `<a href="${escapar(v.instagram)}" target="_blank" rel="noopener">Instagram</a>`, v.tiktok && `<a href="${escapar(v.tiktok)}" target="_blank" rel="noopener">TikTok</a>`].filter(Boolean).join(' · ')}</p>
         ${v.texto ? `<p style="font-size:.9rem"><strong>Texto:</strong> ${escapar(v.texto)}</p>` : ''}
         <details><summary style="cursor:pointer;font-weight:700;color:var(--azul-marca)">Ver o roteiro</summary><div class="roteiro-lido">${escapar(v.roteiro)}</div></details>
