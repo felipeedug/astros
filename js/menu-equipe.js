@@ -2,7 +2,7 @@
 // O "Equipe ▾" só aparece para quem é da equipe e mostra só os grupos que a pessoa pode usar:
 // Mapas e Ferramentas (administração e astrólogas) e Conteúdo (administração e parceiras).
 // Uso: <script type="module" src="js/menu-equipe.js"></script> numa página com <header class="portal-topo"><nav>…</nav>.
-import { meuCadastro, sessaoAtual } from './portal.js?v=20261130-filtros';
+import { meuCadastro, sessaoAtual, supabase } from './portal.js?v=20261130-filtros';
 
 const css = `
 .menu-equipe { position: relative; }
@@ -17,13 +17,14 @@ const css = `
 .menu-equipe-painel li a[aria-current="page"] { color: #B8902A !important; }
 `;
 
-export function gruposDaEquipe(cliente) {
+// temBiblioteca: só Felipe e Mara (lista no banco, supabase/057). O link é um atalho: quem protege é o banco.
+export function gruposDaEquipe(cliente, temBiblioteca = false) {
   const veMapas = ['admin', 'astrologa'].includes(cliente?.papel);
   const veConteudo = cliente?.papel === 'admin' || Boolean(cliente?.parceiro);
   return [
     veMapas && ['🗺️ Mapas', [['index.html?acesso-mapas=1#mapa', 'Gerar Mapa da Vida'], ['index.html?acesso-mapas=1&modo=ano#mapa', 'Mapa do Ano'], ['sinastria.html', 'Sinastria · comparar mapas']]],
     veMapas && ['🧭 Ferramentas', [['index.html?acesso-mapas=1#efemerides', 'Caminhar dos Planetas'], ['index.html?acesso-mapas=1#lua', 'Janelas de Pausa'], ...(veConteudo ? [] : [['hoje/', 'Página Hoje']])]],
-    veConteudo && ['🎬 Conteúdo', [['gravacoes.html', 'Vídeos e textos'], ['hoje/', 'Página Hoje'], ['filtros.html', 'Textos dos filtros'], ...(cliente?.papel === 'admin' ? [['colunas.html', 'Publicar nas colunas']] : [])]]
+    (veConteudo || temBiblioteca) && ['🎬 Conteúdo', [...(temBiblioteca ? [['biblioteca.html', 'Biblioteca da Mara']] : []), ...(veConteudo ? [['gravacoes.html', 'Vídeos e textos'], ['hoje/', 'Página Hoje'], ['filtros.html', 'Textos dos filtros'], ...(cliente?.papel === 'admin' ? [['colunas.html', 'Publicar nas colunas']] : [])] : [])]]
   ].filter(Boolean)
     .map(([titulo, itens]) => [titulo, itens.sort((x, y) => x[1].localeCompare(y[1], 'pt-BR'))])
     .sort((x, y) => x[0].replace(/^\S+\s/, '').localeCompare(y[0].replace(/^\S+\s/, ''), 'pt-BR'));
@@ -37,8 +38,11 @@ async function montar() {
     nav.insertAdjacentHTML('afterbegin', '<a href="index.html">Site</a>');
   }
   if (!(await sessaoAtual().catch(() => null))) return;
-  const cliente = await meuCadastro().catch(() => null);
-  const grupos = gruposDaEquipe(cliente);
+  const [cliente, acesso] = await Promise.all([
+    meuCadastro().catch(() => null),
+    Promise.resolve(supabase.rpc('tenho_biblioteca')).catch(() => null)
+  ]);
+  const grupos = gruposDaEquipe(cliente, acesso?.data === true);
   if (!grupos.length) return;
   const estilo = document.createElement('style');
   estilo.textContent = css;

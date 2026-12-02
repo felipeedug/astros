@@ -286,7 +286,7 @@
       inscrever, cancelarInscricao, minhaAgenda, inscreverEvento, cancelarEvento,
       produtosAVenda, irParaPagamento, meusPresentes, marcarPresenteEnviado, linkDePresente, linkDoArquivo, registrarIndicacaoPendente, aniversariantesDoMes, htmlAniversariantes,
       contagemVotos, meusVotos, votar, tirarVoto, imagemProduto, miniaturaProduto, slugDe, aniversariantesDaComunidade, htmlAniversariantesComunidade,
-      acessarRegistrando, meusAcessos, pedidosDeVideo, minhaFoto, prepararFoto, enviarMinhaFoto, salvarAutorizacaoFoto, removerMinhaFoto, videosPublicados
+      acessarRegistrando, meusAcessos, pedidosDeVideo, minhaFoto, prepararFoto, enviarMinhaFoto, salvarAutorizacaoFoto, removerMinhaFoto, videosPublicados, supabase
     } from './js/portal.js?v=20261130-foto';
     import { mostrarAcaoDoDia } from './js/acao-do-dia.js?v=20261202-deitado';
 
@@ -417,6 +417,12 @@
           lugar.innerHTML = grupos.map(([titulo, itens]) => `<div class="equipe-grupo"><h3>${titulo}</h3><ul>${itens.map(([href, nome]) => `<li><a href="${href}">${nome}</a></li>`).join('')}</ul></div>`).join('');
         });
         document.addEventListener('click', (e) => { const m = document.querySelector('#menu-equipe'); if (m.open && !m.contains(e.target)) m.open = false; });
+        // Biblioteca da Mara: só para quem está na lista do banco (supabase/057)
+        Promise.resolve(supabase.rpc('tenho_biblioteca')).then(({ data }) => {
+          if (data !== true) return;
+          document.querySelectorAll('[data-menu-equipe] a[href="gravacoes.html"]').forEach((a) => a.closest('ul')
+            .insertAdjacentHTML('afterbegin', '<li><a href="biblioteca.html">Biblioteca da Mara</a></li>'));
+        }).catch(() => {});
       }
       if (veMapas) {
         document.querySelector('#titulo-aniversarios-equipe').textContent =
