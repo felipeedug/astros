@@ -50,7 +50,8 @@
     .video .quadro { position: relative; aspect-ratio: 9 / 16; background: #16304D; }
     /* Vídeo deitado (link do YouTube que não é de Shorts): 16:9 e, com espaço, ocupa duas colunas */
     .video.deitado .quadro { aspect-ratio: 16 / 9; }
-    @media (min-width: 640px) { .video.deitado { grid-column: span 2; } }
+    /* Com espaço, o vídeo deitado ocupa a linha inteira, centralizado (não fica "embaixo" de uma das abas) */
+    @media (min-width: 640px) { .video.deitado { grid-column: 1 / -1; justify-self: center; width: 100%; max-width: 680px; } }
     .video iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
     .video .sem-video { position: absolute; inset: 0; display: grid; place-items: center; padding: 1rem; text-align: center; color: #F5F1EA; font: 700 1.05rem 'Playfair Display', serif;
       background: radial-gradient(ellipse at 50% 30%, #2A5583 0%, #16304D 70%); }
