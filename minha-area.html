@@ -55,6 +55,10 @@
     .acao-dia-video img, .acao-dia-video iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; object-fit: cover; }
     .acao-dia-video span { position: relative; display: grid; place-items: center; width: 52px; height: 52px; padding-left: 4px; border-radius: 50%; background: #F0C75E; font-size: 1.2rem; }
     .acao-dia-video:focus-visible { outline: 3px solid #F0C75E; outline-offset: 3px; }
+    /* Vídeo deitado (link do YouTube que não é de Shorts): mais largo; o texto desce quando falta espaço */
+    .acao-dia--deitado:not([hidden]) { flex-wrap: wrap; }
+    .acao-dia--deitado .acao-dia-video { width: 320px; max-width: 100%; aspect-ratio: 16 / 9; }
+    .acao-dia--deitado .acao-dia-texto { flex: 1 1 260px; }
     .acao-dia-texto { min-width: 0; }
     .acao-dia-texto p { margin: 0 0 .8rem; }
     .acao-dia .acao-dia-rotulo { margin-bottom: .3rem; color: #F0C75E; font-size: .85rem; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; }
@@ -284,7 +288,7 @@
       contagemVotos, meusVotos, votar, tirarVoto, imagemProduto, miniaturaProduto, slugDe, aniversariantesDaComunidade, htmlAniversariantesComunidade,
       acessarRegistrando, meusAcessos, pedidosDeVideo, minhaFoto, prepararFoto, enviarMinhaFoto, salvarAutorizacaoFoto, removerMinhaFoto, videosPublicados
     } from './js/portal.js?v=20261130-foto';
-    import { mostrarAcaoDoDia } from './js/acao-do-dia.js?v=20261130-semana';
+    import { mostrarAcaoDoDia } from './js/acao-do-dia.js?v=20261202-deitado';
 
     // Ilustração da oferta no lugar do ícone, quando houver
     const miniatura = (slug) => (imagemProduto(slug)

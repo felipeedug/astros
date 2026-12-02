@@ -111,6 +111,8 @@
     .materia-texto::first-letter { float: left; font: 800 3rem/0.85 'Playfair Display', serif; color: #16304D; margin: .3rem .45rem 0 0; }
     .materia-video { position: relative; width: 100%; max-width: 230px; aspect-ratio: 9 / 16; border-radius: 2px; overflow: hidden; background: #16304D; }
     .materia-video iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+    /* Vídeo deitado (link do YouTube que não é de Shorts): em cima do texto, em 16:9 */
+    .materia-video.deitado { max-width: 640px; aspect-ratio: 16 / 9; }
     .materia-redes { display: flex; gap: .5rem; flex-wrap: wrap; margin-top: .8rem; }
     .materia-redes a { padding: .35rem .8rem; border: 1px solid #23303D; border-radius: 2px; color: #16304D; font-weight: 700; font-size: .78rem; text-decoration: none; }
     .materia-breve { margin: 0; font: italic 400 1.02rem/1.65 Lora, Georgia, serif; color: #4A5562; }
@@ -467,6 +469,7 @@
     const posts = (await postsDasColunas(desde).catch(() => null)) || [];
     const hojeISO = diaISO(agora);
     const idYoutube = (v) => (v ? (v.match(/(?:shorts\/|v=|youtu\.be\/|embed\/)([\w-]{11})/)?.[1] || (/^[\w-]{11}$/.test(v) ? v : '')) : '');
+    const deitado = (u) => Boolean(idYoutube(u)) && !/shorts\//i.test(u) && !/^[\w-]{11}$/.test(u);
     const htmlColuna = (col) => {
       const post = posts.find((p) => p.coluna === col.id && p.dia <= hojeISO);
       const foto = col.foto ? `<img src="../${col.foto}" alt="" loading="lazy">` : `<span class="sem-foto">✦</span>`;
@@ -484,13 +487,13 @@
       } else {
         const [a, m, d] = post.dia.split('-').map(Number);
         if (post.dia !== hojeISO) edicao = ` · edição de ${new Date(a, m - 1, d).toLocaleDateString('pt-BR', { day: 'numeric', month: 'long' })}`;
-        const yt = idYoutube(post.youtube);
+        const yt = idYoutube(post.youtube), emPe = !deitado(post.youtube);
         const redes = [
           post.instagram && `<a href="${escapar(post.instagram)}" target="_blank" rel="noopener noreferrer">Ver no Instagram</a>`,
           post.tiktok && `<a href="${escapar(post.tiktok)}" target="_blank" rel="noopener noreferrer">Ver no TikTok</a>`
         ].filter(Boolean).join('');
-        corpo = `<div class="materia-corpo${yt ? ' com-video' : ''}">
-            ${yt ? `<div><div class="materia-video"><iframe src="https://www.youtube-nocookie.com/embed/${escapar(yt)}?rel=0&modestbranding=1" title="${escapar(col.nome)}" loading="lazy" allow="accelerometer; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe></div>${redes ? `<div class="materia-redes">${redes}</div>` : ''}</div>` : ''}
+        corpo = `<div class="materia-corpo${yt && emPe ? ' com-video' : ''}">
+            ${yt ? `<div><div class="materia-video${emPe ? '' : ' deitado'}"><iframe src="https://www.youtube-nocookie.com/embed/${escapar(yt)}?rel=0&modestbranding=1" title="${escapar(col.nome)}" loading="lazy" allow="accelerometer; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe></div>${redes ? `<div class="materia-redes">${redes}</div>` : ''}</div>` : ''}
             ${post.texto ? `<div class="materia-texto">${escapar(post.texto)}</div>` : ''}
           </div>${!yt && redes ? `<div class="materia-redes">${redes}</div>` : ''}`;
       }
