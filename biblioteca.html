@@ -1,0 +1,272 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="only light">
+  <title>Biblioteca da Mara — Entre Estrelas</title>
+  <meta name="robots" content="noindex">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/portal.css?v=20261126-presente-enviado">
+  <style>
+    .topo-bib { display: flex; flex-wrap: wrap; gap: 1rem; align-items: center; justify-content: space-between; }
+    .topo-bib h1 { margin: 0; }
+    .bib-campos { display: grid; gap: .9rem; }
+    @media (min-width: 700px) { .bib-campos.tres { grid-template-columns: repeat(3, 1fr); } .bib-campos.duas { grid-template-columns: 1fr 1fr; } }
+    .bib label { display: grid; gap: .3rem; margin: 0; color: var(--azul-marca); font-size: .88rem; font-weight: 600; }
+    .bib input, .bib select, .bib textarea { width: 100%; box-sizing: border-box; margin: 0; padding: .65rem .75rem; border: 1px solid rgba(44,62,80,.28); border-radius: 10px;
+      background: #fff; color: #2C3E50; font: 400 1rem/1.45 Montserrat, sans-serif; }
+    .bib textarea[name="texto"] { min-height: 16rem; }
+    .bib :is(input, select, textarea, button, summary, a):focus-visible { outline: 3px solid #F0C75E; outline-offset: 2px; }
+    .bib-acoes { display: flex; flex-wrap: wrap; gap: .6rem; align-items: center; }
+    .bib-tipos { display: flex; flex-wrap: wrap; gap: .4rem; margin: 1rem 0; }
+    .bib-tipos button { padding: .5rem .9rem; border: 1px solid var(--linha); border-radius: 999px; background: #fff; color: var(--azul-marca); font: 700 .84rem Montserrat, sans-serif; cursor: pointer; }
+    .bib-tipos button[aria-pressed="true"] { background: #1E3A5F; border-color: #1E3A5F; color: #fff; }
+    .bib-lista { display: grid; gap: .9rem; margin: 0; padding: 0; list-style: none; }
+    .bib-item { min-width: 0; padding: 1.1rem 1.2rem; border: 1px solid var(--linha); border-radius: 14px; background: #fff; }
+    .bib-item h3 { margin: 0 0 .4rem; color: var(--azul-marca); font: 700 1.15rem/1.3 'Playfair Display', serif; overflow-wrap: anywhere; }
+    .bib-etiquetas { display: flex; flex-wrap: wrap; gap: .35rem .5rem; margin: 0 0 .7rem; font-size: .82rem; }
+    .bib-etiquetas span { padding: .2rem .65rem; border-radius: 999px; background: #EEF2F6; color: #1E3A5F; font-weight: 600; }
+    .bib-etiquetas .st-pronto { background: #E3F1E1; color: #2B5A2A; }
+    .bib-etiquetas .st-revisar { background: #FBF3DC; color: #7A5C0F; }
+    .bib-item details { margin: .6rem 0; }
+    .bib-item summary { color: var(--azul-marca); font-weight: 700; cursor: pointer; }
+    .bib-texto { max-height: 26rem; margin: .6rem 0 0; padding: 1rem; overflow: auto; border-radius: 10px; background: #F7F3EE; color: #2C3E50; line-height: 1.6; white-space: pre-wrap; overflow-wrap: anywhere; }
+    .bib-item .bib-acoes a { color: var(--azul-marca); font-weight: 600; overflow-wrap: anywhere; }
+    #form-item:not([hidden]) { display: grid; gap: 1rem; }
+  </style>
+</head>
+<body>
+  <header class="portal-topo">
+    <a href="index.html" aria-label="Entre Estrelas, início"><img src="fonts/Logo%20Estrelas%20Novo.png" alt="Entre Estrelas"></a>
+    <nav>
+      <a href="index.html">Site</a>
+      <a href="minha-area.html">Minha área</a>
+    </nav>
+  </header>
+
+  <main class="portal-principal bib">
+    <section class="cartao">
+      <div class="topo-bib">
+        <h1>📚 Biblioteca da Mara</h1>
+        <button type="button" class="botao botao-dourado" id="novo" hidden>➕ Novo item</button>
+      </div>
+      <p class="suave">Textos, publicações, aulas e arquivos em um só lugar. <strong>Só o Felipe e a Mara têm acesso.</strong></p>
+      <p class="aviso aviso-info" id="aviso" role="status">Carregando…</p>
+    </section>
+
+    <section class="cartao" id="cartao-form" hidden>
+      <h2 style="margin-top:0" id="titulo-form">Novo item</h2>
+      <form id="form-item">
+        <label>Nome <input name="nome" required maxlength="200" placeholder="Ex.: Noites Santas, versão para enviar"></label>
+        <div class="bib-campos tres">
+          <label>Tipo <select name="tipo" required></select></label>
+          <label>Tema <input name="tema" maxlength="120" list="temas" placeholder="Ex.: Natal, amor, dinheiro"></label>
+          <label>Situação <select name="situacao"></select></label>
+        </div>
+        <datalist id="temas"></datalist>
+        <div class="bib-campos duas">
+          <label>Data do texto ou da publicação <input name="data" type="date"></label>
+          <label>De quem é <input name="autoria" maxlength="120"></label>
+        </div>
+        <label>Link <input name="link" type="url" maxlength="1000" placeholder="https://… (Instagram, YouTube, OneDrive)"></label>
+        <label>Texto <textarea name="texto" maxlength="200000" placeholder="Cole o texto aqui. Assim, ele também aparece na busca."></textarea></label>
+        <label>Observações <textarea name="observacao" rows="3" maxlength="5000" placeholder="Ex.: onde já foi usado, fontes, direitos ou o que falta revisar"></textarea></label>
+        <label>Arquivo <small class="suave" id="arquivo-atual"></small>
+          <input name="arquivo" type="file" accept=".pdf,.doc,.docx,.pptx,.txt,.jpg,.jpeg,.png,.webp,.mp3,.m4a,.ogg">
+          <small class="suave">PDF, Word, PowerPoint, TXT, imagem ou áudio, até 25 MB. O conteúdo do arquivo não entra na busca.</small></label>
+        <div class="bib-acoes">
+          <button type="submit" class="botao botao-dourado" id="salvar">Salvar</button>
+          <button type="button" class="botao botao-leve" id="cancelar">Cancelar</button>
+        </div>
+        <p class="aviso" id="aviso-form" role="status"></p>
+      </form>
+    </section>
+
+    <section class="cartao" id="cartao-lista" hidden>
+      <div class="bib-campos tres">
+        <label>Buscar <input id="busca" type="search" placeholder="Nome, tema, texto, observação…"></label>
+        <label>Tema <select id="filtro-tema"></select></label>
+        <label>Situação <select id="filtro-situacao"></select></label>
+      </div>
+      <div class="bib-tipos" id="tipos" role="group" aria-label="Filtrar por tipo"></div>
+      <p class="suave" id="total" role="status"></p>
+      <ul class="bib-lista" id="lista"></ul>
+      <button type="button" class="botao botao-leve" id="mais" hidden>Mostrar mais</button>
+    </section>
+  </main>
+
+  <script type="module">
+    import { sessaoAtual } from './js/portal.js?v=20261130-filtros';
+    import { TIPOS, SITUACOES, tenhoBiblioteca, listarItens, criarItem, atualizarItem, conferirArquivo, enviarArquivo, linkDoItem } from './js/biblioteca.js?v=20261130-biblioteca';
+
+    const $ = (s) => document.querySelector(s);
+    const escapar = (t) => String(t ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    const semAcento = (t) => String(t ?? '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
+    const avisar = (alvo, texto, tipo = '') => { alvo.textContent = texto; alvo.className = tipo ? `aviso aviso-${tipo}` : 'aviso'; };
+    const dataBR = (iso) => { const [a, m, d] = iso.split('-').map(Number); return new Date(a, m - 1, d).toLocaleDateString('pt-BR', { day: 'numeric', month: 'short', year: 'numeric' }); };
+    const opcoes = (obj) => Object.entries(obj).map(([id, nome]) => `<option value="${id}">${escapar(nome)}</option>`).join('');
+    const CAMPOS = ['nome', 'tipo', 'tema', 'situacao', 'data', 'autoria', 'link', 'texto', 'observacao'];
+    const POR_VEZ = 30;
+
+    const form = $('#form-item');
+    let itens = [], editando = null, inicial = '', tipoAtivo = '', visiveis = POR_VEZ, salvando = false;
+
+    // ---------- Lista, busca e filtros
+    function filtrados(semTipo = false) {
+      const palavras = semAcento($('#busca').value).split(/\s+/).filter(Boolean);
+      const tema = $('#filtro-tema').value, situacao = $('#filtro-situacao').value;
+      return itens.filter((i) => {
+        if (situacao ? i.situacao !== situacao : i.situacao === 'arquivado') return false;
+        if (tema && semAcento(i.tema.trim()) !== tema) return false;
+        if (!semTipo && tipoAtivo && i.tipo !== tipoAtivo) return false;
+        return palavras.every((p) => i.busca.includes(p));
+      }).sort((a, b) => (b.data || b.criado_em.slice(0, 10)).localeCompare(a.data || a.criado_em.slice(0, 10)) || a.nome.localeCompare(b.nome, 'pt-BR'));
+    }
+    const preparar = (i) => ({ ...i, busca: semAcento([i.nome, TIPOS[i.tipo], i.tema, i.autoria, i.observacao, i.arquivo_nome, i.texto].join(' ')) });
+    function cartao(i) {
+      const link = /^https?:\/\//i.test(i.link) ? i.link : '';
+      return `<li class="bib-item" data-id="${escapar(i.id)}">
+        <h3>${escapar(i.nome)}</h3>
+        <div class="bib-etiquetas"><span>${escapar(TIPOS[i.tipo] || i.tipo)}</span>${i.tema ? `<span>${escapar(i.tema)}</span>` : ''}
+          <span class="st-${escapar(i.situacao)}">${escapar(SITUACOES[i.situacao] || i.situacao)}</span>${i.data ? `<span>${escapar(dataBR(i.data))}</span>` : ''}${i.autoria ? `<span>${escapar(i.autoria)}</span>` : ''}</div>
+        ${i.texto ? `<details data-texto><summary>Ler o texto</summary><div class="bib-texto"></div></details>` : ''}
+        ${i.observacao ? `<details><summary>Observações</summary><div class="bib-texto">${escapar(i.observacao)}</div></details>` : ''}
+        <div class="bib-acoes">
+          ${i.texto ? '<button type="button" class="botao botao-leve botao-pequeno" data-fazer="copiar">📋 Copiar texto</button>' : ''}
+          ${i.arquivo_caminho ? `<button type="button" class="botao botao-leve botao-pequeno" data-fazer="baixar" title="${escapar(i.arquivo_nome)}">⬇️ Baixar arquivo</button>` : ''}
+          <button type="button" class="botao botao-leve botao-pequeno" data-fazer="editar">✏️ Editar</button>
+          ${link ? `<a href="${escapar(link)}" target="_blank" rel="noopener noreferrer">Abrir link ↗</a>` : ''}
+        </div></li>`;
+    }
+    function desenhar() {
+      const semTipo = filtrados(true);
+      const conta = (t) => semTipo.filter((i) => i.tipo === t).length;
+      $('#tipos').innerHTML = [['', 'Todos', semTipo.length], ...Object.entries(TIPOS).map(([id, nome]) => [id, nome, conta(id)])]
+        .map(([id, nome, n]) => `<button type="button" data-tipo="${id}" aria-pressed="${id === tipoAtivo}">${escapar(nome)} (${n})</button>`).join('');
+      const lista = filtrados();
+      $('#total').textContent = !itens.length ? '' : lista.length === 1 ? '1 item' : `${lista.length} itens`;
+      $('#lista').innerHTML = lista.slice(0, visiveis).map(cartao).join('') || `<li class="suave">${itens.length
+        ? 'Nada encontrado com esses filtros.' : 'A biblioteca ainda está vazia. Clique em “Novo item” para guardar o primeiro.'}</li>`;
+      $('#mais').hidden = lista.length <= visiveis;
+    }
+    function desenharFiltros() {
+      const temas = [...new Map(itens.filter((i) => i.tema.trim()).map((i) => [semAcento(i.tema.trim()), i.tema.trim()])).entries()].sort((a, b) => a[1].localeCompare(b[1], 'pt-BR'));
+      const atual = $('#filtro-tema').value;
+      $('#filtro-tema').innerHTML = '<option value="">Todos</option>' + temas.map(([id, nome]) => `<option value="${escapar(id)}">${escapar(nome)}</option>`).join('');
+      $('#filtro-tema').value = temas.some(([id]) => id === atual) ? atual : '';
+      $('#temas').innerHTML = temas.map(([, nome]) => `<option value="${escapar(nome)}"></option>`).join('');
+    }
+    function guardar(item) {
+      const novo = preparar(item), n = itens.findIndex((x) => x.id === item.id);
+      if (n >= 0) itens[n] = novo; else itens.unshift(novo);
+      desenharFiltros(); desenhar();
+      return novo;
+    }
+    const recomecar = () => { visiveis = POR_VEZ; desenhar(); };
+    $('#busca').addEventListener('input', recomecar);
+    $('#filtro-tema').addEventListener('change', recomecar);
+    $('#filtro-situacao').addEventListener('change', recomecar);
+    $('#tipos').addEventListener('click', (e) => { const b = e.target.closest('[data-tipo]'); if (b) { tipoAtivo = b.dataset.tipo; recomecar(); } });
+    $('#mais').addEventListener('click', () => { visiveis += POR_VEZ; desenhar(); });
+    // O texto só entra na tela quando a pessoa abre: a lista continua leve
+    $('#lista').addEventListener('toggle', (e) => {
+      const d = e.target;
+      if (!d.matches?.('[data-texto]') || !d.open) return;
+      d.querySelector('.bib-texto').textContent = itens.find((i) => i.id === d.closest('[data-id]').dataset.id)?.texto || '';
+    }, true);
+
+    // ---------- Formulário
+    const ler = () => Object.fromEntries(CAMPOS.map((c) => [c, form.elements[c].value]));
+    const retrato = () => JSON.stringify([ler(), form.elements.arquivo.files[0]?.name || '']);
+    const mudou = () => !$('#cartao-form').hidden && retrato() !== inicial;
+    const podeSair = () => !salvando && (!mudou() || confirm('Você tem mudanças que ainda não foram salvas. Quer sair sem salvar?'));
+    function abrirForm(item, tipoNovo = '') {
+      editando = item;
+      form.reset();
+      const valores = item || { tipo: tipoNovo || tipoAtivo || 'publicacao', situacao: 'guardado', autoria: 'Mara Muniz' };
+      CAMPOS.forEach((c) => { form.elements[c].value = valores[c] ?? ''; });
+      $('#titulo-form').textContent = item ? 'Editar item' : 'Novo item';
+      $('#arquivo-atual').textContent = item?.arquivo_caminho ? `Atual: ${item.arquivo_nome}. Escolha outro só se quiser trocar.` : '';
+      avisar($('#aviso-form'), '');
+      $('#cartao-form').hidden = false;
+      inicial = retrato();
+      $('#cartao-form').scrollIntoView({ block: 'start' });
+      form.elements.nome.focus({ preventScroll: true });
+    }
+    function fecharForm() { $('#cartao-form').hidden = true; editando = null; inicial = ''; form.reset(); }
+    $('#novo').addEventListener('click', () => { if (podeSair()) { avisar($('#aviso'), ''); abrirForm(null); } });
+    $('#cancelar').addEventListener('click', () => { if (podeSair()) fecharForm(); });
+    window.addEventListener('beforeunload', (e) => { if (salvando || mudou()) e.preventDefault(); });
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      if (salvando) return;
+      const campos = ler();
+      for (const c of ['nome', 'tema', 'autoria', 'link']) campos[c] = campos[c].trim();
+      campos.data = campos.data || null;
+      const arquivo = form.elements.arquivo.files[0];
+      const problema = !campos.nome ? 'Dê um nome para o item.'
+        : campos.link && !/^https?:\/\//i.test(campos.link) ? 'O link precisa começar com https://'
+          : arquivo ? conferirArquivo(arquivo) : '';
+      if (problema) return avisar($('#aviso-form'), problema, 'erro');
+      if (arquivo && editando?.arquivo_caminho && !confirm(`Trocar o arquivo "${editando.arquivo_nome}"? O arquivo antigo será apagado.`)) return;
+      salvando = true; $('#salvar').disabled = true; $('#cancelar').disabled = true;
+      avisar($('#aviso-form'), arquivo ? 'Salvando e enviando o arquivo…' : 'Salvando…', 'info');
+      let itemSalvo = false;
+      try {
+        const eraNovo = !editando;
+        editando = guardar(editando ? await atualizarItem(editando.id, editando.atualizado_em, campos) : await criarItem(campos));
+        itemSalvo = true;
+        if (arquivo) editando = guardar(await enviarArquivo(editando, arquivo));
+        salvando = false;
+        fecharForm();
+        avisar($('#aviso'), `✓ ${eraNovo ? 'Guardado na biblioteca' : 'Mudanças salvas'}: ${campos.nome}`, 'ok');
+        $('#aviso').scrollIntoView({ block: 'center' });
+      } catch (erro) {
+        // O item já existe: tentar de novo atualiza o mesmo, sem criar uma cópia
+        if (itemSalvo) $('#titulo-form').textContent = 'Editar item';
+        avisar($('#aviso-form'), itemSalvo ? `O texto foi salvo, mas o arquivo não. ${erro.message}` : erro.message, 'erro');
+      } finally { salvando = false; $('#salvar').disabled = false; $('#cancelar').disabled = false; }
+    });
+
+    $('#lista').addEventListener('click', async (e) => {
+      const b = e.target.closest('[data-fazer]');
+      const item = b && itens.find((i) => i.id === b.closest('[data-id]').dataset.id);
+      if (!item) return;
+      if (b.dataset.fazer === 'editar') { if (podeSair()) { avisar($('#aviso'), ''); abrirForm(item); } return; }
+      const antes = b.textContent; b.disabled = true;
+      try {
+        if (b.dataset.fazer === 'copiar') { await navigator.clipboard.writeText(item.texto); b.textContent = '✓ Copiado'; }
+        else { const a = document.createElement('a'); a.href = await linkDoItem(item); a.rel = 'noopener'; a.click(); b.textContent = '✓ Baixando'; }
+      } catch (erro) {
+        avisar($('#aviso'), b.dataset.fazer === 'copiar' ? 'Não foi possível copiar. Abra “Ler o texto” e copie por lá.' : erro.message, 'erro');
+        $('#aviso').scrollIntoView({ block: 'center' });
+      } finally { b.disabled = false; setTimeout(() => { b.textContent = antes; }, 1800); }
+    });
+
+    // ---------- Começa
+    form.elements.tipo.innerHTML = opcoes(TIPOS);
+    form.elements.situacao.innerHTML = opcoes(SITUACOES);
+    $('#filtro-situacao').innerHTML = '<option value="">Todas (menos arquivados)</option>' + opcoes(SITUACOES);
+    const sessao = await sessaoAtual().catch(() => null);
+    if (!sessao) location.href = `entrar.html?voltar=${encodeURIComponent('biblioteca.html')}`;
+    else {
+      try {
+        const acesso = await tenhoBiblioteca();
+        if (acesso === null) avisar($('#aviso'), 'A biblioteca ainda não foi ativada: falta rodar o SQL 057.', 'info');
+        else if (!acesso) avisar($('#aviso'), 'Esta página é só para o Felipe e a Mara.', 'erro');
+        else {
+          itens = (await listarItens()).map(preparar);
+          desenharFiltros(); desenhar();
+          $('#novo').hidden = false; $('#cartao-lista').hidden = false;
+          avisar($('#aviso'), '');
+        }
+      } catch (erro) { console.error(erro); avisar($('#aviso'), erro.message, 'erro'); }
+    }
+  </script>
+  <script type="module" src="js/menu-equipe.js?v=20261130-biblioteca"></script>
+</body>
+</html>
