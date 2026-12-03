@@ -1,5 +1,5 @@
-// "Ação do dia" na Minha área: só o vídeo de Ação com a data de hoje.
-// No dia seguinte ele sai daqui e continua no Inspira·Ação (inspiracao/).
+// "Ação do dia" na Minha área: o vídeo de Ação mais recente, de hoje ou de até 5 dias atrás
+// (quem entra no fim de semana ou num feriado ainda vê a última ação). Quando sai daqui, continua no Inspira·Ação (inspiracao/).
 const MODELOS_ACAO = ['bom-dia', 'semana']; // os mesmos da aba Ação em inspiracao/index.html
 
 const escapar = (t) => String(t ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -12,12 +12,18 @@ export const hojeEmBrasilia = (agora = new Date()) => new Intl.DateTimeFormat('e
   timeZone: 'America/Sao_Paulo', year: 'numeric', month: '2-digit', day: '2-digit'
 }).format(agora);
 
-// O vídeo de Ação de hoje. Se houver dois, o "Bom dia" vem antes do "Semana".
+export const DIAS_NA_MINHA_AREA = 5;
+// Dias entre duas datas "AAAA-MM-DD" (sem fuso: as duas são datas de Brasília)
+const diasEntre = (de, ate) => Math.round((Date.parse(`${ate}T00:00:00Z`) - Date.parse(`${de}T00:00:00Z`)) / 86400000);
+
+// A Ação mais recente com data de hoje ou de até DIAS_NA_MINHA_AREA dias atrás (nunca uma data futura).
+// No mesmo dia, o "Bom dia" vem antes do "Semana".
 export function escolherAcao(videos, hoje = hojeEmBrasilia()) {
   return (videos || [])
-    .filter((v) => v.dia === hoje && MODELOS_ACAO.includes(v.modelo)
+    .filter((v) => MODELOS_ACAO.includes(v.modelo) && /^\d{4}-\d{2}-\d{2}$/.test(v.dia || '')
+      && diasEntre(v.dia, hoje) >= 0 && diasEntre(v.dia, hoje) <= DIAS_NA_MINHA_AREA
       && (idYoutube(v.youtube) || linkSeguro(v.instagram) || linkSeguro(v.tiktok)))
-    .sort((a, b) => MODELOS_ACAO.indexOf(a.modelo) - MODELOS_ACAO.indexOf(b.modelo))[0] || null;
+    .sort((a, b) => b.dia.localeCompare(a.dia) || MODELOS_ACAO.indexOf(a.modelo) - MODELOS_ACAO.indexOf(b.modelo))[0] || null;
 }
 
 export function mostrarAcaoDoDia(cartao, videos, hoje = hojeEmBrasilia()) {
@@ -37,7 +43,7 @@ export function mostrarAcaoDoDia(cartao, videos, hoje = hojeEmBrasilia()) {
         <img src="https://i.ytimg.com/vi/${yt}/${deitado ? 'mqdefault' : 'hqdefault'}.jpg" alt=""><span aria-hidden="true">▶</span></button>`
       : `<a class="acao-dia-video" href="${escapar(link)}" target="_blank" rel="noopener noreferrer" aria-label="Assistir no ${rede}"><span aria-hidden="true">▶</span></a>`}
     <div class="acao-dia-texto">
-      <p class="acao-dia-rotulo">✅ Ação do dia</p>
+      <p class="acao-dia-rotulo">✅ Ação do dia${v.dia === hoje ? '' : ` · ${new Date(`${v.dia}T12:00:00`).toLocaleDateString('pt-BR', { day: 'numeric', month: 'long' })}`}</p>
       <h2>${escapar(titulo)}</h2>
       <p>Com o Felipe, para você não ficar de fora.</p>
       <p class="acao-dia-links">
