@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="color-scheme" content="only light">
+  <meta name="theme-color" content="#16304D">
+  <title>Comece por aqui | Entre Estrelas</title>
+  <meta name="description" content="Vídeos curtos para você aproveitar o Entre Estrelas: como entrar, a Minha área, os seus dados de nascimento, as suas análises, inscrições e presentes.">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Entre Estrelas">
+  <meta property="og:title" content="Comece por aqui ✨ Entre Estrelas">
+  <meta property="og:description" content="Vídeos de menos de 1 minuto para você aproveitar o Entre Estrelas desde o primeiro dia.">
+  <meta property="og:url" content="https://entreestrelas.com/comece/">
+  <meta property="og:image" content="https://entreestrelas.com/images/compartilhar/hoje-publico.jpg">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="canonical" href="https://entreestrelas.com/comece/">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&family=Playfair+Display:wght@700;800&family=Lora:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../css/portal.css?v=20261126-presente-enviado">
+  <script src="../js/pixel.js?v=20261125-pixel"></script>
+  <style>
+    body { background: #F5F1EA; color: #23303D; }
+    .c-topo { background: #16304D; color: #F5F1EA; padding: 1rem 1.2rem 2.6rem; }
+    .c-barra { display: flex; justify-content: space-between; align-items: center; gap: 1rem; max-width: 1040px; margin: 0 auto 2rem; padding-bottom: .9rem; border-bottom: 1px solid rgba(245,241,234,.18); }
+    .c-barra img { height: 42px; width: auto; }
+    .c-barra nav { display: flex; gap: 1.2rem; flex-wrap: wrap; justify-content: flex-end; }
+    .c-barra a { color: #F5F1EA; font: 600 .88rem Montserrat, sans-serif; text-decoration: none; opacity: .85; }
+    .c-chamada { max-width: 1040px; margin: 0 auto; }
+    .c-chamada .rotulo { margin: 0; font: 700 .72rem Montserrat, sans-serif; letter-spacing: .16em; text-transform: uppercase; color: #F0C75E; }
+    .c-chamada h1 { margin: .5rem 0 .6rem; color: #F5F1EA; font: 800 clamp(2rem, 5vw, 3rem)/1.08 'Playfair Display', serif; }
+    .c-chamada .explica { margin: 0; max-width: 660px; font: 400 1.05rem/1.7 Lora, Georgia, serif; color: rgba(245,241,234,.88); }
+    .c-chamada .explica strong { color: #F0C75E; font-weight: 500; }
+    .c-corpo { max-width: 1040px; margin: 0 auto; padding: 2rem 1.2rem 3rem; }
+    .grupo + .grupo { margin-top: 2.6rem; }
+    .grupo > h2 { margin: 0 0 .3rem; color: #16304D; font: 800 1.6rem 'Playfair Display', serif; }
+    .grupo > p { margin: 0 0 1.2rem; color: #5D6672; font: 400 1rem/1.6 Lora, Georgia, serif; }
+    .lista { display: grid; gap: 1.2rem; align-items: start; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); }
+    .passo { display: flex; flex-direction: column; background: #FFFDF8; border: 1px solid rgba(22,48,77,.1); border-radius: 14px; overflow: hidden; box-shadow: 0 6px 18px rgba(22,48,77,.06); }
+    .quadro { position: relative; aspect-ratio: 9 / 16; max-height: 460px; background: #16304D; }
+    .passo.deitado .quadro { aspect-ratio: 16 / 9; }
+    .quadro iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+    /* Antes de o vídeo ficar pronto: uma faixa azul baixa, com o número do passo */
+    .quadro.em-breve { aspect-ratio: auto; display: flex; align-items: center; gap: .9rem; padding: 1rem 1.1rem;
+      background: radial-gradient(ellipse at 20% 30%, #2A5583 0%, #16304D 75%); color: #F5F1EA; }
+    .quadro.em-breve .num { display: grid; place-items: center; flex: none; width: 46px; height: 46px; border-radius: 50%; background: #F0C75E; color: #16304D; font: 800 1.2rem 'Playfair Display', serif; }
+    .quadro.em-breve small { font: 600 .78rem Montserrat, sans-serif; letter-spacing: .08em; text-transform: uppercase; color: rgba(245,241,234,.8); }
+    .info { padding: .9rem 1rem 1.1rem; }
+    .info .meta { margin: 0; font: 700 .7rem Montserrat, sans-serif; letter-spacing: .1em; text-transform: uppercase; color: #8A6A1A; }
+    .info h3 { margin: .25rem 0 .6rem; color: #16304D; font: 700 1.12rem/1.3 'Playfair Display', serif; }
+    .info ol { margin: 0; padding-left: 1.2rem; font: 400 .95rem/1.55 Lora, Georgia, serif; color: #2E3A47; }
+    .info li + li { margin-top: .35rem; }
+    .info .nota { margin: .7rem 0 0; padding: .55rem .7rem; border-radius: 10px; background: #FBEFD9; font: 400 .88rem/1.5 Lora, Georgia, serif; color: #4A4030; }
+    .info .ir { display: inline-block; margin-top: .8rem; color: #16304D; font: 700 .85rem Montserrat, sans-serif; }
+    .ajuda { margin-top: 2.6rem; padding: 1.4rem; border-radius: 14px; background: #fff; text-align: center; border: 1px solid rgba(22,48,77,.1); }
+    .ajuda h2 { margin: 0 0 .4rem; font: 800 1.4rem 'Playfair Display', serif; color: #16304D; }
+    .ajuda p { margin: 0 auto; max-width: 560px; color: #5D6672; font: 400 1rem/1.6 Lora, Georgia, serif; }
+    .ajuda .botoes { display: flex; gap: .6rem; justify-content: center; flex-wrap: wrap; margin-top: 1rem; }
+  </style>
+</head>
+<body>
+  <header class="c-topo">
+    <div class="c-barra">
+      <a href="../" aria-label="Entre Estrelas, início"><img src="../fonts/Logo%20Estrelas%20Novo%20Horizontal.png" alt="Entre Estrelas"></a>
+      <nav><a href="../inspiracao/">Inspira·Ação</a><a href="../minha-area.html">Minha área</a></nav>
+    </div>
+    <div class="c-chamada">
+      <p class="rotulo">Primeiros passos</p>
+      <h1>Comece por aqui</h1>
+      <p class="explica">Vídeos de <strong>menos de 1 minuto</strong> para você aproveitar o Entre Estrelas desde o primeiro dia. Vale para todo mundo: quem é Membro Fundador, quem comprou ou ganhou uma análise e quem está experimentando as ferramentas gratuitas.</p>
+    </div>
+  </header>
+
+  <main class="c-corpo">
+    <section class="grupo" aria-labelledby="g-todos">
+      <h2 id="g-todos">Para todo mundo</h2>
+      <p>Siga na ordem, um de cada vez. Embaixo de cada vídeo tem o passo a passo por escrito.</p>
+      <div class="lista" id="lista-todos"></div>
+    </section>
+
+    <section class="grupo" aria-labelledby="g-fundadores">
+      <h2 id="g-fundadores">Para Membros Fundadores</h2>
+      <p>Um passo a mais para quem é Membro Fundador.</p>
+      <div class="lista" id="lista-fundadores"></div>
+    </section>
+
+    <section class="ajuda">
+      <h2>Ficou alguma dúvida?</h2>
+      <p>Fale com a gente. Você escolhe o que aconteceu e a mensagem já sai pronta no WhatsApp.</p>
+      <div class="botoes">
+        <a class="botao botao-dourado" href="#ajuda" data-suporte>💬 Precisa de ajuda?</a>
+        <a class="botao" href="../minha-area.html">Ir para a Minha área</a>
+      </div>
+    </section>
+  </main>
+
+  <script type="module">
+    // Para colocar um vídeo: cole o link do YouTube em "youtube" (Shorts fica em pé; link comum fica deitado).
+    // Sem link, o passo aparece só com o texto e o aviso "Vídeo em breve".
+    const PASSOS = [
+      { grupo: 'todos', n: 1, titulo: 'Como entrar', tempo: '40 s', youtube: '',
+        passos: ['No alto do site, clique em <strong>Entrar</strong>.', 'Digite o e-mail que você usou no cadastro ou na compra.',
+          'Chega um e-mail de <strong>contato@entreestrelas.com</strong> com um link e um código. Clique no link ou digite o código. Não tem senha.',
+          'Pronto: você está na sua Minha área. Em cada aparelho, você faz isso uma vez só.'],
+        nota: 'Não chegou o e-mail? Olhe o spam e as promoções.', ir: ['../entrar.html', 'Entrar agora'] },
+      { grupo: 'todos', n: 2, titulo: 'Conhecendo a Minha área', tempo: '1 min', youtube: '',
+        passos: ['No topo, o seu nome, a sua foto e os seus dados de nascimento.', '<strong>Meu calendário:</strong> as lives e vivências em que você se inscreveu.',
+          '<strong>Minha jornada:</strong> tudo o que já é seu. É daqui que você abre as suas análises.',
+          '<strong>O que vem pela frente:</strong> o que está chegando. É aqui que você se inscreve e vota.'],
+        nota: 'Vale passar por lá toda semana: sempre tem novidade.' },
+      { grupo: 'todos', n: 3, titulo: 'Seus dados de nascimento', tempo: '40 s', youtube: '',
+        passos: ['Se aparecer <strong>Falta um passo</strong>, clique em <strong>Cadastrar meus dados</strong>.',
+          'Coloque a data, a hora e a cidade em que você nasceu.', 'Você faz isso uma vez só. As suas análises usam esses dados.'],
+        nota: 'A hora faz diferença. Se não souber, pergunte para alguém da família ou veja na certidão de nascimento. Errou algum dado? Fale com a gente que a gente corrige.' },
+      { grupo: 'todos', n: 4, titulo: 'Abrindo as suas análises', tempo: '45 s', youtube: '',
+        passos: ['Em <strong>Minha jornada</strong>, clique na análise (por exemplo, o <strong>Mapa da Vida</strong>) e depois em <strong>Acessar</strong>.',
+          'Leia com calma, um pedaço por dia, se quiser.', 'Quer guardar? Clique em <strong>Imprimir / salvar PDF</strong> e escolha <strong>Salvar como PDF</strong>.'],
+        nota: 'Ainda não tem nenhuma análise? Experimente as amostras gratuitas do Mapa da Vida, também na Minha área.' },
+      { grupo: 'todos', n: 5, titulo: 'Inscrever-se e votar', tempo: '50 s', youtube: '',
+        passos: ['Em <strong>O que vem pela frente</strong>, as vivências têm data marcada. Clique em <strong>★ Quero participar</strong> e ela entra no seu calendário.',
+          'Nas análises com data, inscreva-se para receber as informações.',
+          'Nas análises para votar, clique em <strong>★ Quero primeiro</strong> nas que você mais quer. As mais votadas saem antes.'],
+        nota: 'Se aparecer um valor ao lado de Quero participar, é porque aquilo ainda não está incluído para você.' },
+      { grupo: 'todos', n: 6, titulo: 'Presentear alguém', tempo: '40 s', youtube: '',
+        passos: ['Em <strong>Presentear alguém</strong>, escolha o que você quer dar.',
+          'Você recebe um link para mandar para a pessoa.', 'Ela abre o link, coloca os dados dela e recebe o presente.'] },
+      { grupo: 'fundadores', n: 7, titulo: 'Sua foto no Quem somos', tempo: '30 s', youtube: '',
+        passos: ['Na Minha área, toque no círculo ao lado do seu nome e escolha uma foto.',
+          'Marque a opção <strong>Mostrar minha foto no Quem somos</strong> para aparecer junto dos Membros Fundadores.'],
+        nota: 'A sua foto só aparece no Quem somos se você autorizar. Dá para tirar quando quiser.' }
+    ];
+
+    const escapar = (t) => String(t ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    const idYoutube = (v) => (v ? (v.match(/(?:shorts\/|v=|youtu\.be\/|embed\/)([\w-]{11})/)?.[1] || '') : '');
+    const deitado = (u) => Boolean(idYoutube(u)) && !/shorts\//i.test(u);
+
+    const cartao = (p) => {
+      const yt = idYoutube(p.youtube);
+      const quadro = yt
+        ? `<div class="quadro"><iframe src="https://www.youtube-nocookie.com/embed/${escapar(yt)}?rel=0&modestbranding=1" title="${escapar(p.titulo)}" loading="lazy" allow="accelerometer; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe></div>`
+        : `<div class="quadro em-breve"><span class="num">${p.n}</span><small>Vídeo em breve</small></div>`;
+      return `<article class="passo${yt && deitado(p.youtube) ? ' deitado' : ''}" id="passo-${p.n}">
+        ${quadro}
+        <div class="info"><p class="meta">Vídeo ${p.n} · ${escapar(p.tempo)}</p><h3>${escapar(p.titulo)}</h3>
+          <ol>${p.passos.map((t) => `<li>${t}</li>`).join('')}</ol>
+          ${p.nota ? `<p class="nota">${p.nota}</p>` : ''}
+          ${p.ir ? `<a class="ir" href="${escapar(p.ir[0])}">${escapar(p.ir[1])} →</a>` : ''}</div>
+      </article>`;
+    };
+    document.querySelector('#lista-todos').innerHTML = PASSOS.filter((p) => p.grupo === 'todos').map(cartao).join('');
+    document.querySelector('#lista-fundadores').innerHTML = PASSOS.filter((p) => p.grupo === 'fundadores').map(cartao).join('');
+    window.eePixel?.('ViewContent', { content_name: 'Comece por aqui', content_type: 'video', content_ids: ['comece'] });
+  </script>
+  <script type="module" src="../js/suporte.js?v=20261130-duvida"></script>
+</body>
+</html>
