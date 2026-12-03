@@ -157,8 +157,8 @@ ${paragrafo('Com carinho,<br><strong style="color:#1E3A5F">Equipe Entre Estrelas
 
 // ------------------------------------------------------------------ Boas-vindas do Membro Fundador
 // Vai sozinho, logo depois do e-mail da compra, quando o pedido pago tem o Membro Fundador.
-// Mesmo conteúdo de privado/previa-emails/boas-vindas.html. Para trocar o link do grupo, mude aqui.
-const GRUPO_FUNDADORES = 'https://chat.whatsapp.com/HcVX9wwqEQF8HKgCf1kY5T';
+// Mesmo conteúdo de privado/previa-emails/boas-vindas.html, mas SEM o link do grupo dos Fundadores:
+// ele fica só na Minha área, para quem tem o plano ativo (supabase/060). Assim o e-mail encaminhado não expõe o grupo.
 // O aviso da Árvore some sozinho quando a vivência passa
 const ARVORE_ATE = Date.parse('2026-12-05T14:30:00-03:00');
 
@@ -193,9 +193,7 @@ ${caixa(`<strong>Comece por aqui:</strong><br>1️⃣ <strong>Entre na sua Minha
 ${botaoCentro('Entrar na minha área', area, '#F0C75E', '#0D1B2A')}
 ${nota('Você só precisa entrar uma vez em cada aparelho.')}
 ${caixa(`<strong>O que vem por aí:</strong><br>${arvore ? '🎄 Sábado, 5/12, às 14h30: <strong>Árvore de Natal com Raízes</strong>, já incluída para você. Faça sua inscrição na Minha área.<br>' : ''}✨ Dezembro: lançamento do <strong>Mapa do Ano</strong>`)}
-${p('<strong style="color:#1E3A5F">Entre também no grupo dos Fundadores no WhatsApp.</strong> Só a equipe publica, sem enxurrada de mensagens: lives, vivências e lançamentos em primeira mão.')}
-${botaoCentro('Entrar no grupo dos Fundadores', GRUPO_FUNDADORES, '#1E3A5F', '#FFFFFF')}
-${nota('Abra este e-mail no celular para entrar direto pelo WhatsApp.')}
+${p('<strong style="color:#1E3A5F">Entre também no grupo dos Fundadores no WhatsApp.</strong> Só a equipe publica, sem enxurrada de mensagens: lives, vivências e lançamentos em primeira mão. <strong style="color:#1E3A5F">O link para entrar está na sua Minha área</strong>, logo no começo.')}
 ${p('Ficou com alguma dúvida? É só responder este e-mail.')}
 ${p('Uma estrela sozinha brilha por si. Uma constelação ilumina o céu inteiro. 🌟')}
 ${p('Com carinho,<br><strong style="color:#1E3A5F">Equipe Entre Estrelas</strong>', '0')}
@@ -209,7 +207,7 @@ ${p('Com carinho,<br><strong style="color:#1E3A5F">Equipe Entre Estrelas</strong
     'Comece por aqui:\n1. Entre na sua Minha área com este mesmo e-mail. Você recebe um link e um código, sem senha. Se não chegar, olhe o spam.\n2. Se aparecer "Falta um passo", informe a data, a hora e a cidade em que você nasceu. É uma vez só.\n3. Abra o seu Mapa da Vida, em "Minha jornada".\n4. Em "O que vem pela frente", clique em Quero participar para se inscrever.\n5. Clique em Quero primeiro nas análises que você quer ver antes.',
     `Minha área: ${area}\nPrimeiros passos em vídeo: ${passos}`,
     `O que vem por aí:${arvore ? '\nSábado, 5/12, às 14h30: Árvore de Natal com Raízes, já incluída para você. Faça sua inscrição na Minha área.' : ''}\nDezembro: lançamento do Mapa do Ano`,
-    `Grupo dos Fundadores no WhatsApp (só a equipe publica): ${GRUPO_FUNDADORES}`,
+    'Grupo dos Fundadores no WhatsApp (só a equipe publica): o link para entrar está na sua Minha área, logo no começo.',
     'Ficou com alguma dúvida? É só responder este e-mail.\n\nCom carinho,\nEquipe Entre Estrelas'
   ].join('\n\n');
 
@@ -258,7 +256,7 @@ async function emailDoPresente(servidor: Banco, codigo: string) {
   return erro ? resposta({ erro: `O e-mail não foi enviado. ${erro}` }, 502) : resposta({ ok: true, enviado: true });
 }
 
-// Boas-vindas pelo Painel: só para quem tem o plano Fundador ativo (o e-mail leva o link do grupo dos Fundadores)
+// Boas-vindas pelo Painel: só para quem tem o plano Fundador ativo
 async function emailDeBoasVindas(servidor: Banco, clienteId: string) {
   const [{ data: cliente }, { data: planos, error }] = await Promise.all([
     servidor.from('clientes').select('nome, email').eq('id', clienteId).maybeSingle(),

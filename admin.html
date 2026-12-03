@@ -192,7 +192,7 @@
     async function oferecerBoasVindas(id, email) {
       if (!confirm(`Enviar agora o e-mail de boas-vindas de Membro Fundador para ${email}?
 
-Ele tem os primeiros passos e o link do grupo dos Fundadores.`)) return '';
+Ele tem os primeiros passos. O link do grupo fica só na Minha área.`)) return '';
       try { await pedirEmail({ boas_vindas: id }); return ' E-mail de boas-vindas enviado ✉'; }
       catch (e) { return ` (As boas-vindas não foram enviadas: ${e.message} Dá para enviar depois em 🧾 Pedidos e presentes.)`; }
     }

@@ -175,7 +175,7 @@ export async function abrirPedidosDoCliente(cliente, nomeDe) {
     if (esta !== abertura) return;
     corpo.innerHTML = (pedidos.length || presentes.length || compras.length ? '' : situacao('info', 'Não há nada neste cadastro. A pessoa pode ter comprado com outro e-mail: feche esta janela e busque pelo nome.'))
       + (fundador ? `<div style="margin:1rem 0;padding:.8rem 1rem;border-radius:12px;background:#F7F3EE"><strong>⭐ Membro Fundador</strong><br>
-          <span class="suave">O e-mail de boas-vindas tem os primeiros passos e o link do grupo dos Fundadores. Quem compra pelo site recebe sozinho; quem foi cadastrado à mão, envie por aqui.</span><br>
+          <span class="suave">O e-mail de boas-vindas tem os primeiros passos. O link do grupo dos Fundadores fica só na Minha área. Quem compra pelo site recebe sozinho; quem foi cadastrado à mão, envie por aqui.</span><br>
           <button type="button" class="botao botao-dourado botao-pequeno" style="margin-top:.5rem" data-boas-vindas>✉ Enviar e-mail de boas-vindas</button></div>` : '')
       + bloco('🎁 Presentes para enviar', presentes.map((g) => htmlPresente(g, nomeDe)), 'Nenhum presente neste cadastro.')
       + htmlRegistrar(produtos)
