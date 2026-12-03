@@ -187,7 +187,15 @@
       admTornarFundador, admCancelarAssinatura, admRegistrarCompra, admEditarCliente, admEnviarAcesso, admDefinirIndicacao, linkDeIndicacao, admRegistrarRepasse, admExcluirRepasse, aniversariantesDoMes, htmlAniversariantes, escapar, seloFundador, MOTIVOS_LIBERACAO,
       admListarLancamentos, admListarEventos, admSalvarEvento, admExcluirEvento, IMAGENS_DISPONIVEIS, miniaturaProduto, slugDe
     } from './js/portal.js?v=20261129-imagem';
-    import { abrirPedidosDoCliente } from './js/pedidos-cliente.js?v=20261201-presente';
+    import { abrirPedidosDoCliente, pedirEmail } from './js/pedidos-cliente.js?v=20261203-boas-vindas';
+    // Depois de liberar o plano Fundador à mão: oferece mandar o e-mail de boas-vindas (quem paga pelo site recebe sozinho)
+    async function oferecerBoasVindas(id, email) {
+      if (!confirm(`Enviar agora o e-mail de boas-vindas de Membro Fundador para ${email}?
+
+Ele tem os primeiros passos e o link do grupo dos Fundadores.`)) return '';
+      try { await pedirEmail({ boas_vindas: id }); return ' E-mail de boas-vindas enviado ✉'; }
+      catch (e) { return ` (As boas-vindas não foram enviadas: ${e.message} Dá para enviar depois em 🧾 Pedidos e presentes.)`; }
+    }
 
     // Opções de motivo (pagamento, equipe/cofundadora, doação, cortesia) em todos os seletores.
     document.querySelectorAll('select[data-motivos]').forEach((select) => {
@@ -764,13 +772,14 @@
         if (indicadoPor) await admDefinirIndicacao(novo.id, indicadoPor);
         if (liberar === 'fundador') await admTornarFundador(novo.id, motivo);
         else if (liberar.startsWith('produto:')) await admRegistrarCompra(novo.id, liberar.slice(8), null, motivo);
+        const boasVindas = liberar === 'fundador' ? await oferecerBoasVindas(novo.id, novo.email) : '';
         let enviado = '';
         if (document.querySelector('#novo-enviar-acesso').checked) {
           try { await admEnviarAcesso(novo.email); enviado = ' E-mail de acesso enviado ✉'; }
           catch (e) { enviado = ` (O e-mail de acesso não foi enviado: ${e.message})`; }
         }
         evento.target.reset();
-        avisar(aviso, `Cliente ${novo.email} cadastrado.${enviado}`, 'ok');
+        avisar(aviso, `Cliente ${novo.email} cadastrado.${enviado}${boasVindas}`, 'ok');
         await recarregar();
         // destaca a pessoa recém-cadastrada na lista logo abaixo
         document.querySelector(`[data-cliente-email="${CSS.escape(novo.email)}"]`)?.classList.add('cliente-recem-criado');
@@ -832,7 +841,8 @@
       if (dialogoFundador.returnValue !== 'ok' || !clienteDoFundador) return;
       try {
         await admTornarFundador(clienteDoFundador.id, document.querySelector('#fundador-motivo').value);
-        avisar(avisoLista, `Plano Fundador liberado para ${clienteDoFundador.nome || clienteDoFundador.email}.`, 'ok');
+        const boasVindas = await oferecerBoasVindas(clienteDoFundador.id, clienteDoFundador.email);
+        avisar(avisoLista, `Plano Fundador liberado para ${clienteDoFundador.nome || clienteDoFundador.email}.${boasVindas}`, 'ok');
         await recarregar();
       } catch (e) {
         avisar(avisoLista, e.message, 'erro');

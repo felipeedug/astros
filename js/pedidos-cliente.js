@@ -20,17 +20,19 @@ async function buscar(id) {
   const erro = respostas.find((r) => r.error)?.error;
   if (erro) { console.error(erro); throw new Error('Não foi possível carregar os pedidos e presentes. Confira a internet e tente de novo.'); }
   // Situação dos e-mails e produtos para presente: se algo faltar (ex.: sem o SQL 059), o resto continua
-  const [emails, produtos] = await Promise.all([
+  const [emails, produtos, planos] = await Promise.all([
     supabase.from('pedidos').select('id, email_situacao, email_enviado_em').eq('cliente_id', id).order('criado_em', { ascending: false }),
-    supabase.from('produtos').select('id, nome, ativo, concede_plano').eq('permite_presente', true).order('ordem')
+    supabase.from('produtos').select('id, nome, ativo, concede_plano').eq('permite_presente', true).order('ordem'),
+    supabase.from('assinaturas').select('fim').eq('cliente_id', id).eq('plano_id', 'fundador').eq('status', 'ativa')
   ]);
+  const fundador = (planos.data || []).some((a) => !a.fim || new Date(a.fim).getTime() > Date.now());
   return [...respostas.map((r) => r.data || []),
     emails.error ? null : new Map((emails.data || []).map((e) => [e.id, e])),
-    (produtos.data || []).filter((p) => p.ativo && !p.concede_plano)];
+    (produtos.data || []).filter((p) => p.ativo && !p.concede_plano), fundador];
 }
 
 // Chama a função email-compra e devolve o motivo certo quando ela recusa
-async function pedirEmail(corpo) {
+export async function pedirEmail(corpo) {
   const { data, error } = await supabase.functions.invoke('email-compra', { body: corpo });
   if (error) {
     const resposta = error.context;
@@ -114,16 +116,16 @@ function criarJanela() {
       <h2 id="pc-titulo" style="margin:0">🧾 Pedidos e presentes</h2><button class="botao botao-leve botao-pequeno">Fechar</button></form>
     <div data-pessoa></div><p class="aviso" data-aviso role="status"></p><div data-corpo></div>`;
   janela.addEventListener('click', async (e) => {
-    const envio = e.target.closest('[data-email-presente], [data-email-pedido]');
+    const envio = e.target.closest('[data-email-presente], [data-email-pedido], [data-boas-vindas]');
     if (envio) {
-      const { cliente, nomeDe } = atual, esta = abertura, presente = envio.dataset.emailPresente;
-      if (!confirm(`Enviar o e-mail ${presente ? 'com o link do presente' : 'da compra'} para ${cliente.email}?`)) return;
+      const { cliente, nomeDe } = atual, esta = abertura, presente = envio.dataset.emailPresente, boasVindas = 'boasVindas' in envio.dataset;
+      if (!confirm(`Enviar o e-mail ${boasVindas ? 'de boas-vindas de Membro Fundador' : presente ? 'com o link do presente' : 'da compra'} para ${cliente.email}?`)) return;
       envio.disabled = true;
       avisar('info', 'Enviando o e-mail…');
       try {
-        await pedirEmail(presente ? { codigo: presente } : { pedido_id: envio.dataset.emailPedido, reenviar: true });
+        await pedirEmail(boasVindas ? { boas_vindas: cliente.id } : presente ? { codigo: presente } : { pedido_id: envio.dataset.emailPedido, reenviar: true });
         if (esta !== abertura) return; // já abriu outra pessoa
-        if (!presente) await abrirPedidosDoCliente(cliente, nomeDe);
+        if (!presente && !boasVindas) await abrirPedidosDoCliente(cliente, nomeDe);
         if (atual.cliente === cliente) avisar('ok', `E-mail enviado para ${cliente.email} ✉`);
       } catch (erro) { if (esta === abertura) avisar('erro', erro.message); } finally { envio.disabled = false; }
       return;
@@ -169,9 +171,12 @@ export async function abrirPedidosDoCliente(cliente, nomeDe) {
   corpo.textContent = 'Carregando…';
   if (!janela.open) janela.showModal();
   try {
-    const [pedidos, presentes, compras, emails, produtos] = await buscar(cliente.id);
+    const [pedidos, presentes, compras, emails, produtos, fundador] = await buscar(cliente.id);
     if (esta !== abertura) return;
     corpo.innerHTML = (pedidos.length || presentes.length || compras.length ? '' : situacao('info', 'Não há nada neste cadastro. A pessoa pode ter comprado com outro e-mail: feche esta janela e busque pelo nome.'))
+      + (fundador ? `<div style="margin:1rem 0;padding:.8rem 1rem;border-radius:12px;background:#F7F3EE"><strong>⭐ Membro Fundador</strong><br>
+          <span class="suave">O e-mail de boas-vindas tem os primeiros passos e o link do grupo dos Fundadores. Quem compra pelo site recebe sozinho; quem foi cadastrado à mão, envie por aqui.</span><br>
+          <button type="button" class="botao botao-dourado botao-pequeno" style="margin-top:.5rem" data-boas-vindas>✉ Enviar e-mail de boas-vindas</button></div>` : '')
       + bloco('🎁 Presentes para enviar', presentes.map((g) => htmlPresente(g, nomeDe)), 'Nenhum presente neste cadastro.')
       + htmlRegistrar(produtos)
       + (presentes.some((g) => !g.resgatado_em && g.visivel) ? '<p class="suave">⚠️ Quem tiver o link pode resgatar o presente. Mande só para quem vai dar o presente. Só abra com outra conta se for um presente de teste.</p>' : '')

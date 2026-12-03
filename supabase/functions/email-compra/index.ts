@@ -6,6 +6,7 @@
 //                                  porque só envia se o pedido estiver pago, e uma vez (supabase/059).
 //   { pedido_id, reenviar: true }  Painel: enviar de novo (só administração)
 //   { codigo }                     Painel: e-mail de um presente, para quem vai dar (só administração)
+//   { boas_vindas: cliente_id }    Painel: boas-vindas para um Membro Fundador (ex.: cadastrado à mão; só administração)
 //
 // Publicar com "Verify JWT" DESLIGADO: quem pode usar cada opção é conferido aqui.
 //
@@ -257,6 +258,20 @@ async function emailDoPresente(servidor: Banco, codigo: string) {
   return erro ? resposta({ erro: `O e-mail não foi enviado. ${erro}` }, 502) : resposta({ ok: true, enviado: true });
 }
 
+// Boas-vindas pelo Painel: só para quem tem o plano Fundador ativo (o e-mail leva o link do grupo dos Fundadores)
+async function emailDeBoasVindas(servidor: Banco, clienteId: string) {
+  const [{ data: cliente }, { data: planos, error }] = await Promise.all([
+    servidor.from('clientes').select('nome, email').eq('id', clienteId).maybeSingle(),
+    servidor.from('assinaturas').select('fim').eq('cliente_id', clienteId).eq('plano_id', 'fundador').eq('status', 'ativa')
+  ]);
+  if (!cliente?.email) return resposta({ erro: 'Cadastro não encontrado ou sem e-mail.' }, 404);
+  if (error) return resposta({ erro: 'Não foi possível conferir o plano desta pessoa.' }, 500);
+  const ativo = (planos || []).some((a: { fim: string | null }) => !a.fim || new Date(a.fim).getTime() > Date.now());
+  if (!ativo) return resposta({ erro: 'Esta pessoa ainda não é Membro Fundador. Libere o plano antes de enviar as boas-vindas.' }, 409);
+  const erro = await enviar(cliente.email, montarBoasVindas(cliente.nome || ''), `boas-vindas-painel-${clienteId}-${crypto.randomUUID()}`);
+  return erro ? resposta({ erro: `O e-mail não foi enviado. ${erro}` }, 502) : resposta({ ok: true, enviado: true });
+}
+
 async function emailDoPedido(servidor: Banco, id: string, reenviar: boolean) {
   const { data: reservado, error: erroReserva } = await servidor.rpc('reservar_email_compra', { p_pedido: id, p_reenviar: reenviar });
   if (erroReserva) {
@@ -335,17 +350,19 @@ Deno.serve(async (req: Request) => {
   if (req.method === 'OPTIONS') return new Response('ok', { headers: CORS });
   if (req.method !== 'POST') return resposta({ erro: 'Método não permitido.' }, 405);
 
-  let corpo: { pedido_id?: unknown; reenviar?: unknown; codigo?: unknown };
+  let corpo: { pedido_id?: unknown; reenviar?: unknown; codigo?: unknown; boas_vindas?: unknown };
   try { corpo = await req.json(); } catch { return resposta({ erro: 'Pedido inválido.' }, 400); }
   const pedido = String(corpo?.pedido_id || '');
   const codigo = String(corpo?.codigo || '').toUpperCase();
   const reenviar = corpo?.reenviar === true;
-  const porCodigo = !pedido && CODIGO.test(codigo);
-  if (!porCodigo && !UUID.test(pedido)) return resposta({ erro: 'Pedido inválido.' }, 400);
+  const boasVindas = String(corpo?.boas_vindas || '');
+  const porBoasVindas = !pedido && UUID.test(boasVindas);
+  const porCodigo = !pedido && !porBoasVindas && CODIGO.test(codigo);
+  if (!porCodigo && !porBoasVindas && !UUID.test(pedido)) return resposta({ erro: 'Pedido inválido.' }, 400);
 
   const servidor = createClient(SUPABASE_URL, SERVICE_KEY);
-  // Presente e reenvio: só a administração. Confere antes de qualquer outra coisa.
-  if (porCodigo || reenviar) {
+  // Presente, boas-vindas e reenvio: só a administração. Confere antes de qualquer outra coisa.
+  if (porCodigo || porBoasVindas || reenviar) {
     const comoUsuario = createClient(SUPABASE_URL, ANON_KEY, { global: { headers: { Authorization: req.headers.get('Authorization') || '' } } });
     const { data } = await comoUsuario.auth.getUser();
     if (!data?.user) return resposta({ erro: 'Entre no site.' }, 401);
@@ -354,5 +371,6 @@ Deno.serve(async (req: Request) => {
   }
   if (!RESEND_API_KEY) return resposta({ erro: 'O envio de e-mails ainda não foi configurado (RESEND_API_KEY).' }, 503);
 
+  if (porBoasVindas) return emailDeBoasVindas(servidor, boasVindas);
   return porCodigo ? emailDoPresente(servidor, codigo) : emailDoPedido(servidor, pedido, reenviar);
 });
