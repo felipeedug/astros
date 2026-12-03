@@ -60,6 +60,10 @@
     .acao-dia--deitado .acao-dia-video { width: 320px; max-width: 100%; aspect-ratio: 16 / 9; }
     .acao-dia--deitado .acao-dia-texto { flex: 1 1 260px; }
     .acao-dia-texto { min-width: 0; }
+    .grupo-fundadores:not([hidden]) { display: flex; flex-wrap: wrap; gap: .6rem 1.2rem; align-items: center; justify-content: space-between; }
+    .grupo-fundadores > div { flex: 1 1 260px; min-width: 0; }
+    .grupo-fundadores h2 { margin: 0 0 .3rem; font-size: 1.15rem; }
+    .grupo-fundadores p { margin: 0; }
     .acao-dia-texto p { margin: 0 0 .8rem; }
     .acao-dia .acao-dia-rotulo { margin-bottom: .3rem; color: #F0C75E; font-size: .85rem; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; }
     .acao-dia h2 { margin: 0 0 .5rem; color: #fff; }
@@ -140,6 +144,13 @@
 
       <!-- Vídeo de Ação de hoje (js/acao-do-dia.js); some quando o dia vira -->
       <section class="cartao acao-dia" id="cartao-acao-dia" aria-label="Ação do dia" hidden></section>
+
+      <!-- Grupo dos Fundadores no WhatsApp: o link vem do banco, só para quem tem o plano ativo (supabase/060) -->
+      <section class="cartao grupo-fundadores" id="cartao-grupo" aria-labelledby="grupo-titulo" hidden>
+        <div><h2 id="grupo-titulo">📲 Grupo dos Fundadores no WhatsApp</h2>
+          <p class="suave">Só a equipe publica, sem enxurrada de mensagens: lives, vivências e lançamentos em primeira mão. O link é só para Membros Fundadores: por favor, não encaminhe.</p></div>
+        <a class="botao botao-dourado" id="grupo-link" href="#" target="_blank" rel="noopener noreferrer">Entrar no grupo</a>
+      </section>
 
       <section class="cartao topo-duplo" id="cartao-topo" hidden>
         <div class="topo-destaques" id="bloco-destaques" hidden>
@@ -396,6 +407,14 @@
       document.querySelector('#contato-whatsapp').value = cliente.whatsapp || '';
       videosPublicados().then((videos) => mostrarAcaoDoDia(document.querySelector('#cartao-acao-dia'), videos)).catch(() => {});
       iniciarFoto(nomeExibido, assinaturas.some((a) => a.plano_id === 'fundador' && a.status === 'ativa'));
+      // Link do grupo dos Fundadores: o banco só devolve para quem tem o plano ativo
+      if (assinaturas.some((a) => a.plano_id === 'fundador')) {
+        supabase.rpc('grupo_dos_fundadores').then(({ data }) => {
+          if (typeof data !== 'string' || !data.startsWith('https://chat.whatsapp.com/')) return;
+          document.querySelector('#grupo-link').href = data;
+          document.querySelector('#cartao-grupo').hidden = false;
+        }).catch(() => {});
+      }
       document.querySelector('#selos').innerHTML = assinaturas
         .map((a) => a.plano_id === 'fundador'
           ? seloFundador()
