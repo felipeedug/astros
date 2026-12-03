@@ -137,7 +137,7 @@ ${paragrafo(escapar(saudacao))}
 ${paragrafo(abertura, '0 0 20px')}
 ${cartoes}
 ${resumo}
-${paragrafo(`<strong style="color:#1E3A5F">Para ver na sua Minha área:</strong> ${escapar(acesso)}${semNascimento}`, '20px 0 18px')}
+${paragrafo(`<strong style="color:#1E3A5F">Para ver na sua Minha área</strong> (a sua página pessoal no site, onde fica tudo o que é seu): ${escapar(acesso)}${semNascimento}`, '20px 0 18px')}
 ${botao('Abrir a minha área', area)}
 ${paragrafo('Ficou com alguma dúvida? É só responder este e-mail.', '20px 0 16px')}
 ${paragrafo('Com carinho,<br><strong style="color:#1E3A5F">Equipe Entre Estrelas</strong>', '0')}
@@ -148,7 +148,7 @@ ${paragrafo('Com carinho,<br><strong style="color:#1E3A5F">Equipe Entre Estrelas
   const text = [saudacao, abertura,
     ...c.itens.map((i) => `${i.nome}${i.presente ? ' (presente)' : ''}\n${passoDoItem(i).texto}`),
     c.total_centavos == null ? '' : `Total: ${reais(c.total_centavos)}${forma ? ` (${forma})` : ''}${c.data ? `\nPago em ${c.data}` : ''}${c.numero ? `\nPedido ${c.numero}` : ''}`,
-    `${acesso}${semNascimento}\n${area}`,
+    `Minha área (a sua página pessoal no site, onde fica tudo o que é seu): ${acesso}${semNascimento}\n${area}`,
     'Ficou com alguma dúvida? É só responder este e-mail.\n\nCom carinho,\nEquipe Entre Estrelas'
   ].filter(Boolean).join('\n\n');
 
@@ -189,6 +189,7 @@ export function montarBoasVindas(nome: string, agora = Date.now()) {
 ${p(`Olá, ${escapar(ola || 'Membro Fundador')}!`)}
 ${p('Você agora faz parte do <strong style="color:#1E3A5F">Entre Estrelas</strong> como <strong style="color:#1E3A5F">Membro Fundador</strong>, e estamos muito felizes com a sua chegada. ❤️')}
 ${p('Para você aproveitar tudo desde o começo, é só seguir estes passos.', '0 0 22px')}
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin:0 0 24px"><tr><td bgcolor="#EEF6F3" style="padding:16px 20px;border-radius:10px;font:16px/1.6 ${FONTE};color:#1E3A5F">🏠 <strong>O que é a Minha área?</strong><br>É a <strong>sua página pessoal</strong> dentro do site do Entre Estrelas. É lá que fica tudo o que é seu: o seu Mapa da Vida, as vivências em que você se inscreveu, os presentes e as novidades. Para chegar nela, entre em <strong>entreestrelas.com</strong> e clique em <strong>Entrar</strong>, no alto da página.</td></tr></table>
 ${caixa(`<strong>Comece por aqui:</strong><br>1️⃣ <strong>Entre na sua Minha área:</strong> use <strong>este mesmo e-mail</strong>. Você recebe um link e um código, sem senha. Se não chegar, olhe o spam.<br>2️⃣ <strong>Cadastre seus dados:</strong> se aparecer "Falta um passo", informe a data, a hora e a cidade em que você nasceu. É uma vez só.<br>3️⃣ <strong>Abra o seu Mapa da Vida:</strong> ele fica em "Minha jornada". Leia com calma e salve em PDF, se quiser.<br>4️⃣ <strong>Participe:</strong> em "O que vem pela frente", clique em <strong>★ Quero participar</strong> para se inscrever.<br>5️⃣ <strong>Vote:</strong> clique em <strong>★ Quero primeiro</strong> nas análises que você quer ver antes.<br><br>🎬 Prefere ver em vídeo? <a href="${passos}" style="color:#1E3A5F;font-weight:bold">Veja os Primeiros passos</a>, vídeos de menos de 1 minuto.`)}
 ${botaoCentro('Entrar na minha área', area, '#F0C75E', '#0D1B2A')}
 ${nota('Você só precisa entrar uma vez em cada aparelho.')}
@@ -204,6 +205,7 @@ ${p('Com carinho,<br><strong style="color:#1E3A5F">Equipe Entre Estrelas</strong
   const text = [
     `Olá, ${ola || 'Membro Fundador'}!`,
     'Você agora faz parte do Entre Estrelas como Membro Fundador, e estamos muito felizes com a sua chegada.',
+    'O que é a Minha área? É a sua página pessoal dentro do site do Entre Estrelas: é lá que fica tudo o que é seu. Para chegar nela, entre em entreestrelas.com e clique em Entrar, no alto da página.',
     'Comece por aqui:\n1. Entre na sua Minha área com este mesmo e-mail. Você recebe um link e um código, sem senha. Se não chegar, olhe o spam.\n2. Se aparecer "Falta um passo", informe a data, a hora e a cidade em que você nasceu. É uma vez só.\n3. Abra o seu Mapa da Vida, em "Minha jornada".\n4. Em "O que vem pela frente", clique em Quero participar para se inscrever.\n5. Clique em Quero primeiro nas análises que você quer ver antes.',
     `Minha área: ${area}\nPrimeiros passos em vídeo: ${passos}`,
     `O que vem por aí:${arvore ? '\nSábado, 5/12, às 14h30: Árvore de Natal com Raízes, já incluída para você. Faça sua inscrição na Minha área.' : ''}\nDezembro: lançamento do Mapa do Ano`,
