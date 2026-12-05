@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="only light">
+  <title>Área da parceira(o) — Entre Estrelas</title>
+  <meta name="robots" content="noindex">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/portal.css?v=20261126-presente-enviado">
+  <style>
+    .pc-topo { display: flex; flex-wrap: wrap; gap: .6rem 1rem; align-items: center; justify-content: space-between; }
+    .pc-topo h1 { margin: 0; }
+    .pc-link { display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; margin: .8rem 0 0; padding: .8rem .9rem; border-radius: 12px; background: #1E3A5F; color: #FAF8F5; }
+    .pc-link code { color: #F0C75E; background: transparent; font-size: .9rem; overflow-wrap: anywhere; word-break: break-all; }
+    .pc-link .botao { margin-left: auto; }
+    .pc-link :focus-visible, .pc-topo :focus-visible { outline: 3px solid #F0C75E; outline-offset: 2px; }
+  </style>
+</head>
+<body>
+  <header class="portal-topo">
+    <a href="index.html" aria-label="Entre Estrelas, início"><img src="fonts/Logo%20Estrelas%20Novo.png" alt="Entre Estrelas"></a>
+    <nav>
+      <a href="index.html">Site</a>
+      <a href="minha-area.html">Minha área</a>
+      <a href="admin.html#cartao-indicacoes" id="link-central" hidden>Central</a>
+    </nav>
+  </header>
+
+  <main class="portal-principal">
+    <section class="cartao">
+      <div class="pc-topo">
+        <h1 id="titulo">🤝 Suas indicações</h1>
+      </div>
+      <p class="suave" id="explicacao">Quem chegou ao Entre Estrelas pelo seu link, quem se tornou Membro Fundador e o que isso gerou para você.</p>
+      <p class="aviso aviso-info" id="aviso" role="status">Carregando…</p>
+      <div id="link-indicacao"></div>
+    </section>
+
+    <section class="cartao" id="cartao-valores" hidden>
+      <h2>Seus valores</h2>
+      <p class="suave" style="font-size:.85rem" id="regras"></p>
+      <div id="resumo"></div>
+      <h3 style="margin:1rem 0 .3rem">Repasses já feitos</h3>
+      <div id="repasses"></div>
+    </section>
+
+    <section class="cartao" id="cartao-pessoas" hidden>
+      <h2 id="titulo-pessoas">Quem você indicou</h2>
+      <p class="suave" style="font-size:.85rem">Valores já sem a taxa da maquininha (Pix sem taxa, cartão 4,2%). Presentes contam para quem comprou.</p>
+      <div id="pessoas"></div>
+    </section>
+  </main>
+
+  <script type="module">
+    import { configurado, sessaoAtual, meuCadastro, supabase, linkDeIndicacao, escapar } from './js/portal.js?v=20261205-parceiras';
+    import { carregarPainel, garantirEstilos, htmlResumoParceira, htmlRepasses, htmlIndicacoes, textoDasRegras } from './js/parceiras.js?v=20261205-parceiras';
+
+    const aviso = document.querySelector('#aviso');
+    const erro = (texto) => { aviso.textContent = texto; aviso.className = 'aviso aviso-erro'; aviso.hidden = false; };
+
+    async function iniciar() {
+      if (!configurado) return erro('O login ainda está sendo configurado. Volte em breve.');
+      if (!await sessaoAtual()) return location.replace(`entrar.html?voltar=${encodeURIComponent('parceiras.html' + location.search)}`);
+      garantirEstilos();
+      const eu = await meuCadastro();
+      if (!eu) return erro('Não encontramos seu cadastro. Saia e entre de novo.');
+      const admin = eu.papel === 'admin';
+      if (admin) document.querySelector('#link-central').hidden = false;
+      const pedido = new URLSearchParams(location.search).get('id');
+      if (!pedido && !eu.parceiro) {
+        return erro(admin
+          ? 'Abra a página de uma parceira(o) pela Central no Painel (Indicações e repasses → Abrir página).'
+          : 'Esta página é para parceiras(os) de indicação do Entre Estrelas.');
+      }
+      let dados;
+      try { dados = await carregarPainel(supabase, pedido); }
+      catch (e) { return erro(e.message); }
+      if (!dados) return erro('Parceira(o) não encontrada(o).');
+
+      const outraPessoa = dados.id !== eu.id;
+      if (outraPessoa) {
+        document.querySelector('#titulo').textContent = `🤝 Indicações de ${dados.nome}`;
+        document.querySelector('#titulo-pessoas').textContent = `Quem ${dados.nome.split(' ')[0]} indicou`;
+        document.querySelector('#explicacao').textContent = 'Você está vendo como administração. A parceira(o) vê esta mesma página, sem os e-mails.';
+        document.title = `Indicações de ${dados.nome} — Entre Estrelas`;
+      }
+      aviso.hidden = true;
+      if (dados.codigo) {
+        const link = linkDeIndicacao(dados.codigo);
+        document.querySelector('#link-indicacao').innerHTML = `<div class="pc-link"><span>${outraPessoa ? 'Link' : 'Seu link'}:</span> <code>${escapar(link)}</code>
+          <button class="botao botao-dourado botao-pequeno" id="copiar">Copiar link</button></div>`;
+        document.querySelector('#copiar').addEventListener('click', async (e) => {
+          await navigator.clipboard.writeText(link);
+          e.target.textContent = 'Link copiado ✓';
+        });
+      }
+      document.querySelector('#regras').textContent = `Como funciona o repasse: ${textoDasRegras(dados.regras)}.`;
+      document.querySelector('#resumo').innerHTML = htmlResumoParceira(dados.totais);
+      document.querySelector('#repasses').innerHTML = htmlRepasses(dados.repasses);
+      document.querySelector('#pessoas').innerHTML = htmlIndicacoes(dados.indicacoes, { admin });
+      document.querySelector('#cartao-valores').hidden = false;
+      document.querySelector('#cartao-pessoas').hidden = false;
+    }
+    iniciar().catch((e) => erro(e.message));
+  </script>
+</body>
+</html>

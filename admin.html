@@ -79,8 +79,8 @@
 
       <section class="cartao" id="cartao-indicacoes">
         <h2>Indicações e repasses</h2>
-        <p class="suave" style="font-size:.88rem">Repasse de 50% sobre a associação de <strong>Membro Fundador</strong> das pessoas indicadas (cadastradas à mão contam como R$ 49,85).
-          As outras compras aparecem só como informação, sem repasse definido. Para tornar alguém parceira(o), use <strong>Editar cadastro</strong> na lista de clientes.</p>
+        <p class="suave" style="font-size:.88rem" id="regras-repasse">Repasse sobre o que as pessoas indicadas pagaram, já sem a taxa da InfinitePay (Pix 0%, cartão 4,2%). Fundador cadastrado à mão conta como R$ 49,85, a não ser que o valor recebido esteja preenchido no cadastro.
+          As porcentagens ficam na tabela <code>regras_repasse</code> do Supabase. Para tornar alguém parceira(o) ou canal, use <strong>Editar cadastro</strong> na lista de clientes.</p>
         <div id="lista-indicacoes"></div>
       </section>
 
@@ -159,6 +159,12 @@
           <input id="editar-valor-fundador" type="text" inputmode="decimal" placeholder="vazio = 49,85 (ou o valor pago pelo portal)">
         </label>
         <label class="caixa-consentimento"><input id="editar-parceiro" type="checkbox"> Parceira(o) de indicação (recebe metade do que suas indicações pagarem)</label>
+        <label>Tipo do link
+          <select id="editar-tipo-parceiro">
+            <option value="parceira">Parceira(o): pessoa que indica e recebe repasse</option>
+            <option value="canal">Canal: link só para medir de onde as pessoas vêm (LinkedIn, grupos…), sem repasse</option>
+          </select>
+        </label>
         <label id="editar-codigo-rotulo">Código do link de indicação <input id="editar-codigo" type="text" placeholder="ex.: mara" pattern="[A-Za-z0-9_-]{2,40}"></label>
         <label>Observações (só a equipe vê) <textarea id="editar-observacoes" rows="3"></textarea></label>
         <div style="display:flex;gap:.5rem;justify-content:flex-end">
@@ -186,7 +192,9 @@
       configurado, sessaoAtual, meuCadastro, admListarClientes, admListarProdutos, admCriarCliente,
       admTornarFundador, admCancelarAssinatura, admRegistrarCompra, admEditarCliente, admEnviarAcesso, admDefinirIndicacao, linkDeIndicacao, admRegistrarRepasse, admExcluirRepasse, aniversariantesDoMes, htmlAniversariantes, escapar, seloFundador, MOTIVOS_LIBERACAO,
       admListarLancamentos, admListarEventos, admSalvarEvento, admExcluirEvento, IMAGENS_DISPONIVEIS, miniaturaProduto, slugDe
-    } from './js/portal.js?v=20261129-imagem';
+      , supabase
+    } from './js/portal.js?v=20261205-parceiras';
+    import { carregarCentral, garantirEstilos, htmlResumoParceira, htmlRepasses, htmlIndicacoes, textoDasRegras, textoFalta, reais } from './js/parceiras.js?v=20261205-parceiras';
     import { abrirPedidosDoCliente, pedirEmail } from './js/pedidos-cliente.js?v=20261203-boas-vindas';
     // Depois de liberar o plano Fundador à mão: oferece mandar o e-mail de boas-vindas (quem paga pelo site recebe sozinho)
     async function oferecerBoasVindas(id, email) {
@@ -294,7 +302,7 @@ Ele tem os primeiros passos. O link do grupo fica só na Minha área.`)) return 
         const proprio = c.mapas_nascimento.find((m) => m.proprio);
         const temNascimento = Boolean(proprio);
         return `<tr data-cliente-email="${escapar(c.email)}">
-          <td><strong>${escapar(c.nome || proprio?.nome || '—')}</strong><br><span class="suave">${escapar(c.email)}</span>${c.whatsapp ? `<br><span class="suave">${escapar(c.whatsapp)}</span>` : ''}${c.papel !== 'cliente' ? `<br><span class="selo selo-cinza">${escapar(c.papel)}</span>` : ''}${c.parceiro ? ' <span class="selo">parceira(o)</span>' : ''}${c.indicado_por ? `<br><span class="suave" style="font-size:.8rem">↳ indicado(a) por <strong>${escapar(nomeDe(c.indicado_por))}</strong></span>` : ''}</td>
+          <td><strong>${escapar(c.nome || proprio?.nome || '—')}</strong><br><span class="suave">${escapar(c.email)}</span>${c.whatsapp ? `<br><span class="suave">${escapar(c.whatsapp)}</span>` : ''}${c.papel !== 'cliente' ? `<br><span class="selo selo-cinza">${escapar(c.papel)}</span>` : ''}${c.parceiro ? ` <span class="selo">${c.tipo_parceiro === 'canal' ? 'canal' : 'parceira(o)'}</span>` : ''}${c.indicado_por ? `<br><span class="suave" style="font-size:.8rem">↳ indicado(a) por <strong>${escapar(nomeDe(c.indicado_por))}</strong></span>` : ''}</td>
           <td>${fundador ? seloFundador('pequeno') : ''}${fundador && fundador.origem && fundador.origem !== 'pagamento' && rotuloMotivo(fundador.origem) ? `<br><span class="suave" style="font-size:.78rem">${escapar(rotuloMotivo(fundador.origem))}</span>` : ''}${outrosPlanos.map((p) => `<span class="selo selo-cinza">${escapar(p)}</span>`).join(' ')}</td>
           <td>${compras || '<span class="suave">—</span>'}</td>
           <td>${temNascimento ? '✅' : '<span class="suave">falta</span>'}</td>
@@ -356,52 +364,102 @@ Ele tem os primeiros passos. O link do grupo fica só na Minha área.`)) return 
     function preencherParceiros() {
       const parceiros = clientes.filter((c) => c.parceiro).sort((a, b) => nomeDe(a.id).localeCompare(nomeDe(b.id)));
       const opcoes = '<option value="">— ninguém / não sei —</option>'
-        + parceiros.map((p) => `<option value="${p.id}">${escapar(nomeDe(p.id))}</option>`).join('');
+        + parceiros.map((p) => `<option value="${p.id}">${escapar(nomeDe(p.id))}${p.tipo_parceiro === 'canal' ? ' (canal)' : ''}</option>`).join('');
       document.querySelectorAll('select[data-parceiros]').forEach((s) => { const v = s.value; s.innerHTML = opcoes; s.value = v; });
     }
-    function desenharIndicacoes() {
-      const parceiros = clientes.filter((c) => c.parceiro);
-      const lista = document.querySelector('#lista-indicacoes');
-      if (!parceiros.length) {
-        lista.innerHTML = '<p class="suave">Nenhuma parceira cadastrada ainda. Em <strong>Editar cadastro</strong>, marque "Parceira(o) de indicação" e dê um código (ex.: mara).</p>';
-        return;
-      }
-      const souParceiro = parceiros.some((p) => p.id === meuId);
-      const semIndicacao = clientes.filter((c) => !c.indicado_por && c.id !== meuId);
-      const botaoAtribuir = souParceiro && semIndicacao.length
-        ? `<p style="margin:0 0 1rem"><button class="botao botao-leve botao-pequeno" data-atribuir-a-mim>Marcar como minhas as ${semIndicacao.length} pessoas sem indicação</button>
-             <span class="suave" style="font-size:.82rem">Depois você ainda pode trocar uma por uma em Editar cadastro.</span></p>`
-        : (!souParceiro ? '<p class="suave" style="font-size:.85rem">Para ter o seu próprio link, marque-se como parceiro em <strong>Editar cadastro</strong> no seu nome.</p>' : '');
-      lista.innerHTML = botaoAtribuir + parceiros.map((p) => {
+    // Central das parceiras: os números vêm do banco (supabase/061), a mesma regra da página da parceira.
+    // Enquanto a central é nova, o Painel ainda faz a conta antiga (acima) e mostra se as duas batem.
+    function conferencia(central) {
+      const diferencas = [];
+      central.parceiras.forEach((p) => {
         const indicados = clientes.filter((c) => c.indicado_por === p.id);
-        const totalFundador = indicados.reduce((s, c) => s + valorFundador(c), 0);
-        const totalOutros = indicados.reduce((s, c) => s + valorOutros(c), 0);
-        const fundadores = indicados.filter(fundadorAtivo).length;
-        const link = p.codigo_indicacao ? linkDeIndicacao(p.codigo_indicacao) : '';
-        const devido = Math.round(totalFundador / 2);
-        const pagos = (p.repasses || []).slice().sort((a, b) => a.pago_em.localeCompare(b.pago_em));
-        const jaPago = pagos.reduce((s, r) => s + r.valor_centavos, 0);
-        const falta = devido - jaPago;
-        const dataBR = (d) => new Date(`${d}T12:00:00`).toLocaleDateString('pt-BR');
-        return `<details class="evento-admin">
-          <summary><strong>${escapar(nomeDe(p.id))}</strong> · ${indicados.length} ${indicados.length === 1 ? 'indicação' : 'indicações'} (${fundadores} ${fundadores === 1 ? 'fundador' : 'fundadores'})
-            · Fundador ${reaisAdm(totalFundador)} · repasse ${reaisAdm(devido)} · já pago ${reaisAdm(jaPago)}
-            · <strong>${falta > 0 ? `falta pagar ${reaisAdm(falta)}` : falta < 0 ? `pago a mais ${reaisAdm(-falta)}` : 'em dia ✓'}</strong>
-            ${totalOutros ? `<span class="suave"> · outras compras ${reaisAdm(totalOutros)} (sem repasse definido)</span>` : ''}</summary>
-          <div style="margin:.6rem 0">
-            <strong>Repasses pagos</strong>
-            ${pagos.length ? `<ul>${pagos.map((r) => `<li>${dataBR(r.pago_em)} — ${reaisAdm(r.valor_centavos)}${r.observacao ? ` <span class="suave">(${escapar(r.observacao)})</span>` : ''}
-              <button class="botao botao-leve botao-pequeno botao-perigo" data-excluir-repasse="${r.id}">Excluir</button></li>`).join('')}</ul>`
-              : '<p class="suave" style="margin:.3rem 0">Nenhum repasse registrado ainda.</p>'}
-            <button class="botao botao-pequeno" data-registrar-repasse="${p.id}" data-sugestao="${falta > 0 ? falta : ''}">+ Registrar repasse pago</button>
-          </div>
-          ${link ? `<p style="margin:.6rem 0">Link de indicação: <code>${escapar(link)}</code>
-            <button class="botao botao-leve botao-pequeno" data-copiar-link="${escapar(link)}">Copiar link</button></p>`
-            : '<p class="suave">Sem código de link ainda (Editar cadastro → Código do link).</p>'}
-          ${indicados.length ? `<ul>${indicados.map((c) => `<li>${escapar(nomeDe(c.id))} <span class="suave">(${escapar(c.email)})</span>${fundadorAtivo(c) ? ' ★' : ''} — Fundador ${reaisAdm(valorFundador(c))}${valorOutros(c) ? `, outras compras ${reaisAdm(valorOutros(c))}` : ''}</li>`).join('')}</ul>`
-            : '<p class="suave">Ninguém associado ainda.</p>'}
+        const antigoF = indicados.reduce((s, c) => s + valorFundador(c), 0);
+        const antigoO = indicados.reduce((s, c) => s + valorOutros(c), 0);
+        const antigoPago = (clientes.find((c) => c.id === p.id)?.repasses || []).reduce((s, r) => s + r.valor_centavos, 0);
+        const t = p.totais;
+        if (Number(t.valor_fundador) !== antigoF) diferencas.push(`${p.nome}: Fundador ${reaisAdm(t.valor_fundador)} (antes ${reaisAdm(antigoF)})`);
+        if (Number(t.valor_outras) !== antigoO) diferencas.push(`${p.nome}: outras compras ${reaisAdm(t.valor_outras)} (antes ${reaisAdm(antigoO)})`);
+        if (Number(t.repasse_fundador) !== Math.round(antigoF / 2) && central.regras.find((r) => r.categoria === 'fundador' && Number(r.percentual) === 50 && !r.vale_desde))
+          diferencas.push(`${p.nome}: repasse do Fundador ${reaisAdm(t.repasse_fundador)} (antes ${reaisAdm(Math.round(antigoF / 2))})`);
+        if (Number(t.pago) !== antigoPago) diferencas.push(`${p.nome}: já pago ${reaisAdm(t.pago)} (antes ${reaisAdm(antigoPago)})`);
+      });
+      return diferencas.length
+        ? `<div class="pc-conferencia erro"><strong>A regra nova não bateu com a conta antiga em:</strong><ul>${diferencas.map((d) => `<li>${escapar(d)}</li>`).join('')}</ul></div>`
+        : `<div class="pc-conferencia ok">✓ Conferido: valores do Fundador, outras compras e repasses pagos batem, centavo por centavo, com a conta antiga do Painel (${central.parceiras.length} ${central.parceiras.length === 1 ? 'parceira' : 'parceiras'}).</div>`;
+    }
+
+    async function desenharIndicacoes() {
+      const lista = document.querySelector('#lista-indicacoes');
+      garantirEstilos();
+      let central;
+      try { central = await carregarCentral(supabase); }
+      catch (e) { lista.innerHTML = `<p class="aviso aviso-erro">${escapar(e.message)}</p>`; return; }
+      const souParceiro = clientes.some((p) => p.parceiro && p.tipo_parceiro !== 'canal' && p.id === meuId);
+      const semIndicacao = clientes.filter((c) => !c.indicado_por && c.id !== meuId && !(c.parceiro && c.tipo_parceiro === 'canal'));
+      const botaoAtribuir = souParceiro && semIndicacao.length
+        ? `<p style="margin:.8rem 0"><button class="botao botao-leve botao-pequeno" data-atribuir-a-mim>Marcar como minhas as ${semIndicacao.length} pessoas sem indicação</button>
+             <span class="suave" style="font-size:.82rem">Depois você ainda pode trocar uma por uma em Editar cadastro.</span></p>` : '';
+
+      const t = central.totais;
+      const soma = (campo) => central.parceiras.reduce((s, p) => s + Number(p.totais[campo]), 0);
+      const totalGeral = Number(t.valor_fundador) + Number(t.valor_outras);
+      const sem = central.sem_indicacao;
+      const linha = (p) => {
+        const x = p.totais;
+        return `<tr>
+          <td><strong>${escapar(p.nome)}</strong>${p.marcada_parceira === false ? '<br><span class="suave" style="font-size:.75rem">não está marcada como parceira</span>' : ''}</td>
+          <td>${x.pessoas}</td><td>${x.fundadores}</td>
+          <td>${reais(Number(x.valor_fundador) + Number(x.valor_outras))}</td>
+          <td>${reais(x.devido)}</td><td>${reais(x.pago)}</td>
+          <td class="${x.falta > 0 ? 'pc-falta' : 'pc-em-dia'}">${x.falta > 0 ? reais(x.falta) : x.falta < 0 ? `a mais ${reais(-x.falta)}` : 'em dia ✓'}</td>
+        </tr>`;
+      };
+      const tabela = `<div class="tabela-wrap"><table class="pc-tabela">
+        <thead><tr><th>Parceira(o)</th><th>Indicações</th><th>Fundadores</th><th>Entrou</th><th>Repasse</th><th>Pago</th><th>Falta</th></tr></thead>
+        <tbody>${central.parceiras.map(linha).join('')}
+          <tr class="pc-linha-sem"><td>Sem indicação (chegou sozinho)</td><td>${sem.pessoas}</td><td>${sem.fundadores}</td>
+            <td>${reais(Number(sem.valor_fundador) + Number(sem.valor_outras))}</td><td>—</td><td>—</td><td>—</td></tr>
+          <tr class="pc-linha-total"><td>Total das parceiras</td><td>${soma('pessoas')}</td><td>${soma('fundadores')}</td>
+            <td>${reais(soma('valor_fundador') + soma('valor_outras'))}</td><td>${reais(soma('devido'))}</td><td>${reais(soma('pago'))}</td>
+            <td>${reais(central.parceiras.reduce((s, p) => s + Math.max(0, Number(p.totais.falta)), 0))}</td></tr>
+        </tbody></table></div>`;
+
+      const resumo = `<div class="pc-resumo">
+        <div class="pc-bloco"><span>Inscritos pagos</span><strong>${t.inscritos_pagos}</strong><small>Membros Fundadores com pagamento (${t.fundadores} ao todo)</small></div>
+        <div class="pc-bloco"><span>Valor total que entrou</span><strong>${reais(totalGeral)}</strong><small>Fundador ${reais(t.valor_fundador)} · outras ${reais(t.valor_outras)}</small></div>
+        <div class="pc-bloco"><span>Repasses devidos</span><strong>${reais(soma('devido'))}</strong><small>já pago ${reais(soma('pago'))}</small></div>
+        <div class="pc-bloco pc-bloco--azul"><span>Falta pagar</span><strong>${reais(central.parceiras.reduce((s, p) => s + Math.max(0, Number(p.totais.falta)), 0))}</strong></div>
+      </div>`;
+
+      const detalhes = central.parceiras.map((p) => {
+        const link = p.codigo ? linkDeIndicacao(p.codigo) : '';
+        return `<details class="evento-admin" style="margin-top:.6rem">
+          <summary><strong>${escapar(p.nome)}</strong> · ${p.totais.pessoas} ${p.totais.pessoas === 1 ? 'indicação' : 'indicações'} · <strong>${textoFalta(p.totais.falta)}</strong></summary>
+          ${htmlResumoParceira(p.totais)}
+          <p style="margin:.5rem 0"><a class="botao botao-leve botao-pequeno" href="parceiras.html?id=${p.id}">Abrir a página como ela(e) vê ↗</a>
+            ${link ? `<button class="botao botao-leve botao-pequeno" data-copiar-link="${escapar(link)}">Copiar link</button> <code style="font-size:.78rem;overflow-wrap:anywhere">${escapar(link)}</code>`
+              : '<span class="suave">Sem código de link ainda (Editar cadastro → Código do link).</span>'}</p>
+          <strong>Repasses pagos</strong>
+          ${htmlRepasses(p.repasses, { admin: true })}
+          <button class="botao botao-pequeno" data-registrar-repasse="${p.id}" data-sugestao="${p.totais.falta > 0 ? p.totais.falta : ''}">+ Registrar repasse pago</button>
+          <h4 style="margin:1rem 0 .4rem">Indicações</h4>
+          ${htmlIndicacoes(p.indicacoes, { admin: true })}
         </details>`;
       }).join('');
+
+      const canais = central.canais.length
+        ? `<h3 style="margin:1.4rem 0 .3rem">Canais</h3>
+           <p class="suave" style="font-size:.82rem;margin:0 0 .5rem">Links para medir de onde as pessoas vêm. Não são pessoas e não recebem repasse.</p>
+           <div class="tabela-wrap"><table class="pc-tabela"><thead><tr><th>Canal</th><th>Pessoas</th><th>Viraram Fundador</th><th>Link</th></tr></thead><tbody>
+           ${central.canais.map((c) => `<tr><td><strong>${escapar(c.nome)}</strong></td><td>${c.pessoas}</td><td>${c.fundadores}${c.fundadores_pagos !== c.fundadores ? ` <span class="suave">(${c.fundadores_pagos} pagos)</span>` : ''}</td>
+             <td>${c.codigo ? `<button class="botao botao-leve botao-pequeno" data-copiar-link="${escapar(linkDeIndicacao(c.codigo))}">Copiar link</button>` : '—'}</td></tr>`).join('')}
+           </tbody></table></div>` : '';
+
+      lista.innerHTML = `<p class="suave" style="font-size:.85rem;margin:.4rem 0 0">Regra de repasse: ${escapar(textoDasRegras(central.regras))}.</p>`
+        + resumo + conferencia(central) + tabela + botaoAtribuir
+        + (central.parceiras.length ? `<h3 style="margin:1.4rem 0 .2rem">Detalhes de cada parceira(o)</h3>${detalhes}`
+          : '<p class="suave">Nenhuma parceira cadastrada ainda. Em <strong>Editar cadastro</strong>, marque "Parceira(o) de indicação" e dê um código (ex.: mara).</p>')
+        + canais;
     }
     document.querySelector('#lista-indicacoes').addEventListener('click', async (evento) => {
       const atribuir = evento.target.closest('[data-atribuir-a-mim]');
@@ -452,7 +510,7 @@ Ele tem os primeiros passos. O link do grupo fica só na Minha área.`)) return 
     async function recarregar() {
       clientes = await admListarClientes();
       preencherParceiros();
-      desenharIndicacoes();
+      await desenharIndicacoes();
       desenhar();
       desenharAniversarios();
       await desenharLancamentos();
@@ -819,6 +877,7 @@ Ele tem os primeiros passos. O link do grupo fica só na Minha área.`)) return 
           observacoes: document.querySelector('#editar-observacoes').value.trim(),
           indicado_por: document.querySelector('#editar-indicado-por').value,
           parceiro,
+          tipo_parceiro: document.querySelector('#editar-tipo-parceiro').value,
           // Código de indicação só existe para parceiras. Antes ele era gravado para todo mundo
           // (com o primeiro nome) e travava o salvamento quando havia duas pessoas com o mesmo nome.
           codigo_indicacao: parceiro ? document.querySelector('#editar-codigo').value.trim().toLowerCase() : null,
@@ -883,6 +942,7 @@ Ele tem os primeiros passos. O link do grupo fica só na Minha área.`)) return 
           document.querySelector('#editar-indicado-por').value = clienteEmEdicao.indicado_por || '';
           [...document.querySelector('#editar-indicado-por').options].forEach((o) => { o.disabled = o.value === clienteEmEdicao.id; });
           document.querySelector('#editar-parceiro').checked = Boolean(clienteEmEdicao.parceiro);
+          document.querySelector('#editar-tipo-parceiro').value = clienteEmEdicao.tipo_parceiro === 'canal' ? 'canal' : 'parceira';
           document.querySelector('#editar-valor-fundador').value = Number.isInteger(clienteEmEdicao.valor_fundador_centavos)
             ? (clienteEmEdicao.valor_fundador_centavos / 100).toFixed(2).replace('.', ',') : '';
           document.querySelector('#editar-codigo').value = clienteEmEdicao.codigo_indicacao
