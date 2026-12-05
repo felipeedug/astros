@@ -106,7 +106,7 @@ export function garantirEstilos() {
     .pc-pessoa-topo strong { color: var(--azul-marca); overflow-wrap: anywhere; }
     .pc-pessoa-topo .suave, .pc-email { font-size: .8rem; overflow-wrap: anywhere; }
     .pc-pessoa-selos { display: flex; flex-wrap: wrap; gap: .35rem .6rem; align-items: center; margin: .45rem 0; }
-    .pc-selo-fundador { background: #1E3A5F; color: #F0C75E; }
+    .pc-selo-fundador { background: #FBF0CF; color: #1E3A5F; border: 1px solid rgba(201, 162, 39, .45); }
     .pc-whats { font-size: .82rem; font-weight: 600; color: #1d5a2c; }
     .pc-valores { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: .3rem .8rem; margin: .3rem 0; }
     .pc-valores div { min-width: 0; }
