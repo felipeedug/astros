@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="only light">
+  <title>Metas das parceiras — Entre Estrelas</title>
+  <meta name="robots" content="noindex">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/portal.css?v=20261126-presente-enviado">
+  <style>
+    .mt-geral { padding: 1.2rem 1.3rem; border-radius: 14px; background: #1E3A5F; color: #DCE6F2; }
+    .mt-geral-topo { display: flex; flex-wrap: wrap; gap: .3rem 1rem; align-items: baseline; justify-content: space-between; }
+    .mt-pct { color: #F0C75E; font: 700 2.6rem/1 Montserrat, sans-serif; font-variant-numeric: lining-nums; }
+    .mt-geral-numeros { font-size: 1rem; font-weight: 600; }
+    .mt-geral-numeros strong { color: #F0C75E; }
+    .mt-barra { display: block; height: 12px; margin: .8rem 0 .5rem; border-radius: 99px; background: rgba(255, 255, 255, .18); overflow: hidden; }
+    .mt-barra span { display: block; height: 100%; border-radius: 99px; background: #F0C75E; }
+    .mt-geral small { font-size: .8rem; }
+    .mt-lista { display: grid; gap: .7rem; margin: 0; padding: 0; list-style: none; }
+    .mt-item { padding: .85rem 1rem; border: 1px solid var(--linha); border-radius: 12px; background: #fff; }
+    .mt-item-topo { display: flex; flex-wrap: wrap; gap: .2rem .8rem; align-items: baseline; justify-content: space-between; }
+    .mt-item-topo a { color: var(--azul-marca); font-weight: 700; text-decoration: none; overflow-wrap: anywhere; }
+    .mt-item-topo a:hover { text-decoration: underline; }
+    .mt-item-num { font: 700 1.05rem/1.2 Montserrat, sans-serif; color: var(--azul-marca); font-variant-numeric: lining-nums; }
+    .mt-item .mt-barra { height: 10px; margin: .5rem 0 .3rem; background: rgba(30, 58, 95, .1); }
+    .mt-item .mt-barra span { background: #1E3A5F; }
+    .mt-item--batida { border-color: rgba(201, 162, 39, .6); background: #FFFBEF; }
+    .mt-item--batida .mt-barra span { background: #C9A227; }
+    .mt-item small { font-size: .78rem; color: var(--texto); }
+    :focus-visible { outline: 3px solid #F0C75E; outline-offset: 2px; }
+  </style>
+</head>
+<body>
+  <header class="portal-topo">
+    <a href="index.html" aria-label="Entre Estrelas, início"><img src="fonts/Logo%20Estrelas%20Novo.png" alt="Entre Estrelas"></a>
+    <nav>
+      <a href="admin.html#cartao-indicacoes">Painel</a>
+      <a href="minha-area.html">Minha área</a>
+    </nav>
+  </header>
+
+  <main class="portal-principal">
+    <section class="cartao">
+      <h1>🎯 Metas das parceiras</h1>
+      <p class="suave">Membros Fundadores com pagamento que cada parceira(o) trouxe, comparados com a meta dela(e). A meta de cada uma muda em Painel → Editar cadastro.</p>
+      <p class="aviso aviso-info" id="aviso" role="status">Carregando…</p>
+      <div id="geral"></div>
+    </section>
+    <section class="cartao" id="cartao-lista" hidden>
+      <h2>Cada parceira(o)</h2>
+      <ul class="mt-lista" id="lista"></ul>
+    </section>
+  </main>
+
+  <script type="module">
+    import { configurado, sessaoAtual, meuCadastro, supabase, escapar } from './js/portal.js?v=20261205-meta';
+    import { carregarCentral } from './js/parceiras.js?v=20261205-meta';
+
+    const aviso = document.querySelector('#aviso');
+    const erro = (texto) => { aviso.textContent = texto; aviso.className = 'aviso aviso-erro'; aviso.hidden = false; };
+    const pct = (feitos, meta) => (meta ? Math.round((feitos / meta) * 100) : 0);
+
+    async function iniciar() {
+      if (!configurado) return erro('O login ainda está sendo configurado.');
+      if (!await sessaoAtual()) return location.replace(`entrar.html?voltar=${encodeURIComponent('metas.html')}`);
+      const eu = await meuCadastro();
+      if (eu?.papel !== 'admin') return erro('Esta página é só para a administração.');
+      const central = await carregarCentral(supabase);
+
+      const linhas = central.parceiras
+        .filter((p) => p.marcada_parceira !== false && p.totais.meta)
+        .map((p) => ({ id: p.id, nome: p.nome, meta: Number(p.totais.meta), feitos: Number(p.totais.fundadores_pagos || 0) }))
+        .sort((a, b) => pct(b.feitos, b.meta) - pct(a.feitos, a.meta) || b.feitos - a.feitos);
+      if (!linhas.length) return erro('Nenhuma parceira com meta ainda.');
+
+      const metaTotal = linhas.reduce((s, l) => s + l.meta, 0);
+      const feitosTotal = linhas.reduce((s, l) => s + l.feitos, 0);
+      // Sem contar o que passou da meta de cada uma (quem superou não cobre a meta de outra)
+      const feitosAteMeta = linhas.reduce((s, l) => s + Math.min(l.feitos, l.meta), 0);
+      const geral = pct(feitosTotal, metaTotal);
+      const batidas = linhas.filter((l) => l.feitos >= l.meta).length;
+
+      aviso.hidden = true;
+      document.querySelector('#geral').innerHTML = `<div class="mt-geral">
+        <div class="mt-geral-topo"><span class="mt-pct">${geral}%</span>
+          <span class="mt-geral-numeros"><strong>${feitosTotal}</strong> de ${metaTotal} Membros Fundadores</span></div>
+        <span class="mt-barra" aria-hidden="true"><span style="width:${Math.min(geral, 100)}%"></span></span>
+        <small>${batidas} de ${linhas.length} ${linhas.length === 1 ? 'parceira bateu' : 'parceiras bateram'} a meta.
+          ${feitosTotal !== feitosAteMeta ? `Sem contar o que passou da meta de cada uma: ${feitosAteMeta} de ${metaTotal} (${pct(feitosAteMeta, metaTotal)}%).` : ''}
+          No total, ${central.totais.inscritos_pagos} inscritos pagos (contando quem chegou sozinho e pelos canais).</small>
+      </div>`;
+
+      document.querySelector('#lista').innerHTML = linhas.map((l) => {
+        const p = pct(l.feitos, l.meta);
+        return `<li class="mt-item${p >= 100 ? ' mt-item--batida' : ''}">
+          <div class="mt-item-topo"><a href="parceiras.html?id=${encodeURIComponent(l.id)}">${escapar(l.nome)}</a>
+            <span class="mt-item-num">${l.feitos} de ${l.meta} · ${p}%</span></div>
+          <span class="mt-barra" aria-hidden="true"><span style="width:${Math.min(p, 100)}%"></span></span>
+          <small>${p >= 100 ? `🎉 Meta superada${l.feitos > l.meta ? ` em ${l.feitos - l.meta}` : ''}` : `Faltam ${l.meta - l.feitos}`}</small>
+        </li>`;
+      }).join('');
+      document.querySelector('#cartao-lista').hidden = false;
+    }
+    iniciar().catch((e) => erro(e.message));
+  </script>
+</body>
+</html>
