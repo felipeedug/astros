@@ -87,17 +87,57 @@ FILTROS.forEach((f) => {
   f.texto = `${f.comoEsta} ${f.dica}`;
 });
 
-// Fases: cada dia pertence a um período do ciclo, com uma dica para ele.
+// Fases: cada dia pertence a uma fase do ciclo (cerca de uma semana cada), com uma dica para ela.
+// Para fora aparecem só `titulo`, `simbolo`, `favorece` e `dica` (linguagem de negócio, sem Lua).
+// `nome` é o nome interno (telas da equipe) e `periodo` é usado nos roteiros.
 export const FASES = {
-  nova: { icone: '🌑', nome: 'Lua nova', periodo: 'Tempo de começar',
-    dica: 'Abre o ciclo: fase de intenções e começos. Bom para iniciar um curso, um projeto ou uma nova rotina e para cuidar de si. Os resultados demoram a aparecer, então tenha paciência. Evite se prender ao passado.' },
-  crescente: { icone: '🌓', nome: 'Quarto crescente', periodo: 'Tempo de agir',
+  nova: { titulo: 'Planejamento', simbolo: '◎', cor: '#5B7FA6', fundo: '#EAF0F6', icone: '🌑', nome: 'Lua nova', periodo: 'Tempo de começar',
+    favorece: 'Definir metas, preparar propostas, iniciar projetos e negociações que vão durar.',
+    dica: 'Depois do Dia de Recarga, é fase de definir metas e começar. Bom para iniciar um projeto, um curso ou uma nova rotina e para preparar o terreno de negociações longas. Os resultados demoram a aparecer: tenha paciência. Evite se prender ao que já passou.' },
+  crescente: { titulo: 'Expansão', simbolo: '↗', cor: '#5E8A55', fundo: '#EDF3E8', icone: '🌓', nome: 'Quarto crescente', periodo: 'Tempo de agir',
+    favorece: 'Agir, divulgar, lançar, apresentar propostas, avançar nas negociações.',
     dica: 'A energia cresce e as coisas andam rápido. Bom para lançar, divulgar, negociar, fechar acordos e tomar a iniciativa. Evite ficar parado esperando.' },
-  cheia: { icone: '🌕', nome: 'Lua cheia', periodo: 'Tempo de colher e aparecer',
-    dica: 'O auge do ciclo: hora de colher e de se mostrar. Bom para eventos, celebrações e vendas, com as pessoas mais abertas. As emoções ficam intensas: evite decisões polêmicas e compras por impulso.' },
-  minguante: { icone: '🌗', nome: 'Quarto minguante', periodo: 'Tempo de finalizar',
-    dica: 'A luz diminui e o ciclo se encerra. Bom para concluir, organizar, fazer balanço, renegociar dívidas e descansar. Evite lançar novidades ou fazer grandes eventos.' }
+  cheia: { titulo: 'Resultados', simbolo: '★', cor: '#B8902A', fundo: '#FAF1D9', icone: '🌕', nome: 'Lua cheia', periodo: 'Tempo de ver os resultados',
+    favorece: 'Ver a resposta do que foi feito, fechar negócios, vender, aparecer, celebrar.',
+    dica: 'O ponto alto do ciclo: hora de ver os resultados e de se mostrar. Bom para fechar negócios, eventos e vendas, com as pessoas mais abertas. Os ânimos ficam intensos: evite decisões polêmicas e compras por impulso.' },
+  minguante: { titulo: 'Revisão', simbolo: '↺', cor: '#8E6A86', fundo: '#F3ECF2', icone: '🌗', nome: 'Quarto minguante', periodo: 'Tempo de revisar e concluir',
+    favorece: 'Concluir o que ficou pendente, revisar o que não deu certo, renegociar, organizar e descansar.',
+    dica: 'O ciclo vai se encerrando: hora de revisar e concluir. Assine o que já foi acertado e conclua as entregas. A proposta que não foi aceita merece ser revista com calma, para voltar ao cliente no próximo Planejamento. Bom também para fazer balanço, renegociar dívidas e descansar. Evite começar negociações novas ou lançar novidades.' }
 };
+Object.entries(FASES).forEach(([tipo, f]) => { f.tipo = tipo; });
+FASES.nova.comeca = 'começa o Planejamento';
+FASES.crescente.comeca = 'começa a Expansão';
+FASES.cheia.comeca = 'começam os Resultados';
+FASES.minguante.comeca = 'começa a Revisão';
+
+// A diferença entre fase e filtro, numa frase
+export const FASE_E_FILTRO = 'As fases do ciclo duram cerca de uma semana e servem para decisões e negociações mais longas. '
+  + 'O filtro muda a cada dois ou três dias e é para o dia a dia: como as pessoas tendem a chegar.';
+
+// Dia de Recarga: as primeiras 24 horas do Planejamento, para não fazer nada
+export const RECARGA = {
+  titulo: 'Dia de Recarga', simbolo: '○', cor: '#5B7FA6',
+  texto: 'O primeiro dia do Planejamento é para recarregar. Se puder, fique em casa e descanse: não comece nada, não decida nada, '
+    + 'não marque reunião importante. A energia para planejar e começar vem a partir do dia seguinte.'
+};
+const DIA = 86400000;
+// Dia de Recarga em vigor num instante (ou null)
+export function recargaEm(fases, instante) {
+  const f = fases.findLast((x) => x.tipo === 'nova' && x.em <= instante);
+  return f && instante < new Date(f.em.getTime() + DIA) ? { desde: f.em, ate: new Date(f.em.getTime() + DIA) } : null;
+}
+// Todos os Dias de Recarga que tocam um intervalo
+export function recargasEntre(fases, ini, fim) {
+  return fases.filter((x) => x.tipo === 'nova' && x.em < fim && x.em.getTime() + DIA > ini)
+    .map((x) => ({ desde: x.em, ate: new Date(x.em.getTime() + DIA) }));
+}
+
+// Datas por extenso, para dizer até quando algo vale: "segunda, 7/12, às 12h06"
+export const horaH = (d) => `${d.getHours()}h${String(d.getMinutes()).padStart(2, '0')}`;
+export const asHora = (d) => `${d.getHours() <= 1 ? 'à' : 'às'} ${horaH(d)}`;
+export const diaCurto = (d) => `${d.getDate()}/${d.getMonth() + 1}`;
+export const semana = (d) => d.toLocaleDateString('pt-BR', { weekday: 'long' }).replace('-feira', '');
+export const diaHora = (d) => `${semana(d)}, ${diaCurto(d)}, ${asHora(d)}`;
 
 // Fração do ciclo (0 = nova, .25 = crescente, .5 = cheia, .75 = minguante) num instante
 export function fracaoEm(fases, instante) {
@@ -124,7 +164,7 @@ export function faseEm(fases, instante) {
   const proxima = fases[i + 1];
   if (!atual) return null;
   const meio = { nova: '🌒', crescente: '🌔', cheia: '🌖', minguante: '🌘' }[atual.tipo];
-  return { ...FASES[atual.tipo], tipo: atual.tipo, desde: atual.em, ate: proxima?.em, iconeDoDia: meio };
+  return { ...FASES[atual.tipo], tipo: atual.tipo, desde: atual.em, ate: proxima?.em, seguinte: proxima ? FASES[proxima.tipo] : null, iconeDoDia: meio };
 }
 
 // Vídeo de amostra no topo da página Hoje (link ou id do YouTube). Vazio = usa o vídeo mais recente
@@ -210,13 +250,13 @@ export const SALA = [
 
 // ----- Coluna "Hora de negociar": vendas longas seguem o momento do ciclo e as Janelas de Pausa
 export const NEGOCIAR = {
-  nova: { titulo: "Hoje é dia de preparar", porque: "O ciclo está começando: é tempo de plantar, não de colher.", dica: "Pesquise o cliente, prepare a proposta e prospecte novos contatos. Evite fechar contrato hoje: plante a semente.", espelho: "Hoje eu planto.",
+  nova: { titulo: "Hoje é dia de preparar", porque: "O ciclo está começando: é tempo de preparar, não de fechar.", dica: "Pesquise o cliente, prepare a proposta e prospecte novos contatos. Evite fechar contrato hoje: prepare o terreno.", espelho: "Hoje eu preparo.",
     divertido: { titulo: "Hoje é dia de stalkear o cliente", dica: "No LinkedIn, com elegância. Quem pesquisa hoje, fecha amanhã.", espelho: "Hoje eu sou o detetive das oportunidades." } },
   crescente: { titulo: "Hoje é dia de marcar reunião e apresentar projeto", porque: "O ciclo está crescendo: o que você leva adiante agora tende a ganhar força.", dica: "Marque reuniões, apresente propostas e faça follow-up. Bom momento para mostrar o projeto e criar interesse.", espelho: "Hoje eu apresento.",
     divertido: { titulo: "Hoje é dia de lotar a agenda", dica: "Reunião de manhã, apresentação à tarde e follow-up no café.", espelho: "Hoje minha agenda é um tetris." } },
-  cheia: { titulo: "Hoje é dia de fechar negócio", porque: "O ciclo está no auge: é tempo de colher e mostrar resultados.", dica: "Bom para fechamento, assinatura e apresentação de resultados. As emoções ficam mais intensas: negocie com calma.", espelho: "Hoje eu fecho.",
+  cheia: { titulo: "Hoje é dia de fechar negócio", porque: "O ciclo está no ponto alto: é tempo de ver e mostrar resultados.", dica: "Bom para fechamento, assinatura e apresentação de resultados. As emoções ficam mais intensas: negocie com calma.", espelho: "Hoje eu fecho.",
     divertido: { titulo: "Hoje é dia da caneta", dica: "Contrato na mesa, caneta na mão.", espelho: "Hoje eu assino até o recibo do cafezinho." } },
-  minguante: { titulo: "Hoje é dia de revisar e renegociar", porque: "O ciclo está terminando: é tempo de soltar e organizar.", dica: "Revise contratos, renegocie, cobre pendências e limpe o funil. Evite começar negociações novas agora.", espelho: "Hoje eu organizo e solto.",
+  minguante: { titulo: "Hoje é dia de revisar e renegociar", porque: "O ciclo está terminando: é tempo de revisar e concluir.", dica: "Revise contratos, renegocie, cobre pendências e limpe o funil. Proposta recusada? Ajuste agora e reapresente no Planejamento. Evite começar negociações novas agora.", espelho: "Hoje eu organizo e solto.",
     divertido: { titulo: "Hoje é dia de faxina no funil", dica: "Aquele lead que nunca responde? Hoje ele vai embora.", espelho: "Hoje eu desapego do lead fantasma." } }
 };
 
@@ -226,9 +266,20 @@ export function conteudoDoDia(colunaId, ceu, instante, tom = 'serio') {
   const { atual, proxima, indice } = filtroEm(ceu.mudancas, instante);
   if (!atual) return null;
   const i = FILTROS.indexOf(atual.filtro);
-  const fmt = (d) => d.toLocaleString('pt-BR', { weekday: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' });
   if (colunaId === 'negociar') {
     const fase = faseEm(ceu.fases, instante);
+    const recarga = recargaEm(ceu.fases, instante);
+    if (recarga) {
+      return {
+        chamada: 'Hoje é Dia de Recarga', destaque: '',
+        porque: 'É o primeiro dia do Planejamento, um novo ciclo começando. Hoje não é dia de negociar.',
+        como: 'Não marque reunião nem fechamento. Se puder, descanse e deixe a agenda leve: amanhã começa o tempo de preparar.',
+        espelho: div ? 'Hoje eu recarrego a bateria.' : 'Hoje eu recarrego.',
+        vale: `Vale até ${diaHora(recarga.ate)}`, depois: 'Depois: a fase de Planejamento.',
+        ate: `Vale até ${diaHora(recarga.ate)}. Depois: a fase de Planejamento.`,
+        rotulos: ['O momento', 'O que fazer', 'Diga no espelho'], fase: 'recarga'
+      };
+    }
     const n = NEGOCIAR[fase?.tipo || 'crescente'];
     const ini = new Date(instante); ini.setHours(0, 0, 0, 0);
     const fim = new Date(ini.getTime() + 86400000);
@@ -240,7 +291,9 @@ export function conteudoDoDia(colunaId, ceu, instante, tom = 'serio') {
     return {
       chamada: div ? n.divertido.titulo : n.titulo, destaque: '',
       porque: n.porque, como: (div ? n.divertido.dica : n.dica) + aviso, espelho: div ? n.divertido.espelho : n.espelho,
-      ate: fase?.ate ? `Vale até ${fmt(fase.ate)}, quando começa um novo momento do ciclo.` : '',
+      vale: fase?.ate ? `Fase de ${fase.titulo}: vale até ${diaHora(fase.ate)}` : '',
+      depois: fase?.seguinte ? `Depois: a fase de ${fase.seguinte.titulo}.` : '',
+      ate: fase?.ate ? `Fase de ${fase.titulo}: vale até ${diaHora(fase.ate)}. Depois: a fase de ${fase.seguinte.titulo}.` : '',
       rotulos: ['O momento', 'O que fazer', 'Diga no espelho'], fase: fase?.tipo
     };
   }
@@ -252,7 +305,10 @@ export function conteudoDoDia(colunaId, ceu, instante, tom = 'serio') {
     chamada: div ? `Hoje ${quem} acordou no modo` : 'Hoje é dia de usar o filtro do',
     destaque: div ? base.apelido : base.voce,
     porque: t.comoEsta, como: t.dica, espelho: t.espelho,
-    ate: `Vale até ${fmt(proxima.entra)}. Depois: ${div ? `o modo ${prox.apelido}` : `o filtro do ${prox.voce}`}.`,
+    desde: atual.entra, ateData: proxima.entra, pausaAntes: proxima.pausa,
+    vale: `Vale até ${diaHora(proxima.entra)}`,
+    depois: `Depois: ${div ? `o modo ${prox.apelido}` : `o filtro do ${prox.voce}`}.`,
+    ate: `Vale até ${diaHora(proxima.entra)}. Depois: ${div ? `o modo ${prox.apelido}` : `o filtro do ${prox.voce}`}.`,
     rotulos: ['Por quê', 'Como fazer', 'Diga no espelho'], filtroId: atual.filtro.id, indice
   };
 }

@@ -85,7 +85,7 @@
     .h-perfil .h-filtro dt { color: #8A8F98; }
     .h-perfil .h-filtro .espelho { color: #B8902A; }
     .h-perfil .h-filtro .ate { color: #6A6458; border-top-color: rgba(22,48,77,.1); }
-    .h-perfil .perfil-escolhido { color: #6A7380; }
+    .h-perfil .h-filtro .perfil-escolhido { color: #6A7380; }
     .h-perfil .tom { border-color: rgba(22,48,77,.2); }
     .h-perfil .tom button { color: #16304D; }
     .h-perfil .tom button[aria-pressed="true"] { background: #E2BF5A; }
@@ -138,9 +138,27 @@
     .agenda-ajuda ul { margin: .5rem 0; padding-left: 1rem; }
     .agenda-ajuda li { margin: .3rem 0; }
     .agenda-copiar { padding: .45rem .8rem; border: 1px solid rgba(35,48,61,.3); border-radius: 2px; background: #fff; color: #16304D; font: 700 .8rem Montserrat, sans-serif; cursor: pointer; }
-    .fase-lado { margin-top: 1.2rem; padding-top: 1rem; border-top: 3px double #23303D; }
-    .fase-lado h3 { margin: .3rem 0 .3rem; font: 700 1.05rem 'Playfair Display', serif; color: #16304D; display: flex; gap: .5rem; align-items: center; }
-    .fase-lado p { margin: 0; font-size: .88rem; line-height: 1.55; color: #4A5562; }
+    /* Até quando vale o filtro (etiqueta logo abaixo do título) */
+    .h-vale { display: inline-block; margin: -.3rem 0 1rem; padding: .45rem .8rem; border-radius: 8px; background: #FAF1D9; border: 1px solid rgba(184,144,42,.45);
+      color: #16304D; font: 700 .9rem/1.35 Montserrat, sans-serif; }
+    .h-vale small { display: block; font: 500 .78rem/1.35 Montserrat, sans-serif; color: #6A6458; }
+
+    /* Momento do ciclo (no alto, junto do filtro do dia) */
+    .h-perfil-dentro { grid-template-areas: "perfis" "filtro" "ciclo"; }
+    .h-perfis-col { grid-area: perfis; }
+    .h-perfil .h-filtro { grid-area: filtro; }
+    .h-ciclo { grid-area: ciclo; }
+    @media (min-width: 860px) { .h-perfil-dentro { grid-template-areas: "perfis filtro" "ciclo filtro"; grid-template-rows: auto 1fr; } }
+    .h-ciclo { padding: 1.2rem 1.3rem; border-radius: 14px; background: #fff; border: 1px solid rgba(22,48,77,.1); border-left: 5px solid var(--fase, #5B7FA6); box-shadow: 0 6px 20px rgba(22,48,77,.06); }
+    .h-ciclo h2 { margin: .3rem 0 .35rem; font: 800 1.55rem/1.15 'Playfair Display', serif; color: #16304D; display: flex; gap: .5rem; align-items: center; }
+    .simbolo { display: inline-grid; place-items: center; width: 1.6em; height: 1.6em; border-radius: 50%; font: 700 .9em/1 Montserrat, sans-serif; color: #fff; background: var(--fase, #5B7FA6); flex: none; }
+    .h-ciclo .datas { margin: 0 0 .8rem; font: 700 .86rem/1.4 Montserrat, sans-serif; color: #16304D; }
+    .h-ciclo p { margin: 0 0 .6rem; font-size: .93rem; line-height: 1.6; color: #3B4652; }
+    .h-ciclo .seguinte { font-size: .85rem; color: #6A6458; }
+    .h-ciclo .nota { margin: .8rem 0 0; padding-top: .7rem; border-top: 1px solid rgba(22,48,77,.1); font-size: .82rem; font-style: italic; color: #6A6458; }
+    .h-recarga { margin: .2rem 0 1rem; padding: .8rem .9rem; border-radius: 8px; background: #EAF0F6; border: 1px dashed #5B7FA6; }
+    .h-recarga strong { display: block; color: #16304D; font: 700 .95rem Montserrat, sans-serif; margin-bottom: .2rem; }
+    .h-recarga p { margin: 0; font-size: .86rem; }
 
     /* Calendário do mês */
     .cal-topo { display: flex; justify-content: space-between; align-items: center; gap: .5rem; margin-bottom: .9rem; padding-bottom: .5rem; border-bottom: 3px double #23303D; }
@@ -153,7 +171,16 @@
       font: inherit; color: #23303D; cursor: pointer; display: flex; flex-direction: column; gap: 3px; overflow: hidden; }
     .cal-dia:hover { background: #F7F1E4; }
     .cal-dia.fora { opacity: .4; }
-    .cal-dia.hoje { background: #F3EAD3; }
+    .cal-dia.hoje { box-shadow: inset 0 0 0 2px #B8902A; }
+    .cal-dia.hoje .cal-num > span:first-child { background: #16304D; color: #fff; border-radius: 999px; padding: 0 .35rem; }
+    .cal-dia.hoje[aria-pressed="true"] { box-shadow: inset 0 0 0 2px #16304D, inset 0 0 0 4px #B8902A; }
+    .cal-dia:hover { filter: brightness(.97); }
+    .cal-num .marcas { display: inline-flex; gap: 2px; }
+    .cal-num .simbolo { width: 1.35em; height: 1.35em; font-size: .62rem; }
+    .cal-num .simbolo.leve { background: transparent; color: var(--fase); font-size: .7rem; }
+    .simbolo.recarga { background: #fff; color: #5B7FA6; border: 1px dashed #5B7FA6; }
+    .cal-fase { font: 700 .62rem/1.15 Montserrat, sans-serif; color: #23303D; }
+    .cal-recarga { font: 700 .62rem/1.15 Montserrat, sans-serif; color: #3E5F86; }
     .cal-dia[aria-pressed="true"] { box-shadow: inset 0 0 0 2px #16304D; }
     .cal-num { font: 700 .88rem Montserrat, sans-serif; display: flex; justify-content: space-between; align-items: center; }
     .cal-filtro { font: 600 .7rem/1.15 Montserrat, sans-serif; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -163,7 +190,8 @@
     @media (max-width: 560px) {
       .cal-dia { min-height: 58px; padding: 4px; }
       .cal-num { font-size: .76rem; }
-      .cal-filtro, .cal-muda { display: none; }
+      .cal-filtro, .cal-muda, .cal-fase, .cal-recarga { display: none; }
+      .cal-num { flex-direction: column; align-items: flex-start; gap: 2px; }
       .cal-pausa { font-size: 0; height: 3px; background: #B5654F; }
       .cal-dica { display: block; }
     }
@@ -173,12 +201,25 @@
     .cal-detalhe h3 { margin: 0 0 .4rem; color: #16304D; font: 700 1.1rem 'Playfair Display', serif; }
     .cal-detalhe h3::first-letter { text-transform: uppercase; }
     .cal-detalhe p { margin: .3rem 0; }
+    .cal-detalhe .vale { font-weight: 700; color: #16304D; white-space: nowrap; }
+    .cal-detalhe .simbolo { font-size: .75rem; vertical-align: middle; }
     .cal-legenda { margin-top: 1rem; font-size: .86rem; }
     .cal-legenda summary { cursor: pointer; font-weight: 700; color: #16304D; }
     .cal-legenda ul { list-style: none; margin: .6rem 0 0; padding: 0; display: grid; gap: .55rem; }
     @media (min-width: 760px) { .cal-legenda ul { grid-template-columns: 1fr 1fr; gap: .6rem 1.4rem; } }
     .cal-legenda li { display: grid; grid-template-columns: 1.1rem 1fr; gap: .6rem; align-items: start; line-height: 1.5; }
     .cal-legenda .marca { width: .9rem; height: .9rem; margin-top: .2rem; border-radius: 1px; }
+    .cal-chaves .tinta { display: inline-block; width: .95rem; height: .95rem; vertical-align: middle; margin-right: .3rem; border: 1px solid rgba(35,48,61,.15); }
+    .cal-fases-bloco { margin-top: 1.2rem; padding: 1rem 1.1rem; border: 1px solid rgba(35,48,61,.12); border-radius: 4px; background: #FFFDF8; }
+    .cal-fases-bloco h3 { margin: 0 0 .3rem; font: 700 1.1rem 'Playfair Display', serif; color: #16304D; }
+    .cal-fases-bloco > p { margin: 0 0 .8rem; font-size: .86rem; line-height: 1.55; color: #6A6458; font-style: italic; }
+    .cal-fases-bloco ul { list-style: none; margin: 0; padding: 0; display: grid; gap: .5rem; }
+    @media (min-width: 760px) { .cal-fases-bloco ul { grid-template-columns: 1fr 1fr; gap: .6rem 1.2rem; } }
+    .cal-fases-bloco li { display: grid; grid-template-columns: 1.7rem 1fr; gap: .55rem; align-items: start; padding: .55rem .65rem; border-radius: 6px; background: var(--fundo); font-size: .86rem; line-height: 1.5; }
+    .cal-fases-bloco li .simbolo, .cal-chaves .simbolo { font-size: .95rem; }
+    .cal-fases-bloco li.agora { box-shadow: inset 0 0 0 2px var(--fase); }
+    .cal-fases-bloco li strong { color: #16304D; }
+    .cal-fases-bloco li .quando { display: block; font: 700 .8rem Montserrat, sans-serif; color: #16304D; }
 
     .convite { text-align: center; }
     .convite h2 { margin: 0 0 .4rem; font: 800 1.5rem 'Playfair Display', serif; color: #16304D; }
@@ -206,12 +247,13 @@
 
   <section class="h-perfil" id="perfil" aria-label="A dica de hoje para o seu perfil">
     <div class="h-perfil-dentro">
-      <div>
+      <div class="h-perfis-col">
         <div class="perfis">
           <p id="titulo-perfis">Escolha o perfil que mais se adequa à sua realidade</p>
           <div class="perfis-opcoes" id="quem-opcoes" role="tablist" aria-labelledby="titulo-perfis"></div>
         </div>
       </div>
+      <section class="h-ciclo" id="h-ciclo" hidden aria-label="Momento do ciclo"></section>
       <article class="h-filtro" aria-live="polite">
         <div class="tom" role="group" aria-label="Tom do texto">
           <button type="button" data-tom="serio" aria-pressed="true">Sério</button>
@@ -220,6 +262,7 @@
         <p class="rotulo" id="h-rotulo">O filtro de hoje</p>
         <p class="perfil-escolhido" id="h-perfil"></p>
         <h2 id="h-filtro">Carregando…</h2>
+        <p class="h-vale" id="h-vale" hidden></p>
         <dl>
           <div><dt id="h-r1">Por quê</dt><dd id="h-como"></dd></div>
           <div><dt id="h-r2">Como fazer</dt><dd id="h-dica"></dd></div>
@@ -257,7 +300,6 @@
         </ul>
         <button type="button" class="agenda-copiar" onclick="navigator.clipboard.writeText('https://entreestrelas.com/calendario/janelas-de-pausa.ics').then(()=>{this.textContent='Link copiado ✓'})">Copiar link da agenda</button>
       </details>
-      <div class="fase-lado" id="fase-lado" hidden></div>
     </aside>
 
     <section class="bloco largo" aria-labelledby="cal-titulo">
@@ -269,16 +311,17 @@
         </div>
       </div>
       <div class="cal" id="cal" role="grid"></div>
-      <p class="cal-dica">A cor no alto de cada dia mostra o filtro. Toque num dia para ver qual é.</p>
+      <p class="cal-dica">A cor no alto de cada dia mostra o filtro; a cor do fundo mostra a fase do ciclo. Toque num dia para ver os detalhes.</p>
       <div class="cal-chaves" id="cal-chaves"></div>
       <div class="cal-detalhe" id="cal-detalhe" aria-live="polite"></div>
+      <div class="cal-fases-bloco" id="cal-fases-bloco">
+        <h3 id="cal-fases-titulo">As fases do ciclo</h3>
+        <p id="cal-fases-nota"></p>
+        <ul id="cal-fases"></ul>
+      </div>
       <details class="cal-legenda">
         <summary>Os 12 filtros</summary>
         <ul id="cal-filtros"></ul>
-      </details>
-      <details class="cal-legenda">
-        <summary>As fases do ciclo</summary>
-        <ul id="cal-fases"></ul>
       </details>
     </section>
 
@@ -296,7 +339,8 @@
   </main>
 
   <script type="module">
-    import { FILTROS, FASES, COLUNAS, PAUSA_TEXTO, carregarCeu, filtroEm, faseEm, fracaoEm, luaSVG, diaISO, conteudoDoDia, VIDEO_AMOSTRA, aplicarAjustes } from '../js/hoje.js?v=20261130-amostra';
+    import { FILTROS, FASES, FASE_E_FILTRO, RECARGA, COLUNAS, PAUSA_TEXTO, carregarCeu, filtroEm, faseEm, recargaEm, recargasEntre, diaISO, conteudoDoDia, VIDEO_AMOSTRA, aplicarAjustes,
+      diaHora, diaCurto, horaH, asHora } from '../js/hoje.js?v=20261205-fases';
     import { postsDasColunas, textosDosFiltros } from '../js/portal.js?v=20261130-filtros';
     // Textos dos filtros alterados pela equipe (tela filtros.html)
     aplicarAjustes(await textosDosFiltros().catch(() => null));
@@ -314,6 +358,11 @@
       return `${nome}, ${hora(d)}`;
     };
     const maiuscula = (t) => t.charAt(0).toUpperCase() + t.slice(1);
+    const minuscula = (t) => t.charAt(0).toLowerCase() + t.slice(1);
+    // "segunda, 7/12, das 6h07 às 12h06" (mesmo dia) ou "de terça, 1/12, às 3h08 até terça, 8/12, às 21h52"
+    const intervalo = (a, b) => (diaISO(a) === diaISO(b)
+      ? `${diaHora(a).split(', ').slice(0, 2).join(', ')}, ${a.getHours() <= 1 ? 'da' : 'das'} ${horaH(a)} ${asHora(b)}`
+      : `de ${diaHora(a)} até ${diaHora(b)}`);
     const dataLonga = maiuscula(agora.toLocaleDateString('pt-BR', { weekday: 'long', day: 'numeric', month: 'long' }));
     $('#h-data').textContent = `Hoje · ${dataLonga}`;
 
@@ -346,7 +395,12 @@
         $('#h-como').textContent = c.porque;
         $('#h-dica').textContent = c.como;
         $('#h-espelho').textContent = `“${c.espelho}”`;
-        $('#h-ate').textContent = c.ate;
+        // Até quando vale: etiqueta logo abaixo do título
+        $('#h-vale').hidden = !c.vale;
+        $('#h-vale').innerHTML = `${escapar(c.vale)}${c.desde ? `<small>Começou ${escapar(diaHora(c.desde))}</small>` : ''}`;
+        const avisoPausa = c.pausaAntes && c.pausaAntes > agora
+          ? ` Antes da troca tem Janela de Pausa: ${escapar(intervalo(c.pausaAntes, c.ateData))}.` : '';
+        $('#h-ate').innerHTML = `${escapar(c.depois || c.ate)}${avisoPausa}`;
       };
       desenharFiltro();
       aoTrocarTom.push(desenharFiltro);
@@ -375,46 +429,86 @@
           ${ps.length ? `<span class="hora">${ps.map(trecho).join(' · ')}</span>` : '<span class="livre">sem pausa</span>'}</li>`;
       }).join('');
 
-      // ----- Momento do ciclo (na lateral)
+      // ----- Momento do ciclo (no alto, junto do filtro do dia)
+      const simbolo = (f, extra = '') => `<span class="simbolo${extra}" style="--fase:${f.cor}" aria-hidden="true">${f.simbolo}</span>`;
       const fase = faseEm(ceu.fases, agora);
-      const fracaoAgora = fracaoEm(ceu.fases, agora);
       if (fase) {
-        $('#fase-lado').hidden = false;
-        $('#fase-lado').innerHTML = `<p class="rotulo">Momento do ciclo</p>
-          <h3>${fracaoAgora !== null ? luaSVG(fracaoAgora, 22) : ''} ${escapar(fase.periodo)}</h3>
-          <p>${escapar(fase.dica)}${fase.ate ? ` <span style="color:#6A6458">(${escapar(fase.nome.toLowerCase())}, até ${escapar(quando(fase.ate))})</span>` : ''}</p>`;
+        const recarga = recargaEm(ceu.fases, agora);
+        const proximaRecarga = !recarga && fase.seguinte?.tipo === 'nova' ? fase.ate : null;
+        $('#h-ciclo').hidden = false;
+        $('#h-ciclo').style.setProperty('--fase', fase.cor);
+        $('#h-ciclo').innerHTML = `<p class="rotulo">Momento do ciclo</p>
+          ${recarga ? `<div class="h-recarga"><strong>${RECARGA.simbolo} Hoje é ${RECARGA.titulo}, até ${escapar(diaHora(recarga.ate))}</strong><p>${escapar(RECARGA.texto)}</p></div>` : ''}
+          <h2>${simbolo(fase)} ${escapar(fase.titulo)}</h2>
+          <p class="datas">${fase.ate ? escapar(maiuscula(intervalo(fase.desde, fase.ate))) : `Desde ${escapar(diaHora(fase.desde))}`}</p>
+          <p><strong>Favorece:</strong> ${escapar(fase.favorece)}</p>
+          <p>${escapar(fase.dica)}</p>
+          ${fase.seguinte ? `<p class="seguinte">Próxima fase: <strong>${escapar(fase.seguinte.titulo)}</strong>, a partir de ${escapar(diaHora(fase.ate))}.${proximaRecarga ? ` O primeiro dia dela é ${RECARGA.titulo}: reserve para descansar.` : ''}</p>` : ''}
+          <p class="nota">${escapar(FASE_E_FILTRO)}</p>`;
       }
 
       // ----- Calendário do mês
       let mesVisto = new Date(agora.getFullYear(), agora.getMonth(), 1);
       let diaEscolhido = inicioDoDia(agora);
-      const FRACAO = { nova: 0, crescente: 0.25, cheia: 0.5, minguante: 0.75 };
+      const aPartir = (d) => `a partir ${d.getHours() <= 1 ? 'da' : 'das'} ${horaH(d)}`;
+      const nomeFiltro = (f) => (tom === 'divertido' ? f.apelido : f.curto);
       const infoDoDia = (dia) => {
         const ini = inicioDoDia(dia), fim = new Date(ini.getTime() + 86400000);
         const meioDia = new Date(ini.getTime() + 12 * 3600000);
         return {
           ini, fim, meioDia,
-          noInicio: filtroEm(ceu.mudancas, ini).atual?.filtro,
+          noInicio: filtroEm(ceu.mudancas, ini).atual,
           principal: filtroEm(ceu.mudancas, meioDia).atual?.filtro,
           mudancas: ceu.mudancas.filter((m) => m.entra >= ini && m.entra < fim),
           pausas: pausasDoDia(dia),
           faseDoDia: ceu.fases.find((f) => f.em >= ini && f.em < fim),
-          periodo: faseEm(ceu.fases, meioDia)
+          periodo: faseEm(ceu.fases, meioDia),
+          recargas: recargasEntre(ceu.fases, ini, fim)
         };
       };
+      // Até quando vale um filtro (a próxima troca depois dele)
+      const fimDoFiltro = (m) => ceu.mudancas[ceu.mudancas.indexOf(m) + 1]?.entra;
       const desenharDetalhe = () => {
         const d = infoDoDia(diaEscolhido);
         const linhas = [];
         const frase = (f) => { const t = txt(f); return `${escapar(t.comoEsta)} ${escapar(t.dica)} <em>“${escapar(t.espelho)}”</em>`; };
-        if (!d.mudancas.length) linhas.push(`<p>O dia todo: <strong>${escapar(titulo(d.noInicio))}</strong>. ${frase(d.noInicio)}</p>`);
+        const vale = (m) => { const fim = fimDoFiltro(m); return fim ? ` <span class="vale">(vale até ${escapar(diaHora(fim))})</span>` : ''; };
+        if (!d.mudancas.length) linhas.push(`<p>O dia todo: <strong>${escapar(titulo(d.noInicio.filtro))}</strong>${vale(d.noInicio)}. ${frase(d.noInicio.filtro)}</p>`);
         else {
-          linhas.push(`<p>Começa com <strong>${escapar(titulo(d.noInicio))}</strong>.</p>`);
-          d.mudancas.forEach((m) => linhas.push(`<p>A partir das ${hora(m.entra)}: <strong>${escapar(titulo(m.filtro))}</strong>. ${frase(m.filtro)}</p>`));
+          linhas.push(`<p>Até ${horaH(d.mudancas[0].entra)}: <strong>${escapar(titulo(d.noInicio.filtro))}</strong>.</p>`);
+          d.mudancas.forEach((m) => linhas.push(`<p>${maiuscula(aPartir(m.entra))}: <strong>${escapar(titulo(m.filtro))}</strong>${vale(m)}. ${frase(m.filtro)}</p>`));
         }
         d.pausas.forEach((p) => linhas.push(`<p><strong style="color:#B5654F">Janela de Pausa</strong> ${trecho(p)}.</p>`));
-        if (d.faseDoDia) linhas.push(`<p>${luaSVG(FRACAO[d.faseDoDia.tipo], 16)} <strong>${FASES[d.faseDoDia.tipo].nome}</strong> às ${hora(d.faseDoDia.em)}: começa o ${escapar(FASES[d.faseDoDia.tipo].periodo.toLowerCase())}. ${escapar(FASES[d.faseDoDia.tipo].dica)}</p>`);
-        else if (d.periodo) linhas.push(`<p>${luaSVG(fracaoEm(ceu.fases, d.meioDia) ?? 0, 16)} <strong>${escapar(d.periodo.periodo)}</strong>. ${escapar(d.periodo.dica)}</p>`);
+        if (d.faseDoDia) {
+          const nova = faseEm(ceu.fases, d.faseDoDia.em);
+          linhas.push(`<p>${simbolo(nova)} <strong>${escapar(maiuscula(nova.comeca))}</strong> ${asHora(d.faseDoDia.em)}${nova.ate ? ` e vai até ${escapar(diaHora(nova.ate))}` : ''}. Favorece: ${escapar(minuscula(nova.favorece))} ${escapar(nova.dica)}</p>`);
+        } else if (d.periodo) {
+          const f = d.periodo;
+          linhas.push(`<p>${simbolo(f)} Fase de <strong>${escapar(f.titulo)}</strong>, ${f.ate ? escapar(intervalo(f.desde, f.ate)) : `desde ${escapar(diaHora(f.desde))}`}. Favorece: ${escapar(minuscula(f.favorece))} ${escapar(f.dica)}</p>`);
+        }
+        d.recargas.forEach((r) => linhas.push(`<p>${simbolo(RECARGA, ' recarga')} <strong>${RECARGA.titulo}</strong>: ${escapar(intervalo(r.desde, r.ate))}. ${escapar(RECARGA.texto)}</p>`));
         $('#cal-detalhe').innerHTML = `<h3>${diaEscolhido.toLocaleDateString('pt-BR', { weekday: 'long', day: 'numeric', month: 'long' })}</h3>${linhas.join('')}`;
+      };
+      // As fases que tocam o mês visto, com as datas
+      const desenharFasesDoMes = () => {
+        const iniMes = mesVisto, fimMes = new Date(mesVisto.getFullYear(), mesVisto.getMonth() + 1, 1);
+        $('#cal-fases-titulo').textContent = `As fases do ciclo em ${mesVisto.toLocaleDateString('pt-BR', { month: 'long' })}`;
+        $('#cal-fases-nota').textContent = FASE_E_FILTRO;
+        const itens = [];
+        ceu.fases.forEach((x, i) => {
+          const ate = ceu.fases[i + 1]?.em;
+          if (x.em >= fimMes || (ate && ate <= iniMes)) return;
+          const f = FASES[x.tipo];
+          const agoraNela = x.em <= agora && (!ate || agora < ate);
+          itens.push(`<li class="${agoraNela ? 'agora' : ''}" style="--fase:${f.cor};--fundo:${f.fundo}">${simbolo(f)}<span><strong>${escapar(f.titulo)}</strong>${agoraNela ? ' · <em>agora</em>' : ''}
+            <span class="quando">${ate ? `de ${diaCurto(x.em)} a ${diaCurto(ate)}` : `a partir de ${diaCurto(x.em)}`}</span>${escapar(f.favorece)}</span></li>`);
+          if (x.tipo === 'nova') {
+            const r = { desde: x.em, ate: new Date(x.em.getTime() + 86400000) };
+            itens.push(`<li style="--fase:${RECARGA.cor};--fundo:#fff;border:1px dashed ${RECARGA.cor}">${simbolo(RECARGA, ' recarga')}<span><strong>${RECARGA.titulo}</strong>
+              <span class="quando">${escapar(maiuscula(intervalo(r.desde, r.ate)))}</span>O primeiro dia do Planejamento: descansar, sem começar nem decidir nada.</span></li>`);
+          }
+        });
+        $('#cal-fases').innerHTML = itens.join('');
       };
       const desenharCalendario = () => {
         $('#cal-titulo').textContent = maiuscula(mesVisto.toLocaleDateString('pt-BR', { month: 'long', year: 'numeric' }));
@@ -427,18 +521,25 @@
           if (!d.principal) { celulas.push('<div class="cal-sem"></div>'); continue; }
           const ultima = d.mudancas.at(-1);
           const pausa = d.pausas[0];
-          const fr = d.faseDoDia ? FRACAO[d.faseDoDia.tipo] : fracaoEm(ceu.fases, d.meioDia);
+          const comeca = d.faseDoDia ? FASES[d.faseDoDia.tipo] : null;
+          const f = comeca || d.periodo;
+          const r = d.recargas[0];
+          const rotuloRecarga = r ? (r.desde >= d.ini ? `Recarga desde ${horaH(r.desde)}` : r.ate < d.fim ? `Recarga até ${horaH(r.ate)}` : RECARGA.titulo) : '';
           celulas.push(`<button type="button" class="cal-dia${dia.getMonth() !== mesVisto.getMonth() ? ' fora' : ''}${diaISO(dia) === diaISO(agora) ? ' hoje' : ''}"
-            style="border-top-color:${d.principal.cor}" data-dia="${diaISO(dia)}" aria-pressed="${diaISO(dia) === diaISO(diaEscolhido)}"
-            aria-label="${dia.getDate()}: ${escapar(d.principal.nome)}${pausa ? ', com Janela de Pausa' : ''}">
-            <span class="cal-num">${dia.getDate()}${fr !== null ? luaSVG(fr, d.faseDoDia ? 15 : 11) : ''}</span>
-            <span class="cal-filtro" style="color:${d.principal.cor}">${escapar(tom === 'divertido' ? d.principal.apelido : d.principal.curto)}</span>
-            ${ultima && ultima.filtro !== d.principal ? `<span class="cal-muda">→ ${escapar(tom === 'divertido' ? ultima.filtro.apelido : ultima.filtro.curto)} ${hora(ultima.entra)}</span>` : ''}
+            style="border-top-color:${d.principal.cor}${f ? `;background:${f.fundo};--fase:${f.cor}` : ''}" data-dia="${diaISO(dia)}" aria-pressed="${diaISO(dia) === diaISO(diaEscolhido)}"
+            aria-label="${dia.getDate()}: ${escapar(d.principal.nome)}${f ? `, fase de ${escapar(f.titulo)}` : ''}${comeca ? ` (${escapar(comeca.comeca)})` : ''}${r ? `, ${RECARGA.titulo}` : ''}${pausa ? ', com Janela de Pausa' : ''}">
+            <span class="cal-num"><span>${dia.getDate()}</span><span class="marcas">${r ? simbolo(RECARGA, ' recarga') : ''}${f ? simbolo(f, comeca ? '' : ' leve') : ''}</span></span>
+            <span class="cal-filtro" style="color:${d.principal.cor}">${escapar(nomeFiltro(d.principal))}</span>
+            ${ultima && ultima.filtro !== d.principal ? `<span class="cal-muda">até ${horaH(ultima.entra)} → ${escapar(nomeFiltro(ultima.filtro))}</span>` : ''}
+            ${ultima && ultima.filtro === d.principal && d.noInicio.filtro !== d.principal ? `<span class="cal-muda">${escapar(nomeFiltro(d.noInicio.filtro))} até ${horaH(ultima.entra)}</span>` : ''}
+            ${comeca ? `<span class="cal-fase">${escapar(maiuscula(comeca.comeca))}</span>` : ''}
+            ${r ? `<span class="cal-recarga">${escapar(rotuloRecarga)}</span>` : ''}
             ${pausa ? `<span class="cal-pausa">pausa ${trecho(pausa)}</span>` : ''}
           </button>`);
         }
         $('#cal').innerHTML = celulas.join('');
         desenharDetalhe();
+        desenharFasesDoMes();
       };
       $('#cal').addEventListener('click', (e) => {
         const b = e.target.closest('[data-dia]');
@@ -451,13 +552,13 @@
       $('#cal-antes').addEventListener('click', () => { mesVisto = new Date(mesVisto.getFullYear(), mesVisto.getMonth() - 1, 1); desenharCalendario(); });
       $('#cal-depois').addEventListener('click', () => { mesVisto = new Date(mesVisto.getFullYear(), mesVisto.getMonth() + 1, 1); desenharCalendario(); });
       $('#cal-chaves').innerHTML = `<span><i style="background:#B5654F"></i>Janela de Pausa</span>`
-        + `<span>${luaSVG(0, 13)} nova</span><span>${luaSVG(.25, 13)} crescente</span><span>${luaSVG(.5, 13)} cheia</span><span>${luaSVG(.75, 13)} minguante</span>`;
+        + Object.values(FASES).map((f) => `<span><span class="tinta" style="background:${f.fundo}"></span>${simbolo(f)} ${escapar(f.titulo)}</span>`).join('')
+        + `<span>${simbolo(RECARGA, ' recarga')} ${RECARGA.titulo}</span>`;
       const desenharLegenda = () => {
         $('#cal-filtros').innerHTML = FILTROS.map((f) => { const t = txt(f); return `<li><span class="marca" style="background:${f.cor}"></span><span><strong>${escapar(maiuscula(titulo(f)))}.</strong> ${escapar(t.comoEsta)} ${escapar(t.dica)} <em>“${escapar(t.espelho)}”</em></span></li>`; }).join('');
       };
       desenharLegenda();
       aoTrocarTom.push(desenharLegenda, () => desenharCalendario());
-      $('#cal-fases').innerHTML = Object.entries(FASES).map(([tipo, f]) => `<li><span>${luaSVG(FRACAO[tipo], 16)}</span><span><strong>${escapar(f.periodo)}</strong> (${escapar(f.nome.toLowerCase())}). ${escapar(f.dica)}</span></li>`).join('');
       desenharCalendario();
 
       const textoZap = `Hoje é dia de usar o filtro do ${filtro.voce}. ${filtro.comoEsta} ${filtro.dica}\n\nhttps://entreestrelas.com/hoje/`;
