@@ -165,6 +165,9 @@
             <option value="canal">Canal: link só para medir de onde as pessoas vêm (LinkedIn, grupos…), sem repasse</option>
           </select>
         </label>
+        <label>Meta de Membros Fundadores com pagamento
+          <input id="editar-meta" type="number" min="1" step="1" inputmode="numeric" placeholder="vazio = 25">
+        </label>
         <label id="editar-codigo-rotulo">Código do link de indicação <input id="editar-codigo" type="text" placeholder="ex.: mara" pattern="[A-Za-z0-9_-]{2,40}"></label>
         <label>Observações (só a equipe vê) <textarea id="editar-observacoes" rows="3"></textarea></label>
         <div style="display:flex;gap:.5rem;justify-content:flex-end">
@@ -193,8 +196,8 @@
       admTornarFundador, admCancelarAssinatura, admRegistrarCompra, admEditarCliente, admEnviarAcesso, admDefinirIndicacao, linkDeIndicacao, admRegistrarRepasse, admExcluirRepasse, aniversariantesDoMes, htmlAniversariantes, escapar, seloFundador, MOTIVOS_LIBERACAO,
       admListarLancamentos, admListarEventos, admSalvarEvento, admExcluirEvento, IMAGENS_DISPONIVEIS, miniaturaProduto, slugDe
       , supabase
-    } from './js/portal.js?v=20261205-parceiras';
-    import { carregarCentral, garantirEstilos, htmlResumoParceira, htmlRepasses, htmlIndicacoes, textoDasRegras, textoFalta, reais } from './js/parceiras.js?v=20261205-selo-claro';
+    } from './js/portal.js?v=20261205-meta';
+    import { carregarCentral, garantirEstilos, htmlResumoParceira, htmlRepasses, htmlIndicacoes, textoDasRegras, textoFalta, textoMeta, reais } from './js/parceiras.js?v=20261205-meta';
     import { abrirPedidosDoCliente, pedirEmail } from './js/pedidos-cliente.js?v=20261203-boas-vindas';
     // Depois de liberar o plano Fundador à mão: oferece mandar o e-mail de boas-vindas (quem paga pelo site recebe sozinho)
     async function oferecerBoasVindas(id, email) {
@@ -408,6 +411,7 @@ Ele tem os primeiros passos. O link do grupo fica só na Minha área.`)) return 
         const x = p.totais;
         return `<tr>
           <td><strong>${escapar(p.nome)}</strong>${p.marcada_parceira === false ? '<br><span class="suave" style="font-size:.75rem">não está marcada como parceira</span>' : ''}</td>
+          <td>${textoMeta(x) || '—'}</td>
           <td>${x.pessoas}</td><td>${x.fundadores}</td>
           <td>${reais(Number(x.valor_fundador) + Number(x.valor_outras))}</td>
           <td>${reais(x.devido)}</td><td>${reais(x.pago)}</td>
@@ -415,11 +419,11 @@ Ele tem os primeiros passos. O link do grupo fica só na Minha área.`)) return 
         </tr>`;
       };
       const tabela = `<div class="tabela-wrap"><table class="pc-tabela">
-        <thead><tr><th>Parceira(o)</th><th>Indicações</th><th>Fundadores</th><th>Entrou</th><th>Repasse</th><th>Pago</th><th>Falta</th></tr></thead>
+        <thead><tr><th>Parceira(o)</th><th>Meta</th><th>Indicações</th><th>Fundadores</th><th>Entrou</th><th>Repasse</th><th>Pago</th><th>Falta</th></tr></thead>
         <tbody>${central.parceiras.map(linha).join('')}
-          <tr class="pc-linha-sem"><td>Sem indicação (chegou sozinho)</td><td>${sem.pessoas}</td><td>${sem.fundadores}</td>
+          <tr class="pc-linha-sem"><td>Sem indicação (chegou sozinho)</td><td>—</td><td>${sem.pessoas}</td><td>${sem.fundadores}</td>
             <td>${reais(Number(sem.valor_fundador) + Number(sem.valor_outras))}</td><td>—</td><td>—</td><td>—</td></tr>
-          <tr class="pc-linha-total"><td>Total das parceiras</td><td>${soma('pessoas')}</td><td>${soma('fundadores')}</td>
+          <tr class="pc-linha-total"><td>Total das parceiras</td><td></td><td>${soma('pessoas')}</td><td>${soma('fundadores')}</td>
             <td>${reais(soma('valor_fundador') + soma('valor_outras'))}</td><td>${reais(soma('devido'))}</td><td>${reais(soma('pago'))}</td>
             <td>${reais(central.parceiras.reduce((s, p) => s + Math.max(0, Number(p.totais.falta)), 0))}</td></tr>
         </tbody></table></div>`;
@@ -878,6 +882,7 @@ Ele tem os primeiros passos. O link do grupo fica só na Minha área.`)) return 
           indicado_por: document.querySelector('#editar-indicado-por').value,
           parceiro,
           tipo_parceiro: document.querySelector('#editar-tipo-parceiro').value,
+          meta_fundadores: parseInt(document.querySelector('#editar-meta').value, 10) || null,
           // Código de indicação só existe para parceiras. Antes ele era gravado para todo mundo
           // (com o primeiro nome) e travava o salvamento quando havia duas pessoas com o mesmo nome.
           codigo_indicacao: parceiro ? document.querySelector('#editar-codigo').value.trim().toLowerCase() : null,
@@ -943,6 +948,7 @@ Ele tem os primeiros passos. O link do grupo fica só na Minha área.`)) return 
           [...document.querySelector('#editar-indicado-por').options].forEach((o) => { o.disabled = o.value === clienteEmEdicao.id; });
           document.querySelector('#editar-parceiro').checked = Boolean(clienteEmEdicao.parceiro);
           document.querySelector('#editar-tipo-parceiro').value = clienteEmEdicao.tipo_parceiro === 'canal' ? 'canal' : 'parceira';
+          document.querySelector('#editar-meta').value = clienteEmEdicao.meta_fundadores || '';
           document.querySelector('#editar-valor-fundador').value = Number.isInteger(clienteEmEdicao.valor_fundador_centavos)
             ? (clienteEmEdicao.valor_fundador_centavos / 100).toFixed(2).replace('.', ',') : '';
           document.querySelector('#editar-codigo').value = clienteEmEdicao.codigo_indicacao
