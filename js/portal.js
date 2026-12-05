@@ -307,11 +307,13 @@ export async function admEnviarAcesso(email) {
 }
 
 // Admin completa o cadastro de qualquer pessoa (nome, WhatsApp, papel e observações)
-export async function admEditarCliente(clienteId, { nome, whatsapp, papel, observacoes, indicado_por, parceiro, codigo_indicacao, valor_fundador_centavos }) {
+// tipo_parceiro: 'parceira' (pessoa, recebe repasse) ou 'canal' (link só para medir de onde as pessoas vêm)
+export async function admEditarCliente(clienteId, { nome, whatsapp, papel, observacoes, indicado_por, parceiro, tipo_parceiro, codigo_indicacao, valor_fundador_centavos }) {
   exigirConfiguracao();
   const { error } = await supabase.from('clientes')
     .update({ nome: nome || null, whatsapp: whatsapp || null, papel, observacoes: observacoes || null,
               indicado_por: indicado_por || null, parceiro: Boolean(parceiro), codigo_indicacao: codigo_indicacao || null,
+              tipo_parceiro: parceiro ? (tipo_parceiro === 'canal' ? 'canal' : 'parceira') : null,
               valor_fundador_centavos: Number.isInteger(valor_fundador_centavos) ? valor_fundador_centavos : null })
     .eq('id', clienteId);
   falha(error, 'Não foi possível salvar o cadastro.');
@@ -665,7 +667,7 @@ export async function admListarClientes() {
   exigirConfiguracao();
   const { data, error } = await supabase
     .from('clientes')
-    .select(`id, email, nome, whatsapp, papel, observacoes, user_id, criado_em, indicado_por, parceiro, codigo_indicacao, valor_fundador_centavos,
+    .select(`id, email, nome, whatsapp, papel, observacoes, user_id, criado_em, indicado_por, parceiro, tipo_parceiro, codigo_indicacao, valor_fundador_centavos,
              repasses(id, valor_centavos, pago_em, observacao),
              assinaturas(id, plano_id, status, fim, origem, referencia_externa),
              compras(id, status, produto_id, pago_em, origem, valor_centavos, referencia_externa, produtos(nome)),
