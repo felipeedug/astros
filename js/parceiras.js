@@ -32,9 +32,28 @@ export function textoFalta(falta) {
   return falta > 0 ? `falta pagar ${reais(falta)}` : falta < 0 ? `pago a mais ${reais(-falta)}` : 'em dia ✓';
 }
 
-// Resumo de uma parceira: o que entrou, repasse, pago e falta
+// Meta de Membros Fundadores com pagamento: "18 de 25 · 72%"
+export function textoMeta(t) {
+  if (!t.meta) return '';
+  const pct = Math.round((Number(t.fundadores_pagos || 0) / t.meta) * 100);
+  return `${t.fundadores_pagos || 0} de ${t.meta} · ${pct}%`;
+}
+
+export function htmlMeta(t) {
+  if (!t.meta) return '';
+  const feitos = Number(t.fundadores_pagos || 0);
+  const pct = Math.round((feitos / t.meta) * 100);
+  const falta = t.meta - feitos;
+  return `<div class="pc-meta${pct >= 100 ? ' pc-meta--batida' : ''}">
+    <div class="pc-meta-topo"><span>Meta: ${t.meta} Membros Fundadores</span><strong>${feitos} de ${t.meta} · ${pct}%</strong></div>
+    <span class="pc-meta-barra" aria-hidden="true"><span style="width:${Math.min(pct, 100)}%"></span></span>
+    <small>${pct >= 100 ? `🎉 Meta superada${feitos > t.meta ? ` em ${feitos - t.meta}` : ''}!` : `Faltam ${falta} para bater a meta.`} Contam as indicações que viraram Membro Fundador com pagamento.</small>
+  </div>`;
+}
+
+// Resumo de uma parceira: meta, o que entrou, repasse, pago e falta
 export function htmlResumoParceira(t) {
-  return `<div class="pc-resumo">
+  return `${htmlMeta(t)}<div class="pc-resumo">
     <div class="pc-bloco"><span>Indicações</span><strong>${t.pessoas}</strong><small>${plural(t.fundadores, 'virou Membro Fundador', 'viraram Membro Fundador')}</small></div>
     <div class="pc-bloco"><span>Valor que entrou</span><strong>${reais(Number(t.valor_fundador) + Number(t.valor_outras))}</strong><small>Fundador ${reais(t.valor_fundador)} · outras ${reais(t.valor_outras)}</small></div>
     <div class="pc-bloco"><span>Repasse</span><strong>${reais(t.devido)}</strong><small>Fundador ${reais(t.repasse_fundador)} · outras ${reais(t.repasse_outras)}</small></div>
@@ -93,11 +112,18 @@ export function garantirEstilos() {
     .pc-resumo { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: .6rem; margin: .8rem 0; }
     .pc-bloco { display: grid; gap: .2rem; align-content: start; padding: .8rem .9rem; border: 1px solid var(--linha); border-radius: 12px; background: #fff; color: var(--azul-marca); min-width: 0; }
     .pc-bloco span { font-size: .78rem; font-weight: 600; color: var(--texto); }
-    .pc-bloco strong { font: 700 1.35rem/1.15 var(--fonte-titulo); overflow-wrap: anywhere; }
+    .pc-bloco strong { font: 700 1.3rem/1.2 Montserrat, sans-serif; font-variant-numeric: lining-nums tabular-nums; letter-spacing: -.01em; overflow-wrap: anywhere; }
     .pc-bloco small { font-size: .74rem; color: var(--texto); }
     .pc-bloco--azul { background: #1E3A5F; border-color: #1E3A5F; }
     .pc-bloco--azul span, .pc-bloco--azul small { color: #DCE6F2; }
     .pc-bloco--azul strong { color: #F0C75E; }
+    .pc-meta { margin: .8rem 0 .2rem; padding: .85rem 1rem; border-radius: 12px; background: #1E3A5F; color: #DCE6F2; }
+    .pc-meta-topo { display: flex; flex-wrap: wrap; gap: .2rem .8rem; justify-content: space-between; align-items: baseline; font-size: .85rem; font-weight: 600; }
+    .pc-meta-topo strong { color: #F0C75E; font: 700 1.2rem/1.2 Montserrat, sans-serif; font-variant-numeric: lining-nums; }
+    .pc-meta-barra { display: block; height: 10px; margin: .55rem 0 .45rem; border-radius: 99px; background: rgba(255, 255, 255, .18); overflow: hidden; }
+    .pc-meta-barra span { display: block; height: 100%; border-radius: 99px; background: #F0C75E; }
+    .pc-meta small { font-size: .76rem; color: #DCE6F2; }
+    .pc-meta--batida .pc-meta-topo strong { color: #F0C75E; }
     .pc-repasses { margin: .4rem 0 .8rem; padding: 0; list-style: none; display: grid; gap: .35rem; }
     .pc-repasses li { display: flex; flex-wrap: wrap; gap: .3rem .7rem; align-items: center; padding: .45rem .7rem; border-radius: 10px; background: #F4F7FB; }
     .pc-pessoas { margin: 0; padding: 0; list-style: none; display: grid; gap: .7rem; }
