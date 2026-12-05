@@ -56,7 +56,7 @@
 
   <script type="module">
     import { configurado, sessaoAtual, meuCadastro, supabase, linkDeIndicacao, escapar } from './js/portal.js?v=20261205-parceiras';
-    import { carregarPainel, garantirEstilos, htmlResumoParceira, htmlRepasses, htmlIndicacoes, textoDasRegras } from './js/parceiras.js?v=20261205-parceiras';
+    import { carregarPainel, garantirEstilos, htmlResumoParceira, htmlRepasses, htmlIndicacoes, textoDasRegras } from './js/parceiras.js?v=20261205-selo-claro';
 
     const aviso = document.querySelector('#aviso');
     const erro = (texto) => { aviso.textContent = texto; aviso.className = 'aviso aviso-erro'; aviso.hidden = false; };
@@ -84,7 +84,7 @@
       if (outraPessoa) {
         document.querySelector('#titulo').textContent = `🤝 Indicações de ${dados.nome}`;
         document.querySelector('#titulo-pessoas').textContent = `Quem ${dados.nome.split(' ')[0]} indicou`;
-        document.querySelector('#explicacao').textContent = 'Você está vendo como administração. A parceira(o) vê esta mesma página, sem os e-mails.';
+        document.querySelector('#explicacao').textContent = 'Você está vendo exatamente o que a parceira(o) vê. Os e-mails ficam só no Painel.';
         document.title = `Indicações de ${dados.nome} — Entre Estrelas`;
       }
       aviso.hidden = true;
@@ -100,7 +100,7 @@
       document.querySelector('#regras').textContent = `Como funciona o repasse: ${textoDasRegras(dados.regras)}.`;
       document.querySelector('#resumo').innerHTML = htmlResumoParceira(dados.totais);
       document.querySelector('#repasses').innerHTML = htmlRepasses(dados.repasses);
-      document.querySelector('#pessoas').innerHTML = htmlIndicacoes(dados.indicacoes, { admin });
+      document.querySelector('#pessoas').innerHTML = htmlIndicacoes(dados.indicacoes) /* sempre como a parceira vê: sem e-mail */;
       document.querySelector('#cartao-valores').hidden = false;
       document.querySelector('#cartao-pessoas').hidden = false;
     }
