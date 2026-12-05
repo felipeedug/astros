@@ -87,20 +87,30 @@ FILTROS.forEach((f) => {
   f.texto = `${f.comoEsta} ${f.dica}`;
 });
 
+// Ícones das fases (desenho de linha, herda a cor do texto): prancheta, gráfico subindo, troféu, lupa e bateria
+const icone = (d) => `<svg viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
+export const ICONES = {
+  prancheta: icone('<path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2"/><rect x="9" y="3" width="6" height="4" rx="1"/><path d="M9 12h.01M13 12h3M9 16h.01M13 16h3"/>'),
+  grafico: icone('<path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/>'),
+  trofeu: icone('<path d="M8 21h8M12 17v4"/><path d="M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M7 6H5a2 2 0 0 0 0 4h2M17 6h2a2 2 0 0 1 0 4h-2"/>'),
+  lupa: icone('<circle cx="10" cy="10" r="7"/><path d="M21 21l-6-6"/><path d="M7 10l2 2 4-4"/>'),
+  bateria: icone('<rect x="3" y="7" width="15" height="10" rx="2"/><path d="M21 11v2"/><path d="M11 8.5l-2 3.5h3l-2 3.5"/>')
+};
+
 // Fases: cada dia pertence a uma fase do ciclo (cerca de uma semana cada), com uma dica para ela.
 // Para fora aparecem só `titulo`, `simbolo`, `favorece` e `dica` (linguagem de negócio, sem Lua).
 // `nome` é o nome interno (telas da equipe) e `periodo` é usado nos roteiros.
 export const FASES = {
-  nova: { titulo: 'Planejamento', simbolo: '◎', cor: '#5B7FA6', fundo: '#EAF0F6', icone: '🌑', nome: 'Lua nova', periodo: 'Tempo de começar',
+  nova: { titulo: 'Planejamento', simbolo: ICONES.prancheta, cor: '#5B7FA6', fundo: '#EAF0F6', icone: '🌑', nome: 'Lua nova', periodo: 'Tempo de começar',
     favorece: 'Definir metas, preparar propostas, iniciar projetos e negociações que vão durar.',
     dica: 'Depois do Dia de Recarga, é fase de definir metas e começar. Bom para iniciar um projeto, um curso ou uma nova rotina e para preparar o terreno de negociações longas. Os resultados demoram a aparecer: tenha paciência. Evite se prender ao que já passou.' },
-  crescente: { titulo: 'Expansão', simbolo: '↗', cor: '#5E8A55', fundo: '#EDF3E8', icone: '🌓', nome: 'Quarto crescente', periodo: 'Tempo de agir',
+  crescente: { titulo: 'Expansão', simbolo: ICONES.grafico, cor: '#5E8A55', fundo: '#EDF3E8', icone: '🌓', nome: 'Quarto crescente', periodo: 'Tempo de agir',
     favorece: 'Agir, divulgar, lançar, apresentar propostas, avançar nas negociações.',
     dica: 'A energia cresce e as coisas andam rápido. Bom para lançar, divulgar, negociar, fechar acordos e tomar a iniciativa. Evite ficar parado esperando.' },
-  cheia: { titulo: 'Resultados', simbolo: '★', cor: '#B8902A', fundo: '#FAF1D9', icone: '🌕', nome: 'Lua cheia', periodo: 'Tempo de ver os resultados',
+  cheia: { titulo: 'Resultados', simbolo: ICONES.trofeu, cor: '#B8902A', fundo: '#FAF1D9', icone: '🌕', nome: 'Lua cheia', periodo: 'Tempo de ver os resultados',
     favorece: 'Ver a resposta do que foi feito, fechar negócios, vender, aparecer, celebrar.',
     dica: 'O ponto alto do ciclo: hora de ver os resultados e de se mostrar. Bom para fechar negócios, eventos e vendas, com as pessoas mais abertas. Os ânimos ficam intensos: evite decisões polêmicas e compras por impulso.' },
-  minguante: { titulo: 'Revisão', simbolo: '↺', cor: '#8E6A86', fundo: '#F3ECF2', icone: '🌗', nome: 'Quarto minguante', periodo: 'Tempo de revisar e concluir',
+  minguante: { titulo: 'Revisão', simbolo: ICONES.lupa, cor: '#8E6A86', fundo: '#F3ECF2', icone: '🌗', nome: 'Quarto minguante', periodo: 'Tempo de revisar e concluir',
     favorece: 'Concluir o que ficou pendente, revisar o que não deu certo, renegociar, organizar e descansar.',
     dica: 'O ciclo vai se encerrando: hora de revisar e concluir. Assine o que já foi acertado e conclua as entregas. A proposta que não foi aceita merece ser revista com calma, para voltar ao cliente no próximo Planejamento. Bom também para fazer balanço, renegociar dívidas e descansar. Evite começar negociações novas ou lançar novidades.' }
 };
@@ -116,7 +126,7 @@ export const FASE_E_FILTRO = 'As fases do ciclo duram cerca de uma semana e serv
 
 // Dia de Recarga: as primeiras 24 horas do Planejamento, para não fazer nada
 export const RECARGA = {
-  titulo: 'Dia de Recarga', simbolo: '○', cor: '#5B7FA6',
+  titulo: 'Dia de Recarga', simbolo: ICONES.bateria, cor: '#5B7FA6',
   texto: 'O primeiro dia do Planejamento é para recarregar. Se puder, fique em casa e descanse: não comece nada, não decida nada, '
     + 'não marque reunião importante. A energia para planejar e começar vem a partir do dia seguinte.'
 };
