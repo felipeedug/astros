@@ -334,19 +334,7 @@ Ele tem os primeiros passos. O link do grupo fica só na Minha área.`)) return 
       return c ? (c.nome || c.mapas_nascimento.find((m) => m.proprio)?.nome || c.email) : '—';
     };
     const reaisAdm = (c) => (c / 100).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
-    const PRECO_FUNDADOR = 4985;
-    // Repasse de 50% só sobre a associação de Membro Fundador (combinado).
-    // As demais compras aparecem só como informação, sem repasse, até a conta de custos ser definida.
-    const pedidosPagos = (c) => (c.pedidos || []).filter((p) => p.status === 'pago');
-    // Taxas da InfinitePay (plano 1 dia útil, link de pagamento). Pix não tem taxa.
-    // O site não sabe em quantas parcelas foi: no cartão, usa a taxa do crédito à vista (1x).
-    const TAXA_PIX = 0;
-    const TAXA_CARTAO_1X = 0.042;
-    const taxaDoPedido = (p) => (/pix/i.test(p.forma_pagamento || '') ? TAXA_PIX : /cred|card|cart|deb/i.test(p.forma_pagamento || '') ? TAXA_CARTAO_1X : 0);
-    // Soma o valor LÍQUIDO (já sem a taxa) dos itens pagos pelo site que passam no filtro
-    const liquidoPeloSite = (c, filtro) => pedidosPagos(c).reduce((total, p) => total + (p.itens || [])
-      .filter(filtro)
-      .reduce((s, i) => s + Math.round((i.preco_centavos || 0) * (1 - taxaDoPedido(p))), 0), 0);
+    // Valores, taxas e repasses vêm prontos do banco (supabase/061 e 062): uma regra só, a mesma da página da parceira.
     // "49,85" / "R$ 1.234,50" → centavos; vazio → null
     const centavosDe = (texto) => {
       const limpo = String(texto || '').replace(/[^\d,.-]/g, '').replace(/\./g, '').replace(',', '.');
@@ -354,44 +342,11 @@ Ele tem os primeiros passos. O link do grupo fica só na Minha área.`)) return 
       const n = Math.round(Number(limpo) * 100);
       return Number.isFinite(n) && n >= 0 ? n : null;
     };
-    function valorFundador(c) {
-      if (Number.isInteger(c.valor_fundador_centavos)) return c.valor_fundador_centavos; // valor real informado por você
-      const peloPortal = liquidoPeloSite(c, (i) => i.slug === 'membro-fundador');
-      // Cadastro à mão ("pagamento") ou importação em lote da época do Mercado Pago ("importacao"): também foram pagos
-      const aMao = c.assinaturas.filter((a) => a.plano_id === 'fundador' && ['pagamento', 'importacao'].includes(a.origem) && !a.referencia_externa).length * PRECO_FUNDADOR;
-      return peloPortal + aMao;
-    }
-    function valorOutros(c) {
-      const peloPortal = liquidoPeloSite(c, (i) => i.slug !== 'membro-fundador');
-      const aMao = c.compras.filter((x) => x.status === 'pago' && x.origem === 'pagamento' && !x.referencia_externa)
-        .reduce((s, x) => s + (x.valor_centavos || 0), 0);
-      return peloPortal + aMao;
-    }
     function preencherParceiros() {
       const parceiros = clientes.filter((c) => c.parceiro).sort((a, b) => nomeDe(a.id).localeCompare(nomeDe(b.id)));
       const opcoes = '<option value="">— ninguém / não sei —</option>'
         + parceiros.map((p) => `<option value="${p.id}">${escapar(nomeDe(p.id))}${p.tipo_parceiro === 'canal' ? ' (canal)' : ''}</option>`).join('');
       document.querySelectorAll('select[data-parceiros]').forEach((s) => { const v = s.value; s.innerHTML = opcoes; s.value = v; });
-    }
-    // Central das parceiras: os números vêm do banco (supabase/061), a mesma regra da página da parceira.
-    // Enquanto a central é nova, o Painel ainda faz a conta antiga (acima) e mostra se as duas batem.
-    function conferencia(central) {
-      const diferencas = [];
-      central.parceiras.forEach((p) => {
-        const indicados = clientes.filter((c) => c.indicado_por === p.id);
-        const antigoF = indicados.reduce((s, c) => s + valorFundador(c), 0);
-        const antigoO = indicados.reduce((s, c) => s + valorOutros(c), 0);
-        const antigoPago = (clientes.find((c) => c.id === p.id)?.repasses || []).reduce((s, r) => s + r.valor_centavos, 0);
-        const t = p.totais;
-        if (Number(t.valor_fundador) !== antigoF) diferencas.push(`${p.nome}: Fundador ${reaisAdm(t.valor_fundador)} (antes ${reaisAdm(antigoF)})`);
-        if (Number(t.valor_outras) !== antigoO) diferencas.push(`${p.nome}: outras compras ${reaisAdm(t.valor_outras)} (antes ${reaisAdm(antigoO)})`);
-        if (Number(t.repasse_fundador) !== Math.round(antigoF / 2) && central.regras.find((r) => r.categoria === 'fundador' && Number(r.percentual) === 50 && !r.vale_desde))
-          diferencas.push(`${p.nome}: repasse do Fundador ${reaisAdm(t.repasse_fundador)} (antes ${reaisAdm(Math.round(antigoF / 2))})`);
-        if (Number(t.pago) !== antigoPago) diferencas.push(`${p.nome}: já pago ${reaisAdm(t.pago)} (antes ${reaisAdm(antigoPago)})`);
-      });
-      return diferencas.length
-        ? `<div class="pc-conferencia erro"><strong>A regra nova não bateu com a conta antiga em:</strong><ul>${diferencas.map((d) => `<li>${escapar(d)}</li>`).join('')}</ul></div>`
-        : `<div class="pc-conferencia ok">✓ Conferido: valores do Fundador, outras compras e repasses pagos batem, centavo por centavo, com a conta antiga do Painel (${central.parceiras.length} ${central.parceiras.length === 1 ? 'parceira' : 'parceiras'}).</div>`;
     }
 
     async function desenharIndicacoes() {
@@ -463,7 +418,7 @@ Ele tem os primeiros passos. O link do grupo fica só na Minha área.`)) return 
            </tbody></table></div>` : '';
 
       lista.innerHTML = `<p class="suave" style="font-size:.85rem;margin:.4rem 0 0">Regra de repasse: ${escapar(textoDasRegras(central.regras))}.</p>`
-        + resumo + conferencia(central) + tabela + botaoAtribuir
+        + resumo + tabela + botaoAtribuir
         + (central.parceiras.length ? `<h3 style="margin:1.4rem 0 .2rem">Detalhes de cada parceira(o)</h3>${detalhes}`
           : '<p class="suave">Nenhuma parceira cadastrada ainda. Em <strong>Editar cadastro</strong>, marque "Parceira(o) de indicação" e dê um código (ex.: mara).</p>')
         + canais;
