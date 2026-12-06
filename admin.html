@@ -640,9 +640,11 @@ Ele tem os primeiros passos. O link do grupo fica só na Minha área.`)) return 
             <label class="caixa-consentimento"><input data-campo="inscricoes_abertas" type="checkbox" ${e.inscricoes_abertas ? 'checked' : ''}> Inscrições abertas</label>
             ${'destaque' in e ? `<label class="caixa-consentimento"><input data-campo="destaque" type="checkbox" ${e.destaque ? 'checked' : ''}> ★ Destacar no "Em breve" do topo</label>` : ''}
             <label class="caixa-consentimento"><input data-campo="ativo" type="checkbox" ${e.ativo ? 'checked' : ''}> Evento ativo (desmarque para cancelar)</label>
-            <div style="margin-bottom:1rem;display:flex;gap:.5rem;flex-wrap:wrap">
+            <div style="margin-bottom:1rem;display:flex;gap:.5rem;flex-wrap:wrap;align-items:center">
               <button class="botao botao-pequeno" data-salvar-evento="${e.id}">Salvar</button>
-              <button class="botao botao-leve botao-pequeno botao-perigo" data-excluir-evento="${e.id}">Excluir evento</button>
+              ${passado
+                ? '<small class="suave">Já aconteceu: o selo "realizado" aparece sozinho. Eventos que já aconteceram não podem ser excluídos (a gravação e as inscrições ficam guardadas).</small>'
+                : `<button class="botao botao-leve botao-pequeno botao-perigo" style="margin-left:auto" data-excluir-evento="${e.id}">Excluir evento</button>`}
             </div>
           </div>
           ${inscritos.length ? `<div style="display:flex;gap:.4rem;margin:.2rem 0 .6rem">
@@ -756,7 +758,7 @@ Ele tem os primeiros passos. O link do grupo fica só na Minha área.`)) return 
         const aviso = qtd
           ? `\n\nAtenção: ${qtd} ${qtd === 1 ? 'pessoa está inscrita' : 'pessoas estão inscritas'} e não ${qtd === 1 ? 'será avisada' : 'serão avisadas'} automaticamente.`
           : '';
-        if (!confirm(`Excluir o evento "${ev.titulo}"? Isso não pode ser desfeito.${aviso}`)) return;
+        if (prompt(`Excluir o evento "${ev.titulo}" apaga o evento e todas as inscrições. Isso não pode ser desfeito.${aviso}\n\nPara só cancelar, desmarque "Evento ativo" e salve.\n\nPara excluir mesmo, digite EXCLUIR:`)?.trim().toUpperCase() !== 'EXCLUIR') return;
         try {
           await admExcluirEvento(id);
           avisar(document.querySelector('#aviso-agenda'), `Evento "${ev.titulo}" excluído.`, 'ok');
