@@ -96,7 +96,7 @@
       document.querySelector('#lista').innerHTML = linhas.map((l) => {
         const p = pct(l.feitos, l.meta);
         return `<li class="mt-item${p >= 100 ? ' mt-item--batida' : ''}">
-          <div class="mt-item-topo"><a href="parceiras.html?id=${encodeURIComponent(l.id)}">${escapar(l.nome)}</a>
+          <div class="mt-item-topo"><a href="parceria.html?id=${encodeURIComponent(l.id)}">${escapar(l.nome)}</a>
             <span class="mt-item-num">${l.feitos} de ${l.meta} · ${p}%</span></div>
           <span class="mt-barra" aria-hidden="true"><span style="width:${Math.min(p, 100)}%"></span></span>
           <small>${p >= 100 ? `🎉 Meta superada${l.feitos > l.meta ? ` em ${l.feitos - l.meta}` : ''}` : `Faltam ${l.meta - l.feitos}`}</small>

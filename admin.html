@@ -398,7 +398,7 @@ Ele tem os primeiros passos. O link do grupo fica só na Minha área.`)) return 
         return `<details class="evento-admin" style="margin-top:.6rem">
           <summary><strong>${escapar(p.nome)}</strong> · ${p.totais.pessoas} ${p.totais.pessoas === 1 ? 'indicação' : 'indicações'} · <strong>${textoFalta(p.totais.falta)}</strong></summary>
           ${htmlResumoParceira(p.totais)}
-          <p style="margin:.5rem 0"><a class="botao botao-leve botao-pequeno" href="parceiras.html?id=${p.id}">Abrir a página como ela(e) vê ↗</a>
+          <p style="margin:.5rem 0"><a class="botao botao-leve botao-pequeno" href="parceria.html?id=${p.id}">Abrir a página como ela(e) vê ↗</a>
             ${link ? `<button class="botao botao-leve botao-pequeno" data-copiar-link="${escapar(link)}">Copiar link</button> <code style="font-size:.78rem;overflow-wrap:anywhere">${escapar(link)}</code>`
               : '<span class="suave">Sem código de link ainda (Editar cadastro → Código do link).</span>'}</p>
           <strong>Repasses pagos</strong>
