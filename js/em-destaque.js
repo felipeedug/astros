@@ -6,7 +6,7 @@ const ehNatal = hojeBR.slice(5) >= '11-30' && hojeBR.slice(5) <= '12-25'; // a f
 const DESTAQUES = [
   { id: 'membro-fundador', nome: 'Membro Fundador', frase: 'Acesso a tudo, valor único', href: 'index.html#fundador', imagem: 'images/ofertas/mini/membro-fundador.jpg' },
   { id: 'mapa-da-vida', nome: 'Mapa da Vida', frase: ehNatal ? '🎁 Para você ou para dar no Natal' : 'Quem você é desde sempre', href: 'produto.html?p=mapa-da-vida', imagem: 'images/ofertas/mini/mapa-da-vida.jpg' },
-  { id: 'natal-2026', nome: 'Árvore de Natal com Raízes', frase: 'Vivência de Natal', href: 'produto.html?p=natal-2026', imagem: 'images/ofertas/mini/natal-2026.jpg' }
+  { id: 'mapa-do-ano', nome: 'Mapa do Ano', frase: 'Novo: o seu ano, mês a mês', href: 'produto.html?p=mapa-do-ano', imagem: 'images/ofertas/mini/mapa-do-ano.jpg' }
 ];
 
 function desenhar(alvo) {

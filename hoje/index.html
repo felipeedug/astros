@@ -240,12 +240,13 @@
     .convite .botoes { display: flex; gap: .6rem; justify-content: center; flex-wrap: wrap; margin-top: 1rem; }
     .h-rodape { text-align: center; color: #6A6458; font-size: .8rem; margin: 0; }
   </style>
+  <link rel="stylesheet" href="../css/vitrine.css?v=20261206-menu">
 </head>
 <body>
   <header class="h-topo">
     <div class="h-barra">
       <a href="../" aria-label="Entre Estrelas, início"><img src="../fonts/Logo%20Estrelas%20Novo%20Horizontal.png" alt="Entre Estrelas"></a>
-      <nav class="menu-site" aria-label="Navegação principal"><a href="../#fundador"><span aria-hidden="true">⭐</span> Membro Fundador</a><a href="../produto.html?p=mapa-da-vida">Mapa da Vida</a><a href="../hoje/" aria-current="page">Hoje</a><a href="../inspiracao/">Inspira·Ação</a><a href="../#quem-somos">Quem somos</a><a href="../#servicos">O que oferecemos</a><a class="menu-site-entrar" href="../minha-area.html">Entrar</a></nav>
+      <nav class="menu-site" aria-label="Navegação principal" data-menu-site></nav><script src="../js/menu-site.js?v=20261206-menu" data-base="../" data-atual="hoje"></script>
     </div>
     <div class="h-chamada">
       <div>
