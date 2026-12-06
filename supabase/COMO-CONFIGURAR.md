@@ -134,3 +134,11 @@ Faça nesta ordem. A função dos pagamentos só muda no fim, depois que o teste
   `astrologia-e-o-poder-de-comer-sem-culpa.pdf`.
 - Defina o preço e ative: `update public.produtos set preco_centavos = 0000, ativo = true where slug = 'livro-mara-digital';`
 - Ele aparece como "Leve também" no pagamento do Mapa da Vida e **não** vem incluído no plano Fundador.
+### E-mail semanal da parceria
+1. **Segredo novo:** em Edge Functions → Secrets, crie `PARCERIA_SEGREDO` com um texto longo qualquer (só letras e números).
+   Os outros (`RESEND_API_KEY`, `RESEND_FROM`, `SITE_URL`) já existem.
+2. **Função nova:** crie **`email-parceria`** com o conteúdo de `functions/email-parceria/index.ts`
+   e **desligue "Verify JWT"** (a própria função confere quem pode usar).
+3. **Prévia:** Painel → Indicações e repasses → **✉️ Prévia do e-mail semanal**. Chega no seu e-mail um resumo de cada pessoa da parceria.
+4. **Agendar:** rode [`065_email_semanal_da_parceria.sql`](065_email_semanal_da_parceria.sql), trocando `COLE_AQUI_O_SEGREDO`
+   pelo mesmo texto do passo 1. Os envios saem toda segunda, 9h de Brasília.

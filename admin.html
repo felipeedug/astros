@@ -109,8 +109,13 @@
       <section class="cartao" id="cartao-indicacoes">
         <div class="cabecalho-area" style="margin-bottom:.5rem;display:flex;flex-wrap:wrap;gap:.5rem;align-items:center;justify-content:space-between">
           <h2 style="margin:0">Indicações e repasses</h2>
-          <a class="botao botao-leve botao-pequeno" href="metas.html">🎯 Metas da parceria</a>
+          <span style="display:flex;flex-wrap:wrap;gap:.4rem">
+            <a class="botao botao-leve botao-pequeno" href="metas.html">🎯 Metas da parceria</a>
+            <button class="botao botao-leve botao-pequeno" type="button" id="email-parceria-previa" title="Manda o e-mail de cada pessoa da parceria só para você, para conferir">✉️ Prévia do e-mail semanal</button>
+            <button class="botao botao-leve botao-pequeno" type="button" id="email-parceria-enviar">Enviar agora para todos</button>
+          </span>
         </div>
+        <p class="aviso" id="email-parceria-aviso" role="status" hidden></p>
         <p class="suave" style="font-size:.88rem" id="regras-repasse">Repasse sobre o que as pessoas indicadas pagaram, já sem a taxa da InfinitePay (Pix 0%, cartão 4,2%). Fundador cadastrado à mão conta como R$ 49,85, a não ser que o valor recebido esteja preenchido no cadastro.
           As porcentagens ficam na tabela <code>regras_repasse</code> do Supabase. Para tornar alguém parceira(o) ou canal, use <strong>Editar cadastro</strong> na lista de clientes.</p>
         <div id="lista-indicacoes"></div>
@@ -420,6 +425,26 @@ Ele tem os primeiros passos. O link do grupo fica só na Minha área.`)) return 
         }).join('')}</ul>
       </div>`;
     }
+
+    // E-mail semanal da parceria (função email-parceria): prévia só para mim, ou envio para todo mundo
+    async function emailDaParceria(corpo) {
+      const aviso = document.querySelector('#email-parceria-aviso');
+      aviso.hidden = false; aviso.className = 'aviso aviso-info'; aviso.textContent = 'Enviando… (leva alguns segundos por pessoa)';
+      try {
+        const { data, error } = await supabase.functions.invoke('email-parceria', { body: corpo });
+        if (error) {
+          let detalhe = null; try { detalhe = await error.context?.json(); } catch { /* sem corpo */ }
+          throw new Error(detalhe?.erro || (error.context?.status === 404 ? 'A função email-parceria ainda não foi criada no Supabase.' : error.message));
+        }
+        aviso.className = data.falhas?.length ? 'aviso aviso-erro' : 'aviso aviso-ok';
+        aviso.textContent = `${data.previa ? 'Prévia enviada para o seu e-mail' : 'Enviado'}: ${data.enviados.join(', ') || 'ninguém'}.`
+          + (data.falhas?.length ? ` Não foi: ${data.falhas.join(' · ')}` : '');
+      } catch (e) { aviso.className = 'aviso aviso-erro'; aviso.textContent = e.message; }
+    }
+    document.querySelector('#email-parceria-previa').addEventListener('click', () => emailDaParceria({ previa: true }));
+    document.querySelector('#email-parceria-enviar').addEventListener('click', () => {
+      if (confirm('Enviar agora o resumo da parceria para todas as pessoas da parceria?')) emailDaParceria({ enviar: true });
+    });
 
     async function desenharIndicacoes() {
       const lista = document.querySelector('#lista-indicacoes');
