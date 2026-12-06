@@ -49,16 +49,19 @@
     .menu-equipe-painel { position: absolute; right: 0; top: calc(100% + .6rem); z-index: 50; width: min(320px, 86vw); padding: 1rem; border-radius: 14px;
       background: #FFFDF8; box-shadow: 0 14px 40px rgba(13,27,42,.25); }
     .menu-equipe-painel .equipe-grupo li a { color: var(--azul-marca); }
-    /* Ação do dia */
-    .acao-dia:not([hidden]) { display: flex; gap: 1.3rem; align-items: center; background: #1E3A5F; border-color: #1E3A5F; color: #F5F1EA; }
+    /* Ação do dia (Felipe) e Inspira (Mara): lado a lado quando há os dois; um embaixo do outro no celular */
+    .acao-dia:not([hidden]) { display: grid; gap: 1.6rem; background: #1E3A5F; border-color: #1E3A5F; color: #F5F1EA; }
+    .acao-dia--dois:not([hidden]) { grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr)); }
+    .video-painel { display: flex; gap: 1.3rem; align-items: center; min-width: 0; }
+    .acao-dia--dois .video-painel { align-items: flex-start; }
     .acao-dia-video { position: relative; display: grid; place-items: center; flex: none; width: 150px; aspect-ratio: 9 / 16; padding: 0; border: 0; border-radius: 14px; overflow: hidden; background: #16304D; color: #16304D; cursor: pointer; text-decoration: none; }
     .acao-dia-video img, .acao-dia-video iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; object-fit: cover; }
     .acao-dia-video span { position: relative; display: grid; place-items: center; width: 52px; height: 52px; padding-left: 4px; border-radius: 50%; background: #F0C75E; font-size: 1.2rem; }
     .acao-dia-video:focus-visible { outline: 3px solid #F0C75E; outline-offset: 3px; }
     /* Vídeo deitado (link do YouTube que não é de Shorts): mais largo; o texto desce quando falta espaço */
-    .acao-dia--deitado:not([hidden]) { flex-wrap: wrap; }
-    .acao-dia--deitado .acao-dia-video { width: 320px; max-width: 100%; aspect-ratio: 16 / 9; }
-    .acao-dia--deitado .acao-dia-texto { flex: 1 1 260px; }
+    .video-painel--deitado { flex-wrap: wrap; }
+    .video-painel--deitado .acao-dia-video { width: 320px; max-width: 100%; aspect-ratio: 16 / 9; }
+    .video-painel--deitado .acao-dia-texto { flex: 1 1 260px; }
     .acao-dia-texto { min-width: 0; }
     .grupo-fundadores:not([hidden]) { display: flex; flex-wrap: wrap; gap: .6rem 1.2rem; align-items: center; justify-content: space-between; }
     .grupo-fundadores > div { flex: 1 1 260px; min-width: 0; }
@@ -69,7 +72,7 @@
     .acao-dia h2 { margin: 0 0 .5rem; color: #fff; }
     .acao-dia-links { display: flex; flex-wrap: wrap; gap: .7rem 1.1rem; align-items: center; }
     .acao-dia-links a:not(.botao) { color: #F0C75E; font-size: .88rem; font-weight: 600; }
-    @media (max-width: 560px) { .acao-dia:not([hidden]) { gap: 1rem; align-items: flex-start; } .acao-dia-video { width: 108px; } .acao-dia h2 { font-size: 1.15rem; } }
+    @media (max-width: 560px) { .video-painel { gap: 1rem; align-items: flex-start; } .acao-dia-video { width: 108px; } .acao-dia--dois .video-painel + .video-painel { padding-top: 1.4rem; border-top: 1px solid rgba(240,199,94,.25); } .acao-dia h2 { font-size: 1.15rem; } }
     /* Foto de perfil */
     .com-foto { display: flex; gap: 1rem; align-items: flex-start; }
     .minha-foto-circulo { position: relative; width: 84px; height: 84px; flex: none; padding: 0; border: 3px solid #F0C75E; border-radius: 50%;
@@ -142,7 +145,7 @@
         <p class="aniversario-assinatura">Com carinho, Felipe e Mara<br><small>e toda a família Entre Estrelas ★</small></p>
       </section>
 
-      <!-- Vídeo de Ação de hoje (js/acao-do-dia.js); some quando o dia vira -->
+      <!-- Ação do dia (Felipe) e último Inspira (Mara), lado a lado (js/acao-do-dia.js) -->
       <section class="cartao acao-dia" id="cartao-acao-dia" aria-label="Ação do dia" hidden></section>
 
       <!-- Grupo dos Fundadores no WhatsApp: o link vem do banco, só para quem tem o plano ativo (supabase/060) -->
@@ -301,7 +304,7 @@
       contagemVotos, meusVotos, votar, tirarVoto, imagemProduto, miniaturaProduto, slugDe, aniversariantesDaComunidade, htmlAniversariantesComunidade,
       acessarRegistrando, meusAcessos, pedidosDeVideo, minhaFoto, prepararFoto, enviarMinhaFoto, salvarAutorizacaoFoto, removerMinhaFoto, videosPublicados, supabase
     } from './js/portal.js?v=20261130-foto';
-    import { mostrarAcaoDoDia } from './js/acao-do-dia.js?v=20261202-cinco-dias';
+    import { mostrarAcaoDoDia } from './js/acao-do-dia.js?v=20261206-inspira';
 
     // Ilustração da oferta no lugar do ícone, quando houver
     const miniatura = (slug) => (imagemProduto(slug)
