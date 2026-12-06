@@ -837,10 +837,10 @@ a.jornada-passo:hover .jornada-nome { text-decoration:underline; }
 /* Cores dos catálogos: azul com dourado = Constelação, rosa = Passo a passo (avulso), roxo = profissionais, verde = para começar */
 .oferecemos { --catalogo:#B8527A; --catalogo-claro:#FBEFF4; }
 .oferecemos[data-catalogo="profissionais"] { --catalogo:#7E5BB5; --catalogo-claro:#F4EFFB; }
-.oferecemos[data-catalogo="comecar"] { --catalogo:#4E8F45; --catalogo-claro:#EFF7EC; }
+.oferecemos[data-catalogo="comecar"] { --catalogo:#C98A1B; --catalogo-claro:#FBF3E2; }
 .oferecemos-abas button[data-aba="avulsos"] { --cor-aba:#B8527A; }
 .oferecemos-abas button[data-aba="profissionais"] { --cor-aba:#7E5BB5; }
-.oferecemos-abas button[data-aba="gratuitos"] { --cor-aba:#4E8F45; }
+.oferecemos-abas button[data-aba="gratuitos"] { --cor-aba:#C98A1B; }
 .oferecemos-abas button[aria-selected="true"] { color:var(--cor-aba); border-bottom-color:var(--cor-aba); }
 .oferecemos-abas button:hover { color:var(--cor-aba); }
 .oferecemos .oferta-quando { border-right-color:var(--catalogo); }
@@ -873,7 +873,7 @@ a.jornada-passo:hover .jornada-nome { text-decoration:underline; }
 
 /* Tudo o que oferecemos: os três catálogos abertos */
 .catalogo-aberto { margin-top:14px; border-radius:16px; overflow:hidden; background:var(--catalogo-claro,#fff); border:1px solid var(--catalogo-borda,rgba(30,58,95,.14)); }
-.catalogo-aberto--comecar { --catalogo-cor:#4E8F45; --catalogo-claro:#EFF7EC; --catalogo-borda:rgba(78,143,69,.35); }
+.catalogo-aberto--comecar { --catalogo-cor:#C98A1B; --catalogo-claro:#FBF3E2; --catalogo-borda:rgba(201,138,27,.35); }
 .catalogo-aberto--jornada { --catalogo-cor:#B8527A; --catalogo-claro:#FBEFF4; --catalogo-borda:rgba(184,82,122,.35); }
 .catalogo-aberto--profissionais { --catalogo-cor:#7E5BB5; --catalogo-claro:#F4EFFB; --catalogo-borda:rgba(126,91,181,.35); }
 .catalogo-aberto-cabecalho { display:flex; flex-wrap:wrap; align-items:baseline; gap:4px 12px; width:100%; padding:14px 18px; border:0; background:var(--catalogo-cor); color:#fff; font:inherit; text-align:left; cursor:pointer; }
@@ -905,7 +905,7 @@ a.jornada-passo:hover .jornada-nome { text-decoration:underline; }
 .catalogo-item[class*="catalogo-item--de-"] img { height:calc(100% - 5px); align-self:flex-start; }
 .catalogo-item--de-jornada { --cor-origem:#1F4E8C; }
 .catalogo-item--de-profissionais { --cor-origem:#7E5BB5; }
-.catalogo-item--de-comecar { --cor-origem:#4E8F45; }
+.catalogo-item--de-comecar { --cor-origem:#C98A1B; }
 
 /* Membro Fundador: logo e frase no topo, mais baixo que o Início para o convite aparecer logo */
 .home-page .hero-section.hero-fundador { min-height:clamp(420px,62svh,640px); }
@@ -946,3 +946,15 @@ body.mapa-bloqueado--convite #mapa { display:block !important; padding:clamp(28p
 .fundadores-rostos li { display:grid; justify-items:center; gap:4px; width:72px; }
 .fundadores-rostos img { width:58px; height:58px; border-radius:50%; object-fit:cover; border:2px solid #F0C75E; box-shadow:0 4px 10px rgba(22,48,77,.15); }
 .fundadores-rostos span { max-width:72px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; color:#1E3A5F; font:600 11px var(--fonte-corpo); }
+
+/* O que oferecemos: as abas são o menu da página, grandes e coloridas, logo no topo; a Constelação é a maior */
+.oferecemos-abas { gap:10px; padding:4px 0 16px; border-bottom:0; }
+.oferecemos-abas button { margin:0; padding:12px 20px; border:2px solid var(--cor-aba,#1E3A5F); border-radius:999px; background:#fff; color:var(--cor-aba,#1E3A5F); font:800 15px var(--fonte-corpo); }
+.oferecemos-abas button:hover { background:var(--catalogo-claro-aba,#F5F1EA); color:var(--cor-aba); }
+.oferecemos-abas button[aria-selected="true"] { background:var(--cor-aba); border-color:var(--cor-aba); color:#fff; }
+.oferecemos-abas button[data-aba="comunidade"] { padding:14px 28px; font-size:17px; }
+.oferecemos-abas button[data-aba="comunidade"]::before { content:"★ "; color:#F0C75E; }
+.oferecemos-filtro { display:flex; flex-wrap:wrap; gap:8px; margin:4px 0 18px; }
+.oferecemos-filtro button { padding:8px 16px; border:1.5px solid rgba(31,78,140,.35); border-radius:999px; background:#fff; color:#1F4E8C; font:700 13px var(--fonte-corpo); cursor:pointer; }
+.oferecemos-filtro button[aria-pressed="true"] { background:#1F4E8C; border-color:#1F4E8C; color:#fff; }
+@media (max-width:700px) { .oferecemos-abas { gap:8px; } .oferecemos-abas button { padding:10px 14px; font-size:13px; } .oferecemos-abas button[data-aba="comunidade"] { padding:11px 18px; font-size:15px; } }

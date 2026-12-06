@@ -12,18 +12,13 @@
   <link rel="stylesheet" href="css/em-destaque.css?v=20261130-destaque">
   <script src="js/pixel.js?v=20261125-pixel"></script>
   <noscript><img height="1" width="1" style="display:none" alt="" src="https://www.facebook.com/tr?id=1664681518623718&ev=PageView&noscript=1"></noscript>
+  <link rel="stylesheet" href="css/vitrine.css?v=20261206-menu">
 </head>
 <body>
   <header class="portal-topo">
 <a href="index.html" aria-label="Entre Estrelas, início"><img src="fonts/Logo%20Estrelas%20Novo.png" alt="Entre Estrelas"></a>
-    <nav class="menu-site" aria-label="Navegação principal">
-      <a href="index.html#fundador" data-menu="membro-fundador">⭐ Membro Fundador</a>
-      <a href="produto.html?p=mapa-da-vida" data-menu="mapa-da-vida">Mapa da Vida</a>
-      <a href="produto.html?p=natal-2026" data-menu="natal-2026">Árvore de Natal</a>
-      <a href="index.html#quem-somos">Quem somos</a>
-      <a href="index.html#servicos">O que oferecemos</a>
-      <a class="menu-site-entrar" href="minha-area.html" id="link-area">Entrar</a>
-    </nav>
+    <nav class="menu-site" aria-label="Navegação principal" data-menu-site></nav>
+    <script src="js/menu-site.js?v=20261206-menu" data-atual="para-voce"></script>
   </header>
 
   <section class="pagina-produto-topo">
@@ -257,7 +252,7 @@
     if (faixa) faixa.dataset.emDestaque = slug;
   })();
 </script>
-<script type="module" src="js/em-destaque.js?v=20261130-natal"></script>
+<script type="module" src="js/em-destaque.js?v=20261206-mapa-ano"></script>
 <script type="module" src="js/compra-direta.js?v=20261125-telefone"></script>
   <script type="module" src="js/suporte.js?v=20261130-duvida"></script>
 </body>

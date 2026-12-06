@@ -1,0 +1,50 @@
+/* Menu do site (js/menu-site.js) e vitrine "Para você" (js/vitrine.js) */
+
+/* ---- Menu: ★ Para você | institucional | Entrar ---- */
+.menu-institucional { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 2px; }
+.menu-para-voce, a.nav-link.menu-para-voce { display: inline-flex; align-items: center; gap: 6px; margin-right: 10px; padding: 8px 15px !important; border: 1.5px solid #F0C75E; border-radius: 999px; background: transparent; color: #F0C75E !important; font-weight: 800; white-space: nowrap; }
+.menu-para-voce span { margin: 0 !important; color: inherit !important; font-size: 1em !important; }
+.menu-para-voce:hover, .menu-para-voce:focus-visible, .menu-para-voce[aria-current="page"] { background: rgba(240,199,94,.16) !important; color: #F0C75E !important; }
+.nav-link[aria-current="page"], .menu-institucional a[aria-current="page"] { color: #F0C75E; }
+@media (max-width: 800px) {
+  .menu-para-voce, a.nav-link.menu-para-voce { margin-right: 4px; padding: 7px 11px !important; }
+}
+
+/* ---- Vitrine ---- */
+.vitrine { display: grid; gap: 14px; padding: 18px; border: 1px solid rgba(240,199,94,.3); border-radius: 22px; background: #16304D; color: #F5F1EA; text-align: left; }
+.vitrine a { color: #F5F1EA; text-decoration: none; }
+.vitrine-destaque { display: flex; gap: 20px; align-items: center; padding: 18px; border: 1.5px solid #F0C75E; border-radius: 16px; background: linear-gradient(135deg, rgba(240,199,94,.18), rgba(240,199,94,.04)); transition: background .2s; }
+.vitrine-destaque:hover, .vitrine-destaque:focus-visible { background: linear-gradient(135deg, rgba(240,199,94,.26), rgba(240,199,94,.08)); }
+.vitrine-destaque img { flex: none; width: 150px; height: 150px; border-radius: 14px; object-fit: cover; }
+.vitrine-texto { display: grid; gap: 6px; font: 500 15px/1.5 var(--fonte-corpo, Montserrat, sans-serif); }
+.vitrine-texto strong { color: #fff; font: 700 26px/1.15 var(--fonte-titulo, 'Playfair Display', serif); }
+.vitrine-cta { margin-top: 4px; color: #F0C75E; font-weight: 800; }
+.vitrine-selo { justify-self: start; padding: 2px 10px; border-radius: 999px; background: #F0C75E; color: #16304D; font: 800 11px/1.6 var(--fonte-corpo, Montserrat, sans-serif); letter-spacing: .08em; text-transform: uppercase; }
+.vitrine-selo--novo { padding: 1px 9px; font-size: 10px; }
+.vitrine-grade { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+.vitrine-item { display: grid; align-content: start; gap: 6px; padding: 12px; border: 1px solid rgba(245,241,234,.16); border-radius: 14px; background: rgba(245,241,234,.04); font: 500 13.5px/1.45 var(--fonte-corpo, Montserrat, sans-serif); transition: border-color .2s, background .2s; }
+.vitrine-item:hover, .vitrine-item:focus-visible { border-color: #F0C75E; background: rgba(240,199,94,.08); }
+.vitrine-item img { width: 100%; aspect-ratio: 16 / 10; border-radius: 10px; object-fit: cover; margin-bottom: 4px; }
+.vitrine-item strong { color: #fff; font: 700 18px/1.25 var(--fonte-titulo, 'Playfair Display', serif); }
+.vitrine-item span:not(.vitrine-selo) { color: rgba(245,241,234,.82); }
+.vitrine-tudo { justify-self: center; padding: 4px; color: #F0C75E !important; font: 700 14px var(--fonte-corpo, Montserrat, sans-serif); }
+
+/* No Início, logo abaixo da abertura */
+.vitrine-inicio { padding: 46px 6vw 52px; background: #0F2438; }
+.vitrine-inicio h2 { max-width: 980px; margin: 0 auto 18px; color: #F0C75E; font: 800 14px/1.4 var(--fonte-corpo, Montserrat, sans-serif); letter-spacing: .14em; text-transform: uppercase; text-align: center; }
+.vitrine-inicio .vitrine { max-width: 980px; margin: 0 auto; }
+/* Na página Para você */
+.para-voce-page .vitrine { margin-top: 8px; }
+
+@media (max-width: 700px) {
+  .vitrine { padding: 12px; gap: 12px; }
+  .vitrine-destaque { align-items: flex-start; gap: 14px; padding: 14px; }
+  .vitrine-destaque img { width: 84px; height: 84px; }
+  .vitrine-texto { font-size: 14px; }
+  .vitrine-texto strong { font-size: 21px; }
+  .vitrine-grade { grid-template-columns: 1fr; gap: 10px; }
+  .vitrine-item { grid-template-columns: 88px 1fr; column-gap: 12px; }
+  .vitrine-item img { grid-row: span 4; margin: 0; aspect-ratio: 1; }
+  .vitrine-item > :not(img) { grid-column: 2; }
+  .vitrine-inicio { padding: 30px 14px 34px; }
+}

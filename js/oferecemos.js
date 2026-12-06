@@ -19,7 +19,11 @@ let itens = [];      // a jornada: análises e vivências
 let formacoes = [];  // para profissionais: formações e o software
 let gratuitos = [];  // para começar: análises e ferramentas abertas
 let acompanhamentos = []; // horas de acompanhamento (para ir além, na Constelação)
-let aba = new URLSearchParams(location.search).get('aba') || 'gratuitos';
+// Abre na Constelação, o catálogo principal. "Comece agora" fica em primeiro na lista, mas só abre se a pessoa clicar.
+let aba = new URLSearchParams(location.search).get('aba') || 'comunidade';
+// Na Constelação: tudo, só análises ou só vivências (link direto: ?aba=comunidade&filtro=vivencias#servicos)
+let filtro = ['analises', 'vivencias'].includes(new URLSearchParams(location.search).get('filtro')) ? new URLSearchParams(location.search).get('filtro') : 'tudo';
+const passaFiltro = (p) => filtro === 'tudo' || (filtro === 'vivencias' ? categoria(p) === 'Vivências' : categoria(p) === 'Análises');
 let votos = {};
 let meus = new Set();
 let cliente = null;
@@ -179,13 +183,18 @@ function cartaoGratuito(p, rotulo = 'Comece agora') {
 }
 
 function conteudoComunidade() {
-  const disponiveis = itens.filter((p) => p.status !== 'em_breve');
-  const emBreve = itens.filter((p) => p.status === 'em_breve').sort((a, b) => (ordem === 'votos'
+  const lista = itens.filter(passaFiltro);
+  const disponiveis = lista.filter((p) => p.status !== 'em_breve');
+  const emBreve = lista.filter((p) => p.status === 'em_breve').sort((a, b) => (ordem === 'votos'
     ? (votos[b.id] || 0) - (votos[a.id] || 0) || porData(a, b)
     : porData(a, b)));
   const maximo = Math.max(0, ...emBreve.map((p) => votos[p.id] || 0));
   return `
-    <div class="jornada-linha jornada-linha--curta" aria-label="Calendário da jornada">${htmlJornada(4)}</div>
+    <div class="oferecemos-filtro" role="group" aria-label="Mostrar">
+      ${[['tudo', 'Tudo'], ['analises', 'Análises'], ['vivencias', 'Vivências']].map(([chave, nome]) => `<button type="button" data-filtro="${chave}" aria-pressed="${filtro === chave}">${nome}</button>`).join('')}
+    </div>
+    ${filtro === 'tudo' ? `<div class="jornada-linha jornada-linha--curta" aria-label="Calendário da jornada">${htmlJornada(4)}</div>` : ''}
+    ${!disponiveis.length && !emBreve.length ? `<p class="oferecemos-nota">Em breve, novas ${filtro === 'vivencias' ? 'vivências' : 'análises'} aqui.</p>` : ''}
     <div class="oferecemos-cta"><a class="editorial-button" data-abrir="fundador" href="#fundador">⭐ Seja Membro Fundador</a></div>
     ${disponiveis.length ? `<section class="oferecemos-bloco" aria-labelledby="oferecemos-agora">
       <h2 class="editorial-section-title" id="oferecemos-agora">Disponível agora</h2>
@@ -268,12 +277,11 @@ function htmlCatalogosAbertos() {
 }
 
 function desenhar() {
-  if (!ABAS[aba]) aba = 'gratuitos';
+  if (!ABAS[aba]) aba = 'comunidade';
   const conteudo = { comunidade: conteudoComunidade, avulsos: conteudoAvulsos, profissionais: conteudoProfissionais, gratuitos: conteudoGratuitos }[aba]();
-  // Cor de cada catálogo: azul (jornada), roxo (profissionais), verde (para começar)
+  // Cor de cada catálogo: azul (Constelação), rosa (passo a passo), roxo (profissionais), âmbar (comece agora)
   raiz.dataset.catalogo = { comunidade: 'constelacao', avulsos: 'jornada', profissionais: 'profissionais', gratuitos: 'comecar' }[aba];
   raiz.innerHTML = `
-    <h2 class="oferecemos-titulo-abas">A mesma jornada, do seu jeito</h2>
     <div class="oferecemos-abas" role="tablist" aria-label="Formas de fazer a jornada">
       ${Object.entries(ABAS).map(([chave, a]) => `<button type="button" role="tab" data-aba="${chave}" aria-selected="${chave === aba}">${a.nome}</button>`).join('')}
     </div>
@@ -370,6 +378,8 @@ async function carregar() {
 raiz?.addEventListener('click', async (evento) => {
   const ordemBotao = evento.target.closest('[data-ordem]');
   if (ordemBotao) { ordem = ordemBotao.dataset.ordem; desenhar(); return; }
+  const filtroBotao = evento.target.closest('[data-filtro]');
+  if (filtroBotao) { filtro = filtroBotao.dataset.filtro; desenhar(); return; }
   const abaBotao = evento.target.closest('[data-aba]');
   if (abaBotao) {
     aba = abaBotao.dataset.aba;

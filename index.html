@@ -9,12 +9,13 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&family=Noto+Sans+Symbols+2&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css?v=20261130-rostos">
+<link rel="stylesheet" href="styles.css?v=20261206-constelacao">
 <link rel="stylesheet" href="css/em-destaque.css?v=20261130-destaque">
 <link rel="stylesheet" href="css/location-picker.css?v=20261124-location-picker2">
 <link rel="stylesheet" href="print.css?v=20261125-logo-novo">
   <script src="js/pixel.js?v=20261125-pixel"></script>
   <noscript><img height="1" width="1" style="display:none" alt="" src="https://www.facebook.com/tr?id=1664681518623718&ev=PageView&noscript=1"></noscript>
+  <link rel="stylesheet" href="css/vitrine.css?v=20261206-menu">
 </head>
 <body>
   <svg class="social-icon-library" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
@@ -30,15 +31,8 @@
         <img class="brand-logo" src="fonts/Logo%20Estrelas%20Novo.png" alt="Entre Estrelas">
         <span class="brand-home-label">Início</span>
       </a>
-      <nav class="nav" aria-label="Navegação principal">
-        <a class="nav-link" data-view="fundador" href="#fundador"><span aria-hidden="true">⭐</span> Membro Fundador</a>
-        <a class="nav-link" href="produto.html?p=mapa-da-vida">Mapa da Vida</a>
-        <a class="nav-link" href="hoje/">Hoje</a>
-        <a class="nav-link" href="inspiracao/">Inspira·Ação</a>
-        <a class="nav-link" data-view="quem-somos" href="#quem-somos">Quem somos</a>
-        <a class="nav-link" data-view="servicos" href="#servicos">O que oferecemos</a>
-        <a class="nav-link nav-link--entrar" href="minha-area.html">Entrar</a>
-      </nav>
+      <nav class="nav" aria-label="Navegação principal" data-menu-site></nav>
+      <script src="js/menu-site.js?v=20261206-menu" data-inicial="sim"></script>
     </header>
 
     <main id="top" class="main-content">
@@ -66,6 +60,12 @@
             <p class="hero-intro"><span>Autoconhecimento para a vida real.</span></p>
             <p class="hero-text">Um espaço para explorar quem somos, compreender nossos padrões e ampliar nossas possibilidades de escolha, unindo astrologia, tecnologia e desenvolvimento humano.</p>
           </div>
+        </section>
+        <!-- Para você: as ofertas do momento, logo abaixo da abertura (js/vitrine.js) -->
+        <section class="vitrine-inicio" aria-labelledby="vitrine-inicio-titulo">
+          <h2 id="vitrine-inicio-titulo"><span aria-hidden="true">★</span> Para você</h2>
+          <div class="vitrine" data-vitrine></div>
+          <script src="js/vitrine.js?v=20261206-menu"></script>
         </section>
         <div class="home-sections">
           <section class="home-section journey-section" aria-labelledby="jornada-titulo">
@@ -595,16 +595,22 @@
         </article>
       </section>
 
+      <section class="editorial-page view-panel para-voce-page" id="para-voce" hidden>
+        <article class="editorial-content">
+          <header class="page-header editorial-header">
+            <h1><span aria-hidden="true">★</span> Para você</h1>
+            <p class="page-subtitle editorial-eyebrow">Por onde começar a sua jornada de autoconhecimento</p>
+          </header>
+          <div class="vitrine" data-vitrine></div>
+          <script src="js/vitrine.js?v=20261206-menu"></script>
+        </article>
+      </section>
+
       <section class="editorial-page view-panel help-page" id="servicos" hidden>
         <article class="editorial-content">
           <header class="page-header editorial-header">
             <h1>O que oferecemos</h1>
-            <p class="page-subtitle editorial-eyebrow">Ajudamos você a montar a sua jornada de autoconhecimento</p>
           </header>
-          <div class="editorial-intro oferecemos-intro">
-            <p>Cada passo é um encontro com você: a cada análise ou vivência, você se conhece mais e melhor.</p>
-            <p>E você não caminha sozinho. Em cada passo, a gente coloca textos e orientações para toda a comunidade, você pode convidar quem quiser para caminhar junto, e faremos tudo o que for possível para que você siga no seu ritmo.</p>
-          </div>
           <div class="oferecemos" data-oferecemos aria-live="polite"><p class="suave">Carregando…</p></div>
 
         </article>
@@ -824,10 +830,10 @@
     <img src="" alt="">
   </dialog>
 <script src="js/location-picker.js?v=20261124-location-picker2"></script>
-<script type="module" src="js/oferecemos.js?v=20261130-vivencias"></script>
-<script type="module" src="js/em-destaque.js?v=20261130-natal"></script>
+<script type="module" src="js/oferecemos.js?v=20261206-constelacao"></script>
+<script type="module" src="js/em-destaque.js?v=20261206-mapa-ano"></script>
 <script type="module" src="js/compra-direta.js?v=20261125-telefone"></script>
-<script src="app.js?v=20261130-menu"></script>
+<script src="app.js?v=20261206-para-voce"></script>
   <script type="module">
     import('./js/saved-map-picker.js').then(({ attachSavedMapPicker }) => {
       const root = document.querySelector('[data-saved-map-picker]');

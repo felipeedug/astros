@@ -2086,12 +2086,13 @@ function showView(viewId) {
   }
   viewPanels.forEach((panel) => { panel.hidden = panel.id !== viewId; });
   // O endereço acompanha a seção (ex.: entreestrelas.com/#fundador), para dar para copiar e mandar
-  if (['quem-somos', 'servicos', 'comunidade', 'fundador'].includes(viewId)) {
+  if (['para-voce', 'quem-somos', 'servicos', 'comunidade', 'fundador'].includes(viewId)) {
     if (window.location.hash !== `#${viewId}`) history.replaceState(null, '', `${window.location.pathname}${window.location.search}#${viewId}`);
   } else if (viewId === 'inicio' && window.location.hash) {
     history.replaceState(null, '', `${window.location.pathname}${window.location.search}`);
   }
   const pageTitles = {
+    'para-voce': 'Para você | Entre Estrelas | Autoconhecimento',
     'quem-somos': 'Quem somos | Entre Estrelas | Autoconhecimento',
     servicos: 'O que oferecemos | Entre Estrelas | Autoconhecimento',
     comunidade: 'Comunidade | Entre Estrelas | Autoconhecimento',
@@ -2189,7 +2190,7 @@ const accessParams = new URLSearchParams(window.location.search);
 // gratuitas com cadastro; cliente e acesso-mapas = só administradores.
 const privateMapsAccess = ['acesso-mapas', 'meu-mapa', 'cliente', 'ferramenta'].some((param) => accessParams.has(param));
 const requestedView = window.location.hash.slice(1);
-const publicViews = ['inicio', 'manifesto', 'quem-somos', 'servicos', 'comunidade', 'fundador', 'apoie'];
+const publicViews = ['inicio', 'para-voce', 'manifesto', 'quem-somos', 'servicos', 'comunidade', 'fundador', 'apoie'];
 const privateMapViews = ['ascendente', 'efemerides', 'mapa', 'lua'];
 if (privateMapsAccess && privateMapViews.includes(requestedView)) {
   if (requestedView === 'mapa') {
