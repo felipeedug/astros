@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="only light">
-  <title>Metas das parceiras — Entre Estrelas</title>
+  <title>Metas da parceria — Entre Estrelas</title>
   <meta name="robots" content="noindex">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -30,6 +30,8 @@
     .mt-item--batida { border-color: rgba(201, 162, 39, .6); background: #FFFBEF; }
     .mt-item--batida .mt-barra span { background: #C9A227; }
     .mt-item small { font-size: .78rem; color: var(--texto); }
+    .mt-item .pc-marco { background: #fff; }
+    .mt-geral .pc-marco { background: #1E3A5F; }
     :focus-visible { outline: 3px solid #F0C75E; outline-offset: 2px; }
   </style>
 </head>
@@ -44,20 +46,20 @@
 
   <main class="portal-principal">
     <section class="cartao">
-      <h1>🎯 Metas das parceiras</h1>
-      <p class="suave">Membros Fundadores com pagamento que cada parceira(o) trouxe, comparados com a meta dela(e). A meta de cada uma muda em Painel → Editar cadastro.</p>
+      <h1>🎯 Metas da parceria</h1>
+      <p class="suave">Membros Fundadores com pagamento trazidos por cada parceria. A 1ª meta é igual para todo mundo (25), para dar para comparar; a 2ª é o dobro (50), a 3ª o triplo (75), e assim por diante. O percentual é sempre sobre a 1ª meta.</p>
       <p class="aviso aviso-info" id="aviso" role="status">Carregando…</p>
       <div id="geral"></div>
     </section>
     <section class="cartao" id="cartao-lista" hidden>
-      <h2>Cada parceira(o)</h2>
+      <h2>Cada parceria</h2>
       <ul class="mt-lista" id="lista"></ul>
     </section>
   </main>
 
   <script type="module">
     import { configurado, sessaoAtual, meuCadastro, supabase, escapar } from './js/portal.js?v=20261205-meta';
-    import { carregarCentral } from './js/parceiras.js?v=20261205-meta';
+    import { carregarCentral, garantirEstilos, etapaDaMeta, textoEtapa, htmlBarraEtapa, numeroEtapa } from './js/parceiras.js?v=20261206-meta-parceria';
 
     const aviso = document.querySelector('#aviso');
     const erro = (texto) => { aviso.textContent = texto; aviso.className = 'aviso aviso-erro'; aviso.hidden = false; };
@@ -69,37 +71,39 @@
       const eu = await meuCadastro();
       if (eu?.papel !== 'admin') return erro('Esta página é só para a administração.');
       const central = await carregarCentral(supabase);
+      garantirEstilos();
 
       const linhas = central.parceiras
         .filter((p) => p.marcada_parceira !== false && p.totais.meta)
         .map((p) => ({ id: p.id, nome: p.nome, meta: Number(p.totais.meta), feitos: Number(p.totais.fundadores_pagos || 0) }))
         .sort((a, b) => pct(b.feitos, b.meta) - pct(a.feitos, a.meta) || b.feitos - a.feitos);
-      if (!linhas.length) return erro('Nenhuma parceira com meta ainda.');
+      if (!linhas.length) return erro('Nenhuma parceria com meta ainda.');
 
       const metaTotal = linhas.reduce((s, l) => s + l.meta, 0);
       const feitosTotal = linhas.reduce((s, l) => s + l.feitos, 0);
-      // Sem contar o que passou da meta de cada uma (quem superou não cobre a meta de outra)
+      // Sem contar o que passou da 1ª meta de cada pessoa (quem superou não cobre a meta de outra)
       const feitosAteMeta = linhas.reduce((s, l) => s + Math.min(l.feitos, l.meta), 0);
       const geral = pct(feitosTotal, metaTotal);
       const batidas = linhas.filter((l) => l.feitos >= l.meta).length;
+      const meta1 = linhas[0].meta;
 
       aviso.hidden = true;
       document.querySelector('#geral').innerHTML = `<div class="mt-geral">
         <div class="mt-geral-topo"><span class="mt-pct">${geral}%</span>
-          <span class="mt-geral-numeros"><strong>${feitosTotal}</strong> de ${metaTotal} Membros Fundadores</span></div>
+          <span class="mt-geral-numeros"><strong>${feitosTotal}</strong> de ${metaTotal} Membros Fundadores · 1ª meta somada</span></div>
         <span class="mt-barra" aria-hidden="true"><span style="width:${Math.min(geral, 100)}%"></span></span>
-        <small>${batidas} de ${linhas.length} ${linhas.length === 1 ? 'parceira bateu' : 'parceiras bateram'} a meta.
-          ${feitosTotal !== feitosAteMeta ? `Sem contar o que passou da meta de cada uma: ${feitosAteMeta} de ${metaTotal} (${pct(feitosAteMeta, metaTotal)}%).` : ''}
+        <small>${batidas} de ${linhas.length} ${linhas.length === 1 ? 'parceria bateu' : 'parcerias bateram'} a 1ª meta (${meta1} por pessoa).
+          ${feitosTotal !== feitosAteMeta ? `Sem contar o que passou da 1ª meta de cada pessoa: ${feitosAteMeta} de ${metaTotal} (${pct(feitosAteMeta, metaTotal)}%).` : ''}
           No total, ${central.totais.inscritos_pagos} inscritos pagos (contando quem chegou sozinho e pelos canais).</small>
       </div>`;
 
       document.querySelector('#lista').innerHTML = linhas.map((l) => {
-        const p = pct(l.feitos, l.meta);
-        return `<li class="mt-item${p >= 100 ? ' mt-item--batida' : ''}">
+        const e = etapaDaMeta(l.feitos, l.meta);
+        return `<li class="mt-item${e.batidas ? ' mt-item--batida' : ''}">
           <div class="mt-item-topo"><a href="parceria.html?id=${encodeURIComponent(l.id)}">${escapar(l.nome)}</a>
-            <span class="mt-item-num">${l.feitos} de ${l.meta} · ${p}%</span></div>
-          <span class="mt-barra" aria-hidden="true"><span style="width:${Math.min(p, 100)}%"></span></span>
-          <small>${p >= 100 ? `🎉 Meta superada${l.feitos > l.meta ? ` em ${l.feitos - l.meta}` : ''}` : `Faltam ${l.meta - l.feitos}`}</small>
+            <span class="mt-item-num">${numeroEtapa(e)}</span></div>
+          ${htmlBarraEtapa(e, 'mt-barra')}
+          <small>${textoEtapa(e)}${e.batidas ? ` (faltam ${e.faltam})` : ''}</small>
         </li>`;
       }).join('');
       document.querySelector('#cartao-lista').hidden = false;

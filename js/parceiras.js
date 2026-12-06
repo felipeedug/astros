@@ -32,22 +32,49 @@ export function textoFalta(falta) {
   return falta > 0 ? `falta pagar ${reais(falta)}` : falta < 0 ? `pago a mais ${reais(-falta)}` : 'em dia ✓';
 }
 
-// Meta de Membros Fundadores com pagamento: "18 de 25 · 72%"
+// Metas da parceria: a 1ª meta é igual para todo mundo (25 Membros Fundadores com pagamento);
+// a 2ª é o dobro (50), a 3ª o triplo (75) e assim por diante. O % é sempre sobre a 1ª meta,
+// para dar para comparar todo mundo do mesmo jeito.
+export function etapaDaMeta(feitos, meta) {
+  const base = Number(meta) || 25;
+  const f = Number(feitos || 0);
+  const batidas = Math.floor(f / base);
+  const alvo = (batidas + 1) * base;
+  return { base, feitos: f, batidas, proxima: batidas + 1, alvo, faltam: alvo - f, pct: Math.round((f / base) * 100) };
+}
+
+// "1ª meta batida · rumo à 2ª: 31 de 50" ou "Faltam 7 para a 1ª meta"
+export function textoEtapa(e) {
+  if (!e.batidas) return `Faltam ${e.faltam} para a 1ª meta`;
+  return `🎉 ${e.batidas === 1 ? '1ª meta batida' : `${e.batidas} metas batidas`} · rumo à ${e.proxima}ª: ${e.feitos} de ${e.alvo}`;
+}
+
+// "18 de 25 · 72%"; depois da 1ª meta, "31 · 124%" (o % é sempre sobre a 1ª meta)
+export function numeroEtapa(e) {
+  return e.batidas ? `${e.feitos} · ${e.pct}%` : `${e.feitos} de ${e.base} · ${e.pct}%`;
+}
+
+// Barra até a próxima meta, com um risquinho em cada meta já batida
+export function htmlBarraEtapa(e, classe) {
+  const cheio = Math.min(100, (e.feitos / e.alvo) * 100);
+  const marcos = Array.from({ length: e.batidas }, (_, i) => `<i class="pc-marco" style="left:${(((i + 1) * e.base) / e.alvo) * 100}%"></i>`).join('');
+  return `<span class="${classe}" aria-hidden="true" style="position:relative"><span style="width:${cheio.toFixed(1)}%"></span>${marcos}</span>`;
+}
+
+// Tabela do Painel: "18 de 25 · 72%" (sempre sobre a 1ª meta)
 export function textoMeta(t) {
   if (!t.meta) return '';
-  const pct = Math.round((Number(t.fundadores_pagos || 0) / t.meta) * 100);
-  return `${t.fundadores_pagos || 0} de ${t.meta} · ${pct}%`;
+  const e = etapaDaMeta(t.fundadores_pagos, t.meta);
+  return `${numeroEtapa(e)}${e.batidas ? ' 🎉' : ''}`;
 }
 
 export function htmlMeta(t) {
   if (!t.meta) return '';
-  const feitos = Number(t.fundadores_pagos || 0);
-  const pct = Math.round((feitos / t.meta) * 100);
-  const falta = t.meta - feitos;
-  return `<div class="pc-meta${pct >= 100 ? ' pc-meta--batida' : ''}">
-    <div class="pc-meta-topo"><span>Meta: ${t.meta} Membros Fundadores</span><strong>${feitos} de ${t.meta} · ${pct}%</strong></div>
-    <span class="pc-meta-barra" aria-hidden="true"><span style="width:${Math.min(pct, 100)}%"></span></span>
-    <small>${pct >= 100 ? `🎉 Meta superada${feitos > t.meta ? ` em ${feitos - t.meta}` : ''}!` : `Faltam ${falta} para bater a meta.`} Contam as indicações que viraram Membro Fundador com pagamento.</small>
+  const e = etapaDaMeta(t.fundadores_pagos, t.meta);
+  return `<div class="pc-meta${e.batidas ? ' pc-meta--batida' : ''}">
+    <div class="pc-meta-topo"><span>1ª meta: ${e.base} Membros Fundadores</span><strong>${numeroEtapa(e)}</strong></div>
+    ${htmlBarraEtapa(e, 'pc-meta-barra')}
+    <small>${textoEtapa(e)}${e.batidas ? ` (faltam ${e.faltam})` : ''}. Contam as indicações que viraram Membro Fundador com pagamento.</small>
   </div>`;
 }
 
@@ -124,6 +151,7 @@ export function garantirEstilos() {
     .pc-meta-barra span { display: block; height: 100%; border-radius: 99px; background: #F0C75E; }
     .pc-meta small { font-size: .76rem; color: #DCE6F2; }
     .pc-meta--batida .pc-meta-topo strong { color: #F0C75E; }
+    .pc-marco { position: absolute; top: 0; bottom: 0; width: 2px; margin-left: -1px; background: rgba(255, 255, 255, .85); }
     .pc-repasses { margin: .4rem 0 .8rem; padding: 0; list-style: none; display: grid; gap: .35rem; }
     .pc-repasses li { display: flex; flex-wrap: wrap; gap: .3rem .7rem; align-items: center; padding: .45rem .7rem; border-radius: 10px; background: #F4F7FB; }
     .pc-pessoas { margin: 0; padding: 0; list-style: none; display: grid; gap: .7rem; }

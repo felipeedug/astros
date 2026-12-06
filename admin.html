@@ -11,7 +11,9 @@
   <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="css/portal.css?v=20261126-presente-enviado">
   <style>
-    /* Metas das parceiras no topo do Painel: rosca com o geral + uma barra por parceira */
+    /* Metas da parceria no topo do Painel: rosca com o geral + uma barra por pessoa */
+    .rm-etapa { font-size: .76rem; color: var(--texto); }
+    .rm-trilho .pc-marco { background: #fff; }
     .rm { display: grid; gap: 1.2rem; margin-top: 1.2rem; padding-top: 1.1rem; border-top: 1px solid var(--linha); }
     @media (min-width: 760px) { .rm { grid-template-columns: minmax(220px, 280px) 1fr; align-items: start; } }
     .rm-titulo { display: flex; flex-wrap: wrap; gap: .4rem 1rem; align-items: baseline; justify-content: space-between; grid-column: 1 / -1; }
@@ -32,7 +34,7 @@
     .rm-linha-topo a:hover { text-decoration: underline; }
     .rm-num { color: var(--azul-marca); font-weight: 700; font-variant-numeric: lining-nums tabular-nums; }
     .rm-num small { color: var(--texto); font-weight: 400; }
-    .rm-trilho { position: relative; height: 12px; border-radius: 4px; background: #E6EBF1; overflow: hidden; }
+    .rm-trilho { display: block; position: relative; height: 12px; border-radius: 4px; background: #E6EBF1; overflow: hidden; }
     .rm-trilho span { display: block; height: 100%; border-radius: 4px; background: #1E3A5F; }
     .rm-linha--batida .rm-trilho span { background: #C9A227; }
   </style>
@@ -107,7 +109,7 @@
       <section class="cartao" id="cartao-indicacoes">
         <div class="cabecalho-area" style="margin-bottom:.5rem;display:flex;flex-wrap:wrap;gap:.5rem;align-items:center;justify-content:space-between">
           <h2 style="margin:0">Indicações e repasses</h2>
-          <a class="botao botao-leve botao-pequeno" href="metas.html">🎯 Metas das parceiras</a>
+          <a class="botao botao-leve botao-pequeno" href="metas.html">🎯 Metas da parceria</a>
         </div>
         <p class="suave" style="font-size:.88rem" id="regras-repasse">Repasse sobre o que as pessoas indicadas pagaram, já sem a taxa da InfinitePay (Pix 0%, cartão 4,2%). Fundador cadastrado à mão conta como R$ 49,85, a não ser que o valor recebido esteja preenchido no cadastro.
           As porcentagens ficam na tabela <code>regras_repasse</code> do Supabase. Para tornar alguém parceira(o) ou canal, use <strong>Editar cadastro</strong> na lista de clientes.</p>
@@ -195,8 +197,8 @@
             <option value="canal">Canal: link só para medir de onde as pessoas vêm (LinkedIn, grupos…), sem repasse</option>
           </select>
         </label>
-        <label>Meta de Membros Fundadores com pagamento
-          <input id="editar-meta" type="number" min="1" step="1" inputmode="numeric" placeholder="vazio = 25">
+        <label>1ª meta de Membros Fundadores com pagamento (a 2ª é o dobro)
+          <input id="editar-meta" type="number" min="1" step="1" inputmode="numeric" placeholder="vazio = 25, igual para todo mundo">
         </label>
         <label id="editar-codigo-rotulo">Código do link de indicação <input id="editar-codigo" type="text" placeholder="ex.: mara" pattern="[A-Za-z0-9_-]{2,40}"></label>
         <label>Observações (só a equipe vê) <textarea id="editar-observacoes" rows="3"></textarea></label>
@@ -227,7 +229,7 @@
       admListarLancamentos, admListarEventos, admSalvarEvento, admExcluirEvento, IMAGENS_DISPONIVEIS, miniaturaProduto, slugDe
       , supabase
     } from './js/portal.js?v=20261205-meta';
-    import { carregarCentral, garantirEstilos, htmlResumoParceira, htmlRepasses, htmlIndicacoes, textoDasRegras, textoFalta, textoMeta, reais } from './js/parceiras.js?v=20261205-meta';
+    import { carregarCentral, garantirEstilos, htmlResumoParceira, htmlRepasses, htmlIndicacoes, textoDasRegras, textoFalta, textoMeta, etapaDaMeta, textoEtapa, htmlBarraEtapa, numeroEtapa, reais } from './js/parceiras.js?v=20261206-meta-parceria';
     import { abrirPedidosDoCliente, pedirEmail } from './js/pedidos-cliente.js?v=20261203-boas-vindas';
     // Depois de liberar o plano Fundador à mão: oferece mandar o e-mail de boas-vindas (quem paga pelo site recebe sozinho)
     async function oferecerBoasVindas(id, email) {
@@ -376,7 +378,7 @@ Ele tem os primeiros passos. O link do grupo fica só na Minha área.`)) return 
       document.querySelectorAll('select[data-parceiros]').forEach((s) => { const v = s.value; s.innerHTML = opcoes; s.value = v; });
     }
 
-    // Topo do Painel: meta somada das parceiras (rosca) e cada parceira (barras). Mesmos números de metas.html.
+    // Topo do Painel: 1ª meta somada da parceria (rosca) e cada pessoa (barras). Mesmos números de metas.html.
     function desenharMetasResumo(central) {
       const lugar = document.querySelector('#resumo-metas');
       const pctDe = (f, m) => (m ? Math.round((f / m) * 100) : 0);
@@ -393,9 +395,9 @@ Ele tem os primeiros passos. O link do grupo fica só na Minha área.`)) return 
       const faltam = Math.max(0, meta - feitos);
       const raio = 52, volta = 2 * Math.PI * raio, cheio = Math.min(pct, 100) / 100 * volta;
       lugar.innerHTML = `<div class="rm">
-        <div class="rm-titulo"><h3>🎯 Metas das parceiras</h3><a href="metas.html">Ver página de metas →</a></div>
+        <div class="rm-titulo"><h3>🎯 Metas da parceria</h3><a href="metas.html">Ver página de metas →</a></div>
         <div class="rm-geral">
-          <div class="rm-rosca" role="img" aria-label="${pct}% da meta somada: ${feitos} de ${meta} Membros Fundadores com pagamento">
+          <div class="rm-rosca" role="img" aria-label="${pct}% da 1ª meta somada: ${feitos} de ${meta} Membros Fundadores com pagamento">
             <svg viewBox="0 0 120 120" aria-hidden="true">
               <circle cx="60" cy="60" r="${raio}" fill="none" stroke="#E6EBF1" stroke-width="14"/>
               ${cheio > 0 ? `<circle cx="60" cy="60" r="${raio}" fill="none" stroke="${pct >= 100 ? '#C9A227' : '#1E3A5F'}" stroke-width="14" stroke-linecap="round"
@@ -403,16 +405,17 @@ Ele tem os primeiros passos. O link do grupo fica só na Minha área.`)) return 
             </svg>
             <div class="rm-rosca-centro"><strong>${pct}%</strong><span>${feitos} de ${meta}</span></div>
           </div>
-          <p>Membros Fundadores com pagamento<br>trazidos pelas parceiras</p>
-          <p>${faltam ? `Faltam <strong>${faltam}</strong> para a meta somada` : '<strong>🎉 Meta somada batida!</strong>'}</p>
-          <p>Valor que entrou por elas: <strong>${reais(valor)}</strong></p>
+          <p>Membros Fundadores com pagamento<br>trazidos pela parceria (1ª meta: ${linhas[0].meta} por pessoa)</p>
+          <p>${faltam ? `Faltam <strong>${faltam}</strong> para a 1ª meta somada` : '<strong>🎉 1ª meta somada batida!</strong>'}</p>
+          <p>Valor que entrou pela parceria: <strong>${reais(valor)}</strong></p>
         </div>
         <ul class="rm-lista">${linhas.map((l) => {
-          const p = pctDe(l.feitos, l.meta);
-          return `<li class="rm-linha${p >= 100 ? ' rm-linha--batida' : ''}" title="${escapar(l.nome)}: ${l.feitos} de ${l.meta} (${p}%) · ${reais(l.valor)}">
+          const e = etapaDaMeta(l.feitos, l.meta);
+          return `<li class="rm-linha${e.batidas ? ' rm-linha--batida' : ''}" title="${escapar(l.nome)}: ${e.feitos} de ${e.base} (${e.pct}% da 1ª meta) · ${reais(l.valor)}">
             <div class="rm-linha-topo"><a href="parceria.html?id=${encodeURIComponent(l.id)}">${escapar(l.nome)}</a>
-              <span class="rm-num">${l.feitos} de ${l.meta} · ${p}%${p >= 100 ? ' 🎉' : ''} <small>· ${reais(l.valor)}</small></span></div>
-            <div class="rm-trilho" aria-hidden="true"><span style="width:${Math.min(p, 100)}%"></span></div>
+              <span class="rm-num">${numeroEtapa(e)} <small>· ${reais(l.valor)}</small></span></div>
+            ${htmlBarraEtapa(e, 'rm-trilho')}
+            <small class="rm-etapa">${textoEtapa(e)}</small>
           </li>`;
         }).join('')}</ul>
       </div>`;
@@ -451,7 +454,7 @@ Ele tem os primeiros passos. O link do grupo fica só na Minha área.`)) return 
         <tbody>${central.parceiras.map(linha).join('')}
           <tr class="pc-linha-sem"><td>Sem indicação (chegou sozinho)</td><td>—</td><td>${sem.pessoas}</td><td>${sem.fundadores}</td>
             <td>${reais(Number(sem.valor_fundador) + Number(sem.valor_outras))}</td><td>—</td><td>—</td><td>—</td></tr>
-          <tr class="pc-linha-total"><td>Total das parceiras</td><td></td><td>${soma('pessoas')}</td><td>${soma('fundadores')}</td>
+          <tr class="pc-linha-total"><td>Total da parceria</td><td></td><td>${soma('pessoas')}</td><td>${soma('fundadores')}</td>
             <td>${reais(soma('valor_fundador') + soma('valor_outras'))}</td><td>${reais(soma('devido'))}</td><td>${reais(soma('pago'))}</td>
             <td>${reais(central.parceiras.reduce((s, p) => s + Math.max(0, Number(p.totais.falta)), 0))}</td></tr>
         </tbody></table></div>`;
@@ -468,7 +471,7 @@ Ele tem os primeiros passos. O link do grupo fica só na Minha área.`)) return 
         return `<details class="evento-admin" style="margin-top:.6rem">
           <summary><strong>${escapar(p.nome)}</strong> · ${p.totais.pessoas} ${p.totais.pessoas === 1 ? 'indicação' : 'indicações'} · <strong>${textoFalta(p.totais.falta)}</strong></summary>
           ${htmlResumoParceira(p.totais)}
-          <p style="margin:.5rem 0"><a class="botao botao-leve botao-pequeno" href="parceria.html?id=${p.id}">Abrir a página como ela(e) vê ↗</a>
+          <p style="margin:.5rem 0"><a class="botao botao-leve botao-pequeno" href="parceria.html?id=${p.id}">Abrir a página como a pessoa vê ↗</a>
             ${link ? `<button class="botao botao-leve botao-pequeno" data-copiar-link="${escapar(link)}">Copiar link</button> <code style="font-size:.78rem;overflow-wrap:anywhere">${escapar(link)}</code>`
               : '<span class="suave">Sem código de link ainda (Editar cadastro → Código do link).</span>'}</p>
           <strong>Repasses pagos</strong>
@@ -489,8 +492,8 @@ Ele tem os primeiros passos. O link do grupo fica só na Minha área.`)) return 
 
       lista.innerHTML = `<p class="suave" style="font-size:.85rem;margin:.4rem 0 0">Regra de repasse: ${escapar(textoDasRegras(central.regras))}.</p>`
         + resumo + tabela + botaoAtribuir
-        + (central.parceiras.length ? `<h3 style="margin:1.4rem 0 .2rem">Detalhes de cada parceira(o)</h3>${detalhes}`
-          : '<p class="suave">Nenhuma parceira cadastrada ainda. Em <strong>Editar cadastro</strong>, marque "Parceira(o) de indicação" e dê um código (ex.: mara).</p>')
+        + (central.parceiras.length ? `<h3 style="margin:1.4rem 0 .2rem">Detalhes de cada parceria</h3>${detalhes}`
+          : '<p class="suave">Nenhuma parceria cadastrada ainda. Em <strong>Editar cadastro</strong>, marque "Parceira(o) de indicação" e dê um código (ex.: mara).</p>')
         + canais;
     }
     document.querySelector('#lista-indicacoes').addEventListener('click', async (evento) => {
