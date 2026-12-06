@@ -1,4 +1,4 @@
-// Vídeos na Minha área, lado a lado:
+// Vídeos na Minha área, lado a lado, na ordem do nome Inspira·Ação (Inspira à esquerda, Ação à direita):
 // - "Ação do dia" (Felipe): o vídeo de Ação mais recente, de hoje ou de até 5 dias atrás
 //   (quem entra no fim de semana ou num feriado ainda vê a última ação);
 // - "Inspira" (Mara): o último vídeo do Inspira publicado, de qualquer data (nunca uma data futura).
@@ -69,8 +69,8 @@ export function mostrarAcaoDoDia(cartao, videos, hoje = hojeEmBrasilia()) {
   const acao = escolherAcao(videos, hoje);
   const inspira = escolherInspira(videos, hoje);
   const paineis = [
-    acao && painel(acao, hoje, { rotulo: '✅ Ação do dia', padrao: 'O recado de hoje', prefixo: /^ação do dia\s*:\s*/i, sub: 'Com o Felipe, para você não ficar de fora.', aba: 'acao' }),
-    inspira && painel(inspira, hoje, { rotulo: '✨ Inspira', padrao: 'Um convite para você', prefixo: /^inspira\s*:\s*/i, sub: 'Com a Mara, um convite para olhar para dentro.', aba: 'inspira' })
+    inspira && painel(inspira, hoje, { rotulo: '✨ Inspira', padrao: 'Um convite para você', prefixo: /^inspira\s*:\s*/i, sub: 'Com a Mara, um convite para olhar para dentro.', aba: 'inspira' }),
+    acao && painel(acao, hoje, { rotulo: '✅ Ação do dia', padrao: 'O recado de hoje', prefixo: /^ação do dia\s*:\s*/i, sub: 'Com o Felipe, para você não ficar de fora.', aba: 'acao' })
   ].filter(Boolean);
   cartao.hidden = !paineis.length;
   cartao.classList.toggle('acao-dia--dois', paineis.length > 1);
