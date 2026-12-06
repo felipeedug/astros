@@ -10,6 +10,32 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="css/portal.css?v=20261126-presente-enviado">
+  <style>
+    /* Metas das parceiras no topo do Painel: rosca com o geral + uma barra por parceira */
+    .rm { display: grid; gap: 1.2rem; margin-top: 1.2rem; padding-top: 1.1rem; border-top: 1px solid var(--linha); }
+    @media (min-width: 760px) { .rm { grid-template-columns: minmax(220px, 280px) 1fr; align-items: start; } }
+    .rm-titulo { display: flex; flex-wrap: wrap; gap: .4rem 1rem; align-items: baseline; justify-content: space-between; grid-column: 1 / -1; }
+    .rm-titulo h3 { margin: 0; color: var(--azul-marca); }
+    .rm-titulo a { font-size: .82rem; font-weight: 600; color: var(--azul-marca); }
+    .rm-geral { display: grid; justify-items: center; gap: .5rem; text-align: center; }
+    .rm-rosca { position: relative; width: 168px; height: 168px; }
+    .rm-rosca svg { width: 100%; height: 100%; transform: rotate(-90deg); }
+    .rm-rosca-centro { position: absolute; inset: 0; display: grid; place-content: center; }
+    .rm-rosca-centro strong { font: 700 2rem/1 Montserrat, sans-serif; color: var(--azul-marca); font-variant-numeric: lining-nums; }
+    .rm-rosca-centro span { font-size: .76rem; color: var(--texto); margin-top: .25rem; }
+    .rm-geral p { margin: 0; font-size: .85rem; color: var(--texto); }
+    .rm-geral p strong { color: var(--azul-marca); }
+    .rm-lista { display: grid; gap: .75rem; margin: 0; padding: 0; list-style: none; }
+    .rm-linha { display: grid; gap: .3rem; }
+    .rm-linha-topo { display: flex; flex-wrap: wrap; gap: .1rem .8rem; justify-content: space-between; align-items: baseline; font-size: .86rem; }
+    .rm-linha-topo a { color: var(--azul-marca); font-weight: 700; text-decoration: none; }
+    .rm-linha-topo a:hover { text-decoration: underline; }
+    .rm-num { color: var(--azul-marca); font-weight: 700; font-variant-numeric: lining-nums tabular-nums; }
+    .rm-num small { color: var(--texto); font-weight: 400; }
+    .rm-trilho { position: relative; height: 12px; border-radius: 4px; background: #E6EBF1; overflow: hidden; }
+    .rm-trilho span { display: block; height: 100%; border-radius: 4px; background: #1E3A5F; }
+    .rm-linha--batida .rm-trilho span { background: #C9A227; }
+  </style>
 </head>
 <body>
   <header class="portal-topo">
@@ -31,6 +57,7 @@
         <h2 id="titulo-numeros">Indicadores</h2>
         <div id="resumo" class="resumo-numeros"></div>
         <p class="suave resumo-dica">Clique num número para ver quem são, na lista de Clientes.</p>
+        <div id="resumo-metas"></div>
       </section>
 
       <section class="cartao" id="cartao-agenda-admin" hidden>
@@ -349,12 +376,55 @@ Ele tem os primeiros passos. O link do grupo fica só na Minha área.`)) return 
       document.querySelectorAll('select[data-parceiros]').forEach((s) => { const v = s.value; s.innerHTML = opcoes; s.value = v; });
     }
 
+    // Topo do Painel: meta somada das parceiras (rosca) e cada parceira (barras). Mesmos números de metas.html.
+    function desenharMetasResumo(central) {
+      const lugar = document.querySelector('#resumo-metas');
+      const pctDe = (f, m) => (m ? Math.round((f / m) * 100) : 0);
+      const linhas = central.parceiras
+        .filter((p) => p.marcada_parceira !== false && p.totais.meta)
+        .map((p) => ({ id: p.id, nome: p.nome, meta: Number(p.totais.meta), feitos: Number(p.totais.fundadores_pagos || 0),
+          valor: Number(p.totais.valor_fundador) + Number(p.totais.valor_outras) }))
+        .sort((a, b) => pctDe(b.feitos, b.meta) - pctDe(a.feitos, a.meta) || b.feitos - a.feitos);
+      if (!linhas.length) { lugar.innerHTML = ''; return; }
+      const meta = linhas.reduce((s, l) => s + l.meta, 0);
+      const feitos = linhas.reduce((s, l) => s + l.feitos, 0);
+      const valor = linhas.reduce((s, l) => s + l.valor, 0);
+      const pct = pctDe(feitos, meta);
+      const faltam = Math.max(0, meta - feitos);
+      const raio = 52, volta = 2 * Math.PI * raio, cheio = Math.min(pct, 100) / 100 * volta;
+      lugar.innerHTML = `<div class="rm">
+        <div class="rm-titulo"><h3>🎯 Metas das parceiras</h3><a href="metas.html">Ver página de metas →</a></div>
+        <div class="rm-geral">
+          <div class="rm-rosca" role="img" aria-label="${pct}% da meta somada: ${feitos} de ${meta} Membros Fundadores com pagamento">
+            <svg viewBox="0 0 120 120" aria-hidden="true">
+              <circle cx="60" cy="60" r="${raio}" fill="none" stroke="#E6EBF1" stroke-width="14"/>
+              ${cheio > 0 ? `<circle cx="60" cy="60" r="${raio}" fill="none" stroke="${pct >= 100 ? '#C9A227' : '#1E3A5F'}" stroke-width="14" stroke-linecap="round"
+                stroke-dasharray="${cheio.toFixed(1)} ${volta.toFixed(1)}"><title>${feitos} de ${meta} (${pct}%)</title></circle>` : ''}
+            </svg>
+            <div class="rm-rosca-centro"><strong>${pct}%</strong><span>${feitos} de ${meta}</span></div>
+          </div>
+          <p>Membros Fundadores com pagamento<br>trazidos pelas parceiras</p>
+          <p>${faltam ? `Faltam <strong>${faltam}</strong> para a meta somada` : '<strong>🎉 Meta somada batida!</strong>'}</p>
+          <p>Valor que entrou por elas: <strong>${reais(valor)}</strong></p>
+        </div>
+        <ul class="rm-lista">${linhas.map((l) => {
+          const p = pctDe(l.feitos, l.meta);
+          return `<li class="rm-linha${p >= 100 ? ' rm-linha--batida' : ''}" title="${escapar(l.nome)}: ${l.feitos} de ${l.meta} (${p}%) · ${reais(l.valor)}">
+            <div class="rm-linha-topo"><a href="parceria.html?id=${encodeURIComponent(l.id)}">${escapar(l.nome)}</a>
+              <span class="rm-num">${l.feitos} de ${l.meta} · ${p}%${p >= 100 ? ' 🎉' : ''} <small>· ${reais(l.valor)}</small></span></div>
+            <div class="rm-trilho" aria-hidden="true"><span style="width:${Math.min(p, 100)}%"></span></div>
+          </li>`;
+        }).join('')}</ul>
+      </div>`;
+    }
+
     async function desenharIndicacoes() {
       const lista = document.querySelector('#lista-indicacoes');
       garantirEstilos();
       let central;
       try { central = await carregarCentral(supabase); }
       catch (e) { lista.innerHTML = `<p class="aviso aviso-erro">${escapar(e.message)}</p>`; return; }
+      desenharMetasResumo(central);
       const souParceiro = clientes.some((p) => p.parceiro && p.tipo_parceiro !== 'canal' && p.id === meuId);
       const semIndicacao = clientes.filter((c) => !c.indicado_por && c.id !== meuId && !(c.parceiro && c.tipo_parceiro === 'canal'));
       const botaoAtribuir = souParceiro && semIndicacao.length
