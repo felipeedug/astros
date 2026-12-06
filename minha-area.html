@@ -432,9 +432,9 @@
         const grupos = [
           veMapas && ['🗺️ Mapas', [['index.html?acesso-mapas=1#mapa', 'Gerar Mapa da Vida'], ['index.html?acesso-mapas=1&amp;modo=ano#mapa', 'Mapa do Ano'], ['sinastria.html', 'Sinastria · comparar mapas']]],
           veMapas && ['🧭 Ferramentas', [['index.html?acesso-mapas=1#efemerides', 'Caminhar dos Planetas'], ['index.html?acesso-mapas=1#lua', 'Janelas de Pausa'], ...(veConteudo ? [] : [['hoje/', 'Página Hoje']])]],
-          veConteudo && ['🎬 Conteúdo', [['gravacoes.html', 'Vídeos e textos'], ['hoje/', 'Página Hoje'], ['filtros.html', 'Textos dos filtros'], ...(cliente.papel === 'admin' ? [['colunas.html', 'Publicar nas colunas']] : [])]],
-          // Área da parceira(o): quem ela indicou, valores e repasses (página própria, parceiras.html)
-          cliente.parceiro && ['🤝 Indicações', [['parceiras.html', 'Minhas indicações e repasses']]]
+          veConteudo && ['🎬 Conteúdo', [['gravacoes.html', 'Vídeos e textos'], ['hoje/', 'Página Hoje'], ['inspiracao/', 'Inspira·Ação'], ['filtros.html', 'Textos dos filtros'], ...(cliente.papel === 'admin' ? [['colunas.html', 'Publicar nas colunas']] : [])]],
+          // Área da parceira(o): quem ela indicou, valores e repasses (página própria, parceria.html)
+          cliente.parceiro && ['🤝 Indicações', [['parceria.html', 'Minhas indicações e repasses']]]
         ].filter(Boolean)
           // grupos e itens em ordem alfabética (sem contar o emoji)
           .map(([titulo, itens]) => [titulo, itens.sort((x, y) => x[1].localeCompare(y[1], 'pt-BR'))])

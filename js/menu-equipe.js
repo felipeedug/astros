@@ -24,7 +24,7 @@ export function gruposDaEquipe(cliente, temBiblioteca = false) {
   return [
     veMapas && ['🗺️ Mapas', [['index.html?acesso-mapas=1#mapa', 'Gerar Mapa da Vida'], ['index.html?acesso-mapas=1&modo=ano#mapa', 'Mapa do Ano'], ['sinastria.html', 'Sinastria · comparar mapas']]],
     veMapas && ['🧭 Ferramentas', [['index.html?acesso-mapas=1#efemerides', 'Caminhar dos Planetas'], ['index.html?acesso-mapas=1#lua', 'Janelas de Pausa'], ...(veConteudo ? [] : [['hoje/', 'Página Hoje']])]],
-    (veConteudo || temBiblioteca) && ['🎬 Conteúdo', [...(temBiblioteca ? [['biblioteca.html', 'Biblioteca da Mara']] : []), ...(veConteudo ? [['gravacoes.html', 'Vídeos e textos'], ['hoje/', 'Página Hoje'], ['filtros.html', 'Textos dos filtros'], ...(cliente?.papel === 'admin' ? [['colunas.html', 'Publicar nas colunas']] : [])] : [])]]
+    (veConteudo || temBiblioteca) && ['🎬 Conteúdo', [...(temBiblioteca ? [['biblioteca.html', 'Biblioteca da Mara']] : []), ...(veConteudo ? [['gravacoes.html', 'Vídeos e textos'], ['hoje/', 'Página Hoje'], ['inspiracao/', 'Inspira·Ação'], ['filtros.html', 'Textos dos filtros'], ...(cliente?.papel === 'admin' ? [['colunas.html', 'Publicar nas colunas']] : [])] : [])]]
   ].filter(Boolean)
     .map(([titulo, itens]) => [titulo, itens.sort((x, y) => x[1].localeCompare(y[1], 'pt-BR'))])
     .sort((x, y) => x[0].replace(/^\S+\s/, '').localeCompare(y[0].replace(/^\S+\s/, ''), 'pt-BR'));
