@@ -33,6 +33,16 @@
     .h-barra { display: flex; justify-content: space-between; align-items: center; max-width: 1040px; margin: 0 auto; padding-bottom: .9rem; border-bottom: 1px solid rgba(245,241,234,.18); }
     .h-barra img { height: 42px; width: auto; }
     .h-barra a { color: #F5F1EA; font: 600 .88rem Montserrat, sans-serif; text-decoration: none; opacity: .85; }
+    /* Menu do site (o mesmo da página inicial): a pessoa navega e volta para o site daqui */
+    .menu-site { display: flex; flex-wrap: wrap; justify-content: flex-end; align-items: center; gap: .2rem .3rem; }
+    .menu-site a { padding: .5rem .55rem; border-radius: 8px; color: #F5F1EA; font: 700 .78rem Montserrat, sans-serif; text-decoration: none; opacity: 1; white-space: nowrap; }
+    .menu-site a:hover, .menu-site a:focus-visible, .menu-site a[aria-current="page"] { color: #F0C75E; }
+    .menu-site a[aria-current="page"] { background: rgba(240,199,94,.12); }
+    .menu-site .menu-site-entrar { margin-left: .3rem; padding: .5rem 1.1rem; border-radius: 999px; background: #F0C75E; color: #16304D; }
+    .menu-site .menu-site-entrar:hover, .menu-site .menu-site-entrar:focus-visible { background: #F5D57E; color: #16304D; }
+    @media (max-width: 900px) { .menu-site { justify-content: center; } }
+    .h-barra { gap: .8rem 1.2rem; }
+    @media (max-width: 900px) { .h-barra { flex-direction: column; } }
     .h-chamada { max-width: 1040px; margin: 0 auto; display: grid; gap: 2rem; padding: 2.2rem 0 2.6rem; align-items: start; }
     @media (min-width: 860px) { .h-chamada { grid-template-columns: 1.4fr 1fr; gap: 3rem; align-items: center; } }
     .h-chamada h1 { margin: .5rem 0 1rem; color: #F5F1EA; font: 800 clamp(2rem, 5vw, 3rem)/1.08 'Playfair Display', serif; letter-spacing: -.01em; }
@@ -235,7 +245,7 @@
   <header class="h-topo">
     <div class="h-barra">
       <a href="../" aria-label="Entre Estrelas, início"><img src="../fonts/Logo%20Estrelas%20Novo%20Horizontal.png" alt="Entre Estrelas"></a>
-      <a href="../minha-area.html">Minha área</a>
+      <nav class="menu-site" aria-label="Navegação principal"><a href="../#fundador"><span aria-hidden="true">⭐</span> Membro Fundador</a><a href="../produto.html?p=mapa-da-vida">Mapa da Vida</a><a href="../hoje/" aria-current="page">Hoje</a><a href="../inspiracao/">Inspira·Ação</a><a href="../#quem-somos">Quem somos</a><a href="../#servicos">O que oferecemos</a><a class="menu-site-entrar" href="../minha-area.html">Entrar</a></nav>
     </div>
     <div class="h-chamada">
       <div>
