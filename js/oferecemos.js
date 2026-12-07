@@ -185,7 +185,8 @@ function cartaoGratuito(p, rotulo = 'Comece agora') {
 function conteudoComunidade() {
   const lista = itens.filter(passaFiltro);
   const disponiveis = lista.filter((p) => p.status !== 'em_breve');
-  const emBreve = lista.filter((p) => p.status === 'em_breve').sort((a, b) => (ordem === 'votos'
+  const hojeISO = new Date().toLocaleDateString('en-CA', { timeZone: 'America/Sao_Paulo' });
+  const emBreve = lista.filter((p) => p.status === 'em_breve' && !(p.previsao && p.previsao < hojeISO)).sort((a, b) => (ordem === 'votos'
     ? (votos[b.id] || 0) - (votos[a.id] || 0) || porData(a, b)
     : porData(a, b)));
   const maximo = Math.max(0, ...emBreve.map((p) => votos[p.id] || 0));

@@ -84,6 +84,7 @@ export function mostrarAcaoDoDia(cartao, videos, hoje = hojeEmBrasilia()) {
       quadro.className = 'acao-dia-video';
       quadro.innerHTML = `<iframe src="https://www.youtube-nocookie.com/embed/${yt}?autoplay=1&rel=0&playsinline=1" title="${escapar(titulo)}" allow="autoplay; encrypted-media; picture-in-picture; web-share" allowfullscreen></iframe>`;
       e.currentTarget.replaceWith(quadro);
+      el.classList.add('video-painel--tocando'); // o painel abre grande para assistir
     });
   });
 }

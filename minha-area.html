@@ -84,6 +84,47 @@
     .foto-autoriza { display: flex; gap: .4rem; align-items: center; cursor: pointer; }
     .foto-opcoes .link-ver-todos { margin: 0; }
     @media (max-width: 560px) { .minha-foto-circulo { width: 68px; height: 68px; font-size: 1.3rem; } }
+    /* Topo compacto: foto, "Olá" e e-mail à esquerda; dados de nascimento ao lado */
+    #area > .cabecalho-area { margin-bottom: 1rem; }
+    #area > .cabecalho-area .com-foto { flex: 1 1 100%; align-items: center; }
+    .minha-foto-circulo { width: 68px; height: 68px; font-size: 1.3rem; }
+    .cabecalho-info { flex: 1; display: grid; grid-template-columns: minmax(0, 1fr) minmax(280px, 1.15fr); grid-template-rows: auto auto 1fr; grid-template-areas: "nome nasc" "email nasc" "foto nasc"; column-gap: 1.6rem; align-items: start; }
+    .cabecalho-info .saudacao-linha { grid-area: nome; }
+    .cabecalho-info #saudacao { font-size: clamp(1.45rem, 3vw, 1.9rem); }
+    .cabecalho-info #email-usuario { grid-area: email; margin: .15rem 0 0; font-size: .85rem; }
+    .cabecalho-info .foto-opcoes { grid-area: foto; font-size: .78rem; }
+    .cabecalho-info .foto-opcoes .botao, .cabecalho-info #foto-remover { padding: .25rem .7rem; font-size: .78rem; }
+    .cabecalho-info .nascimento-topo { grid-area: nasc; align-self: center; margin-top: 0; padding: .55rem .9rem; gap: .15rem; }
+    .cabecalho-info .nascimento-dados { font-size: .95rem; }
+    .cabecalho-info .nascimento-nota { font-size: .74rem; }
+    .cabecalho-info .foto-autoriza { display: block; line-height: 1.45; }
+    .cabecalho-info .foto-autoriza input { margin: 0 .35rem 0 0; vertical-align: -2px; }
+    @media (max-width: 760px) {
+      #area > .cabecalho-area .com-foto { align-items: flex-start; }
+      .minha-foto-circulo { width: 56px; height: 56px; font-size: 1.1rem; }
+      .minha-foto-camera { width: 24px; height: 24px; font-size: .75rem; }
+      .cabecalho-info { grid-template-columns: 1fr; grid-template-rows: none; grid-template-areas: "nome" "email" "nasc" "foto"; }
+      .cabecalho-info .nascimento-topo { margin-top: .6rem; }
+    }
+    /* Inspira e Ação do dia: compactos; ao clicar no vídeo, o painel abre grande */
+    .acao-dia:not([hidden]) { gap: 1rem 1.6rem; padding: 1rem 1.2rem; }
+    .acao-dia .video-painel { gap: 1rem; align-items: center; }
+    .acao-dia .acao-dia-video { width: 84px; border-radius: 10px; }
+    .acao-dia .video-painel--deitado { flex-wrap: nowrap; }
+    .acao-dia .video-painel--deitado .acao-dia-video { width: 168px; }
+    .acao-dia .acao-dia-video span { width: 38px; height: 38px; font-size: .95rem; }
+    .acao-dia h2 { margin-bottom: .2rem; font-size: 1.08rem; }
+    .acao-dia .acao-dia-rotulo { font-size: .74rem; }
+    .acao-dia-texto p { margin-bottom: .5rem; font-size: .86rem; }
+    .acao-dia .acao-dia-links { gap: .4rem .9rem; }
+    .acao-dia .video-painel--tocando { flex-wrap: wrap; grid-column: 1 / -1; }
+    .acao-dia .video-painel--tocando .acao-dia-video { width: min(100%, 300px); }
+    .acao-dia .video-painel--deitado.video-painel--tocando .acao-dia-video { width: min(100%, 720px); }
+    @media (max-width: 560px) {
+      .acao-dia .acao-dia-video { width: 70px; }
+      .acao-dia .video-painel--deitado .acao-dia-video { width: 120px; }
+      .acao-dia .acao-dia-links .botao { padding: .3rem .7rem; }
+    }
   </style>
 </head>
 <body>
@@ -120,7 +161,7 @@
             </button>
             <input type="file" id="foto-arquivo" accept="image/*" hidden>
           </div>
-        <div>
+        <div class="cabecalho-info">
           <!-- Nome e, ao lado, os selos da pessoa (Membro Fundador e outros que vierem) -->
           <div class="saudacao-linha">
             <h1 id="saudacao">Olá!</h1>
@@ -148,13 +189,6 @@
       <!-- Ação do dia (Felipe) e último Inspira (Mara), lado a lado (js/acao-do-dia.js) -->
       <section class="cartao acao-dia" id="cartao-acao-dia" aria-label="Ação do dia" hidden></section>
 
-      <!-- Grupo dos Fundadores no WhatsApp: o link vem do banco, só para quem tem o plano ativo (supabase/060) -->
-      <section class="cartao grupo-fundadores" id="cartao-grupo" aria-labelledby="grupo-titulo" hidden>
-        <div><h2 id="grupo-titulo">📲 Grupo dos Fundadores no WhatsApp</h2>
-          <p class="suave">Só a equipe publica, sem enxurrada de mensagens: lives, vivências e lançamentos em primeira mão. O link é só para Membros Fundadores: por favor, não encaminhe.</p></div>
-        <a class="botao botao-dourado" id="grupo-link" href="#" target="_blank" rel="noopener noreferrer">Entrar no grupo</a>
-      </section>
-
       <section class="cartao topo-duplo" id="cartao-topo" hidden>
         <div class="topo-destaques" id="bloco-destaques" hidden>
           <h2>★ Em breve</h2>
@@ -174,6 +208,13 @@
         <h2 id="jornada-titulo">Minha jornada</h2>
         <p class="suave" id="jornada-texto">O que você já tem, o que já abriu e onde se inscreveu.</p>
         <div class="minha-jornada" id="lista-produtos"></div>
+      </section>
+
+      <!-- Grupo dos Fundadores no WhatsApp: o link vem do banco, só para quem tem o plano ativo (supabase/060) -->
+      <section class="cartao grupo-fundadores" id="cartao-grupo" aria-labelledby="grupo-titulo" hidden>
+        <div><h2 id="grupo-titulo">📲 Grupo dos Fundadores no WhatsApp</h2>
+          <p class="suave">Só a equipe publica, sem enxurrada de mensagens: lives, vivências e lançamentos em primeira mão. O link é só para Membros Fundadores: por favor, não encaminhe.</p></div>
+        <a class="botao botao-dourado" id="grupo-link" href="#" target="_blank" rel="noopener noreferrer">Entrar no grupo</a>
       </section>
 
       <section class="cartao" id="cartao-agenda" hidden>
@@ -304,7 +345,7 @@
       contagemVotos, meusVotos, votar, tirarVoto, imagemProduto, miniaturaProduto, slugDe, aniversariantesDaComunidade, htmlAniversariantesComunidade,
       acessarRegistrando, meusAcessos, pedidosDeVideo, minhaFoto, prepararFoto, enviarMinhaFoto, salvarAutorizacaoFoto, removerMinhaFoto, videosPublicados, supabase
     } from './js/portal.js?v=20261130-foto';
-    import { mostrarAcaoDoDia } from './js/acao-do-dia.js?v=20261206-inspira-acao';
+    import { mostrarAcaoDoDia } from './js/acao-do-dia.js?v=20261206-compacto';
 
     // Ilustração da oferta no lugar do ícone, quando houver
     const miniatura = (slug) => (imagemProduto(slug)
@@ -671,7 +712,9 @@
       // Lançamentos "Em breve" com botão de inscrição
       // A jornada de autoconhecimento não mistura os itens para profissionais (formação, software)
       const paraProfissionais = (p) => p.tipo === 'formacao';
-      const emBreve = produtos.filter((p) => p.status === 'em_breve' && !paraProfissionais(p));
+      // O que já passou da data (ex.: a live que já aconteceu) sai do "Em breve", mesmo antes de mudar o status no Painel
+      const hojeISO = new Date().toLocaleDateString('en-CA', { timeZone: 'America/Sao_Paulo' });
+      const emBreve = produtos.filter((p) => p.status === 'em_breve' && !paraProfissionais(p) && !(p.previsao && p.previsao < hojeISO));
       // Membros Fundadores testam antes: usam a data antecipada, quando houver
       const souFundador = assinaturas.some((a) => a.plano_id === 'fundador');
       if (souFundador) {
