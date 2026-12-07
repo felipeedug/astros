@@ -643,7 +643,7 @@ Ele tem os primeiros passos. O link do grupo fica só na Minha área.`)) return 
             <div style="margin-bottom:1rem;display:flex;gap:.5rem;flex-wrap:wrap;align-items:center">
               <button class="botao botao-pequeno" data-salvar-evento="${e.id}">Salvar</button>
               ${passado
-                ? '<small class="suave">Já aconteceu: o selo "realizado" aparece sozinho. Eventos que já aconteceram não podem ser excluídos (a gravação e as inscrições ficam guardadas).</small>'
+                ? '<small class="suave" style="flex:1 1 280px">Já aconteceu: o selo "realizado" aparece sozinho. Eventos que já aconteceram não podem ser excluídos (a gravação e as inscrições ficam guardadas).</small>'
                 : `<button class="botao botao-leve botao-pequeno botao-perigo" style="margin-left:auto" data-excluir-evento="${e.id}">Excluir evento</button>`}
             </div>
           </div>
