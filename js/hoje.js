@@ -167,6 +167,23 @@ export function luaSVG(f, tamanho = 16) {
     + `<path d="${d}" fill="#C9A227"/><circle cx="50" cy="50" r="44" fill="none" stroke="#8A7A55" stroke-width="3"/></svg>`;
 }
 
+// ----- Marca da fonte: no fim de cada texto interpretativo, um desenho pequeno de onde vem a leitura
+// (a Lua no signo, para os filtros; a fase da Lua, para as fases). Sem texto visível: o nome
+// ("Lua em Escorpião") só aparece ao passar o dedo ou o mouse.
+// Os símbolos usam a fonte Astrovida (fonts/astrovida.TTF), a mesma da mandala do Mapa da Vida:
+// nela a Lua é o caractere 0xA1 e os signos vão de 0xF4 (Áries) a 0xFF (Peixes), como em app.js.
+const LUA_ASTROVIDA = String.fromCharCode(0xA1);
+const SIGNOS_ASTROVIDA = Array.from({ length: 12 }, (_, i) => String.fromCharCode(0xF4 + i));
+const marca = (nome, desenho, extra = '') => `<span class="fonte${extra}" role="img" tabindex="0" aria-label="${nome}" title="${nome}" data-nome="${nome}">${desenho}</span>`;
+export function fonteFiltro(filtro) {
+  const i = FILTROS.indexOf(filtro);
+  return i < 0 ? '' : marca(filtro.interno, `${LUA_ASTROVIDA}${SIGNOS_ASTROVIDA[i]}`, ' astrovida');
+}
+const FRACAO_FASE = { nova: 0, crescente: 0.25, cheia: 0.5, minguante: 0.75 };
+export function fonteFase(tipo) {
+  return FASES[tipo] ? marca(FASES[tipo].nome, luaSVG(FRACAO_FASE[tipo], 13)) : '';
+}
+
 // Período do ciclo em que um instante está (última fase principal antes dele) e o ícone do dia
 export function faseEm(fases, instante) {
   const i = fases.findLastIndex((f) => f.em <= instante);
@@ -287,7 +304,7 @@ export function conteudoDoDia(colunaId, ceu, instante, tom = 'serio') {
         espelho: div ? 'Hoje eu recarrego a bateria.' : 'Hoje eu recarrego.',
         vale: `Vale até ${diaHora(recarga.ate)}`, depois: 'Depois: a fase de Planejamento.',
         ate: `Vale até ${diaHora(recarga.ate)}. Depois: a fase de Planejamento.`,
-        rotulos: ['O momento', 'O que fazer', 'Diga no espelho'], fase: 'recarga'
+        rotulos: ['O momento', 'O que fazer', 'Diga no espelho'], fase: 'recarga', fonte: fonteFase('nova')
       };
     }
     const n = NEGOCIAR[fase?.tipo || 'crescente'];
@@ -304,7 +321,7 @@ export function conteudoDoDia(colunaId, ceu, instante, tom = 'serio') {
       vale: fase?.ate ? `Fase de ${fase.titulo}: vale até ${diaHora(fase.ate)}` : '',
       depois: fase?.seguinte ? `Depois: a fase de ${fase.seguinte.titulo}.` : '',
       ate: fase?.ate ? `Fase de ${fase.titulo}: vale até ${diaHora(fase.ate)}. Depois: a fase de ${fase.seguinte.titulo}.` : '',
-      rotulos: ['O momento', 'O que fazer', 'Diga no espelho'], fase: fase?.tipo
+      rotulos: ['O momento', 'O que fazer', 'Diga no espelho'], fase: fase?.tipo, fonte: fonteFase(fase?.tipo)
     };
   }
   const base = colunaId === 'sala' ? SALA[i] : atual.filtro;
@@ -319,7 +336,7 @@ export function conteudoDoDia(colunaId, ceu, instante, tom = 'serio') {
     vale: `Vale até ${diaHora(proxima.entra)}`,
     depois: `Depois: ${div ? `o modo ${prox.apelido}` : `o filtro do ${prox.voce}`}.`,
     ate: `Vale até ${diaHora(proxima.entra)}. Depois: ${div ? `o modo ${prox.apelido}` : `o filtro do ${prox.voce}`}.`,
-    rotulos: ['Por quê', 'Como fazer', 'Diga no espelho'], filtroId: atual.filtro.id, indice
+    rotulos: ['Por quê', 'Como fazer', 'Diga no espelho'], filtroId: atual.filtro.id, indice, fonte: fonteFiltro(atual.filtro)
   };
 }
 
