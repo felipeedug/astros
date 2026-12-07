@@ -931,42 +931,38 @@
       };
       desenharJornada = () => {
         const agora = new Date();
-        const meus = pagos.filter((p) => p.liberado).map((p) => passo({
+        // Só o que a pessoa já tem (comprou, ganhou ou abriu) e as lives em que se inscreveu e ainda vão acontecer.
+        // Lançamentos "em breve" (votos e "quero participar") ficam fora daqui: estão no "Em breve" e na Agenda.
+        const item = (nome, href, html) => ({ nome, href, html });
+        const meus = pagos.filter((p) => p.liberado).map((p) => item(p.nome, `produto.html?p=${encodeURIComponent(p.slug)}`, passo({
           slug: p.slug, icone: p.icone, nome: p.nome, destino: `produto.html?p=${encodeURIComponent(p.slug)}`, novo: p.nova_versao,
           estado: p.nova_versao ? `★ Nova versão${p.versao ? ` ${escapar(p.versao)}` : ''}` : '✓ É seu',
           acao: acaoDoProduto(p), extra: p.nova_versao ? novidadesDe(p) : ''
-        }));
-        const abertos = gratuitos.filter((p) => acessos.has(p.id)).map((p) => passo({
+        })));
+        const abertos = gratuitos.filter((p) => acessos.has(p.id)).map((p) => item(p.nome, `produto.html?p=${encodeURIComponent(p.slug)}`, passo({
           slug: p.slug, icone: p.icone, nome: p.nome, destino: `produto.html?p=${encodeURIComponent(p.slug)}`,
           estado: 'Você já abriu', acao: acaoDoProduto(p)
-        }));
-        const eventosInscritos = agenda.filter((e) => e.inscrito && fimDe(e) > agora);
-        // Quando o lançamento tem live(s), mostra só as lives (podem ser mais de uma), sem repetir o item
-        const comLive = new Set(eventosInscritos.flatMap((e) => [e.produto_id, slugDe(e.titulo), imagemProduto(e.imagem || slugDe(e.titulo))]).filter(Boolean));
-        const eventos = eventosInscritos.map((e) => {
+        })));
+        const eventosInscritos = agenda.filter((e) => e.inscrito && fimDe(e) > agora)
+          .sort((x, y) => new Date(x.inicio) - new Date(y.inicio));
+        // A live das próximas 24 horas (com o botão de entrar) vem primeiro; as outras, depois do que já é seu
+        const emBreveHoras = (e) => new Date(e.inicio) - agora < 24 * 3600000;
+        const cartaoEvento = (e) => {
           const inicio = new Date(e.inicio);
           const chave = chaveDia(inicio);
-          return passo({
+          return item(e.titulo, `#dia-${chave}`, passo({
             slug: e.imagem || slugDe(e.titulo), nome: e.titulo, destino: `#dia-${chave}`,
             estado: `✓ Inscrito(a) · ${dataCurta(inicio)}, ${inicio.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })}`,
             acao: e.link_acesso
               ? `<a class="botao botao-dourado botao-pequeno" href="${escapar(e.link_acesso)}" target="_blank" rel="noopener noreferrer">▶ Entrar agora</a>`
               : `<a class="jornada-item-link" href="#dia-${chave}">Ver na agenda</a>`
-          });
-        });
-        const lancamentos = emBreve.filter((p) => (p.inscrito || (p.preco_centavos && p.liberado)) && !comLive.has(p.id) && !comLive.has(p.slug) && !comLive.has(imagemProduto(p.slug))).map((p) => passo({
-          slug: p.slug, icone: p.icone, nome: p.nome, destino: `produto.html?p=${encodeURIComponent(p.slug)}`,
-          estado: `✓ ${p.inscrito ? 'Inscrito(a)' : 'Incluído'} · ${p.previsao ? dataCurta(new Date(`${p.previsao}T12:00:00`)) : 'data a confirmar'}`,
-          acao: `<a class="jornada-item-link" href="produto.html?p=${encodeURIComponent(p.slug)}">Detalhes</a>`
-        }));
-        // Primeiro o que está para acontecer (lives e lançamentos), depois o que já é seu
-        const minhaJornada = [...eventos, ...lancamentos, ...meus, ...abertos];
+          }));
+        };
+        const todos = [...eventosInscritos.filter(emBreveHoras).map(cartaoEvento), ...meus, ...abertos,
+          ...eventosInscritos.filter((e) => !emBreveHoras(e)).map(cartaoEvento)];
         const VISIVEIS = 5;
-        const nomesDe = [...eventosInscritos.map((e) => [e.titulo, `#dia-${chaveDia(new Date(e.inicio))}`]),
-          ...emBreve.filter((p) => (p.inscrito || (p.preco_centavos && p.liberado)) && !comLive.has(p.id) && !comLive.has(p.slug) && !comLive.has(imagemProduto(p.slug))).map((p) => [p.nome, `produto.html?p=${encodeURIComponent(p.slug)}`]),
-          ...pagos.filter((p) => p.liberado).map((p) => [p.nome, `produto.html?p=${encodeURIComponent(p.slug)}`]),
-          ...gratuitos.filter((p) => acessos.has(p.id)).map((p) => [p.nome, `produto.html?p=${encodeURIComponent(p.slug)}`])];
-        const resto = nomesDe.slice(VISIVEIS);
+        const minhaJornada = todos.map((x) => x.html);
+        const resto = todos.slice(VISIVEIS).map((x) => [x.nome, x.href]);
         const proximos = pagos.filter((p) => !p.liberado && (p.preco_centavos || p.link_pagamento)).map((p) => passo({
           slug: p.slug, icone: p.icone, nome: p.nome, destino: `produto.html?p=${encodeURIComponent(p.slug)}`,
           estado: p.preco_centavos ? formatarPreco(precoPara(p, false)) : '',
