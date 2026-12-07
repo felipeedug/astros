@@ -84,6 +84,12 @@
     .foto-autoriza { display: flex; gap: .4rem; align-items: center; cursor: pointer; }
     .foto-opcoes .link-ver-todos { margin: 0; }
     @media (max-width: 560px) { .minha-foto-circulo { width: 68px; height: 68px; font-size: 1.3rem; } }
+    /* Nossas páginas */
+    .paginas-grade { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); gap: .8rem; }
+    .pagina-atalho { display: grid; gap: .25rem; padding: .9rem 1rem; border: 1px solid rgba(30,58,95,.15); border-left: 3px solid #C9A227; border-radius: 12px; background: #fff; color: #1E3A5F; text-decoration: none; transition: border-color .2s, box-shadow .2s; }
+    .pagina-atalho:hover, .pagina-atalho:focus-visible { border-color: #C9A227; box-shadow: 0 4px 14px rgba(13,27,42,.08); }
+    .pagina-atalho strong { font-size: 1rem; }
+    .pagina-atalho span { font-size: .86rem; color: #4A5568; }
     /* Topo compacto: foto, "Olá" e e-mail à esquerda; dados de nascimento ao lado */
     #area > .cabecalho-area { margin-bottom: 1rem; }
     #area > .cabecalho-area .com-foto { flex: 1 1 100%; align-items: center; }
@@ -208,6 +214,15 @@
         <h2 id="jornada-titulo">Minha jornada</h2>
         <p class="suave" id="jornada-texto">O que você já tem, o que já abriu e onde se inscreveu.</p>
         <div class="minha-jornada" id="lista-produtos"></div>
+      </section>
+
+      <!-- Nossas páginas: para todo mundo (o Inspira·Ação já está lá em cima) -->
+      <section class="cartao nossas-paginas" aria-labelledby="paginas-titulo">
+        <h2 id="paginas-titulo">Nossas páginas</h2>
+        <div class="paginas-grade">
+          <a class="pagina-atalho" href="comece/"><strong>🎓 Primeiros passos</strong><span>Para quem quer aprender: vídeos curtos de como usar a Minha área, as análises, as inscrições e os presentes.</span></a>
+          <a class="pagina-atalho" href="hoje/"><strong>☀️ Hoje</strong><span>O filtro do dia e uma dica para o seu trabalho: atendimento, vendas ou sala de aula.</span></a>
+        </div>
       </section>
 
       <!-- Grupo dos Fundadores no WhatsApp: o link vem do banco, só para quem tem o plano ativo (supabase/060) -->
@@ -472,8 +487,8 @@
         document.querySelector('#menu-equipe').hidden = false;
         const grupos = [
           veMapas && ['🗺️ Mapas', [['index.html?acesso-mapas=1#mapa', 'Gerar Mapa da Vida'], ['index.html?acesso-mapas=1&amp;modo=ano#mapa', 'Mapa do Ano'], ['sinastria.html', 'Sinastria · comparar mapas']]],
-          veMapas && ['🧭 Ferramentas', [['index.html?acesso-mapas=1#efemerides', 'Caminhar dos Planetas'], ['index.html?acesso-mapas=1#lua', 'Janelas de Pausa'], ...(veConteudo ? [] : [['hoje/', 'Página Hoje']])]],
-          veConteudo && ['🎬 Conteúdo', [['gravacoes.html', 'Vídeos e textos'], ['hoje/', 'Página Hoje'], ['inspiracao/', 'Inspira·Ação'], ['filtros.html', 'Textos dos filtros'], ...(cliente.papel === 'admin' ? [['colunas.html', 'Publicar nas colunas']] : [])]],
+          veMapas && ['🧭 Ferramentas', [['index.html?acesso-mapas=1#efemerides', 'Caminhar dos Planetas'], ['index.html?acesso-mapas=1#lua', 'Janelas de Pausa']]],
+          veConteudo && ['🎬 Conteúdo', [['gravacoes.html', 'Vídeos e textos'], ['filtros.html', 'Textos dos filtros'], ...(cliente.papel === 'admin' ? [['colunas.html', 'Publicar nas colunas']] : [])]],
           // Área da parceira(o): quem ela indicou, valores e repasses (página própria, parceria.html)
           cliente.parceiro && ['🤝 Indicações', [['parceria.html', 'Minhas indicações e repasses']]]
         ].filter(Boolean)
