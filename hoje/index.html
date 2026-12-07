@@ -148,6 +148,17 @@
     .agenda-ajuda ul { margin: .5rem 0; padding-left: 1rem; }
     .agenda-ajuda li { margin: .3rem 0; }
     .agenda-copiar { padding: .45rem .8rem; border: 1px solid rgba(35,48,61,.3); border-radius: 2px; background: #fff; color: #16304D; font: 700 .8rem Montserrat, sans-serif; cursor: pointer; }
+    /* Marca da fonte: desenho pequeno no fim de cada texto; o nome aparece ao passar o dedo ou o mouse */
+    .fonte { position: relative; display: inline-flex; align-items: center; gap: 1px; margin-left: .3em; padding: 0 .15em; border-radius: 3px; vertical-align: -.1em;
+      font: 400 .95em/1 Montserrat, sans-serif; font-style: normal; color: #B8902A; cursor: help; white-space: nowrap; }
+    @font-face { font-family: 'Astrovida'; src: url('../fonts/astrovida.TTF') format('truetype'); font-display: block; }
+    .fonte.astrovida { font-family: 'Astrovida'; font-size: 1.15em; letter-spacing: .02em; }
+    .fonte:focus { outline: none; background: rgba(184,144,42,.15); }
+    .fonte:hover::after, .fonte:focus::after { content: attr(data-nome); position: absolute; bottom: calc(100% + 6px); left: 50%; transform: translateX(-50%); z-index: 5;
+      padding: .3rem .55rem; border-radius: 6px; background: #16304D; color: #F5F1EA; font: 600 .72rem/1.2 Montserrat, sans-serif; white-space: nowrap; pointer-events: none; }
+    .fonte.na-esquerda::after { left: 0; transform: none; }
+    .fonte.na-direita::after { left: auto; right: 0; transform: none; }
+
     /* Até quando vale o filtro (etiqueta logo abaixo do título) */
     .h-vale { display: inline-block; margin: -.3rem 0 1rem; padding: .45rem .8rem; border-radius: 8px; background: #FAF1D9; border: 1px solid rgba(184,144,42,.45);
       color: #16304D; font: 700 .9rem/1.35 Montserrat, sans-serif; }
@@ -355,12 +366,22 @@
 
   <script type="module">
     import { FILTROS, FASES, FASE_E_FILTRO, RECARGA, COLUNAS, PAUSA_TEXTO, carregarCeu, filtroEm, faseEm, recargaEm, recargasEntre, diaISO, conteudoDoDia, VIDEO_AMOSTRA, aplicarAjustes,
-      diaHora, diaCurto, horaH, asHora } from '../js/hoje.js?v=20261205-icones';
+      diaHora, diaCurto, horaH, asHora, fonteFiltro, fonteFase } from '../js/hoje.js?v=20261206-astrovida';
     import { postsDasColunas, textosDosFiltros } from '../js/portal.js?v=20261130-filtros';
     // Textos dos filtros alterados pela equipe (tela filtros.html)
     aplicarAjustes(await textosDosFiltros().catch(() => null));
 
     const $ = (s) => document.querySelector(s);
+    // O balão da marca da fonte não pode sair da tela: perto da borda, ele se alinha pelo lado de dentro
+    const ajustarBalao = (e) => {
+      const m = e.target.closest?.('.fonte');
+      if (!m) return;
+      const r = m.getBoundingClientRect(), meio = (r.left + r.right) / 2;
+      m.classList.toggle('na-esquerda', meio < 90);
+      m.classList.toggle('na-direita', meio > innerWidth - 90);
+    };
+    document.addEventListener('mouseover', ajustarBalao);
+    document.addEventListener('focusin', ajustarBalao);
     const escapar = (t) => String(t ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
     // ?agora=2026-12-03T10:00 simula outro momento (para conferir a página); ?coluna=publico abre uma coluna
     const params = new URLSearchParams(location.search);
@@ -415,7 +436,7 @@
         $('#h-vale').innerHTML = `${escapar(c.vale)}${c.desde ? `<small>Começou ${escapar(diaHora(c.desde))}</small>` : ''}`;
         const avisoPausa = c.pausaAntes && c.pausaAntes > agora
           ? ` Antes da troca tem Janela de Pausa: ${escapar(intervalo(c.pausaAntes, c.ateData))}.` : '';
-        $('#h-ate').innerHTML = `${escapar(c.depois || c.ate)}${avisoPausa}`;
+        $('#h-ate').innerHTML = `${escapar(c.depois || c.ate)}${avisoPausa}${c.fonte || ''}`;
       };
       desenharFiltro();
       aoTrocarTom.push(desenharFiltro);
@@ -453,11 +474,11 @@
         $('#h-ciclo').hidden = false;
         $('#h-ciclo').style.setProperty('--fase', fase.cor);
         $('#h-ciclo').innerHTML = `<p class="rotulo">Momento do ciclo</p>
-          ${recarga ? `<div class="h-recarga"><strong>${simbolo(RECARGA)} Hoje é ${RECARGA.titulo}, até ${escapar(diaHora(recarga.ate))}</strong><p>${escapar(RECARGA.texto)}</p></div>` : ''}
+          ${recarga ? `<div class="h-recarga"><strong>${simbolo(RECARGA)} Hoje é ${RECARGA.titulo}, até ${escapar(diaHora(recarga.ate))}</strong><p>${escapar(RECARGA.texto)}${fonteFase('nova')}</p></div>` : ''}
           <h2>${simbolo(fase)} ${escapar(fase.titulo)}</h2>
           <p class="datas">${fase.ate ? escapar(maiuscula(intervalo(fase.desde, fase.ate))) : `Desde ${escapar(diaHora(fase.desde))}`}</p>
           <p><strong>Favorece:</strong> ${escapar(fase.favorece)}</p>
-          <p>${escapar(fase.dica)}</p>
+          <p>${escapar(fase.dica)}${fonteFase(fase.tipo)}</p>
           ${fase.seguinte ? `<p class="seguinte">Próxima fase: <strong>${escapar(fase.seguinte.titulo)}</strong>, a partir de ${escapar(diaHora(fase.ate))}.${proximaRecarga ? ` O primeiro dia dela é ${RECARGA.titulo}: reserve para descansar.` : ''}</p>` : ''}
           <p class="nota">${escapar(FASE_E_FILTRO)}</p>`;
       }
@@ -486,7 +507,7 @@
       const desenharDetalhe = () => {
         const d = infoDoDia(diaEscolhido);
         const linhas = [];
-        const frase = (f) => { const t = txt(f); return `${escapar(t.comoEsta)} ${escapar(t.dica)} <em>“${escapar(t.espelho)}”</em>`; };
+        const frase = (f) => { const t = txt(f); return `${escapar(t.comoEsta)} ${escapar(t.dica)} <em>“${escapar(t.espelho)}”</em>${fonteFiltro(f)}`; };
         const vale = (m) => { const fim = fimDoFiltro(m); return fim ? ` <span class="vale">(vale até ${escapar(diaHora(fim))})</span>` : ''; };
         if (!d.mudancas.length) linhas.push(`<p>O dia todo: <strong>${escapar(titulo(d.noInicio.filtro))}</strong>${vale(d.noInicio)}. ${frase(d.noInicio.filtro)}</p>`);
         else {
@@ -496,12 +517,12 @@
         d.pausas.forEach((p) => linhas.push(`<p><strong style="color:#B5654F">Janela de Pausa</strong> ${trecho(p)}.</p>`));
         if (d.faseDoDia) {
           const nova = faseEm(ceu.fases, d.faseDoDia.em);
-          linhas.push(`<p>${simbolo(nova)} <strong>${escapar(maiuscula(nova.comeca))}</strong> ${asHora(d.faseDoDia.em)}${nova.ate ? ` e vai até ${escapar(diaHora(nova.ate))}` : ''}. Favorece: ${escapar(minuscula(nova.favorece))} ${escapar(nova.dica)}</p>`);
+          linhas.push(`<p>${simbolo(nova)} <strong>${escapar(maiuscula(nova.comeca))}</strong> ${asHora(d.faseDoDia.em)}${nova.ate ? ` e vai até ${escapar(diaHora(nova.ate))}` : ''}. Favorece: ${escapar(minuscula(nova.favorece))} ${escapar(nova.dica)}${fonteFase(nova.tipo)}</p>`);
         } else if (d.periodo) {
           const f = d.periodo;
-          linhas.push(`<p>${simbolo(f)} Fase de <strong>${escapar(f.titulo)}</strong>, ${f.ate ? escapar(intervalo(f.desde, f.ate)) : `desde ${escapar(diaHora(f.desde))}`}. Favorece: ${escapar(minuscula(f.favorece))} ${escapar(f.dica)}</p>`);
+          linhas.push(`<p>${simbolo(f)} Fase de <strong>${escapar(f.titulo)}</strong>, ${f.ate ? escapar(intervalo(f.desde, f.ate)) : `desde ${escapar(diaHora(f.desde))}`}. Favorece: ${escapar(minuscula(f.favorece))} ${escapar(f.dica)}${fonteFase(f.tipo)}</p>`);
         }
-        d.recargas.forEach((r) => linhas.push(`<p>${simbolo(RECARGA, ' recarga')} <strong>${RECARGA.titulo}</strong>: ${escapar(intervalo(r.desde, r.ate))}. ${escapar(RECARGA.texto)}</p>`));
+        d.recargas.forEach((r) => linhas.push(`<p>${simbolo(RECARGA, ' recarga')} <strong>${RECARGA.titulo}</strong>: ${escapar(intervalo(r.desde, r.ate))}. ${escapar(RECARGA.texto)}${fonteFase('nova')}</p>`));
         $('#cal-detalhe').innerHTML = `<h3>${diaEscolhido.toLocaleDateString('pt-BR', { weekday: 'long', day: 'numeric', month: 'long' })}</h3>${linhas.join('')}`;
       };
       // As fases que tocam o mês visto, com as datas
@@ -516,11 +537,11 @@
           const f = FASES[x.tipo];
           const agoraNela = x.em <= agora && (!ate || agora < ate);
           itens.push(`<li class="${agoraNela ? 'agora' : ''}" style="--fase:${f.cor};--fundo:${f.fundo}">${simbolo(f)}<span><strong>${escapar(f.titulo)}</strong>${agoraNela ? ' · <em>agora</em>' : ''}
-            <span class="quando">${ate ? `de ${diaCurto(x.em)} a ${diaCurto(ate)}` : `a partir de ${diaCurto(x.em)}`}</span>${escapar(f.favorece)}</span></li>`);
+            <span class="quando">${ate ? `de ${diaCurto(x.em)} a ${diaCurto(ate)}` : `a partir de ${diaCurto(x.em)}`}</span>${escapar(f.favorece)}${fonteFase(x.tipo)}</span></li>`);
           if (x.tipo === 'nova') {
             const r = { desde: x.em, ate: new Date(x.em.getTime() + 86400000) };
             itens.push(`<li style="--fase:${RECARGA.cor};--fundo:#fff;border:1px dashed ${RECARGA.cor}">${simbolo(RECARGA, ' recarga')}<span><strong>${RECARGA.titulo}</strong>
-              <span class="quando">${escapar(maiuscula(intervalo(r.desde, r.ate)))}</span>O primeiro dia do Planejamento: descansar, sem começar nem decidir nada.</span></li>`);
+              <span class="quando">${escapar(maiuscula(intervalo(r.desde, r.ate)))}</span>O primeiro dia do Planejamento: descansar, sem começar nem decidir nada.${fonteFase('nova')}</span></li>`);
           }
         });
         $('#cal-fases').innerHTML = itens.join('');
@@ -570,7 +591,7 @@
         + Object.values(FASES).map((f) => `<span><span class="tinta" style="background:${f.fundo}"></span>${simbolo(f)} ${escapar(f.titulo)}</span>`).join('')
         + `<span>${simbolo(RECARGA, ' recarga')} ${RECARGA.titulo}</span>`;
       const desenharLegenda = () => {
-        $('#cal-filtros').innerHTML = FILTROS.map((f) => { const t = txt(f); return `<li><span class="marca" style="background:${f.cor}"></span><span><strong>${escapar(maiuscula(titulo(f)))}.</strong> ${escapar(t.comoEsta)} ${escapar(t.dica)} <em>“${escapar(t.espelho)}”</em></span></li>`; }).join('');
+        $('#cal-filtros').innerHTML = FILTROS.map((f) => { const t = txt(f); return `<li><span class="marca" style="background:${f.cor}"></span><span><strong>${escapar(maiuscula(titulo(f)))}.</strong> ${escapar(t.comoEsta)} ${escapar(t.dica)} <em>“${escapar(t.espelho)}”</em>${fonteFiltro(f)}</span></li>`; }).join('');
       };
       desenharLegenda();
       aoTrocarTom.push(desenharLegenda, () => desenharCalendario());
@@ -597,7 +618,7 @@
         // Sem post: a dica geral do filtro de hoje segura o lugar
         const c = ceu ? conteudoDoDia(col.id, ceu, agora, tom) : null;
         corpo = c
-          ? `<p class="materia-breve"><strong>${escapar(c.destaque ? `${c.chamada} ${c.destaque}` : c.chamada)}.</strong> ${escapar(c.porque)}</p><p class="materia-breve">${escapar(c.como)}</p>
+          ? `<p class="materia-breve"><strong>${escapar(c.destaque ? `${c.chamada} ${c.destaque}` : c.chamada)}.</strong> ${escapar(c.porque)}</p><p class="materia-breve">${escapar(c.como)}${c.fonte || ''}</p>
              <p class="materia-breve" style="font-size:.88rem;color:#6A6458">${col.colunista ? 'A primeira coluna chega em breve.' : 'Esta coluna ainda vai ganhar uma colunista. Enquanto isso, fica a dica do dia.'}</p>`
           : '<p class="materia-breve">A coluna chega em breve.</p>';
       } else {
