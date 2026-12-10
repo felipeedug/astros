@@ -65,6 +65,7 @@ Deno.serve(async (req) => {
 
   const nome = String(a.nome || '').split(' ')[0] || 'estrela';
   const pontos = a.pontos as number, total = (a.total as number) || 200;
+  const pct = Math.round((pontos / total) * 100);
   const cena = pontos >= 180 ? 'pessoa-em-paz' : pontos >= 120 ? 'pessoa-ajustando' : 'pessoa-buscando';
   const imagem = `${SITE_URL}/images/sintonia/${cena}${Math.random() < .5 ? '' : '-2'}.jpg`;
   const linhasAreas = grupos.map((g) => {
@@ -77,7 +78,7 @@ Deno.serve(async (req) => {
   }).join('');
   const muitoBem = pontos >= 180;
   const convite = muitoBem
-    ? `Você já se conhece muito bem${pontos < total ? `, e ainda tem ${total - pontos} pontinhos para explorar` : ''}. Venha para a comunidade do Entre Estrelas e compartilhe a sua jornada: quando você ajuda alguém a crescer, cresce junto. Cada pessoa que se conhece melhor ilumina o caminho de quem está ao lado.`
+    ? `Você já se conhece muito bem${pontos < total ? `, e ainda tem ${100 - pct}% para explorar` : ''}. Venha para a comunidade do Entre Estrelas e compartilhe a sua jornada: quando você ajuda alguém a crescer, cresce junto. Cada pessoa que se conhece melhor ilumina o caminho de quem está ao lado.`
     : pontos < total
     ? `Os seus maiores territórios a explorar agora são <strong>${abertas.map(escapar).join('</strong> e <strong>')}</strong>. É aí que mora a parte de você que ainda pode se revelar. Na comunidade do Entre Estrelas você se conhece um pouco mais a cada passo, e a sua sintonia cresce junto.`
     : 'Você já se reconhece muito bem. Na comunidade do Entre Estrelas você aprofunda esse conhecimento, entende o porquê de cada traço e caminha com quem está na mesma busca.';
@@ -89,9 +90,9 @@ Deno.serve(async (req) => {
         <div style="color:#F0C75E;font:bold 12px Arial,sans-serif;letter-spacing:3px">AVALIAÇÃO DE AUTOCONHECIMENTO</div>
         <div style="color:#FAF7F0;font:bold 34px Georgia,serif;margin:8px 0 2px">Sintonia</div>
         <div style="color:#F0C75E;font:bold 13px Arial,sans-serif;letter-spacing:2px;margin-top:14px">SEU ÍNDICE DE SINTONIA</div>
-        <div style="color:#F0C75E;font:bold 56px Georgia,serif;line-height:1.1">${pontos} <span style="font-size:22px;color:#FAF7F0">de ${total}</span></div>
+        <div style="color:#F0C75E;font:bold 56px Georgia,serif;line-height:1.1">${pct}<span style="font-size:30px">%</span></div>
         <div style="color:#FAF7F0;font-size:15px;line-height:1.5;margin-top:8px">${escapar(nome)}, ${escapar(frase(pontos).charAt(0).toLowerCase() + frase(pontos).slice(1))}</div>
-        ${pontos < total ? `<div style="color:#F0C75E;font-weight:bold;font-size:15px;margin-top:8px">Você tem ${total - pontos} pontos de sintonia para conquistar.</div>` : ''}
+        ${pontos < total ? `<div style="color:#F0C75E;font-weight:bold;font-size:15px;margin-top:8px">Faltam ${100 - pct}% para a sintonia plena.</div>` : ''}
       </td></tr>
       <tr><td><img src="${imagem}" width="580" alt="" style="display:block;width:100%;height:auto"></td></tr>
       <tr><td style="padding:24px 28px 8px">
@@ -100,7 +101,7 @@ Deno.serve(async (req) => {
       </td></tr>
       <tr><td style="padding:16px 20px 8px">
         <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#F0C75E;border-radius:14px"><tr><td style="padding:22px;text-align:center;color:#16304D">
-          <div style="font:bold 21px Georgia,serif;margin-bottom:8px">${escapar(nome)}, ${muitoBem ? 'que tal compartilhar essa sintonia?' : `vamos conquistar esses ${total - pontos} pontos juntos?`}</div>
+          <div style="font:bold 21px Georgia,serif;margin-bottom:8px">${escapar(nome)}, ${muitoBem ? 'que tal compartilhar essa sintonia?' : `vamos conquistar esses ${100 - pct}% juntos?`}</div>
           <div style="font-size:15px;line-height:1.55;margin-bottom:12px">${convite}</div>
           <div style="font-size:14px;line-height:1.7;text-align:left;display:inline-block">
             🌟 Comece pelo seu <strong>Mapa da Vida</strong>, a leitura completa de quem você é<br>
@@ -121,7 +122,7 @@ Deno.serve(async (req) => {
   const r = await fetch('https://api.resend.com/emails', {
     method: 'POST',
     headers: { Authorization: `Bearer ${RESEND_API_KEY}`, 'Content-Type': 'application/json' },
-    body: JSON.stringify({ from: RESEND_FROM, to: [a.email], subject: `${nome}, o seu Índice de Sintonia: ${pontos} de ${total} ✨`, html })
+    body: JSON.stringify({ from: RESEND_FROM, to: [a.email], subject: `${nome}, o seu Índice de Sintonia: ${pct}% ✨`, html })
   });
   if (!r.ok) {
     await servidor.from('sintonia_avaliacoes').update({ email_enviado_em: null }).eq('id', id);

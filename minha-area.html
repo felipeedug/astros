@@ -131,6 +131,15 @@
       .acao-dia .video-painel--deitado .acao-dia-video { width: 120px; }
       .acao-dia .acao-dia-links .botao { padding: .3rem .7rem; }
     }
+      /* Sintonia na Minha área */
+      .selo-sintonia { background: #16304D; color: #F0C75E; text-decoration: none; }
+      .sintonia-cartao .s-linha { display: flex; flex-wrap: wrap; gap: 1.2rem; align-items: center; }
+      .sintonia-cartao .s-indice { flex: none; text-align: center; padding: 1rem 1.4rem; border-radius: 18px; background: linear-gradient(170deg, #24476E, #16304D); color: #FAF7F0; }
+      .sintonia-cartao .s-indice b { display: block; font: 800 2.6rem/1 'Playfair Display', serif; color: #F0C75E; }
+      .sintonia-cartao .s-areas { flex: 1 1 280px; display: grid; gap: .45rem; }
+      .sintonia-cartao .s-area { display: grid; grid-template-columns: 1fr auto; gap: .2rem .6rem; font-size: .88rem; }
+      .sintonia-cartao .s-area i { grid-column: 1 / -1; display: block; height: 6px; border-radius: 999px; background: #EFE7D6; overflow: hidden; }
+      .sintonia-cartao .s-area i span { display: block; height: 100%; background: #F0C75E; }
   </style>
 </head>
 <body>
@@ -216,11 +225,15 @@
         <div class="minha-jornada" id="lista-produtos"></div>
       </section>
 
+      <!-- Sintonia: o Índice de Sintonia da pessoa (avaliações feitas com o mesmo e-mail; supabase/072) -->
+      <section class="cartao sintonia-cartao" id="cartao-sintonia" hidden></section>
+
       <!-- Nossas páginas: para todo mundo (o Inspira·Ação já está lá em cima) -->
       <section class="cartao nossas-paginas" aria-labelledby="paginas-titulo">
         <h2 id="paginas-titulo">Nossas páginas</h2>
         <div class="paginas-grade">
           <a class="pagina-atalho" href="comece/"><strong>🎓 Primeiros passos</strong><span>Para quem quer aprender: vídeos curtos de como usar a Minha área, as análises, as inscrições e os presentes.</span></a>
+          <a class="pagina-atalho" href="sintonia/"><strong>✨ Sintonia</strong><span>A avaliação completa de autoconhecimento: descubra o seu Índice de Sintonia.</span></a>
           <a class="pagina-atalho" href="hoje/"><strong>☀️ Hoje</strong><span>O filtro do dia e uma dica para o seu trabalho: atendimento, vendas ou sala de aula.</span></a>
         </div>
       </section>
@@ -419,6 +432,45 @@
       });
     }
 
+    // Sintonia: último índice, evolução e percentual por área (sem mostrar os pesos)
+    async function mostrarSintonia() {
+      const cartao = document.querySelector('#cartao-sintonia');
+      const { data, error } = await supabase.rpc('minhas_sintonias');
+      if (error) return;
+      if (!data?.length) {
+        cartao.innerHTML = `<h2>✨ Sintonia</h2>
+          <p>Já fez a sua <strong>avaliação completa de autoconhecimento</strong>? São 12 situações do dia a dia e, no fim, você descobre o seu Índice de Sintonia.</p>
+          <a class="botao" href="sintonia/">Fazer a minha avaliação</a>`;
+        cartao.hidden = false; return;
+      }
+      const [ultima, anterior] = data;
+      const banco = await fetch('data/sintonia.json').then((r) => r.json()).catch(() => null);
+      const grupos = [];
+      for (const q of banco?.perguntas || []) {
+        let g = grupos.find((x) => x.planeta === q.planeta);
+        if (!g) grupos.push(g = { planeta: q.planeta, area: q.area, pontos: 0, max: 0 });
+        g.max += q.pontos; if (ultima.respostas?.[q.id]?.sintonia) g.pontos += q.pontos;
+      }
+      const dias = Math.floor((Date.now() - new Date(ultima.criado_em)) / 86400000);
+      const faltam = 90 - dias;
+      const data1 = new Date(ultima.criado_em).toLocaleDateString('pt-BR');
+      const total = ultima.total || 200;
+      const pc = (x) => Math.round((x.pontos / (x.total || 200)) * 100);
+      cartao.innerHTML = `<h2>✨ Sua Sintonia</h2>
+        <div class="s-linha">
+          <div class="s-indice"><small>Índice de Sintonia</small><b>${pc(ultima)}%</b></div>
+          <div class="s-areas">${grupos.map((g) => { const p = Math.round((g.pontos / g.max) * 100);
+            return `<div class="s-area"><span>${escapar(g.area)}</span><strong>${p}%</strong><i><span style="width:${p}%"></span></i></div>`; }).join('')}</div>
+        </div>
+        <p class="suave" style="margin:.9rem 0 .6rem">Avaliação feita em ${data1}${anterior ? ` · antes: ${pc(anterior)}%, agora: ${pc(ultima)}%${ultima.pontos > anterior.pontos ? ' ✨ você cresceu!' : ''}` : ''}.
+          ${ultima.pontos < total ? `Faltam <strong>${100 - pc(ultima)}%</strong> para a sintonia plena.` : 'Sintonia plena!'}</p>
+        ${faltam > 0 ? `<p class="suave" style="margin:0">Refaça daqui a ${faltam} ${faltam === 1 ? 'dia' : 'dias'} para ver a sua evolução.</p>`
+          : '<a class="botao" href="sintonia/">Refazer a avaliação e ver a minha evolução</a>'}`;
+      cartao.hidden = false;
+      // Selo ao lado do nome, junto do Membro Fundador
+      document.querySelector('#selos').insertAdjacentHTML('beforeend', ` <a class="selo selo-sintonia" href="#cartao-sintonia" title="O seu Índice de Sintonia">✨ Sintonia ${pc(ultima)}%</a>`);
+    }
+
     async function iniciar() {
       if (!configurado) return erro('O login ainda está sendo configurado. Volte em breve.');
       const sessao = await sessaoAtual();
@@ -478,6 +530,7 @@
         .map((a) => a.plano_id === 'fundador'
           ? seloFundador()
           : `<span class="selo">${escapar(a.planos?.nome || a.plano_id)}</span>`).join(' ');
+      mostrarSintonia().catch(() => {});
       if (cliente.papel === 'admin') document.querySelector('#link-admin').hidden = false;
       // Área da equipe: Mapas e Ferramentas para administração e astrólogas; Conteúdo para administração e parceiras
       const veMapas = ['admin', 'astrologa'].includes(cliente.papel);

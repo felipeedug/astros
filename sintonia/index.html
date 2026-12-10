@@ -447,7 +447,7 @@
       const dial = $('#r-dial'), cheia = $('#dial-cheia'), ponteiro = $('#dial-ponteiro'), numero = $('#r-numero');
       const f = Math.max(0, Math.min(1, pontos / total));
       dial.classList.remove('chegou'); cheia.style.strokeDashoffset = 377; ponteiro.style.transform = 'rotate(-90deg)';
-      numero.innerHTML = `0 <small>de ${total}</small>`;
+      numero.innerHTML = `0<small>%</small>`;
       requestAnimationFrame(() => requestAnimationFrame(() => {
         cheia.style.strokeDashoffset = 377 * (1 - f);
         ponteiro.style.transform = `rotate(${-90 + 180 * f}deg)`;
@@ -455,7 +455,7 @@
       const t0 = performance.now(), dur = 2600;
       const passo = (t) => {
         const k = Math.min(1, (t - t0) / dur), e = 1 - Math.pow(1 - k, 3);
-        numero.innerHTML = `${Math.round(pontos * e)} <small>de ${total}</small>`;
+        numero.innerHTML = `${Math.round(Math.round((pontos / total) * 100) * e)}<small>%</small>`;
         if (k < 1) requestAnimationFrame(passo); else if (pontos >= 180) dial.classList.add('chegou');
       };
       requestAnimationFrame(passo);
@@ -467,10 +467,11 @@
       const linhas = perguntas.map((q, i) => ({ q, escolhido: respostas[i], sintonia: q.possiveis.includes(respostas[i]) }));
       const pontos = linhas.reduce((s, l) => s + (l.sintonia ? l.q.pontos : 0), 0);
       const total = banco.total;
+      const pct = Math.round((pontos / total) * 100); // o que a pessoa vê: percentual (os pontos ficam guardados para a gamificação)
       animarDial(pontos, total);
       const semResposta = linhas.filter((l) => l.escolhido === undefined).length;
       const aviso = semResposta ? `<br><span style="opacity:.85">${esgotou ? 'O tempo acabou. ' : ''}${semResposta === 1 ? '1 situação ficou' : `${semResposta} situações ficaram`} sem resposta e não somaram pontos.</span>` : '';
-      $('#r-frase').innerHTML = `${escapar(pessoa.nome.split(' ')[0])}, ${escapar(frase(pontos).charAt(0).toLowerCase() + frase(pontos).slice(1))}${pontos < total ? `<br><strong style="color:#F0C75E">Você tem ${total - pontos} pontos de sintonia para conquistar.</strong>` : ''}${aviso}<br><span style="font-size:.85rem;opacity:.75">Tempo: ${mmss(Math.min(segundos, MINUTOS * 60))}</span>`;
+      $('#r-frase').innerHTML = `${escapar(pessoa.nome.split(' ')[0])}, ${escapar(frase(pontos).charAt(0).toLowerCase() + frase(pontos).slice(1))}${pontos < total ? `<br><strong style="color:#F0C75E">Faltam ${100 - pct}% para a sintonia plena.</strong>` : ''}${aviso}<br><span style="font-size:.85rem;opacity:.75">Tempo: ${mmss(Math.min(segundos, MINUTOS * 60))}</span>`;
       // Agrupa por área (cada planeta tem 1 ou 2 situações)
       const grupos = [];
       for (const l of linhas) {
@@ -491,9 +492,9 @@
       const abertas = grupos.filter((g) => g.pontos < g.max).sort((a, b) => (b.max - b.pontos) - (a.max - a.pontos)).slice(0, 2).map((g) => g.areas[0].replace(/^O /, 'o ').replace(/^Onde/, 'onde'));
       const nome1 = escapar(pessoa.nome.split(' ')[0]);
       const muitoBem = pontos >= 180;
-      $('#c-titulo').innerHTML = muitoBem ? `${nome1}, que tal compartilhar essa sintonia?` : `${nome1}, vamos conquistar esses ${total - pontos} pontos juntos?`;
+      $('#c-titulo').innerHTML = muitoBem ? `${nome1}, que tal compartilhar essa sintonia?` : `${nome1}, vamos conquistar esses ${100 - pct}% juntos?`;
       $('#c-texto').innerHTML = muitoBem
-        ? `Você já se conhece muito bem${pontos < total ? `, e ainda tem ${total - pontos} pontinhos para explorar` : ''}. Venha para a comunidade do Entre Estrelas e compartilhe a sua jornada: quando você ajuda alguém a crescer, cresce junto. Cada pessoa que se conhece melhor ilumina o caminho de quem está ao lado.`
+        ? `Você já se conhece muito bem${pontos < total ? `, e ainda tem ${100 - pct}% para explorar` : ''}. Venha para a comunidade do Entre Estrelas e compartilhe a sua jornada: quando você ajuda alguém a crescer, cresce junto. Cada pessoa que se conhece melhor ilumina o caminho de quem está ao lado.`
         : pontos < total
         ? `Os seus maiores territórios a explorar agora são <strong>${abertas.map(escapar).join('</strong> e <strong>')}</strong>. É aí que mora a parte de você que ainda pode se revelar. Na comunidade do Entre Estrelas você se conhece um pouco mais a cada passo, e a sua sintonia cresce junto.`
         : 'Você já se reconhece muito bem. Na comunidade do Entre Estrelas você aprofunda esse conhecimento, entende o porquê de cada traço e caminha com quem está na mesma busca.';
@@ -508,18 +509,18 @@
           <details><summary>De onde vem isso</summary><p>${origem}</p></details>
         </div>`;
       }).join('');
-      const texto = `Fiz a Sintonia, uma avaliação completa de autoconhecimento do Entre Estrelas, e o meu Índice de Sintonia deu ${pontos} de ${total}! Você se conhece de verdade? Faz a sua: https://entreestrelas.com/sintonia/`;
+      const texto = `Fiz a Sintonia, uma avaliação completa de autoconhecimento do Entre Estrelas, e o meu Índice de Sintonia deu ${pct}%! Você se conhece de verdade? Faz a sua: https://entreestrelas.com/sintonia/`;
       // Sem emoji no texto do WhatsApp: no WhatsApp do computador eles chegavam como "?"
       const whats = (t) => `https://api.whatsapp.com/send?text=${encodeURIComponent(t.replace(/[\u2600-\u27BF\uFE0F]|[\uD83C-\uDBFF][\uDC00-\uDFFF]/g, '').replace(/ {2,}/g, ' ').replace(/^ +/gm, ''))}`;
       $('#r-compartilhar').href = whats(texto);
       // Resumo para a pessoa guardar (e-mail e WhatsApp): índice e percentual por área, sem os pesos
       const resumo = [`✨ Sintonia · Avaliação de Autoconhecimento do Entre Estrelas`, '',
-        `${pessoa.nome.split(' ')[0]}, o seu Índice de Sintonia: ${pontos} de ${total}`,
-        pontos < total ? `Você tem ${total - pontos} pontos de sintonia para conquistar.` : 'Sintonia plena!', '',
+        `${pessoa.nome.split(' ')[0]}, o seu Índice de Sintonia: ${pct}%`,
+        pontos < total ? `Faltam ${100 - pct}% para a sintonia plena.` : 'Sintonia plena!', '',
         'O seu resultado por área:', ...grupos.map((g) => `• ${g.areas.join(' · ')}: ${Math.round((g.pontos / g.max) * 100)}%`), '',
         `Feito em ${new Date().toLocaleDateString('pt-BR')}. Refaça daqui a 3 meses e veja a sua evolução: https://entreestrelas.com/sintonia/`,
         'Para conquistar esses pontos: https://entreestrelas.com/#fundador'].join('\n');
-      $('#g-email').href = `mailto:${encodeURIComponent(pessoa.email)}?subject=${encodeURIComponent(`Meu Índice de Sintonia: ${pontos} de ${total}`)}&body=${encodeURIComponent(resumo)}`;
+      $('#g-email').href = `mailto:${encodeURIComponent(pessoa.email)}?subject=${encodeURIComponent(`Meu Índice de Sintonia: ${pct}%`)}&body=${encodeURIComponent(resumo)}`;
       $('#g-whats').href = whats(resumo.replace(/^• /gm, '- '));
       $('#etapa-perguntas').hidden = true; $('#etapa-fim').hidden = true; $('#etapa-resultado').hidden = false;
       $('#r-areas').hidden = true; $('#r-ver-areas').parentElement.hidden = false;
