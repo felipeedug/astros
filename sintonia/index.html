@@ -35,6 +35,16 @@
     .s-chamada h1 { margin: .8rem 0 .4rem; font: 800 clamp(2.6rem, 7vw, 4rem)/1.05 'Playfair Display', serif; color: #FAF7F0; }
     .s-chamada .pergunta { margin: 0; font: italic 700 clamp(1.25rem, 3vw, 1.6rem) 'Playfair Display', serif; color: #F0C75E; }
     .s-chamada p.explica { margin: 1rem auto 0; max-width: 600px; line-height: 1.6; opacity: .92; }
+    /* Foto da pessoa com fone no topo (sorteada entre as versões) */
+    .s-entrada { max-width: 1040px; margin: 0 auto; display: grid; gap: 1.2rem; align-items: center; }
+    .s-foto { display: block; width: 100%; max-width: 460px; margin: 0 auto; aspect-ratio: 3 / 2; height: auto; object-fit: cover; border-radius: 20px; box-shadow: 0 18px 40px rgba(8,20,36,.35); }
+    @media (min-width: 860px) {
+      .s-entrada { grid-template-columns: 1.05fr 1fr; gap: 2.5rem; }
+      .s-entrada .s-chamada { text-align: left; margin: 0; }
+      .s-entrada .s-chamada p.explica { margin-left: 0; }
+      .s-foto { max-width: none; order: 2; }
+    }
+    @media (max-width: 859px) { .s-foto { order: -1; max-height: 240px; } }
     .s-corpo { max-width: 720px; margin: -3.5rem auto 3rem; padding: 0 1rem; position: relative; }
     .cartao-s { background: #fff; border-radius: 22px; box-shadow: 0 14px 40px rgba(22,48,77,.12); padding: 1.8rem 1.5rem; }
     .cartao-s h2 { margin: 0 0 .6rem; font: 800 1.6rem/1.2 'Playfair Display', serif; color: #16304D; }
@@ -118,7 +128,7 @@
     @media print {
       * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
       body { background: #fff; }
-      .s-topo { padding: .6rem 1rem 1rem; } .v-barra nav, .s-chamada .explica, .ver-areas, .guardar, .acoes-fim, .privacidade, .convite .btn-s, .dial { display: none !important; }
+      .s-topo { padding: .6rem 1rem 1rem; } .v-barra nav, .s-chamada .explica, .ver-areas, .guardar, .acoes-fim, .privacidade, .convite .btn-s, .dial, .s-foto { display: none !important; }
       .v-barra { margin-bottom: .5rem; } .s-corpo { margin: 1rem auto; } .cartao-s { box-shadow: none; padding: 0; }
       .area, .convite, .indice { break-inside: avoid; } .r-imagem { max-width: 360px; }
       .area details { display: none; }
@@ -140,12 +150,16 @@
       <a href="../" aria-label="Entre Estrelas, início"><img src="../fonts/Logo%20Estrelas%20Novo%20Horizontal.png" alt="Entre Estrelas"></a>
       <nav class="menu-site" aria-label="Navegação principal" data-menu-site></nav><script src="../js/menu-site.js?v=20261206-menu" data-base="../" data-atual="sintonia"></script>
     </div>
+    <div class="s-entrada">
+    <img class="s-foto" id="s-foto" src="../images/sintonia/pessoa-em-paz-2.jpg" alt="Pessoa de olhos fechados, com fones de ouvido, em paz" width="1200" height="800">
     <div class="s-chamada">
       <span class="rotulo">Avaliação de Autoconhecimento</span>
       <h1>Sintonia</h1>
       <p class="pergunta">Você se conhece de verdade?</p>
       <p class="explica">12 situações do dia a dia. Não existe resposta certa: existe a resposta que é a sua cara. No final, você descobre o seu <strong>Índice de Sintonia</strong>.</p>
     </div>
+    </div>
+    <script>if (Math.random() < .5) document.getElementById('s-foto').src = '../images/sintonia/pessoa-em-paz.jpg';</script>
   </header>
 
   <main class="s-corpo">
