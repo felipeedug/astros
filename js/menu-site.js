@@ -5,7 +5,7 @@
 // Uso: logo depois de <nav ... data-menu-site></nav>, coloque
 //   <script src="js/menu-site.js?v=..." data-base="" data-atual="para-voce" data-inicial="sim"></script>
 //   data-base: '' na raiz, '../' nas subpastas
-//   data-atual: hoje | inspiracao | para-voce | quem-somos | servicos (fica destacado)
+//   data-atual: hoje | inspiracao | sintonia | para-voce | quem-somos | servicos (fica destacado)
 //   data-inicial="sim": só na index.html. Os links viram data-view (o app.js troca a seção sem recarregar),
 //   por isso este script roda ANTES do app.js.
 (function () {
@@ -21,6 +21,7 @@
   const institucional = [
     ['hoje', 'Hoje', 'hoje/'],
     ['inspiracao', 'Inspira·Ação', 'inspiracao/'],
+    ['sintonia', 'Sintonia', 'sintonia/'],
     ['quem-somos', 'Quem somos', '#quem-somos'],
     ['servicos', 'O que oferecemos', '#servicos']
   ];
