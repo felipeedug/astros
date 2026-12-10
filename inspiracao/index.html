@@ -107,13 +107,16 @@
 
   <script type="module">
     import { videosPublicados } from '../js/portal.js?v=20261130-videos';
+    import { COLUNAS } from '../js/hoje.js';
     const $ = (s) => document.querySelector(s);
     const escapar = (t) => String(t ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
     const idYoutube = (v) => (v ? (v.match(/(?:shorts\/|v=|youtu\.be\/|embed\/)([\w-]{11})/)?.[1] || (/^[\w-]{11}$/.test(v) ? v : '')) : '');
     const deitado = (u) => Boolean(idYoutube(u)) && !/shorts\//i.test(u) && !/^[\w-]{11}$/.test(u);
     const dataBR = (iso) => { const [a, m, d] = String(iso).split('-').map(Number); return new Date(a, m - 1, d).toLocaleDateString('pt-BR', { day: 'numeric', month: 'long' }); };
 
-    const videos = (await videosPublicados().catch(() => null)) || [];
+    // Os vídeos das colunas (ex.: "Esteja pronto para o seu cliente") ficam na página Hoje, não aqui
+    const daColuna = (v) => COLUNAS.some((c) => String(v.serie || '').startsWith(c.nome));
+    const videos = ((await videosPublicados().catch(() => null)) || []).filter((v) => !daColuna(v));
     // Inspira (Mara) e Ação (Felipe). Outras séries viram abas próprias.
     const GRUPOS = {
       inspira: { nome: 'Inspira', sub: 'com a Mara · convites para olhar para dentro', foto: '../fonts/Participante-Mara.jpeg', modelos: ['produto', 'convite', 'reflexao'] },
