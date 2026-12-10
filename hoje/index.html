@@ -625,13 +625,16 @@
         const [a, m, d] = post.dia.split('-').map(Number);
         if (post.dia !== hojeISO) edicao = ` · edição de ${new Date(a, m - 1, d).toLocaleDateString('pt-BR', { day: 'numeric', month: 'long' })}`;
         const yt = idYoutube(post.youtube), emPe = !deitado(post.youtube);
+        // A dica do dia em texto, embaixo do vídeo, para quem prefere ler (com a marca de onde vem a leitura)
+        const cp = ceu ? conteudoDoDia(col.id, ceu, post.dia === hojeISO ? agora : new Date(a, m - 1, d, 12), tom) : null;
+        const dicaDoPost = cp ? `<p class="materia-breve"><strong>${escapar(cp.destaque ? `${cp.chamada} ${cp.destaque}` : cp.chamada)}.</strong> ${escapar(cp.porque)}</p><p class="materia-breve">${escapar(cp.como)}${cp.fonte || ''}</p>` : '';
         const redes = [
           post.instagram && `<a href="${escapar(post.instagram)}" target="_blank" rel="noopener noreferrer">Ver no Instagram</a>`,
           post.tiktok && `<a href="${escapar(post.tiktok)}" target="_blank" rel="noopener noreferrer">Ver no TikTok</a>`
         ].filter(Boolean).join('');
         corpo = `<div class="materia-corpo${yt && emPe ? ' com-video' : ''}">
             ${yt ? `<div><div class="materia-video${emPe ? '' : ' deitado'}"><iframe src="https://www.youtube-nocookie.com/embed/${escapar(yt)}?rel=0&modestbranding=1" title="${escapar(col.nome)}" loading="lazy" allow="accelerometer; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe></div>${redes ? `<div class="materia-redes">${redes}</div>` : ''}</div>` : ''}
-            ${post.texto ? `<div class="materia-texto">${escapar(post.texto)}</div>` : ''}
+            ${post.texto || dicaDoPost ? `<div>${post.texto ? `<div class="materia-texto">${escapar(post.texto)}</div>` : ''}${dicaDoPost}</div>` : ''}
           </div>${!yt && redes ? `<div class="materia-redes">${redes}</div>` : ''}`;
       }
       return `<article class="materia">
