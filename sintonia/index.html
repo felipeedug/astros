@@ -1,0 +1,339 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="color-scheme" content="only light">
+  <meta name="theme-color" content="#16304D">
+  <title>Sintonia · Avaliação de Autoconhecimento | Entre Estrelas</title>
+  <meta name="description" content="Você se conhece de verdade? Responda 12 situações do dia a dia e descubra o seu Índice de Sintonia. Grátis, em poucos minutos.">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Entre Estrelas">
+  <meta property="og:title" content="Sintonia ✨ Você se conhece de verdade?">
+  <meta property="og:description" content="Avaliação de Autoconhecimento gratuita: 12 situações do dia a dia e o seu Índice de Sintonia.">
+  <meta property="og:url" content="https://entreestrelas.com/sintonia/">
+  <meta property="og:image" content="https://entreestrelas.com/images/compartilhar/hoje-publico.jpg">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="canonical" href="https://entreestrelas.com/sintonia/">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&family=Playfair+Display:ital,wght@0,700;0,800;1,700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../css/portal.css?v=20261126-presente-enviado">
+  <script src="../js/pixel.js?v=20261125-pixel"></script>
+  <style>
+    body { background: #F5F1EA; color: #23303D; }
+    .s-topo { background: radial-gradient(circle at 50% 0, rgba(240,199,94,.18), rgba(240,199,94,0) 420px), linear-gradient(170deg, #24476E, #16304D); color: #F5F1EA; padding: 1rem 1.2rem 5.5rem; }
+    .v-barra { display: flex; justify-content: space-between; align-items: center; max-width: 1040px; margin: 0 auto 2rem; padding-bottom: .9rem; border-bottom: 1px solid rgba(245,241,234,.18); gap: 1rem; flex-wrap: wrap; }
+    .v-barra img { height: 42px; width: auto; }
+    .menu-site { display: flex; flex-wrap: wrap; justify-content: flex-end; align-items: center; gap: .2rem .3rem; }
+    .menu-site a { padding: .5rem .55rem; border-radius: 8px; color: #F5F1EA; font: 700 .78rem Montserrat, sans-serif; text-decoration: none; white-space: nowrap; }
+    .menu-site a:hover, .menu-site a:focus-visible, .menu-site a[aria-current="page"] { color: #F0C75E; }
+    .menu-site .menu-site-entrar { margin-left: .3rem; padding: .5rem 1.1rem; border-radius: 999px; background: #F0C75E; color: #16304D; }
+    @media (max-width: 900px) { .menu-site { justify-content: center; } }
+    .s-chamada { max-width: 760px; margin: 0 auto; text-align: center; }
+    .s-chamada .rotulo { display: inline-block; padding: .35rem 1rem; border: 1px solid #F0C75E; border-radius: 999px; color: #F0C75E; font: 800 .75rem Montserrat, sans-serif; letter-spacing: .16em; text-transform: uppercase; }
+    .s-chamada h1 { margin: .8rem 0 .4rem; font: 800 clamp(2.6rem, 7vw, 4rem)/1.05 'Playfair Display', serif; color: #FAF7F0; }
+    .s-chamada .pergunta { margin: 0; font: italic 700 clamp(1.25rem, 3vw, 1.6rem) 'Playfair Display', serif; color: #F0C75E; }
+    .s-chamada p.explica { margin: 1rem auto 0; max-width: 600px; line-height: 1.6; opacity: .92; }
+    .s-corpo { max-width: 720px; margin: -3.5rem auto 3rem; padding: 0 1rem; position: relative; }
+    .cartao-s { background: #fff; border-radius: 22px; box-shadow: 0 14px 40px rgba(22,48,77,.12); padding: 1.8rem 1.5rem; }
+    .cartao-s h2 { margin: 0 0 .6rem; font: 800 1.6rem/1.2 'Playfair Display', serif; color: #16304D; }
+    .passos { display: grid; gap: .7rem; margin: 1rem 0 1.4rem; padding: 0; list-style: none; }
+    .passos li { display: flex; gap: .8rem; align-items: flex-start; line-height: 1.5; }
+    .passos b { flex: none; display: grid; place-items: center; width: 2rem; height: 2rem; border-radius: 50%; background: #F2EADA; color: #8A6A12; font: 800 .95rem Montserrat; }
+    form.dados { display: grid; gap: .9rem; }
+    form.dados label { display: grid; gap: .3rem; font: 700 .9rem Montserrat, sans-serif; color: #16304D; }
+    form.dados input[type=text], form.dados input[type=email], form.dados input[type=date], form.dados input[type=time] { font: 500 1rem Montserrat, sans-serif; padding: .75rem .9rem; border: 1px solid #D9D2C3; border-radius: 12px; background: #FDFBF7; }
+    form.dados small { font-weight: 500; color: #6A7380; }
+    .duas { display: grid; gap: .9rem; }
+    @media (min-width: 560px) { .duas { grid-template-columns: 1fr 1fr; } }
+    .marcar { display: flex !important; gap: .6rem; align-items: flex-start; font-weight: 500 !important; line-height: 1.45; }
+    .marcar input { margin-top: .25rem; width: 1.1rem; height: 1.1rem; flex: none; }
+    .btn-s { display: inline-flex; justify-content: center; align-items: center; gap: .5rem; padding: .95rem 1.6rem; border: 0; border-radius: 999px; background: #F0C75E; color: #16304D; font: 800 1rem Montserrat, sans-serif; cursor: pointer; text-decoration: none; }
+    .btn-s:hover { background: #F5D57E; }
+    .btn-s.leve { background: #F2EADA; }
+    .btn-s:disabled { opacity: .5; cursor: default; }
+    .aviso-s { margin: .4rem 0 0; color: #9A3B2E; font-weight: 600; min-height: 1.2em; }
+    .privacidade { font-size: .82rem; color: #6A7380; line-height: 1.5; margin: .2rem 0 0; }
+    /* Perguntas */
+    .progresso { height: 8px; border-radius: 999px; background: #EFE7D6; overflow: hidden; margin-bottom: 1.2rem; }
+    .progresso span { display: block; height: 100%; background: linear-gradient(90deg, #F0C75E, #D9AE45); transition: width .3s; }
+    .contador { font: 700 .8rem Montserrat, sans-serif; color: #8A6A12; letter-spacing: .12em; text-transform: uppercase; margin: 0 0 .3rem; }
+    .q-texto { margin: 0 0 1.2rem; font: 800 1.45rem/1.3 'Playfair Display', serif; color: #16304D; }
+    .opcoes { display: grid; gap: .7rem; }
+    .opcoes button { text-align: left; padding: 1rem 1.1rem; border: 2px solid #EAE2D2; border-radius: 16px; background: #FDFBF7; font: 500 1rem/1.45 Montserrat, sans-serif; color: #23303D; cursor: pointer; transition: border-color .15s, background .15s; }
+    .opcoes button:hover, .opcoes button:focus-visible { border-color: #F0C75E; background: #FFF9E8; }
+    .voltar-q { margin-top: 1rem; background: none; border: 0; color: #6A7380; font: 600 .9rem Montserrat; cursor: pointer; }
+    /* Resultado */
+    .indice { text-align: center; padding: 1.6rem 1rem; border-radius: 20px; background: linear-gradient(170deg, #24476E, #16304D); color: #FAF7F0; }
+    .indice .rotulo { color: #F0C75E; font: 800 .78rem Montserrat; letter-spacing: .16em; text-transform: uppercase; }
+    .indice .numero { font: 800 4.2rem/1 'Playfair Display', serif; color: #F0C75E; margin: .5rem 0 .2rem; }
+    .indice .numero small { font-size: 1.6rem; color: #FAF7F0; opacity: .8; }
+    .indice p { margin: .6rem auto 0; max-width: 460px; line-height: 1.55; }
+    .areas { display: grid; gap: .9rem; margin: 1.5rem 0; }
+    .area { padding: .9rem 1rem; border: 1px solid #EAE2D2; border-radius: 14px; background: #FDFBF7; }
+    .area-topo { display: flex; justify-content: space-between; gap: .8rem; font: 700 .95rem Montserrat; color: #16304D; }
+    .area-topo span { white-space: nowrap; color: #8A6A12; }
+    .barra { height: 7px; border-radius: 999px; background: #EFE7D6; margin: .5rem 0 .4rem; overflow: hidden; }
+    .barra i { display: block; height: 100%; background: #F0C75E; }
+    .area.explorar .barra i { background: #9FB4CB; }
+    .area p { margin: .3rem 0 0; font-size: .9rem; line-height: 1.5; color: #4A5562; }
+    .area details { margin-top: .4rem; font-size: .85rem; color: #4A5562; }
+    .area summary { cursor: pointer; color: #8A6A12; font-weight: 700; }
+    .convite { margin-top: 1.6rem; padding: 1.4rem; border-radius: 18px; background: linear-gradient(160deg, #F6D77E, #F0C75E 55%, #D9AE45); color: #16304D; text-align: center; }
+    .convite h3 { margin: 0 0 .5rem; font: 800 1.35rem/1.25 'Playfair Display', serif; }
+    .convite p { margin: 0 0 1rem; line-height: 1.55; }
+    .convite .btn-s { background: #16304D; color: #F0C75E; }
+    .acoes-fim { display: flex; flex-wrap: wrap; gap: .7rem; justify-content: center; margin-top: 1.2rem; }
+    .regras { display: grid; gap: .8rem; margin: 1rem 0 1.4rem; padding: 0; list-style: none; }
+    .regras li { display: flex; gap: .8rem; align-items: flex-start; line-height: 1.5; padding: .8rem 1rem; border-radius: 14px; background: #FDFBF7; border: 1px solid #EAE2D2; }
+    .regras li span:first-child { font-size: 1.4rem; line-height: 1; }
+    .topo-q { display: flex; justify-content: space-between; align-items: center; gap: 1rem; margin-bottom: .3rem; }
+    .topo-q .contador { margin: 0; }
+    .relogio { flex: none; padding: .3rem .8rem; border-radius: 999px; background: #16304D; color: #F0C75E; font: 800 .95rem 'DM Mono', Montserrat, monospace; font-variant-numeric: tabular-nums; }
+    .relogio.pouco { background: #9A3B2E; color: #FFF; }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body>
+  <header class="s-topo">
+    <div class="v-barra">
+      <a href="../" aria-label="Entre Estrelas, início"><img src="../fonts/Logo%20Estrelas%20Novo%20Horizontal.png" alt="Entre Estrelas"></a>
+      <nav class="menu-site" aria-label="Navegação principal" data-menu-site></nav><script src="../js/menu-site.js?v=20261206-menu" data-base="../" data-atual="sintonia"></script>
+    </div>
+    <div class="s-chamada">
+      <span class="rotulo">Avaliação de Autoconhecimento</span>
+      <h1>Sintonia</h1>
+      <p class="pergunta">Você se conhece de verdade?</p>
+      <p class="explica">12 situações do dia a dia. Não existe resposta certa: existe a resposta que é a sua cara. No final, você descobre o seu <strong>Índice de Sintonia</strong>.</p>
+    </div>
+  </header>
+
+  <main class="s-corpo">
+    <!-- 1. Dados -->
+    <section class="cartao-s" id="etapa-dados">
+      <h2>Vamos começar ✨</h2>
+      <ol class="passos">
+        <li><b>1</b><span>Você informa o seu nome, o seu e-mail e a data em que nasceu.</span></li>
+        <li><b>2</b><span>Responde a 12 situações, escolhendo o que mais combina com você. Leva uns 3 minutos.</span></li>
+        <li><b>3</b><span>Descobre o seu Índice de Sintonia e as áreas da sua vida que ainda pode explorar.</span></li>
+      </ol>
+      <form class="dados" id="form-dados" novalidate>
+        <label>Seu nome <input type="text" name="nome" autocomplete="given-name" maxlength="120" required></label>
+        <label>Seu e-mail <input type="email" name="email" autocomplete="email" maxlength="200" required></label>
+        <div class="duas">
+          <label>Data de nascimento <input type="date" name="nascimento" min="1900-01-01" required></label>
+          <label>Hora de nascimento <small>(opcional)</small><input type="time" name="hora"></label>
+        </div>
+        <label class="marcar"><input type="checkbox" name="aceita"> Quero receber por e-mail o meu resultado e as novidades do Entre Estrelas.</label>
+        <p class="privacidade">Seus dados ficam só com a equipe do Entre Estrelas, para guardar o seu resultado e mostrar a sua evolução quando você refizer a avaliação. Responda pensando em como você <em>é</em> no dia a dia, e não em como gostaria de ser.</p>
+        <p class="aviso-s" id="aviso-dados" role="alert"></p>
+        <button class="btn-s" type="submit" id="botao-comecar">Continuar →</button>
+      </form>
+    </section>
+
+    <!-- 2. Como funciona -->
+    <section class="cartao-s" id="etapa-regras" hidden>
+      <h2>Como funciona</h2>
+      <ul class="regras">
+        <li><span>🧭</span><span><strong>12 situações do dia a dia</strong>, uma de cada vez.</span></li>
+        <li><span>✋</span><span>Cada uma tem <strong>4 alternativas</strong>. Escolha a que mais combina com você hoje, de verdade, e não a que você gostaria que fosse.</span></li>
+        <li><span>⏱️</span><span>Você tem <strong id="regra-tempo">30 minutos</strong>. O tempo começa a contar quando você clicar em <em>Iniciar</em>. Se acabar, a gente mostra o resultado com o que você respondeu até ali.</span></li>
+        <li><span>💛</span><span>Não existe resposta certa nem errada: o que conta é a sua primeira impressão. Não precisa pesquisar nada.</span></li>
+      </ul>
+      <button class="btn-s" type="button" id="botao-iniciar">Iniciar ⏱️</button>
+    </section>
+
+    <!-- 3. Perguntas -->
+    <section class="cartao-s" id="etapa-perguntas" hidden>
+      <div class="progresso" aria-hidden="true"><span id="barra-progresso" style="width:0"></span></div>
+      <div class="topo-q"><p class="contador" id="contador"></p><span class="relogio" id="relogio" aria-label="Tempo restante"></span></div>
+      <h2 class="q-texto" id="q-texto"></h2>
+      <div class="opcoes" id="opcoes" role="group" aria-labelledby="q-texto"></div>
+      <button type="button" class="voltar-q" id="voltar-q">← Voltar</button>
+    </section>
+
+    <!-- 4. Resultado -->
+    <section class="cartao-s" id="etapa-resultado" hidden>
+      <div class="indice">
+        <span class="rotulo">Seu Índice de Sintonia</span>
+        <div class="numero" id="r-numero"></div>
+        <p id="r-frase"></p>
+      </div>
+      <div class="areas" id="r-areas"></div>
+      <div class="convite">
+        <h3>Quer conquistar esses pontos?</h3>
+        <p>Na nossa comunidade, você se conhece mais a cada passo: com o seu Mapa da Vida, as vivências ao vivo e gente caminhando junto. Quanto mais você se conhece, mais sintonia.</p>
+        <a class="btn-s" href="../#fundador">★ Quero fazer parte</a>
+      </div>
+      <div class="acoes-fim">
+        <a class="btn-s leve" id="r-compartilhar" target="_blank" rel="noopener">Desafiar alguém no WhatsApp</a>
+        <button type="button" class="btn-s leve" id="r-refazer">Refazer do início</button>
+      </div>
+      <p class="privacidade" style="text-align:center;margin-top:1rem">Daqui a 3 meses, volte e refaça: o seu índice muda conforme você se conhece mais.</p>
+    </section>
+  </main>
+
+  <script type="module">
+    import { supabase, configurado } from '../js/portal.js';
+    import { hasHistoricalBrazilianDst } from '../js/daylight-saving.mjs';
+
+    const $ = (s) => document.querySelector(s);
+    const escapar = (t) => String(t ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    const PLANETAS = ['Sun', 'Moon', 'Mercury', 'Venus', 'Mars', 'Jupiter', 'Saturn'];
+    const ELEMENTO = (z) => z % 4; // 0 fogo, 1 terra, 2 ar, 3 água
+    const LOCAL = { nome: 'São Paulo, SP, Brasil', lat: -23.5505, lon: -46.6333, fuso: -3 };
+    const embaralhar = (a) => { const b = [...a]; for (let i = b.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [b[i], b[j]] = [b[j], b[i]]; } return b; };
+    const sorteio = (a) => a[Math.floor(Math.random() * a.length)];
+
+    const bancoPromessa = fetch('../data/sintonia.json').then((r) => r.json());
+    let nucleo = null;
+    const carregarNucleo = () => (nucleo ||= import('../wasm/astro_legacy_wasm_v11_local.js')
+      .then(({ default: criar }) => criar({ locateFile: (f) => new URL(`../wasm/${f}`, location.href).href })));
+    carregarNucleo().catch(() => null); // já começa a carregar enquanto a pessoa preenche
+
+    // Signo de cada planeta num instante
+    function signos(modulo, dia, hora, horarioDeVerao) {
+      const mapa = JSON.parse(modulo.computeJsonApi('Sintonia', dia, hora, LOCAL.nome, horarioDeVerao, LOCAL.lat, LOCAL.lon, LOCAL.fuso));
+      if (!mapa.longitudes) throw new Error('sem posições');
+      return PLANETAS.map((p) => Math.floor((((mapa.longitudes[p] % 360) + 360) % 360) / 30));
+    }
+
+    // Com hora: um signo por planeta. Sem hora: confere o começo e o fim do dia; se o planeta
+    // trocou de signo naquele dia (quase sempre só a Lua), os dois signos valem como sintonia.
+    async function signosDaPessoa(dia, hora) {
+      const modulo = await carregarNucleo();
+      if (hora) {
+        const verao = await hasHistoricalBrazilianDst(LOCAL.nome, dia).catch(() => false);
+        return signos(modulo, dia, hora, verao).map((z) => [z]);
+      }
+      const inicio = signos(modulo, dia, '00:00', false), fim = signos(modulo, dia, '23:59', false);
+      return inicio.map((z, i) => (z === fim[i] ? [z] : [z, fim[i]]));
+    }
+
+    // 4 alternativas: a do signo da pessoa e uma de cada outro elemento (se a Lua estiver em dúvida,
+    // o outro signo possível entra no lugar do seu elemento e também vale)
+    function montarOpcoes(possiveis) {
+      const principal = possiveis[0];
+      const usados = new Set([ELEMENTO(principal)]);
+      const escolhidos = [principal];
+      if (possiveis[1] !== undefined && !usados.has(ELEMENTO(possiveis[1]))) { escolhidos.push(possiveis[1]); usados.add(ELEMENTO(possiveis[1])); }
+      for (const el of embaralhar([0, 1, 2, 3])) {
+        if (usados.has(el)) continue;
+        escolhidos.push(sorteio([0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11].filter((z) => ELEMENTO(z) === el && !possiveis.includes(z))));
+        usados.add(el);
+      }
+      return embaralhar(escolhidos);
+    }
+
+    const MINUTOS = 30; // tempo para fazer a avaliação inteira
+    let banco, pessoa, perguntas, respostas, atual, inicio, cronometro, esgotou;
+    $('#regra-tempo').textContent = `${MINUTOS} minutos`;
+
+    $('#form-dados').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const f = e.target, aviso = $('#aviso-dados');
+      const nome = f.nome.value.trim(), email = f.email.value.trim(), nascimento = f.nascimento.value, hora = f.hora.value;
+      aviso.textContent = '';
+      if (!nome) return (aviso.textContent = 'Conte pra gente o seu nome.');
+      if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return (aviso.textContent = 'Confira o seu e-mail.');
+      if (!nascimento || nascimento < '1900-01-01' || nascimento > new Date().toISOString().slice(0, 10)) return (aviso.textContent = 'Confira a data de nascimento.');
+      const botao = $('#botao-comecar'); botao.disabled = true; botao.textContent = 'Preparando as suas perguntas…';
+      try {
+        banco = await bancoPromessa;
+        const possiveis = await signosDaPessoa(nascimento, hora);
+        pessoa = { nome, email, nascimento, hora, aceita: f.aceita.checked, possiveis };
+        perguntas = banco.perguntas.map((q) => ({ ...q, possiveis: possiveis[q.planeta], opcoes: montarOpcoes(possiveis[q.planeta]) }));
+        $('#etapa-dados').hidden = true; $('#etapa-regras').hidden = false;
+        $('#etapa-regras').scrollIntoView({ behavior: 'smooth', block: 'start' });
+        window.eePixel?.('Lead', { content_name: 'Sintonia' });
+      } catch (erro) {
+        console.error(erro);
+        aviso.textContent = 'Não conseguimos preparar a avaliação agora. Tente de novo em instantes.';
+      } finally { botao.disabled = false; botao.textContent = 'Começar a avaliação →'; }
+    });
+
+    const mmss = (s) => `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`;
+    function tique() {
+      const resta = Math.max(0, MINUTOS * 60 - Math.floor((Date.now() - inicio) / 1000));
+      const r = $('#relogio'); r.textContent = `⏱ ${mmss(resta)}`; r.classList.toggle('pouco', resta <= 120);
+      if (!resta) { esgotou = true; mostrarResultado(); }
+    }
+    $('#botao-iniciar').addEventListener('click', () => {
+      respostas = []; atual = 0; esgotou = false; inicio = Date.now();
+      clearInterval(cronometro); cronometro = setInterval(tique, 1000); tique();
+      $('#etapa-regras').hidden = true; $('#etapa-perguntas').hidden = false;
+      mostrarPergunta();
+    });
+
+    function mostrarPergunta() {
+      const q = perguntas[atual];
+      $('#barra-progresso').style.width = `${(atual / perguntas.length) * 100}%`;
+      $('#contador').textContent = `Situação ${atual + 1} de ${perguntas.length} · ${q.area}`;
+      $('#q-texto').textContent = q.pergunta;
+      $('#opcoes').innerHTML = q.opcoes.map((z) => `<button type="button" data-signo="${z}">${escapar(q.alternativas[z])}</button>`).join('');
+      $('#voltar-q').hidden = atual === 0;
+      $('#etapa-perguntas').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+    $('#opcoes').addEventListener('click', (e) => {
+      const b = e.target.closest('[data-signo]');
+      if (!b) return;
+      respostas[atual] = Number(b.dataset.signo);
+      if (++atual < perguntas.length) mostrarPergunta(); else mostrarResultado();
+    });
+    $('#voltar-q').addEventListener('click', () => { if (atual > 0) { atual--; mostrarPergunta(); } });
+
+    function frase(pontos) {
+      if (pontos >= 180) return 'Que sintonia! Você se conhece muito bem. Agora é aprofundar e brilhar ainda mais.';
+      if (pontos >= 140) return 'Você está em boa sintonia consigo. Tem alguns territórios esperando para ser explorados.';
+      if (pontos >= 90) return 'Você já se conhece em várias áreas, e tem um caminho bonito pela frente para se descobrir.';
+      return 'Tem muito de você esperando para ser descoberto. E essa é a parte mais bonita da jornada.';
+    }
+
+    async function mostrarResultado() {
+      clearInterval(cronometro);
+      const segundos = Math.round((Date.now() - inicio) / 1000);
+      const linhas = perguntas.map((q, i) => ({ q, escolhido: respostas[i], sintonia: q.possiveis.includes(respostas[i]) }));
+      const pontos = linhas.reduce((s, l) => s + (l.sintonia ? l.q.pontos : 0), 0);
+      const total = banco.total;
+      $('#r-numero').innerHTML = `${pontos} <small>de ${total}</small>`;
+      const aviso = esgotou ? `<br><span style="opacity:.85">O tempo acabou na situação ${atual + 1}; as que ficaram sem resposta não somaram pontos.</span>` : '';
+      $('#r-frase').innerHTML = `${escapar(pessoa.nome.split(' ')[0])}, ${escapar(frase(pontos).charAt(0).toLowerCase() + frase(pontos).slice(1))}${pontos < total ? `<br><strong style="color:#F0C75E">Você tem ${total - pontos} pontos de sintonia para conquistar.</strong>` : ''}${aviso}<br><span style="font-size:.85rem;opacity:.75">Tempo: ${mmss(Math.min(segundos, MINUTOS * 60))}</span>`;
+      // Agrupa por área (cada planeta tem 1 ou 2 situações)
+      const grupos = [];
+      for (const l of linhas) {
+        let g = grupos.find((x) => x.planeta === l.q.planeta);
+        if (!g) grupos.push(g = { planeta: l.q.planeta, nome: l.q.nomePlaneta, areas: [], pontos: 0, max: 0, possiveis: l.q.possiveis });
+        g.areas.push(l.q.area); g.max += l.q.pontos; if (l.sintonia) g.pontos += l.q.pontos;
+      }
+      $('#r-areas').innerHTML = grupos.map((g) => {
+        const cheio = g.pontos === g.max;
+        const origem = g.possiveis.map((z) => `<strong>${g.nome} em ${banco.signos[z]}:</strong> ${escapar(banco.origem[`${g.planeta}:${z}`])}`).join('<br>');
+        return `<div class="area${cheio ? '' : ' explorar'}">
+          <div class="area-topo">${escapar(g.areas.join(' · '))}<span>${g.pontos} de ${g.max}${cheio ? ' ✨' : ''}</span></div>
+          <div class="barra"><i style="width:${(g.pontos / g.max) * 100}%"></i></div>
+          <p>${cheio ? 'Em sintonia: você se reconhece bem aqui.' : g.pontos ? 'Em parte: tem um pedaço de você aqui para explorar.' : 'Território a explorar: tem algo seu aqui que ainda pode se revelar.'}</p>
+          <details><summary>De onde vem isso</summary><p>${origem}</p></details>
+        </div>`;
+      }).join('');
+      const texto = `Fiz a Sintonia, a Avaliação de Autoconhecimento do Entre Estrelas, e o meu Índice de Sintonia deu ${pontos} de ${total}! ✨ Você se conhece de verdade? Faz a sua: https://entreestrelas.com/sintonia/`;
+      $('#r-compartilhar').href = `https://wa.me/?text=${encodeURIComponent(texto)}`;
+      $('#etapa-perguntas').hidden = true; $('#etapa-resultado').hidden = false;
+      $('#etapa-resultado').scrollIntoView({ behavior: 'smooth', block: 'start' });
+      window.eePixel?.('CompleteRegistration', { content_name: 'Sintonia', value: pontos });
+      // Guarda a avaliação (se falhar, a pessoa vê o resultado do mesmo jeito)
+      if (configurado && supabase) {
+        const detalhe = Object.fromEntries(linhas.map((l) => [l.q.id, { escolhido: l.escolhido, possiveis: l.q.possiveis, sintonia: l.sintonia }]));
+        supabase.rpc('registrar_sintonia', { p_nome: pessoa.nome, p_email: pessoa.email, p_nascimento: pessoa.nascimento, p_hora: pessoa.hora || null,
+          p_respostas: detalhe, p_pontos: pontos, p_aceita_emails: pessoa.aceita, p_segundos: segundos, p_tempo_esgotado: esgotou }).then(({ error }) => { if (error) console.warn('Sintonia não registrada:', error.message); });
+      }
+    }
+
+    $('#r-refazer').addEventListener('click', () => {
+      $('#etapa-resultado').hidden = true; $('#etapa-perguntas').hidden = true; $('#etapa-dados').hidden = false;
+      $('#etapa-dados').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
+    window.eePixel?.('ViewContent', { content_name: 'Sintonia', content_type: 'avaliacao', content_ids: ['sintonia'] });
+  </script>
+</body>
+</html>

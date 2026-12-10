@@ -106,6 +106,19 @@
         <div id="lista-aniversarios"><p class="suave">Carregando…</p></div>
       </section>
 
+      <section class="cartao" id="cartao-sintonia">
+        <div style="display:flex;flex-wrap:wrap;gap:.5rem;align-items:center;justify-content:space-between;margin-bottom:.5rem">
+          <h2 style="margin:0">✨ Sintonia · quem fez a avaliação</h2>
+          <span style="display:flex;flex-wrap:wrap;gap:.4rem">
+            <a class="botao botao-leve botao-pequeno" href="sintonia/" target="_blank" rel="noopener">Abrir a página</a>
+            <button class="botao botao-leve botao-pequeno" type="button" id="sintonia-baixar">⬇️ Baixar planilha</button>
+          </span>
+        </div>
+        <p class="suave" style="font-size:.88rem">Todas as avaliações feitas em entreestrelas.com/sintonia, com ou sem cadastro no site. Índice de 0 a 200.</p>
+        <label style="max-width:320px">Buscar <input id="sintonia-busca" type="search" placeholder="Nome ou e-mail"></label>
+        <div id="lista-sintonia"><p class="suave">Carregando…</p></div>
+      </section>
+
       <section class="cartao" id="cartao-indicacoes">
         <div class="cabecalho-area" style="margin-bottom:.5rem;display:flex;flex-wrap:wrap;gap:.5rem;align-items:center;justify-content:space-between">
           <h2 style="margin:0">Indicações e repasses</h2>
@@ -257,6 +270,8 @@ Ele tem os primeiros passos. O link do grupo fica só na Minha área.`)) return 
     const avisar = (el, texto, tipo) => { el.textContent = texto; el.className = `aviso aviso-${tipo}`; };
 
     let clientes = [];
+    let sintonias = []; // avaliações da Sintonia (mais recentes primeiro)
+    const ultimaSintonia = (email) => sintonias.find((x) => x.email === String(email || '').toLowerCase());
     let produtos = [];
 
     const fundadorAtivo = (c) => c.assinaturas.find((a) => a.plano_id === 'fundador' && a.status === 'ativa' && (!a.fim || new Date(a.fim) > new Date()));
@@ -342,7 +357,7 @@ Ele tem os primeiros passos. O link do grupo fica só na Minha área.`)) return 
         const proprio = c.mapas_nascimento.find((m) => m.proprio);
         const temNascimento = Boolean(proprio);
         return `<tr data-cliente-email="${escapar(c.email)}">
-          <td><strong>${escapar(c.nome || proprio?.nome || '—')}</strong><br><span class="suave">${escapar(c.email)}</span>${c.whatsapp ? `<br><span class="suave">${escapar(c.whatsapp)}</span>` : ''}${c.papel !== 'cliente' ? `<br><span class="selo selo-cinza">${escapar(c.papel)}</span>` : ''}${c.parceiro ? ` <span class="selo">${c.tipo_parceiro === 'canal' ? 'canal' : 'parceira(o)'}</span>` : ''}${c.indicado_por ? `<br><span class="suave" style="font-size:.8rem">↳ indicado(a) por <strong>${escapar(nomeDe(c.indicado_por))}</strong></span>` : ''}</td>
+          <td><strong>${escapar(c.nome || proprio?.nome || '—')}</strong><br><span class="suave">${escapar(c.email)}</span>${c.whatsapp ? `<br><span class="suave">${escapar(c.whatsapp)}</span>` : ''}${c.papel !== 'cliente' ? `<br><span class="selo selo-cinza">${escapar(c.papel)}</span>` : ''}${c.parceiro ? ` <span class="selo">${c.tipo_parceiro === 'canal' ? 'canal' : 'parceira(o)'}</span>` : ''}${ultimaSintonia(c.email) ? `<br><span class="selo" title="Índice de Sintonia da última avaliação">✨ Sintonia ${ultimaSintonia(c.email).pontos}/200</span>` : ''}${c.indicado_por ? `<br><span class="suave" style="font-size:.8rem">↳ indicado(a) por <strong>${escapar(nomeDe(c.indicado_por))}</strong></span>` : ''}</td>
           <td>${fundador ? seloFundador('pequeno') : ''}${fundador && fundador.origem && fundador.origem !== 'pagamento' && rotuloMotivo(fundador.origem) ? `<br><span class="suave" style="font-size:.78rem">${escapar(rotuloMotivo(fundador.origem))}</span>` : ''}${outrosPlanos.map((p) => `<span class="selo selo-cinza">${escapar(p)}</span>`).join(' ')}</td>
           <td>${compras || '<span class="suave">—</span>'}</td>
           <td>${temNascimento ? '✅' : '<span class="suave">falta</span>'}</td>
@@ -573,9 +588,53 @@ Ele tem os primeiros passos. O link do grupo fica só na Minha área.`)) return 
       await desenharIndicacoes();
       desenhar();
       desenharAniversarios();
+      carregarSintonia();
       await desenharLancamentos();
       await desenharEventos();
     }
+
+    async function carregarSintonia() {
+      const { data, error } = await supabase.rpc('adm_listar_sintonia');
+      if (error) { document.querySelector('#lista-sintonia').innerHTML = `<p class="suave">Ainda não dá para ler as avaliações (${escapar(error.message)}). Confira se o SQL 070 foi rodado.</p>`; return; }
+      sintonias = data || [];
+      desenharSintonia();
+      desenhar(); // atualiza os selos na lista de clientes
+    }
+    function desenharSintonia() {
+      const termo = document.querySelector('#sintonia-busca').value.trim().toLowerCase();
+      const lista = sintonias.filter((x) => !termo || [x.nome, x.email].some((v) => (v || '').toLowerCase().includes(termo)));
+      const emails = new Set(sintonias.map((x) => x.email));
+      const comCadastro = [...emails].filter((e) => clientes.some((c) => (c.email || '').toLowerCase() === e)).length;
+      const media = sintonias.length ? Math.round(sintonias.reduce((s, x) => s + x.pontos, 0) / sintonias.length) : 0;
+      const tempo = (s) => (s == null ? '—' : `${Math.floor(s / 60)}min ${String(s % 60).padStart(2, '0')}s`);
+      const data = (d) => new Date(d).toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', year: '2-digit', hour: '2-digit', minute: '2-digit' });
+      document.querySelector('#lista-sintonia').innerHTML = !sintonias.length ? '<p class="suave">Ninguém fez a avaliação ainda.</p>' : `
+        <p style="margin:.2rem 0 .7rem"><strong>${sintonias.length}</strong> avaliações · <strong>${emails.size}</strong> pessoas · <strong>${comCadastro}</strong> com cadastro no site · índice médio <strong>${media}</strong>/200</p>
+        <div class="tabela-wrap"><table>
+          <thead><tr><th>Quando</th><th>Pessoa</th><th>Nascimento</th><th>Índice</th><th>Tempo</th><th>Cadastro</th></tr></thead>
+          <tbody>${lista.map((x) => {
+            const cad = clientes.find((c) => (c.email || '').toLowerCase() === x.email);
+            return `<tr>
+              <td>${data(x.criado_em)}</td>
+              <td><strong>${escapar(x.nome)}</strong><br><span class="suave">${escapar(x.email)}</span>${x.aceita_emails ? '<br><span class="selo selo-cinza">aceita e-mails</span>' : ''}</td>
+              <td>${new Date(`${x.nascimento}T12:00`).toLocaleDateString('pt-BR')}${x.hora ? `<br><span class="suave">${escapar(x.hora)}</span>` : ''}</td>
+              <td><strong>${x.pontos}</strong>/200</td>
+              <td>${tempo(x.segundos)}${x.tempo_esgotado ? '<br><span class="suave">tempo esgotado</span>' : ''}</td>
+              <td>${cad ? (fundadorAtivo(cad) ? seloFundador('pequeno') : '✅') : '<span class="suave">não</span>'}</td>
+            </tr>`;
+          }).join('')}</tbody>
+        </table></div>`;
+    }
+    document.querySelector('#sintonia-busca').addEventListener('input', desenharSintonia);
+    document.querySelector('#sintonia-baixar').addEventListener('click', () => {
+      const cel = (v) => `"${String(v ?? '').replace(/"/g, '""')}"`;
+      const csv = '\ufeff' + [['Data', 'Nome', 'E-mail', 'Nascimento', 'Hora', 'Índice', 'Tempo (s)', 'Tempo esgotado', 'Aceita e-mails', 'Cadastro no site'].join(';'),
+        ...sintonias.map((x) => [new Date(x.criado_em).toLocaleString('pt-BR'), x.nome, x.email, x.nascimento, x.hora || '', x.pontos, x.segundos ?? '', x.tempo_esgotado ? 'sim' : 'não', x.aceita_emails ? 'sim' : 'não',
+          clientes.some((c) => (c.email || '').toLowerCase() === x.email) ? 'sim' : 'não'].map(cel).join(';'))].join('\n');
+      const link = document.createElement('a');
+      link.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }));
+      link.download = 'sintonia-avaliacoes.csv'; link.click();
+    });
 
     async function desenharAniversarios() {
       const mesNome = new Date().toLocaleDateString('pt-BR', { month: 'long' });
