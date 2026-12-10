@@ -345,7 +345,8 @@
         banco = await bancoPromessa;
         const possiveis = await signosDaPessoa(nascimento, hora);
         pessoa = { nome, email, nascimento, hora, aceita: f.aceita.checked, possiveis };
-        perguntas = banco.perguntas.map((q) => ({ ...q, possiveis: possiveis[q.planeta], opcoes: montarOpcoes(possiveis[q.planeta]) }));
+        // Ordem das situações sorteada a cada vez (não segue a ordem do banco)
+        perguntas = embaralhar(banco.perguntas).map((q) => ({ ...q, possiveis: possiveis[q.planeta], opcoes: montarOpcoes(possiveis[q.planeta]) }));
         $('#etapa-dados').hidden = true; $('#etapa-regras').hidden = false;
         $('#etapa-regras').scrollIntoView({ behavior: 'smooth', block: 'start' });
         window.eePixel?.('Lead', { content_name: 'Sintonia' });
@@ -477,6 +478,7 @@
         if (!g) grupos.push(g = { planeta: l.q.planeta, nome: l.q.nomePlaneta, areas: [], pontos: 0, max: 0, possiveis: l.q.possiveis });
         g.areas.push(l.q.area); g.max += l.q.pontos; if (l.sintonia) g.pontos += l.q.pontos;
       }
+      grupos.sort((x, y) => x.planeta - y.planeta); // resultado sempre na mesma ordem de áreas
       // Pitch: as áreas com mais pontos a conquistar puxam o convite
       // Imagem da pessoa com fone: fora de sintonia (até 119), ajustando (120 a 179), em paz (180 ou mais)
       const img = $('#r-imagem'); img.hidden = true; img.onload = () => { img.hidden = false; };
