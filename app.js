@@ -694,58 +694,63 @@ function renderNatalInterpretation(content, chart) {
   // Versão enxuta para quem não sabe a hora: só os planetas nos signos e os aspectos entre eles.
   // Sem ascendente, meio do céu, casas e mandala (dependem da hora exata).
   function renderLeituraSemHora() {
-    const secoes = ['Pontos mais importantes do seu Mapa', 'Temperamento', 'Quem Você É', ...(luaIncerta ? [] : ['Suas Raízes Psicológicas']), 'Sua Mente', 'Amor e Relacionamentos', 'Propósito e Espiritualidade', 'Amadurecimento e Carreira', 'Tribo e Originalidade', 'Transformações e Sexualidade', 'Resumo'];
+    // Fica de fora o elemento predominante (o cálculo pesa ascendente e meio do céu) e, se a Lua
+    // mudou de signo no dia, a "Forma de sentir". As seções são numeradas na ordem em que aparecem.
+    const capitulos = [
+      { titulo: 'QUEM VOCÊ É', nome: 'Quem Você É', intro: 'Aqui começa tudo: o que te move por dentro e a força com que você vai atrás do que quer.', cartoes: () => [
+        planetTopicCard('MOTIVAÇÃO', 'Sun'),
+        planetTopicCard('FORÇA DE VONTADE', 'Mars', ['Sun', 'Moon', 'Mercury', 'Venus'])
+      ], resumo: () => [
+        summaryPlanetCard('MOTIVAÇÃO', 'Sun'),
+        summaryPlanetCard('FORÇA DE VONTADE', 'Mars', ['Sun', 'Moon', 'Mercury', 'Venus'])
+      ] },
+      luaIncerta ? null : { titulo: 'SUAS RAÍZES PSICOLÓGICAS', nome: 'Suas Raízes Psicológicas', intro: 'Esta parte fala da sua vida emocional e do seu mundo interno: o que te dá segurança, o que te acolhe e de onde vêm seus sentimentos mais profundos.', cartoes: () => [
+        planetTopicCard('FORMA DE SENTIR', 'Moon', ['Sun'])
+      ], resumo: () => [summaryPlanetCard('FORMA DE SENTIR', 'Moon', ['Sun'])] },
+      { titulo: 'SUA MENTE', nome: 'Sua Mente', intro: 'Aqui o assunto é o seu jeito de pensar, aprender e se comunicar. Como você processa informações, como fala e como organiza as ideias.', cartoes: () => [
+        planetTopicCard('FORMA DE PENSAR E SE COMUNICAR', 'Mercury', ['Sun', 'Moon'])
+      ], resumo: () => [summaryPlanetCard('FORMA DE PENSAR E SE COMUNICAR', 'Mercury', ['Sun', 'Moon'])] },
+      { titulo: 'AMOR E RELACIONAMENTOS', nome: 'Amor e Relacionamentos', intro: 'Afetos e prazer. Aqui você entende como você ama e o que te atrai.', cartoes: () => [
+        planetTopicCard('FORMA DE AMAR', 'Venus', ['Sun', 'Moon', 'Mercury'])
+      ], resumo: () => [summaryPlanetCard('FORMA DE AMAR', 'Venus', ['Sun', 'Moon', 'Mercury'])] },
+      { titulo: 'PROPÓSITO E ESPIRITUALIDADE', nome: 'Propósito e Espiritualidade', intro: 'Fé, espiritualidade e sentido de vida. Aqui você vai olhar o que te expande, no que você acredita e o que te conecta com algo maior.', cartoes: () => [
+        planetTopicCard('FORMA DE ACREDITAR E EXPANDIR', 'Jupiter', ['Sun', 'Moon', 'Mercury', 'Venus', 'Mars']),
+        planetTopicCard('FORMA DE SE CONECTAR COM O INVISÍVEL', 'Neptune', ['Sun', 'Moon', 'Mercury', 'Venus', 'Mars', 'Jupiter', 'Saturn', 'Uranus'])
+      ], resumo: () => [
+        summaryPlanetCard('FORMA DE ACREDITAR E EXPANDIR', 'Jupiter', ['Sun', 'Moon', 'Mercury', 'Venus', 'Mars']),
+        summaryPlanetCard('FORMA DE SE CONECTAR COM O INVISÍVEL', 'Neptune', ['Sun', 'Moon', 'Mercury', 'Venus', 'Mars', 'Jupiter', 'Saturn', 'Uranus'])
+      ] },
+      { titulo: 'AMADURECIMENTO E CARREIRA', nome: 'Amadurecimento e Carreira', intro: 'Responsabilidades, dinheiro e recursos. Aqui você entende como amadurece, o que constrói na prática e como lida com o que ganha.', extra: financialTopicsMarkup, cartoes: () => [
+        planetTopicCard('FORMA DE AMADURECER E RESPONSABILIDADES', 'Saturn', ['Sun', 'Moon', 'Mercury', 'Venus', 'Mars', 'Jupiter'])
+      ], resumo: () => [
+        summaryPlanetCard('FORMA DE AMADURECER E RESPONSABILIDADES', 'Saturn', ['Sun', 'Moon', 'Mercury', 'Venus', 'Mars', 'Jupiter']),
+        financialSummaryCard('DINHEIRO REGISTRADO', 'Venus'),
+        financialSummaryCard('DINHEIRO NÃO REGISTRADO', 'Mercury'),
+        financialSummaryCard('DINHEIRO DE INVESTIMENTO', 'Jupiter')
+      ] },
+      { titulo: 'TRIBO E ORIGINALIDADE', nome: 'Tribo e Originalidade', intro: 'Ideias e o que te torna único. Aqui você vê o que te faz diferente e como você se atualiza.', modificador: 'interpretation-topic--shared-start', cartoes: () => [
+        planetTopicCard('FORMA DE SE DIFERENCIAR E SE ATUALIZAR', 'Uranus', ['Sun', 'Moon', 'Mercury', 'Venus', 'Mars', 'Jupiter', 'Saturn'])
+      ], resumo: () => [summaryPlanetCard('FORMA DE SE DIFERENCIAR E SE ATUALIZAR', 'Uranus', ['Sun', 'Moon', 'Mercury', 'Venus', 'Mars', 'Jupiter', 'Saturn'])] },
+      { titulo: 'TRANSFORMAÇÕES E SEXUALIDADE', nome: 'Transformações e Sexualidade', intro: 'Crises, desejo e renascimentos. Aqui você mergulha no que te transforma por dentro.', modificador: 'interpretation-topic--shared-follow', cartoes: () => [
+        interpretationCard('FORMA DE SE TRANSFORMAR', [planetSignEntry('Pluto')]),
+        interpretationCard('LIBIDO', [libidoEntry()])
+      ], resumo: () => [
+        summaryPlanetCard('FORMA DE SE TRANSFORMAR', 'Pluto', [], false),
+        summaryCard('LIBIDO', [libidoSummaryEntry()])
+      ] }
+    ].filter(Boolean);
+    // 1 = Pontos mais importantes; os capítulos vêm em seguida; o Resumo fecha.
+    const numeroResumo = capitulos.length + 2;
+    const secoes = ['Pontos mais importantes do seu Mapa', ...capitulos.map((c) => c.nome), 'Resumo'];
     const apresentacao = presentationMarkup.replace(/<ol class="interpretation-section-list">[\s\S]*?<\/ol>/, `<ol class="interpretation-section-list">${secoes.map((s) => `<li>${s}</li>`).join('')}</ol>`);
     const dadosNascimento = currentNatalInput
       ? `<p class="sem-hora-dados">${escapeHtml(currentNatalInput.name || '')} · ${escapeHtml(currentNatalInput.date.split('-').reverse().join('/'))} · ${escapeHtml(currentNatalInput.place || '')} · hora não informada</p>`
       : '';
-    const aviso = `<section class="interpretation-bookend interpretation-bookend--opening sem-hora-aviso" aria-label="Leitura sem a hora de nascimento"><p class="capitulo-aviso-olho">Leitura sem a hora de nascimento</p>${dadosNascimento}<p>Como a hora em que você nasceu não foi informada, esta leitura traz o que dá para dizer com segurança a partir da data: o que te motiva, como você sente, pensa, ama, amadurece e se transforma, e como essas forças conversam entre si.</p><p>Ficam de fora as partes que dependem da hora exata, como as áreas da vida (família, carreira, parcerias, amizades) e o jeito como você se apresenta ao mundo.</p>${luaIncerta ? '<p>No dia em que você nasceu, a parte do seu mapa ligada às emoções mudou de tom ao longo do dia. Sem a hora, não dá para saber qual vale para você, então a sua “Forma de sentir” também fica de fora.</p>' : ''}${avisoEstudoHoraMarkup}</section>`;
+    const aviso = `<section class="interpretation-bookend interpretation-bookend--opening sem-hora-aviso" aria-label="Leitura sem a hora de nascimento"><p class="capitulo-aviso-olho">Leitura sem a hora de nascimento</p>${dadosNascimento}<p>Como a hora em que você nasceu não foi informada, esta leitura traz o que dá para dizer com segurança a partir da data: o que te motiva, como você ${luaIncerta ? '' : 'sente, '}pensa, ama, amadurece e se transforma, e como essas forças conversam entre si.</p><p>Ficam de fora as partes que dependem da hora exata, como as áreas da vida (família, carreira, parcerias, amizades), o jeito como você se apresenta ao mundo e o seu temperamento (o elemento que predomina em você).</p>${luaIncerta ? '<p>No dia em que você nasceu, a parte do seu mapa ligada às emoções mudou de tom ao longo do dia. Sem a hora, não dá para saber qual vale para você, então a sua “Forma de sentir” também fica de fora.</p>' : ''}${avisoEstudoHoraMarkup}</section>`;
     const painel = mapLifeDashboardMarkup.replace(' e as áreas da vida que requerem mais atenção', '');
-    const resumo = `<section class="map-life-summary" aria-labelledby="map-life-summary-title"><h3 class="interpretation-subtitle" id="map-life-summary-title">11. RESUMO</h3><p class="interpretation-introduction">Uma versão resumida da sua leitura.</p>${summaryChapter('1. PONTOS MAIS IMPORTANTES DO SEU MAPA', [
-      summaryCard('TEMAS EM DESTAQUE', [{ text: mapLifeDashboardData.visao_planetas.map(({ subtitulo, aspectosRelevantes }) => `${subtitulo} (${aspectosRelevantes} ${aspectosRelevantes === 1 ? 'aspecto' : 'aspectos'})`).join(' · ') || 'Nenhum tema em destaque identificado.' }])
-    ])}${summaryChapter('2. TEMPERAMENTO', [summaryCard('ELEMENTO PREDOMINANTE', [{ text: temperamentText || 'Não foi possível determinar o elemento predominante.' }])])}${summaryChapter('3. QUEM VOCÊ É', [
-      summaryPlanetCard('MOTIVAÇÃO', 'Sun'),
-      summaryPlanetCard('FORÇA DE VONTADE', 'Mars', ['Sun', 'Moon', 'Mercury', 'Venus'])
-    ])}${luaIncerta ? '' : summaryChapter('4. SUAS RAÍZES PSICOLÓGICAS', [
-      summaryPlanetCard('FORMA DE SENTIR', 'Moon', ['Sun'])
-    ])}${summaryChapter('5. SUA MENTE', [
-      summaryPlanetCard('FORMA DE PENSAR E SE COMUNICAR', 'Mercury', ['Sun', 'Moon'])
-    ])}${summaryChapter('6. AMOR E RELACIONAMENTOS', [
-      summaryPlanetCard('FORMA DE AMAR', 'Venus', ['Sun', 'Moon', 'Mercury'])
-    ])}${summaryChapter('7. PROPÓSITO E ESPIRITUALIDADE', [
-      summaryPlanetCard('FORMA DE ACREDITAR E EXPANDIR', 'Jupiter', ['Sun', 'Moon', 'Mercury', 'Venus', 'Mars']),
-      summaryPlanetCard('FORMA DE SE CONECTAR COM O INVISÍVEL', 'Neptune', ['Sun', 'Moon', 'Mercury', 'Venus', 'Mars', 'Jupiter', 'Saturn', 'Uranus'])
-    ])}${summaryChapter('8. AMADURECIMENTO E CARREIRA', [
-      summaryPlanetCard('FORMA DE AMADURECER E RESPONSABILIDADES', 'Saturn', ['Sun', 'Moon', 'Mercury', 'Venus', 'Mars', 'Jupiter']),
-      financialSummaryCard('DINHEIRO REGISTRADO', 'Venus'),
-      financialSummaryCard('DINHEIRO NÃO REGISTRADO', 'Mercury'),
-      financialSummaryCard('DINHEIRO DE INVESTIMENTO', 'Jupiter')
-    ])}${summaryChapter('9. TRIBO E ORIGINALIDADE', [
-      summaryPlanetCard('FORMA DE SE DIFERENCIAR E SE ATUALIZAR', 'Uranus', ['Sun', 'Moon', 'Mercury', 'Venus', 'Mars', 'Jupiter', 'Saturn'])
-    ])}${summaryChapter('10. TRANSFORMAÇÕES E SEXUALIDADE', [
-      summaryPlanetCard('FORMA DE SE TRANSFORMAR', 'Pluto', [], false),
-      summaryCard('LIBIDO', [libidoSummaryEntry()])
-    ])}</section>`;
-    content.innerHTML = `${interpretationTitleMarkup}${apresentacao}${aviso}${painel}${section('2. TEMPERAMENTO', 'Antes de entrar nos detalhes, vamos olhar o conjunto. Aqui você descobre qual elemento predomina em você — fogo, terra, ar ou água — e como essa mistura molda o seu jeito de ser.', [temperamentCard], 'interpretation-topic--temperament', temperamentGraphicMarkup)}${section('3. QUEM VOCÊ É', 'Aqui começa tudo: o que te move por dentro e a força com que você vai atrás do que quer.', [
-      planetTopicCard('MOTIVAÇÃO', 'Sun'),
-      planetTopicCard('FORÇA DE VONTADE', 'Mars', ['Sun', 'Moon', 'Mercury', 'Venus'])
-    ], 'interpretation-topic--chapter')}${luaIncerta ? '' : section('4. SUAS RAÍZES PSICOLÓGICAS', 'Esta parte fala da sua vida emocional e do seu mundo interno: o que te dá segurança, o que te acolhe e de onde vêm seus sentimentos mais profundos.', [
-      planetTopicCard('FORMA DE SENTIR', 'Moon', ['Sun'])
-    ], 'interpretation-topic--chapter')}${section('5. SUA MENTE', 'Aqui o assunto é o seu jeito de pensar, aprender e se comunicar. Como você processa informações, como fala e como organiza as ideias.', [
-      planetTopicCard('FORMA DE PENSAR E SE COMUNICAR', 'Mercury', ['Sun', 'Moon'])
-    ], 'interpretation-topic--chapter')}${section('6. AMOR E RELACIONAMENTOS', 'Afetos e prazer. Aqui você entende como você ama e o que te atrai.', [
-      planetTopicCard('FORMA DE AMAR', 'Venus', ['Sun', 'Moon', 'Mercury'])
-    ], 'interpretation-topic--chapter')}${section('7. PROPÓSITO E ESPIRITUALIDADE', 'Fé, espiritualidade e sentido de vida. Aqui você vai olhar o que te expande, no que você acredita e o que te conecta com algo maior.', [
-      planetTopicCard('FORMA DE ACREDITAR E EXPANDIR', 'Jupiter', ['Sun', 'Moon', 'Mercury', 'Venus', 'Mars']),
-      planetTopicCard('FORMA DE SE CONECTAR COM O INVISÍVEL', 'Neptune', ['Sun', 'Moon', 'Mercury', 'Venus', 'Mars', 'Jupiter', 'Saturn', 'Uranus'])
-    ], 'interpretation-topic--chapter')}${section('8. AMADURECIMENTO E CARREIRA', 'Responsabilidades, dinheiro e recursos. Aqui você entende como amadurece, o que constrói na prática e como lida com o que ganha.', [
-      planetTopicCard('FORMA DE AMADURECER E RESPONSABILIDADES', 'Saturn', ['Sun', 'Moon', 'Mercury', 'Venus', 'Mars', 'Jupiter'])
-    ], 'interpretation-topic--chapter', financialTopicsMarkup)}${section('9. TRIBO E ORIGINALIDADE', 'Ideias e o que te torna único. Aqui você vê o que te faz diferente e como você se atualiza.', [
-      planetTopicCard('FORMA DE SE DIFERENCIAR E SE ATUALIZAR', 'Uranus', ['Sun', 'Moon', 'Mercury', 'Venus', 'Mars', 'Jupiter', 'Saturn'])
-    ], 'interpretation-topic--shared-start')}${section('10. TRANSFORMAÇÕES E SEXUALIDADE', 'Crises, desejo e renascimentos. Aqui você mergulha no que te transforma por dentro.', [
-      interpretationCard('FORMA DE SE TRANSFORMAR', [planetSignEntry('Pluto')]),
-      interpretationCard('LIBIDO', [libidoEntry()])
-    ], 'interpretation-topic--shared-follow')}${resumo}${closingMarkup}`;
+    const resumo = `<section class="map-life-summary" aria-labelledby="map-life-summary-title"><h3 class="interpretation-subtitle" id="map-life-summary-title">${numeroResumo}. RESUMO</h3><p class="interpretation-introduction">Uma versão resumida da sua leitura.</p>${capitulos.map((c, i) => summaryChapter(`${i + 1}. ${c.titulo}`, c.resumo())).join('')}</section>`;
+    const corpo = capitulos.map((c, i) => section(`${i + 2}. ${c.titulo}`, c.intro, c.cartoes(), c.modificador || 'interpretation-topic--chapter', c.extra || '')).join('');
+    content.innerHTML = `${interpretationTitleMarkup}${apresentacao}${aviso}${painel}${corpo}${resumo}${closingMarkup}`;
   }
   const summaryMarkup = `<section class="map-life-summary" aria-labelledby="map-life-summary-title"><h3 class="interpretation-subtitle" id="map-life-summary-title">12. RESUMO</h3><p class="interpretation-introduction">Uma versão resumida da interpretação do seu Mapa da Vida.</p>${summaryChapter('1. PONTOS MAIS IMPORTANTES DO SEU MAPA', [
     summaryCard('TEMAS EM DESTAQUE', [{ text: mapLifeDashboardData.visao_planetas.map(({ subtitulo, aspectosRelevantes }) => `${subtitulo} (${aspectosRelevantes} ${aspectosRelevantes === 1 ? 'aspecto' : 'aspectos'})`).join(' · ') || 'Nenhum tema em destaque identificado.' }]),
@@ -850,12 +855,14 @@ const capituloPedido = CAPITULOS_DO_MAPA[new URLSearchParams(window.location.sea
 function aplicarCapitulo(content) {
   if (!capituloPedido) return;
   const textoDe = (el) => (el?.textContent || '').trim().toUpperCase();
+  // Na leitura sem a hora a numeração das seções muda: compara só o nome da seção
+  const semNumero = (texto) => texto.replace(/^\d+\.\s*/, '');
   let pedaco = null;
   if (capituloPedido.resumo) {
     pedaco = content.querySelector('.map-life-summary');
   } else {
     pedaco = [...content.querySelectorAll('section.interpretation-topic')]
-      .find((s) => textoDe(s.querySelector('.interpretation-subtitle')) === capituloPedido.secao);
+      .find((s) => semNumero(textoDe(s.querySelector('.interpretation-subtitle'))) === semNumero(capituloPedido.secao));
     const grade = pedaco?.querySelector('.interpretation-grid');
     const cartao = grade && [...grade.querySelectorAll(':scope > article.interpretation-card')]
       .find((a) => textoDe(a.querySelector('h4')) === capituloPedido.cartao);
@@ -877,7 +884,11 @@ function aplicarCapitulo(content) {
   const encerramento = content.querySelector('.interpretation-bookend--closing');
   const aviso = document.createElement('section');
   aviso.className = 'interpretation-bookend interpretation-bookend--opening capitulo-aviso';
-  aviso.innerHTML = `<p class="capitulo-aviso-olho">Um capítulo do Mapa da Vida</p><p>Esta é ${escapeHtml(capituloPedido.onde)} do seu Mapa da Vida. O Mapa da Vida completo tem 12 seções e mostra cada parte de você em detalhe.</p>`;
+  // Sem a hora a numeração das seções muda: o aviso não cita o número
+  const ondeDoCapitulo = mapaSemHora
+    ? capituloPedido.onde.replace(/, da seção \d+, /, ', de ').replace(/^a seção \d+, o “Resumo”, com um pouco de cada parte do seu mapa$/, 'o “Resumo”, com um pouco de cada parte')
+    : capituloPedido.onde;
+  aviso.innerHTML = `<p class="capitulo-aviso-olho">Um capítulo do Mapa da Vida</p><p>Esta é ${escapeHtml(ondeDoCapitulo)} do seu Mapa da Vida. O Mapa da Vida completo tem 12 seções e mostra cada parte de você em detalhe.</p>`;
   const convite = document.createElement('section');
   convite.className = 'capitulo-convite';
   convite.innerHTML = '<p><strong>Gostou?</strong> Isto é só um pedacinho. O Mapa da Vida completo traz quem você é, como sente, pensa, ama, trabalha e se transforma.</p><a class="editorial-button" href="produto.html?p=mapa-da-vida">Conhecer o Mapa da Vida completo →</a>';
