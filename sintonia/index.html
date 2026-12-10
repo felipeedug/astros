@@ -191,7 +191,7 @@
       <ul class="regras">
         <li><span>🧭</span><span><strong>12 situações do dia a dia</strong>, uma de cada vez.</span></li>
         <li><span>✋</span><span>Cada uma tem <strong>4 alternativas</strong>. Escolha a que mais combina com você hoje, de verdade, e não a que você gostaria que fosse.</span></li>
-        <li><span>⏱️</span><span>Você tem <strong id="regra-tempo">30 minutos</strong>. O tempo começa a contar quando você clicar em <em>Iniciar</em>. Se acabar, a gente mostra o resultado com o que você respondeu até ali.</span></li>
+        <li><span>⏱️</span><span>Você tem <strong id="regra-tempo">17 minutos</strong>. O tempo começa a contar quando você clicar em <em>Iniciar</em>. Se acabar, a gente mostra o resultado com o que você respondeu até ali.</span></li>
         <li><span>💛</span><span>Não existe resposta certa nem errada: o que conta é a sua primeira impressão. Não precisa pesquisar nada.</span></li>
       </ul>
       <button class="btn-s" type="button" id="botao-iniciar">Iniciar ⏱️</button>
@@ -328,7 +328,7 @@
       return embaralhar(escolhidos);
     }
 
-    const MINUTOS = 30; // tempo para fazer a avaliação inteira
+    const MINUTOS = 17; // tempo para a avaliação inteira: cerca de 1 minuto por situação, mais uma folga
     let banco, pessoa, perguntas, respostas, atual, inicio, cronometro, esgotou, marcadas = new Set();
     $('#regra-tempo').textContent = `${MINUTOS} minutos`;
 
