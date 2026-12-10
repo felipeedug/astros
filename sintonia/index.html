@@ -154,8 +154,8 @@
           <label>Data de nascimento <input type="date" name="nascimento" min="1900-01-01" required></label>
           <label>Hora de nascimento <small>(opcional)</small><input type="time" name="hora"></label>
         </div>
-        <label class="marcar"><input type="checkbox" name="aceita"> Quero receber por e-mail o meu resultado e as novidades do Entre Estrelas.</label>
-        <p class="privacidade">Seus dados ficam só com a equipe do Entre Estrelas, para guardar o seu resultado e mostrar a sua evolução quando você refizer a avaliação. Responda pensando em como você <em>é</em> no dia a dia, e não em como gostaria de ser.</p>
+        <label class="marcar"><input type="checkbox" name="aceita"> Quero receber também as novidades do Entre Estrelas por e-mail.</label>
+        <p class="privacidade">Assim que você terminar, o seu resultado chega neste e-mail. Seus dados ficam só com a equipe do Entre Estrelas, para guardar o seu resultado e mostrar a sua evolução quando você refizer a avaliação. Responda pensando em como você <em>é</em> no dia a dia, e não em como gostaria de ser.</p>
         <p class="aviso-s" id="aviso-dados" role="alert"></p>
         <button class="btn-s" type="submit" id="botao-comecar">Continuar →</button>
       </form>
@@ -216,6 +216,7 @@
       <div class="areas" id="r-areas" hidden></div>
       <div class="guardar">
         <p>Guarde o seu resultado: depois você não consegue mais abrir esta página.</p>
+        <p id="g-aviso" style="font-weight:600;color:#2E6B3F;margin-top:-.3rem"></p>
         <div>
           <button type="button" class="btn-s" id="g-pdf">📄 Salvar em PDF</button>
           <a class="btn-s" id="g-email">✉️ Enviar para o meu e-mail</a>
@@ -464,7 +465,12 @@
       if (configurado && supabase) {
         const detalhe = Object.fromEntries(linhas.map((l) => [l.q.id, { escolhido: l.escolhido, possiveis: l.q.possiveis, sintonia: l.sintonia }]));
         supabase.rpc('registrar_sintonia', { p_nome: pessoa.nome, p_email: pessoa.email, p_nascimento: pessoa.nascimento, p_hora: pessoa.hora || null,
-          p_respostas: detalhe, p_pontos: pontos, p_aceita_emails: pessoa.aceita, p_segundos: segundos, p_tempo_esgotado: esgotou }).then(({ error }) => { if (error) console.warn('Sintonia não registrada:', error.message); });
+          p_respostas: detalhe, p_pontos: pontos, p_aceita_emails: pessoa.aceita, p_segundos: segundos, p_tempo_esgotado: esgotou }).then(({ data: id, error }) => {
+          if (error) return console.warn('Sintonia não registrada:', error.message);
+          // Manda o resultado para o e-mail da pessoa
+          if (id) supabase.functions.invoke('email-sintonia', { body: { id } })
+            .then(({ data, error: e }) => { if (!e && data?.enviado) $('#g-aviso').textContent = `✉️ Enviamos o seu resultado para ${pessoa.email}.`; });
+        });
       }
     }
 
