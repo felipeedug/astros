@@ -114,7 +114,7 @@
             <button class="botao botao-leve botao-pequeno" type="button" id="sintonia-baixar">⬇️ Baixar planilha</button>
           </span>
         </div>
-        <p class="suave" style="font-size:.88rem">Todas as avaliações feitas em entreestrelas.com/sintonia, com ou sem cadastro no site. Índice de 0 a 200.</p>
+        <p class="suave" style="font-size:.88rem">Todas as avaliações feitas em entreestrelas.com/sintonia, com ou sem cadastro no site. Índice em percentual (por trás, 0 a 200 pontos, guardados para a gamificação).</p>
         <label style="max-width:320px">Buscar <input id="sintonia-busca" type="search" placeholder="Nome ou e-mail"></label>
         <div id="lista-sintonia"><p class="suave">Carregando…</p></div>
       </section>
@@ -357,7 +357,7 @@ Ele tem os primeiros passos. O link do grupo fica só na Minha área.`)) return 
         const proprio = c.mapas_nascimento.find((m) => m.proprio);
         const temNascimento = Boolean(proprio);
         return `<tr data-cliente-email="${escapar(c.email)}">
-          <td><strong>${escapar(c.nome || proprio?.nome || '—')}</strong><br><span class="suave">${escapar(c.email)}</span>${c.whatsapp ? `<br><span class="suave">${escapar(c.whatsapp)}</span>` : ''}${c.papel !== 'cliente' ? `<br><span class="selo selo-cinza">${escapar(c.papel)}</span>` : ''}${c.parceiro ? ` <span class="selo">${c.tipo_parceiro === 'canal' ? 'canal' : 'parceira(o)'}</span>` : ''}${ultimaSintonia(c.email) ? `<br><span class="selo" title="Índice de Sintonia da última avaliação">✨ Sintonia ${ultimaSintonia(c.email).pontos}/200</span>` : ''}${c.indicado_por ? `<br><span class="suave" style="font-size:.8rem">↳ indicado(a) por <strong>${escapar(nomeDe(c.indicado_por))}</strong></span>` : ''}</td>
+          <td><strong>${escapar(c.nome || proprio?.nome || '—')}</strong><br><span class="suave">${escapar(c.email)}</span>${c.whatsapp ? `<br><span class="suave">${escapar(c.whatsapp)}</span>` : ''}${c.papel !== 'cliente' ? `<br><span class="selo selo-cinza">${escapar(c.papel)}</span>` : ''}${c.parceiro ? ` <span class="selo">${c.tipo_parceiro === 'canal' ? 'canal' : 'parceira(o)'}</span>` : ''}${ultimaSintonia(c.email) ? `<br><span class="selo" title="Índice de Sintonia da última avaliação">✨ Sintonia ${Math.round(ultimaSintonia(c.email).pontos / 2)}%</span>` : ''}${c.indicado_por ? `<br><span class="suave" style="font-size:.8rem">↳ indicado(a) por <strong>${escapar(nomeDe(c.indicado_por))}</strong></span>` : ''}</td>
           <td>${fundador ? seloFundador('pequeno') : ''}${fundador && fundador.origem && fundador.origem !== 'pagamento' && rotuloMotivo(fundador.origem) ? `<br><span class="suave" style="font-size:.78rem">${escapar(rotuloMotivo(fundador.origem))}</span>` : ''}${outrosPlanos.map((p) => `<span class="selo selo-cinza">${escapar(p)}</span>`).join(' ')}</td>
           <td>${compras || '<span class="suave">—</span>'}</td>
           <td>${temNascimento ? '✅' : '<span class="suave">falta</span>'}</td>
@@ -609,7 +609,7 @@ Ele tem os primeiros passos. O link do grupo fica só na Minha área.`)) return 
       const tempo = (s) => (s == null ? '—' : `${Math.floor(s / 60)}min ${String(s % 60).padStart(2, '0')}s`);
       const data = (d) => new Date(d).toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', year: '2-digit', hour: '2-digit', minute: '2-digit' });
       document.querySelector('#lista-sintonia').innerHTML = !sintonias.length ? '<p class="suave">Ninguém fez a avaliação ainda.</p>' : `
-        <p style="margin:.2rem 0 .7rem"><strong>${sintonias.length}</strong> avaliações · <strong>${emails.size}</strong> pessoas · <strong>${comCadastro}</strong> com cadastro no site · índice médio <strong>${media}</strong>/200</p>
+        <p style="margin:.2rem 0 .7rem"><strong>${sintonias.length}</strong> avaliações · <strong>${emails.size}</strong> pessoas · <strong>${comCadastro}</strong> com cadastro no site · índice médio <strong>${Math.round(media / 2)}%</strong></p>
         <div class="tabela-wrap"><table>
           <thead><tr><th>Quando</th><th>Pessoa</th><th>Nascimento</th><th>Índice</th><th>Tempo</th><th>Cadastro</th></tr></thead>
           <tbody>${lista.map((x) => {
@@ -618,7 +618,7 @@ Ele tem os primeiros passos. O link do grupo fica só na Minha área.`)) return 
               <td>${data(x.criado_em)}</td>
               <td><strong>${escapar(x.nome)}</strong><br><span class="suave">${escapar(x.email)}</span>${x.aceita_emails ? '<br><span class="selo selo-cinza">aceita e-mails</span>' : ''}</td>
               <td>${new Date(`${x.nascimento}T12:00`).toLocaleDateString('pt-BR')}${x.hora ? `<br><span class="suave">${escapar(x.hora)}</span>` : ''}</td>
-              <td><strong>${x.pontos}</strong>/200</td>
+              <td><strong>${Math.round((x.pontos / (x.total || 200)) * 100)}%</strong><br><span class="suave">${x.pontos} pontos</span></td>
               <td>${tempo(x.segundos)}${x.tempo_esgotado ? '<br><span class="suave">tempo esgotado</span>' : ''}</td>
               <td>${cad ? (fundadorAtivo(cad) ? seloFundador('pequeno') : '✅') : '<span class="suave">não</span>'}</td>
             </tr>`;
