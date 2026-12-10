@@ -94,7 +94,7 @@
     .dial .ondas path { fill: none; stroke: #F0C75E; stroke-width: 2; stroke-linecap: round; opacity: 0; transition: opacity 1s 2.4s; }
     .dial.chegou .ondas path { opacity: .9; }
     @media (prefers-reduced-motion: reduce) { .dial .faixa-cheia, .dial .ponteiro { transition: none; } }
-    .r-imagem { display: block; width: 100%; max-width: 520px; margin: 1.2rem auto 0; border-radius: 18px; }
+    .r-imagem { display: block; width: 100%; max-width: 640px; margin: 1.2rem auto 0; border-radius: 18px; }
     .convite ul { list-style: none; padding: 0; margin: 0 auto 1.1rem; max-width: 420px; text-align: left; display: grid; gap: .45rem; }
     .convite .preco { font: 800 1.15rem Montserrat; margin: 0 0 1rem; }
     .convite { margin-top: 1.6rem; padding: 1.4rem; border-radius: 18px; background: linear-gradient(160deg, #F6D77E, #F0C75E 55%, #D9AE45); color: #16304D; text-align: center; }
@@ -402,7 +402,12 @@
       // Pitch: as áreas com mais pontos a conquistar puxam o convite
       // Imagem da pessoa com fone: fora de sintonia (até 119), ajustando (120 a 189), em paz (190 ou mais)
       const img = $('#r-imagem'); img.hidden = true; img.onload = () => { img.hidden = false; };
-      img.src = `../images/sintonia/${pontos >= 190 ? 'pessoa-em-paz' : pontos >= 120 ? 'pessoa-ajustando' : 'pessoa-buscando'}.jpg`;
+      // Versões da mesma cena com pessoas diferentes ('' = 1ª, '-2' = 2ª…): sorteia uma; se a sorteada não existir, usa a 1ª
+      const VERSOES = ['', '-2'];
+      const cena = pontos >= 190 ? 'pessoa-em-paz' : pontos >= 120 ? 'pessoa-ajustando' : 'pessoa-buscando';
+      const versao = sorteio(VERSOES);
+      img.onerror = () => { if (versao) { img.onerror = null; img.src = `../images/sintonia/${cena}.jpg`; } };
+      img.src = `../images/sintonia/${cena}${versao}.jpg`;
       const abertas = grupos.filter((g) => g.pontos < g.max).sort((a, b) => (b.max - b.pontos) - (a.max - a.pontos)).slice(0, 2).map((g) => g.areas[0].replace(/^O /, 'o ').replace(/^Onde/, 'onde'));
       const nome1 = escapar(pessoa.nome.split(' ')[0]);
       $('#c-titulo').innerHTML = pontos < total ? `${nome1}, vamos conquistar esses ${total - pontos} pontos juntos?` : `${nome1}, que tal ir ainda mais fundo?`;
