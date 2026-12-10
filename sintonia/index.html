@@ -63,7 +63,12 @@
     .opcoes { display: grid; gap: .7rem; }
     .opcoes button { text-align: left; padding: 1rem 1.1rem; border: 2px solid #EAE2D2; border-radius: 16px; background: #FDFBF7; font: 500 1rem/1.45 Montserrat, sans-serif; color: #23303D; cursor: pointer; transition: border-color .15s, background .15s; }
     .opcoes button:hover, .opcoes button:focus-visible { border-color: #F0C75E; background: #FFF9E8; }
-    .voltar-q { margin-top: 1rem; background: none; border: 0; color: #6A7380; font: 600 .9rem Montserrat; cursor: pointer; }
+    .opcoes button.escolhida { border-color: #D9AE45; background: #FFF3CC; }
+    .rodape-q { display: flex; justify-content: space-between; align-items: center; gap: .8rem; margin-top: 1rem; flex-wrap: wrap; }
+    .finalizar-q { background: none; border: 1px solid #D9D2C3; border-radius: 999px; padding: .5rem 1rem; color: #16304D; font: 700 .85rem Montserrat; cursor: pointer; }
+    .finalizar-q:hover { border-color: #F0C75E; }
+    .ver-areas { display: flex; justify-content: center; margin: 1.4rem 0 0; }
+    .voltar-q { margin-top: 0; background: none; border: 0; color: #6A7380; font: 600 .9rem Montserrat; cursor: pointer; }
     /* Resultado */
     .indice { text-align: center; padding: 1.6rem 1rem; border-radius: 20px; background: linear-gradient(170deg, #24476E, #16304D); color: #FAF7F0; }
     .indice .rotulo { color: #F0C75E; font: 800 .78rem Montserrat; letter-spacing: .16em; text-transform: uppercase; }
@@ -80,6 +85,18 @@
     .area p { margin: .3rem 0 0; font-size: .9rem; line-height: 1.5; color: #4A5562; }
     .area details { margin-top: .4rem; font-size: .85rem; color: #4A5562; }
     .area summary { cursor: pointer; color: #8A6A12; font-weight: 700; }
+    .dial { display: block; width: 100%; max-width: 340px; margin: .6rem auto 0; overflow: visible; }
+    .dial .faixa-cheia { transition: stroke-dashoffset 2.6s cubic-bezier(.22,.8,.3,1); }
+    .dial .ponteiro { transform-origin: 160px 160px; transition: transform 2.6s cubic-bezier(.22,.8,.3,1); }
+    .dial .marca { stroke: rgba(250,247,240,.45); stroke-width: 1.5; }
+    .dial .marca.grande { stroke: rgba(250,247,240,.8); stroke-width: 2.5; }
+    .dial text { fill: rgba(250,247,240,.75); font: 700 11px Montserrat, sans-serif; }
+    .dial .ondas path { fill: none; stroke: #F0C75E; stroke-width: 2; stroke-linecap: round; opacity: 0; transition: opacity 1s 2.4s; }
+    .dial.chegou .ondas path { opacity: .9; }
+    @media (prefers-reduced-motion: reduce) { .dial .faixa-cheia, .dial .ponteiro { transition: none; } }
+    .r-imagem { display: block; width: 100%; max-width: 520px; margin: 1.2rem auto 0; border-radius: 18px; }
+    .convite ul { list-style: none; padding: 0; margin: 0 auto 1.1rem; max-width: 420px; text-align: left; display: grid; gap: .45rem; }
+    .convite .preco { font: 800 1.15rem Montserrat; margin: 0 0 1rem; }
     .convite { margin-top: 1.6rem; padding: 1.4rem; border-radius: 18px; background: linear-gradient(160deg, #F6D77E, #F0C75E 55%, #D9AE45); color: #16304D; text-align: center; }
     .convite h3 { margin: 0 0 .5rem; font: 800 1.35rem/1.25 'Playfair Display', serif; }
     .convite p { margin: 0 0 1rem; line-height: 1.55; }
@@ -150,21 +167,53 @@
       <div class="topo-q"><p class="contador" id="contador"></p><span class="relogio" id="relogio" aria-label="Tempo restante"></span></div>
       <h2 class="q-texto" id="q-texto"></h2>
       <div class="opcoes" id="opcoes" role="group" aria-labelledby="q-texto"></div>
-      <button type="button" class="voltar-q" id="voltar-q">← Voltar</button>
+      <div class="rodape-q">
+        <button type="button" class="voltar-q" id="voltar-q">← Voltar</button>
+        <button type="button" class="finalizar-q" id="finalizar-q">Finalizar avaliação</button>
+      </div>
+    </section>
+
+    <!-- Fim das respostas -->
+    <section class="cartao-s" id="etapa-fim" hidden style="text-align:center">
+      <h2>Pronto! ✨</h2>
+      <p style="line-height:1.6">Você respondeu às <strong id="fim-qtd">12</strong> situações. Se quiser mudar alguma, ainda dá para voltar.</p>
+      <p style="display:flex;flex-wrap:wrap;gap:.7rem;justify-content:center;margin:1.2rem 0 0">
+        <button type="button" class="btn-s leve" id="fim-revisar">← Revisar respostas</button>
+        <button type="button" class="btn-s" id="fim-finalizar">Finalizar e ver o meu resultado</button>
+      </p>
     </section>
 
     <!-- 4. Resultado -->
     <section class="cartao-s" id="etapa-resultado" hidden>
       <div class="indice">
         <span class="rotulo">Seu Índice de Sintonia</span>
+        <svg class="dial" id="r-dial" viewBox="0 0 320 190" role="img" aria-label="Dial de rádio mostrando o seu Índice de Sintonia">
+          <g id="dial-marcas"></g>
+          <path d="M40 160 A120 120 0 0 1 280 160" fill="none" stroke="rgba(250,247,240,.15)" stroke-width="14" stroke-linecap="round"/>
+          <path class="faixa-cheia" id="dial-cheia" d="M40 160 A120 120 0 0 1 280 160" fill="none" stroke="#F0C75E" stroke-width="14" stroke-linecap="round" stroke-dasharray="377" stroke-dashoffset="377"/>
+          <text x="40" y="184" text-anchor="middle">fora</text>
+          <text x="280" y="184" text-anchor="middle">em sintonia</text>
+          <g class="ondas" transform="translate(160 160)"><path d="M-34 -96 q-10 -14 0 -28"/><path d="M34 -96 q10 -14 0 -28"/><path d="M-46 -90 q-16 -22 0 -44"/><path d="M46 -90 q16 -22 0 -44"/></g>
+          <g class="ponteiro" id="dial-ponteiro" style="transform:rotate(-90deg)"><line x1="160" y1="160" x2="160" y2="58" stroke="#FAF7F0" stroke-width="3.5" stroke-linecap="round"/><circle cx="160" cy="58" r="5" fill="#F0C75E"/></g>
+          <circle cx="160" cy="160" r="11" fill="#F0C75E"/><circle cx="160" cy="160" r="4" fill="#16304D"/>
+        </svg>
         <div class="numero" id="r-numero"></div>
         <p id="r-frase"></p>
       </div>
-      <div class="areas" id="r-areas"></div>
-      <div class="convite">
-        <h3>Quer conquistar esses pontos?</h3>
-        <p>Na nossa comunidade, você se conhece mais a cada passo: com o seu Mapa da Vida, as vivências ao vivo e gente caminhando junto. Quanto mais você se conhece, mais sintonia.</p>
-        <a class="btn-s" href="../#fundador">★ Quero fazer parte</a>
+      <div class="ver-areas"><button type="button" class="btn-s" id="r-ver-areas">Ver o meu resultado por área ↓</button></div>
+      <div class="areas" id="r-areas" hidden></div>
+      <img class="r-imagem" id="r-imagem" alt="" hidden>
+      <div class="convite" id="r-convite">
+        <h3 id="c-titulo">Quer conquistar esses pontos?</h3>
+        <p id="c-texto"></p>
+        <ul>
+          <li>🌟 Comece pelo seu <strong>Mapa da Vida</strong>, a leitura completa de quem você é</li>
+          <li>🎥 Ações, vídeos e vivências ao vivo para se conhecer na prática</li>
+          <li>⭐ Acesso a tudo do Entre Estrelas, com gente caminhando junto</li>
+          <li>🎁 Um Mapa da Vida para presentear quem você quiser</li>
+        </ul>
+        <p class="preco">Membro Fundador · valor único de R$ 49,85</p>
+        <a class="btn-s" href="../minha-area.html?comprar=membro-fundador" id="c-botao">⭐ Quero ser Membro Fundador</a>
       </div>
       <div class="acoes-fim">
         <a class="btn-s leve" id="r-compartilhar" target="_blank" rel="noopener">Desafiar alguém no WhatsApp</a>
@@ -271,7 +320,8 @@
       $('#barra-progresso').style.width = `${(atual / perguntas.length) * 100}%`;
       $('#contador').textContent = `Situação ${atual + 1} de ${perguntas.length} · ${q.area}`;
       $('#q-texto').textContent = q.pergunta;
-      $('#opcoes').innerHTML = q.opcoes.map((z) => `<button type="button" data-signo="${z}">${escapar(q.alternativas[z])}</button>`).join('');
+      $('#etapa-fim').hidden = true; $('#etapa-perguntas').hidden = false;
+      $('#opcoes').innerHTML = q.opcoes.map((z) => `<button type="button" data-signo="${z}"${respostas[atual] === z ? ' class="escolhida"' : ''}>${escapar(q.alternativas[z])}</button>`).join('');
       $('#voltar-q').hidden = atual === 0;
       $('#etapa-perguntas').scrollIntoView({ behavior: 'smooth', block: 'start' });
     }
@@ -279,15 +329,57 @@
       const b = e.target.closest('[data-signo]');
       if (!b) return;
       respostas[atual] = Number(b.dataset.signo);
-      if (++atual < perguntas.length) mostrarPergunta(); else mostrarResultado();
+      if (++atual < perguntas.length) return mostrarPergunta();
+      atual = perguntas.length - 1;
+      $('#barra-progresso').style.width = '100%';
+      $('#etapa-perguntas').hidden = true; $('#etapa-fim').hidden = false;
+      $('#etapa-fim').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
+    $('#fim-revisar').addEventListener('click', () => mostrarPergunta());
+    $('#fim-finalizar').addEventListener('click', () => mostrarResultado());
+    $('#finalizar-q').addEventListener('click', () => {
+      const faltam = perguntas.filter((_, i) => respostas[i] === undefined).length;
+      if (faltam && !confirm(`Ainda faltam ${faltam} situações sem resposta, e elas não vão somar pontos. Finalizar mesmo assim?`)) return;
+      mostrarResultado();
+    });
+    $('#r-ver-areas').addEventListener('click', () => {
+      $('#r-areas').hidden = false; $('#r-ver-areas').parentElement.hidden = true;
+      $('#r-areas').scrollIntoView({ behavior: 'smooth', block: 'start' });
     });
     $('#voltar-q').addEventListener('click', () => { if (atual > 0) { atual--; mostrarPergunta(); } });
 
     function frase(pontos) {
-      if (pontos >= 180) return 'Que sintonia! Você se conhece muito bem. Agora é aprofundar e brilhar ainda mais.';
+      if (pontos >= 190) return 'Que sintonia! Você se conhece muito bem. Agora é aprofundar e brilhar ainda mais.';
       if (pontos >= 140) return 'Você está em boa sintonia consigo. Tem alguns territórios esperando para ser explorados.';
       if (pontos >= 90) return 'Você já se conhece em várias áreas, e tem um caminho bonito pela frente para se descobrir.';
       return 'Tem muito de você esperando para ser descoberto. E essa é a parte mais bonita da jornada.';
+    }
+
+    // Dial de rádio: o ponteiro corre até a "estação" da pessoa e o número conta junto
+    (() => {
+      const g = $('#dial-marcas'); let h = '';
+      for (let i = 0; i <= 40; i++) {
+        const a = Math.PI * (1 - i / 40), grande = i % 10 === 0, r1 = grande ? 133 : 136, r2 = 146;
+        h += `<line class="marca${grande ? ' grande' : ''}" x1="${160 + r1 * Math.cos(a)}" y1="${160 - r1 * Math.sin(a)}" x2="${160 + r2 * Math.cos(a)}" y2="${160 - r2 * Math.sin(a)}"/>`;
+      }
+      g.innerHTML = h;
+    })();
+    function animarDial(pontos, total) {
+      const dial = $('#r-dial'), cheia = $('#dial-cheia'), ponteiro = $('#dial-ponteiro'), numero = $('#r-numero');
+      const f = Math.max(0, Math.min(1, pontos / total));
+      dial.classList.remove('chegou'); cheia.style.strokeDashoffset = 377; ponteiro.style.transform = 'rotate(-90deg)';
+      numero.innerHTML = `0 <small>de ${total}</small>`;
+      requestAnimationFrame(() => requestAnimationFrame(() => {
+        cheia.style.strokeDashoffset = 377 * (1 - f);
+        ponteiro.style.transform = `rotate(${-90 + 180 * f}deg)`;
+      }));
+      const t0 = performance.now(), dur = 2600;
+      const passo = (t) => {
+        const k = Math.min(1, (t - t0) / dur), e = 1 - Math.pow(1 - k, 3);
+        numero.innerHTML = `${Math.round(pontos * e)} <small>de ${total}</small>`;
+        if (k < 1) requestAnimationFrame(passo); else if (pontos >= 190) dial.classList.add('chegou');
+      };
+      requestAnimationFrame(passo);
     }
 
     async function mostrarResultado() {
@@ -296,8 +388,9 @@
       const linhas = perguntas.map((q, i) => ({ q, escolhido: respostas[i], sintonia: q.possiveis.includes(respostas[i]) }));
       const pontos = linhas.reduce((s, l) => s + (l.sintonia ? l.q.pontos : 0), 0);
       const total = banco.total;
-      $('#r-numero').innerHTML = `${pontos} <small>de ${total}</small>`;
-      const aviso = esgotou ? `<br><span style="opacity:.85">O tempo acabou na situação ${atual + 1}; as que ficaram sem resposta não somaram pontos.</span>` : '';
+      animarDial(pontos, total);
+      const semResposta = linhas.filter((l) => l.escolhido === undefined).length;
+      const aviso = semResposta ? `<br><span style="opacity:.85">${esgotou ? 'O tempo acabou. ' : ''}${semResposta === 1 ? '1 situação ficou' : `${semResposta} situações ficaram`} sem resposta e não somaram pontos.</span>` : '';
       $('#r-frase').innerHTML = `${escapar(pessoa.nome.split(' ')[0])}, ${escapar(frase(pontos).charAt(0).toLowerCase() + frase(pontos).slice(1))}${pontos < total ? `<br><strong style="color:#F0C75E">Você tem ${total - pontos} pontos de sintonia para conquistar.</strong>` : ''}${aviso}<br><span style="font-size:.85rem;opacity:.75">Tempo: ${mmss(Math.min(segundos, MINUTOS * 60))}</span>`;
       // Agrupa por área (cada planeta tem 1 ou 2 situações)
       const grupos = [];
@@ -306,11 +399,22 @@
         if (!g) grupos.push(g = { planeta: l.q.planeta, nome: l.q.nomePlaneta, areas: [], pontos: 0, max: 0, possiveis: l.q.possiveis });
         g.areas.push(l.q.area); g.max += l.q.pontos; if (l.sintonia) g.pontos += l.q.pontos;
       }
+      // Pitch: as áreas com mais pontos a conquistar puxam o convite
+      // Imagem da pessoa com fone: fora de sintonia (até 119), ajustando (120 a 189), em paz (190 ou mais)
+      const img = $('#r-imagem'); img.hidden = true; img.onload = () => { img.hidden = false; };
+      img.src = `../images/sintonia/${pontos >= 190 ? 'pessoa-em-paz' : pontos >= 120 ? 'pessoa-ajustando' : 'pessoa-buscando'}.jpg`;
+      const abertas = grupos.filter((g) => g.pontos < g.max).sort((a, b) => (b.max - b.pontos) - (a.max - a.pontos)).slice(0, 2).map((g) => g.areas[0].replace(/^O /, 'o ').replace(/^Onde/, 'onde'));
+      const nome1 = escapar(pessoa.nome.split(' ')[0]);
+      $('#c-titulo').innerHTML = pontos < total ? `${nome1}, vamos conquistar esses ${total - pontos} pontos juntos?` : `${nome1}, que tal ir ainda mais fundo?`;
+      $('#c-texto').innerHTML = pontos < total
+        ? `Os seus maiores territórios a explorar agora são <strong>${abertas.map(escapar).join('</strong> e <strong>')}</strong>. É aí que mora a parte de você que ainda pode se revelar. Na comunidade do Entre Estrelas você se conhece um pouco mais a cada passo, e a sua sintonia cresce junto.`
+        : 'Você já se reconhece muito bem. Na comunidade do Entre Estrelas você aprofunda esse conhecimento, entende o porquê de cada traço e caminha com quem está na mesma busca.';
+
       $('#r-areas').innerHTML = grupos.map((g) => {
         const cheio = g.pontos === g.max;
         const origem = g.possiveis.map((z) => `<strong>${g.nome} em ${banco.signos[z]}:</strong> ${escapar(banco.origem[`${g.planeta}:${z}`])}`).join('<br>');
         return `<div class="area${cheio ? '' : ' explorar'}">
-          <div class="area-topo">${escapar(g.areas.join(' · '))}<span>${g.pontos} de ${g.max}${cheio ? ' ✨' : ''}</span></div>
+          <div class="area-topo">${escapar(g.areas.join(' · '))}<span>${Math.round((g.pontos / g.max) * 100)}%${cheio ? ' ✨' : ''}</span></div>
           <div class="barra"><i style="width:${(g.pontos / g.max) * 100}%"></i></div>
           <p>${cheio ? 'Em sintonia: você se reconhece bem aqui.' : g.pontos ? 'Em parte: tem um pedaço de você aqui para explorar.' : 'Território a explorar: tem algo seu aqui que ainda pode se revelar.'}</p>
           <details><summary>De onde vem isso</summary><p>${origem}</p></details>
@@ -318,7 +422,8 @@
       }).join('');
       const texto = `Fiz a Sintonia, a Avaliação de Autoconhecimento do Entre Estrelas, e o meu Índice de Sintonia deu ${pontos} de ${total}! ✨ Você se conhece de verdade? Faz a sua: https://entreestrelas.com/sintonia/`;
       $('#r-compartilhar').href = `https://wa.me/?text=${encodeURIComponent(texto)}`;
-      $('#etapa-perguntas').hidden = true; $('#etapa-resultado').hidden = false;
+      $('#etapa-perguntas').hidden = true; $('#etapa-fim').hidden = true; $('#etapa-resultado').hidden = false;
+      $('#r-areas').hidden = true; $('#r-ver-areas').parentElement.hidden = false;
       $('#etapa-resultado').scrollIntoView({ behavior: 'smooth', block: 'start' });
       window.eePixel?.('CompleteRegistration', { content_name: 'Sintonia', value: pontos });
       // Guarda a avaliação (se falhar, a pessoa vê o resultado do mesmo jeito)
