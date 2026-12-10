@@ -24,7 +24,7 @@ const escapar = (t: unknown) => String(t ?? '').replace(/[&<>"']/g, (c) => ({ '&
 type Pergunta = { id: string; planeta: number; area: string; pontos: number };
 
 function frase(pontos: number) {
-  if (pontos >= 190) return 'Que sintonia! Você se conhece muito bem. Agora é aprofundar e brilhar ainda mais.';
+  if (pontos >= 180) return 'Que sintonia! Você se conhece muito bem. Agora é aprofundar e brilhar ainda mais.';
   if (pontos >= 140) return 'Você está em boa sintonia consigo. Tem alguns territórios esperando para ser explorados.';
   if (pontos >= 90) return 'Você já se conhece em várias áreas, e tem um caminho bonito pela frente para se descobrir.';
   return 'Tem muito de você esperando para ser descoberto. E essa é a parte mais bonita da jornada.';
@@ -65,7 +65,7 @@ Deno.serve(async (req) => {
 
   const nome = String(a.nome || '').split(' ')[0] || 'estrela';
   const pontos = a.pontos as number, total = (a.total as number) || 200;
-  const cena = pontos >= 190 ? 'pessoa-em-paz' : pontos >= 120 ? 'pessoa-ajustando' : 'pessoa-buscando';
+  const cena = pontos >= 180 ? 'pessoa-em-paz' : pontos >= 120 ? 'pessoa-ajustando' : 'pessoa-buscando';
   const imagem = `${SITE_URL}/images/sintonia/${cena}${Math.random() < .5 ? '' : '-2'}.jpg`;
   const linhasAreas = grupos.map((g) => {
     const pct = Math.round((g.pontos / g.max) * 100);
@@ -75,7 +75,10 @@ Deno.serve(async (req) => {
         ${pct ? `<td width="${pct}%" style="background:${pct === 100 ? '#F0C75E' : '#9FB4CB'};height:8px;border-radius:6px;font-size:0;line-height:0">&nbsp;</td>` : ''}
         ${pct < 100 ? `<td style="height:8px;font-size:0;line-height:0">&nbsp;</td>` : ''}</tr></table></td></tr>`;
   }).join('');
-  const convite = pontos < total
+  const muitoBem = pontos >= 180;
+  const convite = muitoBem
+    ? `Você já se conhece muito bem${pontos < total ? `, e ainda tem ${total - pontos} pontinhos para explorar` : ''}. Venha para a comunidade do Entre Estrelas e compartilhe a sua jornada: quando você ajuda alguém a crescer, cresce junto. Cada pessoa que se conhece melhor ilumina o caminho de quem está ao lado.`
+    : pontos < total
     ? `Os seus maiores territórios a explorar agora são <strong>${abertas.map(escapar).join('</strong> e <strong>')}</strong>. É aí que mora a parte de você que ainda pode se revelar. Na comunidade do Entre Estrelas você se conhece um pouco mais a cada passo, e a sua sintonia cresce junto.`
     : 'Você já se reconhece muito bem. Na comunidade do Entre Estrelas você aprofunda esse conhecimento, entende o porquê de cada traço e caminha com quem está na mesma busca.';
 
@@ -97,7 +100,7 @@ Deno.serve(async (req) => {
       </td></tr>
       <tr><td style="padding:16px 20px 8px">
         <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#F0C75E;border-radius:14px"><tr><td style="padding:22px;text-align:center;color:#16304D">
-          <div style="font:bold 21px Georgia,serif;margin-bottom:8px">${escapar(nome)}, ${pontos < total ? `vamos conquistar esses ${total - pontos} pontos juntos?` : 'que tal ir ainda mais fundo?'}</div>
+          <div style="font:bold 21px Georgia,serif;margin-bottom:8px">${escapar(nome)}, ${muitoBem ? 'que tal compartilhar essa sintonia?' : `vamos conquistar esses ${total - pontos} pontos juntos?`}</div>
           <div style="font-size:15px;line-height:1.55;margin-bottom:12px">${convite}</div>
           <div style="font-size:14px;line-height:1.7;text-align:left;display:inline-block">
             🌟 Comece pelo seu <strong>Mapa da Vida</strong>, a leitura completa de quem você é<br>
