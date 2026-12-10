@@ -12,7 +12,7 @@
   <meta property="og:title" content="Sintonia ✨ Você se conhece de verdade?">
   <meta property="og:description" content="Avaliação de Autoconhecimento gratuita: 12 situações do dia a dia e o seu Índice de Sintonia.">
   <meta property="og:url" content="https://entreestrelas.com/sintonia/">
-  <meta property="og:image" content="https://entreestrelas.com/images/compartilhar/hoje-publico.jpg">
+  <meta property="og:image" content="https://entreestrelas.com/images/compartilhar/sintonia.jpg">
   <meta name="twitter:card" content="summary_large_image">
   <link rel="canonical" href="https://entreestrelas.com/sintonia/">
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -67,6 +67,16 @@
     .rodape-q { display: flex; justify-content: space-between; align-items: center; gap: .8rem; margin-top: 1rem; flex-wrap: wrap; }
     .finalizar-q { background: none; border: 1px solid #D9D2C3; border-radius: 999px; padding: .5rem 1rem; color: #16304D; font: 700 .85rem Montserrat; cursor: pointer; }
     .finalizar-q:hover { border-color: #F0C75E; }
+    .nav-q { display: flex; gap: .5rem; align-items: center; flex-wrap: wrap; }
+    .avancar-q { background: #16304D; color: #F0C75E; border: 0; border-radius: 999px; padding: .55rem 1.1rem; font: 800 .88rem Montserrat; cursor: pointer; }
+    .marcar-q { background: none; border: 1px dashed #C9B98F; border-radius: 999px; padding: .5rem 1rem; color: #8A6A12; font: 700 .85rem Montserrat; cursor: pointer; }
+    .marcar-q[aria-pressed="true"] { background: #FFF3CC; border-style: solid; border-color: #D9AE45; }
+    .fim-mapa { display: grid; grid-template-columns: repeat(6, 1fr); gap: .5rem; max-width: 380px; margin: 1rem auto; }
+    .fim-mapa button { position: relative; aspect-ratio: 1; border-radius: 12px; border: 2px solid #EAE2D2; background: #FDFBF7; font: 800 1rem Montserrat; color: #16304D; cursor: pointer; }
+    .fim-mapa button.ok { background: #F0C75E; border-color: #F0C75E; }
+    .fim-mapa button.branco { border-color: #C77B6B; color: #9A3B2E; border-style: dashed; }
+    .fim-mapa button .m { position: absolute; top: -8px; right: -6px; font-size: .9rem; }
+    .fim-legenda { font-size: .85rem; color: #6A7380; margin: 0 0 .4rem; }
     .ver-areas { display: flex; justify-content: center; margin: 1.4rem 0 0; }
     .voltar-q { margin-top: 0; background: none; border: 0; color: #6A7380; font: 600 .9rem Montserrat; cursor: pointer; }
     /* Resultado */
@@ -180,15 +190,23 @@
       <h2 class="q-texto" id="q-texto"></h2>
       <div class="opcoes" id="opcoes" role="group" aria-labelledby="q-texto"></div>
       <div class="rodape-q">
-        <button type="button" class="voltar-q" id="voltar-q">← Voltar</button>
-        <button type="button" class="finalizar-q" id="finalizar-q">Finalizar avaliação</button>
+        <div class="nav-q">
+          <button type="button" class="voltar-q" id="voltar-q">← Voltar</button>
+          <button type="button" class="marcar-q" id="marcar-q" aria-pressed="false">🔖 Marcar para conferir</button>
+        </div>
+        <div class="nav-q">
+          <button type="button" class="finalizar-q" id="finalizar-q">Finalizar avaliação</button>
+          <button type="button" class="avancar-q" id="avancar-q">Pular →</button>
+        </div>
       </div>
     </section>
 
     <!-- Fim das respostas -->
     <section class="cartao-s" id="etapa-fim" hidden style="text-align:center">
       <h2>Pronto! ✨</h2>
-      <p style="line-height:1.6">Você respondeu às <strong id="fim-qtd">12</strong> situações. Se quiser mudar alguma, ainda dá para voltar.</p>
+      <p style="line-height:1.6" id="fim-texto"></p>
+      <div class="fim-mapa" id="fim-mapa"></div>
+      <p class="fim-legenda">Toque num número para voltar a ele. <span style="color:#9A3B2E">Tracejado</span> = em branco · 🔖 = marcada para conferir</p>
       <p style="display:flex;flex-wrap:wrap;gap:.7rem;justify-content:center;margin:1.2rem 0 0">
         <button type="button" class="btn-s leve" id="fim-revisar">← Revisar respostas</button>
         <button type="button" class="btn-s" id="fim-finalizar">Finalizar e ver o meu resultado</button>
@@ -297,7 +315,7 @@
     }
 
     const MINUTOS = 30; // tempo para fazer a avaliação inteira
-    let banco, pessoa, perguntas, respostas, atual, inicio, cronometro, esgotou;
+    let banco, pessoa, perguntas, respostas, atual, inicio, cronometro, esgotou, marcadas = new Set();
     $('#regra-tempo').textContent = `${MINUTOS} minutos`;
 
     $('#form-dados').addEventListener('submit', async (e) => {
@@ -330,7 +348,7 @@
       if (!resta) { esgotou = true; mostrarResultado(); }
     }
     $('#botao-iniciar').addEventListener('click', () => {
-      respostas = []; atual = 0; esgotou = false; inicio = Date.now();
+      respostas = []; atual = 0; esgotou = false; marcadas = new Set(); inicio = Date.now();
       clearInterval(cronometro); cronometro = setInterval(tique, 1000); tique();
       $('#etapa-regras').hidden = true; $('#etapa-perguntas').hidden = false;
       mostrarPergunta();
@@ -342,6 +360,10 @@
       $('#contador').textContent = `Situação ${atual + 1} de ${perguntas.length} · ${q.area}`;
       $('#q-texto').textContent = q.pergunta;
       $('#etapa-fim').hidden = true; $('#etapa-perguntas').hidden = false;
+      const marcada = marcadas.has(atual);
+      $('#marcar-q').setAttribute('aria-pressed', String(marcada));
+      $('#marcar-q').textContent = marcada ? '🔖 Marcada para conferir' : '🔖 Marcar para conferir';
+      $('#avancar-q').textContent = atual === perguntas.length - 1 ? 'Ir para o fim →' : respostas[atual] === undefined ? 'Pular →' : 'Avançar →';
       $('#opcoes').innerHTML = q.opcoes.map((z) => `<button type="button" data-signo="${z}"${respostas[atual] === z ? ' class="escolhida"' : ''}>${escapar(q.alternativas[z])}</button>`).join('');
       $('#voltar-q').hidden = atual === 0;
       $('#etapa-perguntas').scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -350,13 +372,34 @@
       const b = e.target.closest('[data-signo]');
       if (!b) return;
       respostas[atual] = Number(b.dataset.signo);
-      if (++atual < perguntas.length) return mostrarPergunta();
+      avancar();
+    });
+    function avancar() { if (++atual < perguntas.length) mostrarPergunta(); else mostrarFim(); }
+    $('#avancar-q').addEventListener('click', avancar);
+    $('#marcar-q').addEventListener('click', () => {
+      if (marcadas.has(atual)) marcadas.delete(atual); else marcadas.add(atual);
+      mostrarPergunta();
+    });
+    // Tela de fim: um mapa das 12 situações (respondidas, em branco, marcadas)
+    function mostrarFim() {
       atual = perguntas.length - 1;
       $('#barra-progresso').style.width = '100%';
+      const brancos = perguntas.map((_, i) => i).filter((i) => respostas[i] === undefined);
+      const n = perguntas.length - brancos.length;
+      $('#fim-texto').innerHTML = `Você respondeu <strong>${n} de ${perguntas.length}</strong> situações.`
+        + (brancos.length ? ` ${brancos.length === 1 ? 'Ficou 1 em branco, que não soma pontos.' : `Ficaram ${brancos.length} em branco, que não somam pontos.`}` : '')
+        + (marcadas.size ? ` Você marcou ${marcadas.size} para conferir.` : '')
+        + ' Se quiser mudar alguma, ainda dá tempo.';
+      $('#fim-mapa').innerHTML = perguntas.map((_, i) => `<button type="button" data-ir="${i}" class="${respostas[i] === undefined ? 'branco' : 'ok'}" aria-label="Situação ${i + 1}${respostas[i] === undefined ? ', em branco' : ''}${marcadas.has(i) ? ', marcada' : ''}">${i + 1}${marcadas.has(i) ? '<span class="m">🔖</span>' : ''}</button>`).join('');
+      $('#fim-revisar').textContent = marcadas.size || brancos.length ? '← Conferir as marcadas e em branco' : '← Revisar respostas';
       $('#etapa-perguntas').hidden = true; $('#etapa-fim').hidden = false;
       $('#etapa-fim').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+    $('#fim-mapa').addEventListener('click', (e) => { const b = e.target.closest('[data-ir]'); if (b) { atual = Number(b.dataset.ir); mostrarPergunta(); } });
+    $('#fim-revisar').addEventListener('click', () => {
+      const pendentes = perguntas.map((_, i) => i).filter((i) => marcadas.has(i) || respostas[i] === undefined);
+      atual = pendentes.length ? pendentes[0] : 0; mostrarPergunta();
     });
-    $('#fim-revisar').addEventListener('click', () => mostrarPergunta());
     $('#fim-finalizar').addEventListener('click', () => mostrarResultado());
     $('#finalizar-q').addEventListener('click', () => {
       const faltam = perguntas.filter((_, i) => respostas[i] === undefined).length;
@@ -370,7 +413,7 @@
     $('#voltar-q').addEventListener('click', () => { if (atual > 0) { atual--; mostrarPergunta(); } });
 
     function frase(pontos) {
-      if (pontos >= 190) return 'Que sintonia! Você se conhece muito bem. Agora é aprofundar e brilhar ainda mais.';
+      if (pontos >= 180) return 'Que sintonia! Você se conhece muito bem. Agora é aprofundar e brilhar ainda mais.';
       if (pontos >= 140) return 'Você está em boa sintonia consigo. Tem alguns territórios esperando para ser explorados.';
       if (pontos >= 90) return 'Você já se conhece em várias áreas, e tem um caminho bonito pela frente para se descobrir.';
       return 'Tem muito de você esperando para ser descoberto. E essa é a parte mais bonita da jornada.';
@@ -398,7 +441,7 @@
       const passo = (t) => {
         const k = Math.min(1, (t - t0) / dur), e = 1 - Math.pow(1 - k, 3);
         numero.innerHTML = `${Math.round(pontos * e)} <small>de ${total}</small>`;
-        if (k < 1) requestAnimationFrame(passo); else if (pontos >= 190) dial.classList.add('chegou');
+        if (k < 1) requestAnimationFrame(passo); else if (pontos >= 180) dial.classList.add('chegou');
       };
       requestAnimationFrame(passo);
     }
@@ -421,18 +464,21 @@
         g.areas.push(l.q.area); g.max += l.q.pontos; if (l.sintonia) g.pontos += l.q.pontos;
       }
       // Pitch: as áreas com mais pontos a conquistar puxam o convite
-      // Imagem da pessoa com fone: fora de sintonia (até 119), ajustando (120 a 189), em paz (190 ou mais)
+      // Imagem da pessoa com fone: fora de sintonia (até 119), ajustando (120 a 179), em paz (180 ou mais)
       const img = $('#r-imagem'); img.hidden = true; img.onload = () => { img.hidden = false; };
       // Versões da mesma cena com pessoas diferentes ('' = 1ª, '-2' = 2ª…): sorteia uma; se a sorteada não existir, usa a 1ª
       const VERSOES = ['', '-2'];
-      const cena = pontos >= 190 ? 'pessoa-em-paz' : pontos >= 120 ? 'pessoa-ajustando' : 'pessoa-buscando';
+      const cena = pontos >= 180 ? 'pessoa-em-paz' : pontos >= 120 ? 'pessoa-ajustando' : 'pessoa-buscando';
       const versao = sorteio(VERSOES);
       img.onerror = () => { if (versao) { img.onerror = null; img.src = `../images/sintonia/${cena}.jpg`; } };
       img.src = `../images/sintonia/${cena}${versao}.jpg`;
       const abertas = grupos.filter((g) => g.pontos < g.max).sort((a, b) => (b.max - b.pontos) - (a.max - a.pontos)).slice(0, 2).map((g) => g.areas[0].replace(/^O /, 'o ').replace(/^Onde/, 'onde'));
       const nome1 = escapar(pessoa.nome.split(' ')[0]);
-      $('#c-titulo').innerHTML = pontos < total ? `${nome1}, vamos conquistar esses ${total - pontos} pontos juntos?` : `${nome1}, que tal ir ainda mais fundo?`;
-      $('#c-texto').innerHTML = pontos < total
+      const muitoBem = pontos >= 180;
+      $('#c-titulo').innerHTML = muitoBem ? `${nome1}, que tal compartilhar essa sintonia?` : `${nome1}, vamos conquistar esses ${total - pontos} pontos juntos?`;
+      $('#c-texto').innerHTML = muitoBem
+        ? `Você já se conhece muito bem${pontos < total ? `, e ainda tem ${total - pontos} pontinhos para explorar` : ''}. Venha para a comunidade do Entre Estrelas e compartilhe a sua jornada: quando você ajuda alguém a crescer, cresce junto. Cada pessoa que se conhece melhor ilumina o caminho de quem está ao lado.`
+        : pontos < total
         ? `Os seus maiores territórios a explorar agora são <strong>${abertas.map(escapar).join('</strong> e <strong>')}</strong>. É aí que mora a parte de você que ainda pode se revelar. Na comunidade do Entre Estrelas você se conhece um pouco mais a cada passo, e a sua sintonia cresce junto.`
         : 'Você já se reconhece muito bem. Na comunidade do Entre Estrelas você aprofunda esse conhecimento, entende o porquê de cada traço e caminha com quem está na mesma busca.';
 
