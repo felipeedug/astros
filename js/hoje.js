@@ -194,8 +194,8 @@ export function faseEm(fases, instante) {
   return { ...FASES[atual.tipo], tipo: atual.tipo, desde: atual.em, ate: proxima?.em, seguinte: proxima ? FASES[proxima.tipo] : null, iconeDoDia: meio };
 }
 
-// Vídeo de amostra no topo da página Hoje (link ou id do YouTube). Vazio = usa o vídeo mais recente
-// publicado numa coluna; sem nenhum, aparece um pôster.
+// Topo da página Hoje: mostra o vídeo mais recente publicado numa coluna. Este vídeo de amostra
+// (link ou id do YouTube) só aparece quando ainda não há nenhum; vazio = aparece um pôster.
 export const VIDEO_AMOSTRA = 'https://youtube.com/shorts/tRtIDpZbl6g';
 
 export const PAUSA_TEXTO = 'Um intervalo curto, a cada dois ou três dias, para parar. Não é hora de começar nada novo nem de tomar '

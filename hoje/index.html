@@ -667,7 +667,12 @@
       marcarTom();
       aoTrocarTom.forEach((f) => f());
     });
-    const comVideo = idYoutube(VIDEO_AMOSTRA) ? { youtube: VIDEO_AMOSTRA, titulo: 'Como se preparar para o público de hoje' } : posts.find((p) => idYoutube(p.youtube));
+    // Topo: o vídeo mais recente já publicado numa coluna; sem nenhum, o vídeo de amostra
+    const ultimo = posts.find((p) => p.dia <= hojeISO && idYoutube(p.youtube));
+    const colDoUltimo = ultimo && COLUNAS.find((c) => c.id === ultimo.coluna);
+    const comVideo = ultimo
+      ? { youtube: ultimo.youtube, titulo: colDoUltimo ? `${colDoUltimo.nome}${colDoUltimo.colunista ? ` · com ${colDoUltimo.colunista}` : ''}` : 'A dica do dia em vídeo' }
+      : idYoutube(VIDEO_AMOSTRA) ? { youtube: VIDEO_AMOSTRA, titulo: 'Como se preparar para o público de hoje' } : null;
     $('#h-amostra').innerHTML = comVideo
       ? `<div class="quadro"><iframe src="https://www.youtube-nocookie.com/embed/${escapar(idYoutube(comVideo.youtube))}?rel=0&modestbranding=1" title="Vídeo de amostra" loading="lazy" allow="accelerometer; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe></div>
          <p class="legenda">${escapar(comVideo.titulo || 'A dica do dia em vídeo')}</p>`
