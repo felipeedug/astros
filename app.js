@@ -41,6 +41,15 @@ const signPolarities = ['Positivo', 'Negativo', 'Positivo', 'Negativo', 'Positiv
 const cities = { 'sao paulo': [-23.5505, -46.6333, -3], 'rio de janeiro': [-22.9068, -43.1729, -3], 'brasilia': [-15.7939, -47.8828, -3], 'lisboa': [38.7223, -9.1393, 0], 'london': [51.5072, -0.1276, 0], 'new york': [40.7128, -74.006, -5] };
 const fallbackCities = { 'sao paulo': [-23.5505, -46.6333, -3], 'rio de janeiro': [-22.9068, -43.1729, -3], 'brasilia': [-15.7939, -47.8828, -3], 'lisboa': [38.7223, -9.1393, 0], 'london': [51.5072, -0.1276, 0], 'new york': [40.7128, -74.006, -5] };
 const locationPickerControls = {};
+// Cliente que não sabe a hora em que nasceu: o Mapa da Vida sai na versão enxuta
+// (só o que não depende da hora). Ligado por js/mapa-conta.js.
+let mapaSemHora = false;
+// Sem a hora, se a Lua trocou de signo no dia do nascimento não dá para saber qual vale:
+// a "Forma de sentir" sai da leitura e a Lua não entra em nenhum cálculo.
+let luaIncerta = false;
+const HORA_DEPENDENTES = ['Ascendant', 'Midheaven', 'Vertex', 'Fortune', 'EastPoint'];
+const LINK_ESTUDO_HORA = `https://wa.me/5511959386070?text=${encodeURIComponent('Olá! Não sei a hora em que nasci e quero fazer o estudo para descobrir.')}`;
+const avisoEstudoHoraMarkup = `<p>Quer a leitura completa? Dá para descobrir a sua hora de nascimento com um estudo detalhado, feito por uma astróloga a partir de acontecimentos importantes da sua vida. É um trabalho cuidadoso, que normalmente é contratado à parte, e <strong>neste momento estamos fazendo esse estudo de graça</strong>.</p><p><a class="editorial-button" href="${LINK_ESTUDO_HORA}" target="_blank" rel="noopener noreferrer">Quero descobrir a minha hora de nascimento →</a></p>`;
 let locationPickersReady = Promise.resolve();
 const normalizePlace = (place) => window.EntreEstrelasLocationPicker?.normalizePlace(place) || String(place || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim();
 const brazilDstModulePromise = import('./js/daylight-saving.mjs');
@@ -397,8 +406,14 @@ function renderMapLifeDashboard(data) {
 
 function renderNatalInterpretation(content, chart) {
   const longitudes = visibleLongitudes(chart.longitudes || {});
-  if (!Number.isFinite(longitudes.Ascendant) && Number.isFinite(chart.rising)) longitudes.Ascendant = chart.rising;
-  if (!Number.isFinite(longitudes.Midheaven) && Number.isFinite(chart.midheaven)) longitudes.Midheaven = chart.midheaven;
+  if (mapaSemHora) {
+    HORA_DEPENDENTES.forEach((point) => { delete longitudes[point]; });
+    if (luaIncerta) delete longitudes.Moon;
+  }
+  else {
+    if (!Number.isFinite(longitudes.Ascendant) && Number.isFinite(chart.rising)) longitudes.Ascendant = chart.rising;
+    if (!Number.isFinite(longitudes.Midheaven) && Number.isFinite(chart.midheaven)) longitudes.Midheaven = chart.midheaven;
+  }
   const houses = chart.houses.length === 12 ? chart.houses : Array.from({ length: 12 }, (_, index) => mod(chart.rising + index * 30));
   const aspects = chartAspects(longitudes);
   const planetLabels = { Sun: 'Sol', Moon: 'Lua', Mercury: 'Mercúrio', Venus: 'Vênus', Mars: 'Marte', Jupiter: 'Júpiter', Saturn: 'Saturno', Uranus: 'Urano', Neptune: 'Netuno', Pluto: 'Plutão', Ascendant: 'Ascendente', Midheaven: 'Meio do Céu' };
@@ -612,7 +627,7 @@ function renderNatalInterpretation(content, chart) {
   const finalVisualsMarkup = `<section class="interpretation-final-visuals" aria-labelledby="interpretation-final-visuals-title"><h3 class="interpretation-subtitle" id="interpretation-final-visuals-title">11. MANDALA E LEGENDA</h3><div class="interpretation-final-overview">${mandalaMarkup}${planetHouseTablesMarkup}</div><div class="interpretation-retrograde-legend" aria-label="Legenda das notações"><span><strong>R</strong> indica planeta em movimento retrógrado.</span><span>As casas são identificadas por algarismos romanos (I a XII).</span></div>${aspectMatrixMarkup}</section>`;
   const temperamentGraphicMarkup = `<div class="interpretation-temperament-chart"><div class="balance-tables interpretation-temperament-graphic" aria-label="Distribuição de elementos, ritmos e pólos">${balanceTablesContentMarkup(longitudes)}</div></div>`;
   const financialTopicsMarkup = `<section class="interpretation-finance-subtopic" aria-labelledby="interpretation-finance-title"><h4 id="interpretation-finance-title">FINANÇAS / ENTRADA DE RECURSOS</h4><div class="interpretation-grid">${interpretationCard('DINHEIRO REGISTRADO', [financialPlanetSignEntry('Venus')])}${interpretationCard('DINHEIRO NÃO REGISTRADO', [financialPlanetSignEntry('Mercury')])}${interpretationCard('DINHEIRO DE INVESTIMENTO', [financialPlanetSignEntry('Jupiter')])}</div></section>`;
-  const mapLifeDashboardData = createMapLifeDashboardData(chart);
+  const mapLifeDashboardData = createMapLifeDashboardData(mapaSemHora ? { ...chart, longitudes, houses: [], rising: NaN, midheaven: NaN } : chart);
   const mapLifeDashboardMarkup = renderMapLifeDashboard(mapLifeDashboardData);
   const summaryAspectEntries = (planet, excludedPlanets = []) => aspects
     .filter((aspect) => {
@@ -675,6 +690,63 @@ function renderNatalInterpretation(content, chart) {
     return summaryCard(title, [{ text }], aspectPoint ? aspectGroups(linkedAspects) : null, themesMarkup);
   };
   const summaryChapter = (title, cards) => `<section class="map-life-summary-chapter"><h4 class="map-life-summary-chapter-title">${title}</h4><div class="map-life-summary-grid">${appendChapterLegendToLastCard(cards)}</div></section>`;
+
+  // Versão enxuta para quem não sabe a hora: só os planetas nos signos e os aspectos entre eles.
+  // Sem ascendente, meio do céu, casas e mandala (dependem da hora exata).
+  function renderLeituraSemHora() {
+    const secoes = ['Pontos mais importantes do seu Mapa', 'Temperamento', 'Quem Você É', ...(luaIncerta ? [] : ['Suas Raízes Psicológicas']), 'Sua Mente', 'Amor e Relacionamentos', 'Propósito e Espiritualidade', 'Amadurecimento e Carreira', 'Tribo e Originalidade', 'Transformações e Sexualidade', 'Resumo'];
+    const apresentacao = presentationMarkup.replace(/<ol class="interpretation-section-list">[\s\S]*?<\/ol>/, `<ol class="interpretation-section-list">${secoes.map((s) => `<li>${s}</li>`).join('')}</ol>`);
+    const dadosNascimento = currentNatalInput
+      ? `<p class="sem-hora-dados">${escapeHtml(currentNatalInput.name || '')} · ${escapeHtml(currentNatalInput.date.split('-').reverse().join('/'))} · ${escapeHtml(currentNatalInput.place || '')} · hora não informada</p>`
+      : '';
+    const aviso = `<section class="interpretation-bookend interpretation-bookend--opening sem-hora-aviso" aria-label="Leitura sem a hora de nascimento"><p class="capitulo-aviso-olho">Leitura sem a hora de nascimento</p>${dadosNascimento}<p>Como a hora em que você nasceu não foi informada, esta leitura traz o que dá para dizer com segurança a partir da data: o que te motiva, como você sente, pensa, ama, amadurece e se transforma, e como essas forças conversam entre si.</p><p>Ficam de fora as partes que dependem da hora exata, como as áreas da vida (família, carreira, parcerias, amizades) e o jeito como você se apresenta ao mundo.</p>${luaIncerta ? '<p>No dia em que você nasceu, a parte do seu mapa ligada às emoções mudou de tom ao longo do dia. Sem a hora, não dá para saber qual vale para você, então a sua “Forma de sentir” também fica de fora.</p>' : ''}${avisoEstudoHoraMarkup}</section>`;
+    const painel = mapLifeDashboardMarkup.replace(' e as áreas da vida que requerem mais atenção', '');
+    const resumo = `<section class="map-life-summary" aria-labelledby="map-life-summary-title"><h3 class="interpretation-subtitle" id="map-life-summary-title">11. RESUMO</h3><p class="interpretation-introduction">Uma versão resumida da sua leitura.</p>${summaryChapter('1. PONTOS MAIS IMPORTANTES DO SEU MAPA', [
+      summaryCard('TEMAS EM DESTAQUE', [{ text: mapLifeDashboardData.visao_planetas.map(({ subtitulo, aspectosRelevantes }) => `${subtitulo} (${aspectosRelevantes} ${aspectosRelevantes === 1 ? 'aspecto' : 'aspectos'})`).join(' · ') || 'Nenhum tema em destaque identificado.' }])
+    ])}${summaryChapter('2. TEMPERAMENTO', [summaryCard('ELEMENTO PREDOMINANTE', [{ text: temperamentText || 'Não foi possível determinar o elemento predominante.' }])])}${summaryChapter('3. QUEM VOCÊ É', [
+      summaryPlanetCard('MOTIVAÇÃO', 'Sun'),
+      summaryPlanetCard('FORÇA DE VONTADE', 'Mars', ['Sun', 'Moon', 'Mercury', 'Venus'])
+    ])}${luaIncerta ? '' : summaryChapter('4. SUAS RAÍZES PSICOLÓGICAS', [
+      summaryPlanetCard('FORMA DE SENTIR', 'Moon', ['Sun'])
+    ])}${summaryChapter('5. SUA MENTE', [
+      summaryPlanetCard('FORMA DE PENSAR E SE COMUNICAR', 'Mercury', ['Sun', 'Moon'])
+    ])}${summaryChapter('6. AMOR E RELACIONAMENTOS', [
+      summaryPlanetCard('FORMA DE AMAR', 'Venus', ['Sun', 'Moon', 'Mercury'])
+    ])}${summaryChapter('7. PROPÓSITO E ESPIRITUALIDADE', [
+      summaryPlanetCard('FORMA DE ACREDITAR E EXPANDIR', 'Jupiter', ['Sun', 'Moon', 'Mercury', 'Venus', 'Mars']),
+      summaryPlanetCard('FORMA DE SE CONECTAR COM O INVISÍVEL', 'Neptune', ['Sun', 'Moon', 'Mercury', 'Venus', 'Mars', 'Jupiter', 'Saturn', 'Uranus'])
+    ])}${summaryChapter('8. AMADURECIMENTO E CARREIRA', [
+      summaryPlanetCard('FORMA DE AMADURECER E RESPONSABILIDADES', 'Saturn', ['Sun', 'Moon', 'Mercury', 'Venus', 'Mars', 'Jupiter']),
+      financialSummaryCard('DINHEIRO REGISTRADO', 'Venus'),
+      financialSummaryCard('DINHEIRO NÃO REGISTRADO', 'Mercury'),
+      financialSummaryCard('DINHEIRO DE INVESTIMENTO', 'Jupiter')
+    ])}${summaryChapter('9. TRIBO E ORIGINALIDADE', [
+      summaryPlanetCard('FORMA DE SE DIFERENCIAR E SE ATUALIZAR', 'Uranus', ['Sun', 'Moon', 'Mercury', 'Venus', 'Mars', 'Jupiter', 'Saturn'])
+    ])}${summaryChapter('10. TRANSFORMAÇÕES E SEXUALIDADE', [
+      summaryPlanetCard('FORMA DE SE TRANSFORMAR', 'Pluto', [], false),
+      summaryCard('LIBIDO', [libidoSummaryEntry()])
+    ])}</section>`;
+    content.innerHTML = `${interpretationTitleMarkup}${apresentacao}${aviso}${painel}${section('2. TEMPERAMENTO', 'Antes de entrar nos detalhes, vamos olhar o conjunto. Aqui você descobre qual elemento predomina em você — fogo, terra, ar ou água — e como essa mistura molda o seu jeito de ser.', [temperamentCard], 'interpretation-topic--temperament', temperamentGraphicMarkup)}${section('3. QUEM VOCÊ É', 'Aqui começa tudo: o que te move por dentro e a força com que você vai atrás do que quer.', [
+      planetTopicCard('MOTIVAÇÃO', 'Sun'),
+      planetTopicCard('FORÇA DE VONTADE', 'Mars', ['Sun', 'Moon', 'Mercury', 'Venus'])
+    ], 'interpretation-topic--chapter')}${luaIncerta ? '' : section('4. SUAS RAÍZES PSICOLÓGICAS', 'Esta parte fala da sua vida emocional e do seu mundo interno: o que te dá segurança, o que te acolhe e de onde vêm seus sentimentos mais profundos.', [
+      planetTopicCard('FORMA DE SENTIR', 'Moon', ['Sun'])
+    ], 'interpretation-topic--chapter')}${section('5. SUA MENTE', 'Aqui o assunto é o seu jeito de pensar, aprender e se comunicar. Como você processa informações, como fala e como organiza as ideias.', [
+      planetTopicCard('FORMA DE PENSAR E SE COMUNICAR', 'Mercury', ['Sun', 'Moon'])
+    ], 'interpretation-topic--chapter')}${section('6. AMOR E RELACIONAMENTOS', 'Afetos e prazer. Aqui você entende como você ama e o que te atrai.', [
+      planetTopicCard('FORMA DE AMAR', 'Venus', ['Sun', 'Moon', 'Mercury'])
+    ], 'interpretation-topic--chapter')}${section('7. PROPÓSITO E ESPIRITUALIDADE', 'Fé, espiritualidade e sentido de vida. Aqui você vai olhar o que te expande, no que você acredita e o que te conecta com algo maior.', [
+      planetTopicCard('FORMA DE ACREDITAR E EXPANDIR', 'Jupiter', ['Sun', 'Moon', 'Mercury', 'Venus', 'Mars']),
+      planetTopicCard('FORMA DE SE CONECTAR COM O INVISÍVEL', 'Neptune', ['Sun', 'Moon', 'Mercury', 'Venus', 'Mars', 'Jupiter', 'Saturn', 'Uranus'])
+    ], 'interpretation-topic--chapter')}${section('8. AMADURECIMENTO E CARREIRA', 'Responsabilidades, dinheiro e recursos. Aqui você entende como amadurece, o que constrói na prática e como lida com o que ganha.', [
+      planetTopicCard('FORMA DE AMADURECER E RESPONSABILIDADES', 'Saturn', ['Sun', 'Moon', 'Mercury', 'Venus', 'Mars', 'Jupiter'])
+    ], 'interpretation-topic--chapter', financialTopicsMarkup)}${section('9. TRIBO E ORIGINALIDADE', 'Ideias e o que te torna único. Aqui você vê o que te faz diferente e como você se atualiza.', [
+      planetTopicCard('FORMA DE SE DIFERENCIAR E SE ATUALIZAR', 'Uranus', ['Sun', 'Moon', 'Mercury', 'Venus', 'Mars', 'Jupiter', 'Saturn'])
+    ], 'interpretation-topic--shared-start')}${section('10. TRANSFORMAÇÕES E SEXUALIDADE', 'Crises, desejo e renascimentos. Aqui você mergulha no que te transforma por dentro.', [
+      interpretationCard('FORMA DE SE TRANSFORMAR', [planetSignEntry('Pluto')]),
+      interpretationCard('LIBIDO', [libidoEntry()])
+    ], 'interpretation-topic--shared-follow')}${resumo}${closingMarkup}`;
+  }
   const summaryMarkup = `<section class="map-life-summary" aria-labelledby="map-life-summary-title"><h3 class="interpretation-subtitle" id="map-life-summary-title">12. RESUMO</h3><p class="interpretation-introduction">Uma versão resumida da interpretação do seu Mapa da Vida.</p>${summaryChapter('1. PONTOS MAIS IMPORTANTES DO SEU MAPA', [
     summaryCard('TEMAS EM DESTAQUE', [{ text: mapLifeDashboardData.visao_planetas.map(({ subtitulo, aspectosRelevantes }) => `${subtitulo} (${aspectosRelevantes} ${aspectosRelevantes === 1 ? 'aspecto' : 'aspectos'})`).join(' · ') || 'Nenhum tema em destaque identificado.' }]),
     summaryCard('ÁREAS DA VIDA', [{ text: mapLifeDashboardData.visao_casas.map(({ area }) => area).join(' · ') || 'Nenhuma área com influências identificada.' }])
@@ -725,6 +797,11 @@ function renderNatalInterpretation(content, chart) {
       libidoSummaryEntry()
     ])
   ])}</section>`;
+  if (mapaSemHora) {
+    renderLeituraSemHora();
+    aplicarCapitulo(content);
+    return;
+  }
   content.innerHTML = `${interpretationTitleMarkup}${presentationMarkup}${reportMetadataMarkup}${coverPreviewMarkup}${mapLifeDashboardMarkup}${section('2. TEMPERAMENTO', 'Antes de entrar nos detalhes, vamos olhar o conjunto. Aqui você descobre qual elemento predomina em você — fogo, terra, ar ou água — e como essa mistura molda o seu jeito de ser.', [temperamentCard], 'interpretation-topic--temperament', temperamentGraphicMarkup)}${section('3. QUEM VOCÊ É', 'Aqui começa tudo. Vamos olhar sua essência, sua personalidade e a forma como você se apresenta ao mundo. É o seu jeito de ser e agir no dia a dia.', [
     sunAscendantWhoYouAreCard(),
     planetTopicCard('MOTIVAÇÃO', 'Sun', ['Ascendant', 'Midheaven']),
@@ -787,9 +864,13 @@ function aplicarCapitulo(content) {
       const legenda = grade.querySelector('.interpretation-aspect-legend--chapter');
       if (legenda && !cartao.contains(legenda)) cartao.append(legenda);
       [...grade.children].forEach((filho) => { if (filho !== cartao) filho.remove(); });
-    }
+    } else if (mapaSemHora) pedaco = null; // o cartão do capítulo depende da hora: mostra o aviso abaixo
   }
-  if (!pedaco) return; // sem o pedaço, mostra o mapa como está, para não deixar a pessoa sem nada
+  if (!pedaco) {
+    // Sem a hora, alguns capítulos (ex.: Quem Você É) não existem: avisa em vez de mostrar outra coisa
+    if (mapaSemHora) content.innerHTML = `<h2 class="interpretation-main-title">MAPA DA VIDA | ${escapeHtml(capituloPedido.nome.toUpperCase())}</h2><section class="interpretation-bookend interpretation-bookend--opening sem-hora-aviso"><p class="capitulo-aviso-olho">Este capítulo precisa da hora de nascimento</p><p>Esta parte da leitura depende da hora exata em que você nasceu, e ela não foi informada.</p>${avisoEstudoHoraMarkup}</section>`;
+    return; // com a hora: sem o pedaço, mostra o mapa como está, para não deixar a pessoa sem nada
+  }
   const titulo = content.querySelector('.interpretation-main-title');
   if (titulo) titulo.textContent = `MAPA DA VIDA | ${capituloPedido.nome.toUpperCase()}`;
   const dados = content.querySelector('.interpretation-report-metadata');
@@ -1781,6 +1862,28 @@ async function renderChartMetadata() {
   container.innerHTML = `${natalCard}${metadataCard('Mapa do ano', solarData, solarDaylightSaving)}`;
 }
 
+// A Lua anda cerca de 13° por dia: confere o signo dela no começo e no fim do dia do nascimento.
+function luaMudaDeSignoNoDia({ name, date, place, daylightSaving }, luaAoMeioDia) {
+  if (window.astroWasm && typeof window.astroWasm.computeJsonApi === 'function') {
+    try {
+      const [latitude, longitude, utcOffset] = cityData(place) || [NaN, NaN, NaN];
+      const luaAs = (hora) => {
+        const dados = JSON.parse(window.astroWasm.computeJsonApi(name, date, hora, place, daylightSaving, latitude, longitude, utcOffset));
+        return dados.longitudes?.Moon ?? dados.moonLongitude;
+      };
+      const inicio = luaAs('00:00');
+      const fim = luaAs('23:59');
+      if (Number.isFinite(inicio) && Number.isFinite(fim)) return signAt(inicio) !== signAt(fim);
+    } catch (error) {
+      console.warn('Não foi possível conferir a Lua no começo e no fim do dia.', error);
+    }
+  }
+  // Sem o núcleo de cálculo: por segurança, considera incerta se estiver a menos de 7° da troca de signo.
+  if (!Number.isFinite(luaAoMeioDia)) return true;
+  const grau = mod(luaAoMeioDia) % 30;
+  return grau < 7 || grau > 23;
+}
+
 async function renderMap() {
   await locationPickersReady;
   const name = document.querySelector('#name').value.trim() || 'visitante';
@@ -1812,6 +1915,7 @@ async function renderMap() {
     }
   }
   const chartData = result.longitudes ? result : buildFallbackChart({ name, date, time, place, daylightSaving: result.daylightSaving });
+  luaIncerta = mapaSemHora && luaMudaDeSignoNoDia({ name, date, place, daylightSaving: result.daylightSaving }, chartData.longitudes?.Moon);
 
   document.querySelector('#chart-title').textContent = mapType === 'solar' ? 'Mapa do Ano' : 'Mapa da Vida';
   document.querySelector('#sun-sign').textContent = result.sunSign || chartData.sunSign;
@@ -1847,21 +1951,30 @@ window.entreEstrelasMapa = {
     return locationPickerControls.birth?.select(pais, regiao, cidade, latitude, longitude) ?? false;
   },
   read() {
-    const place = document.querySelector('#place').value;
-    const location = place ? cityData(place) : null;
-    if (!location || location.length < 6) return null;
-    const [latitude, longitude, , regionCode, countryName, cityName] = location;
+    const lugar = this.readPlace('birth');
+    if (!lugar) return null;
     return {
       nome: document.querySelector('#name').value.trim(),
       data_nascimento: document.querySelector('#date').value,
       hora_nascimento: document.querySelector('#time').value,
-      pais: countryName,
-      regiao: regionCode || null,
-      cidade: cityName,
-      latitude: Number(latitude),
-      longitude: Number(longitude)
+      ...lugar
     };
   },
+  // Lê a cidade escolhida num seletor ('birth' = nascimento, 'solar' = aniversário do Mapa do Ano)
+  readPlace(prefix) {
+    const place = document.querySelector(prefix === 'birth' ? '#place' : `#${prefix}-place`)?.value;
+    const location = place ? cityData(place) : null;
+    if (!location || location.length < 6) return null;
+    const [latitude, longitude, , regionCode, countryName, cityName] = location;
+    return { pais: countryName, regiao: regionCode || null, cidade: cityName, latitude: Number(latitude), longitude: Number(longitude) };
+  },
+  async selectPlace(prefix, { pais, regiao, cidade, latitude, longitude }) {
+    await locationPickersReady;
+    return locationPickerControls[prefix]?.select(pais, regiao, cidade, latitude, longitude) ?? false;
+  },
+  // Versão enxuta da leitura, para quem não sabe a hora de nascimento
+  setSemHora(semHora) { mapaSemHora = Boolean(semHora); },
+  linkEstudoHora: LINK_ESTUDO_HORA,
   setLocked(locked) {
     ['#name', '#date', '#time'].forEach((selector) => { document.querySelector(selector).disabled = locked; });
     locationPickerControls.birth?.setDisabled(locked);

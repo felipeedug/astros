@@ -646,6 +646,31 @@ export async function mapaProprio(clienteId) {
   return data;
 }
 
+// Mapa do Ano: cidade onde a pessoa estava no aniversário que abre o ano pessoal.
+export async function localDoAniversario(clienteId, ano) {
+  exigirConfiguracao();
+  const { data, error } = await supabase
+    .from('locais_de_aniversario')
+    .select('*')
+    .eq('cliente_id', clienteId)
+    .eq('ano', ano)
+    .maybeSingle();
+  falha(error, 'Não foi possível carregar a cidade do seu aniversário.');
+  return data;
+}
+
+export async function salvarLocalDoAniversario(clienteId, ano, lugar) {
+  exigirConfiguracao();
+  const { pais, regiao, cidade, latitude, longitude } = lugar;
+  const { data, error } = await supabase
+    .from('locais_de_aniversario')
+    .upsert({ cliente_id: clienteId, ano, pais, regiao, cidade, latitude, longitude }, { onConflict: 'cliente_id,ano' })
+    .select()
+    .single();
+  falha(error, 'Não foi possível salvar a cidade do seu aniversário.');
+  return data;
+}
+
 export async function salvarMapaProprio(clienteId, dados) {
   exigirConfiguracao();
   const registro = { ...dados, cliente_id: clienteId, proprio: true };
