@@ -508,8 +508,10 @@
           <details><summary>De onde vem isso</summary><p>${origem}</p></details>
         </div>`;
       }).join('');
-      const texto = `Fiz a Sintonia, a Avaliação de Autoconhecimento do Entre Estrelas, e o meu Índice de Sintonia deu ${pontos} de ${total}! ✨ Você se conhece de verdade? Faz a sua: https://entreestrelas.com/sintonia/`;
-      $('#r-compartilhar').href = `https://wa.me/?text=${encodeURIComponent(texto)}`;
+      const texto = `Fiz a Sintonia, uma avaliação completa de autoconhecimento do Entre Estrelas, e o meu Índice de Sintonia deu ${pontos} de ${total}! Você se conhece de verdade? Faz a sua: https://entreestrelas.com/sintonia/`;
+      // Sem emoji no texto do WhatsApp: no WhatsApp do computador eles chegavam como "?"
+      const whats = (t) => `https://api.whatsapp.com/send?text=${encodeURIComponent(t.replace(/[\u2600-\u27BF\uFE0F]|[\uD83C-\uDBFF][\uDC00-\uDFFF]/g, '').replace(/ {2,}/g, ' ').replace(/^ +/gm, ''))}`;
+      $('#r-compartilhar').href = whats(texto);
       // Resumo para a pessoa guardar (e-mail e WhatsApp): índice e percentual por área, sem os pesos
       const resumo = [`✨ Sintonia · Avaliação de Autoconhecimento do Entre Estrelas`, '',
         `${pessoa.nome.split(' ')[0]}, o seu Índice de Sintonia: ${pontos} de ${total}`,
@@ -518,7 +520,7 @@
         `Feito em ${new Date().toLocaleDateString('pt-BR')}. Refaça daqui a 3 meses e veja a sua evolução: https://entreestrelas.com/sintonia/`,
         'Para conquistar esses pontos: https://entreestrelas.com/#fundador'].join('\n');
       $('#g-email').href = `mailto:${encodeURIComponent(pessoa.email)}?subject=${encodeURIComponent(`Meu Índice de Sintonia: ${pontos} de ${total}`)}&body=${encodeURIComponent(resumo)}`;
-      $('#g-whats').href = `https://wa.me/?text=${encodeURIComponent(resumo)}`;
+      $('#g-whats').href = whats(resumo.replace(/^• /gm, '- '));
       $('#etapa-perguntas').hidden = true; $('#etapa-fim').hidden = true; $('#etapa-resultado').hidden = false;
       $('#r-areas').hidden = true; $('#r-ver-areas').parentElement.hidden = false;
       $('#etapa-resultado').scrollIntoView({ behavior: 'smooth', block: 'start' });
