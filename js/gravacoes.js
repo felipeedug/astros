@@ -3,6 +3,43 @@
 // depois de youtu.be/) e os capítulos [segundos, 'título']. Depois, no Painel → Agenda,
 // coloque no "Link da gravação" do evento: https://entreestrelas.com/gravacao.html?live=<chave>
 export const GRAVACOES = {
+  'arvore-de-natal': {
+    titulo: 'Árvore de Natal com Raízes',
+    data: '2026-12-05',
+    com: 'Mara, Jussara e Felipe',
+    resumo: 'Montamos a árvore juntos, ao vivo, e a Mara mostrou o sentido de cada parte: as raízes, que honram quem veio antes; o tronco, que sustenta a vida; os galhos, que nascem de nós; a copa, que se abre para o que queremos realizar; e a estrela, a nossa ligação com o alto. Um convite para montar a árvore com intenção e ressignificar a própria história.',
+    partes: [
+      {
+        video: '5i_2HhIYS2w',
+        titulo: 'Árvore de Natal com Raízes',
+        capitulos: [
+          [0, 'Abertura: montando a árvore juntos'],
+          [13, 'Por que montamos a árvore (e por que o pinheiro)'],
+          [39, 'As raízes: honrar quem veio antes'],
+          [156, 'O sentido do Natal e as 12 Noites Santas'],
+          [259, 'Os nomes dos antepassados na base da árvore'],
+          [372, 'Por que vêm lembranças quando montamos a árvore'],
+          [570, 'O tronco: quem caminha com a gente'],
+          [637, 'Os enfeites e as intenções'],
+          [680, 'Os galhos: o que nasce de nós'],
+          [755, 'A copa: o que queremos realizar'],
+          [784, 'Por que as bolas em múltiplos de 12'],
+          [806, 'A estrela no topo'],
+          [857, 'Ressignificar a própria história'],
+          [962, 'Perguntas de quem participou'],
+          [1246, 'As luzes e a ordem: de baixo para cima'],
+          [1332, 'Mara conta: o avô que veio de Portugal'],
+          [1458, 'Depois de acender as luzes: o tempo de refletir'],
+          [1594, 'O autoconhecimento e a nossa comunidade'],
+          [1637, 'Agradecimentos']
+        ]
+      }
+    ],
+    proximos: [
+      '✨ De 25/12 a 6/1: as 12 Noites Santas',
+      '🌟 Todo dia: a dica da coluna Hoje, em entreestrelas.com/hoje'
+    ]
+  },
   'boas-vindas': {
     titulo: 'Live de Boas-vindas e Próximos Passos',
     data: '2026-11-25',
