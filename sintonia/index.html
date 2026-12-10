@@ -101,6 +101,18 @@
     .convite h3 { margin: 0 0 .5rem; font: 800 1.35rem/1.25 'Playfair Display', serif; }
     .convite p { margin: 0 0 1rem; line-height: 1.55; }
     .convite .btn-s { background: #16304D; color: #F0C75E; }
+    .guardar { margin: 1.4rem 0 0; padding: 1.1rem; border-radius: 16px; background: #F7F1E3; text-align: center; }
+    .guardar p { margin: 0 0 .7rem; font: 700 .95rem Montserrat; color: #16304D; }
+    .guardar div { display: flex; flex-wrap: wrap; gap: .5rem; justify-content: center; }
+    .guardar .btn-s { padding: .7rem 1.1rem; font-size: .9rem; background: #fff; }
+    @media print {
+      * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+      body { background: #fff; }
+      .s-topo { padding: .6rem 1rem 1rem; } .v-barra nav, .s-chamada .explica, .ver-areas, .guardar, .acoes-fim, .privacidade, .convite .btn-s, .dial { display: none !important; }
+      .v-barra { margin-bottom: .5rem; } .s-corpo { margin: 1rem auto; } .cartao-s { box-shadow: none; padding: 0; }
+      .area, .convite, .indice { break-inside: avoid; } .r-imagem { max-width: 360px; }
+      .area details { display: none; }
+    }
     .acoes-fim { display: flex; flex-wrap: wrap; gap: .7rem; justify-content: center; margin-top: 1.2rem; }
     .regras { display: grid; gap: .8rem; margin: 1rem 0 1.4rem; padding: 0; list-style: none; }
     .regras li { display: flex; gap: .8rem; align-items: flex-start; line-height: 1.5; padding: .8rem 1rem; border-radius: 14px; background: #FDFBF7; border: 1px solid #EAE2D2; }
@@ -202,6 +214,14 @@
       </div>
       <div class="ver-areas"><button type="button" class="btn-s" id="r-ver-areas">Ver o meu resultado por área ↓</button></div>
       <div class="areas" id="r-areas" hidden></div>
+      <div class="guardar">
+        <p>Guarde o seu resultado: depois você não consegue mais abrir esta página.</p>
+        <div>
+          <button type="button" class="btn-s" id="g-pdf">📄 Salvar em PDF</button>
+          <a class="btn-s" id="g-email">✉️ Enviar para o meu e-mail</a>
+          <a class="btn-s" id="g-whats" target="_blank" rel="noopener">💬 Enviar para o meu WhatsApp</a>
+        </div>
+      </div>
       <img class="r-imagem" id="r-imagem" alt="" hidden>
       <div class="convite" id="r-convite">
         <h3 id="c-titulo">Quer conquistar esses pontos?</h3>
@@ -427,6 +447,15 @@
       }).join('');
       const texto = `Fiz a Sintonia, a Avaliação de Autoconhecimento do Entre Estrelas, e o meu Índice de Sintonia deu ${pontos} de ${total}! ✨ Você se conhece de verdade? Faz a sua: https://entreestrelas.com/sintonia/`;
       $('#r-compartilhar').href = `https://wa.me/?text=${encodeURIComponent(texto)}`;
+      // Resumo para a pessoa guardar (e-mail e WhatsApp): índice e percentual por área, sem os pesos
+      const resumo = [`✨ Sintonia · Avaliação de Autoconhecimento do Entre Estrelas`, '',
+        `${pessoa.nome.split(' ')[0]}, o seu Índice de Sintonia: ${pontos} de ${total}`,
+        pontos < total ? `Você tem ${total - pontos} pontos de sintonia para conquistar.` : 'Sintonia plena!', '',
+        'O seu resultado por área:', ...grupos.map((g) => `• ${g.areas.join(' · ')}: ${Math.round((g.pontos / g.max) * 100)}%`), '',
+        `Feito em ${new Date().toLocaleDateString('pt-BR')}. Refaça daqui a 3 meses e veja a sua evolução: https://entreestrelas.com/sintonia/`,
+        'Para conquistar esses pontos: https://entreestrelas.com/#fundador'].join('\n');
+      $('#g-email').href = `mailto:${encodeURIComponent(pessoa.email)}?subject=${encodeURIComponent(`Meu Índice de Sintonia: ${pontos} de ${total}`)}&body=${encodeURIComponent(resumo)}`;
+      $('#g-whats').href = `https://wa.me/?text=${encodeURIComponent(resumo)}`;
       $('#etapa-perguntas').hidden = true; $('#etapa-fim').hidden = true; $('#etapa-resultado').hidden = false;
       $('#r-areas').hidden = true; $('#r-ver-areas').parentElement.hidden = false;
       $('#etapa-resultado').scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -438,6 +467,10 @@
           p_respostas: detalhe, p_pontos: pontos, p_aceita_emails: pessoa.aceita, p_segundos: segundos, p_tempo_esgotado: esgotou }).then(({ error }) => { if (error) console.warn('Sintonia não registrada:', error.message); });
       }
     }
+
+    // PDF: abre as áreas e usa a impressão do navegador ("Salvar como PDF")
+    $('#g-pdf').addEventListener('click', () => { $('#r-areas').hidden = false; $('#r-ver-areas').parentElement.hidden = true; setTimeout(() => window.print(), 100); });
+    window.addEventListener('beforeprint', () => { if (!$('#etapa-resultado').hidden) { $('#r-areas').hidden = false; } });
 
     $('#r-refazer').addEventListener('click', () => {
       $('#etapa-resultado').hidden = true; $('#etapa-perguntas').hidden = true; $('#etapa-dados').hidden = false;
