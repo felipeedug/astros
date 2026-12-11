@@ -449,7 +449,7 @@
       for (const q of banco?.perguntas || []) {
         let g = grupos.find((x) => x.planeta === q.planeta);
         if (!g) grupos.push(g = { planeta: q.planeta, area: q.area, pontos: 0, max: 0 });
-        g.max += q.pontos; if (ultima.respostas?.[q.id]?.sintonia) g.pontos += q.pontos;
+        g.max += q.pontos; const r = ultima.respostas?.[q.id]; g.pontos += typeof r?.pontos === 'number' ? r.pontos : r?.sintonia ? q.pontos : 0;
       }
       const dias = Math.floor((Date.now() - new Date(ultima.criado_em)) / 86400000);
       const faltam = 90 - dias;
