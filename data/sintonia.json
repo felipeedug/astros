@@ -1,6 +1,6 @@
 {
-  "versao": 2,
-  "regra": "4 alternativas: a do signo da pessoa; a sombra do próprio signo (se houver quadratura/oposição ou conjunção tensa) ou outra que também conta (conjunção, tom, Ascendente); 1 do mesmo elemento; o resto de outros elementos. Ordem sorteada.",
+  "versao": 3,
+  "regra": "5: a do signo da pessoa; a sombra (se houver tensão) ou outra que também conta; 1 do mesmo elemento; o resto de outros elementos que não contam. Ordem sorteada.",
   "signos": [
     "Áries",
     "Touro",
@@ -39,18 +39,18 @@
       "pontos": 25,
       "tema": "O que te move",
       "sombras": [
-        "Ganhar a disputa e chegar na frente de todo mundo, mesmo atropelando.",
-        "A segurança de não arriscar nada e não sair do conhecido.",
-        "A novidade do começo, que passa logo e me faz largar no meio.",
-        "Não ficar de fora e garantir que precisem de mim.",
-        "Ser visto e aplaudido, mais do que o projeto em si.",
-        "Fazer perfeito, a ponto de travar e nunca terminar.",
-        "Agradar a todos e evitar qualquer conflito.",
-        "Ter o controle de tudo e de todos no projeto.",
-        "Prometer grande e me empolgar mais com a ideia do que com o fazer.",
-        "Provar o meu valor e ser reconhecido pelo status.",
-        "Ser do contra e fazer diferente só por fazer.",
-        "Fugir da realidade num sonho que não sai do papel."
+        "Mostrar que eu consigo, chegando antes de todo mundo.",
+        "Ter a segurança de que não vou perder nada no caminho.",
+        "A empolgação do começo, quando tudo ainda é novidade.",
+        "Sentir que precisam de mim ali.",
+        "Ser reconhecido pelo que eu fizer.",
+        "Fazer tão bem-feito que ninguém possa apontar uma falha.",
+        "Que todo mundo fique bem e ninguém se desentenda.",
+        "Ter as rédeas, para nada sair do meu controle.",
+        "O sonho grande, mesmo antes de saber como chegar lá.",
+        "Provar o meu valor e ser respeitado pelo resultado.",
+        "Fazer do meu jeito, mesmo que precise ir contra todos.",
+        "Escapar um pouco da rotina e sonhar com outra realidade."
       ]
     },
     {
@@ -76,18 +76,18 @@
       "pontos": 25,
       "tema": "O seu jeito de ser",
       "sombras": [
-        "Estar sempre no comando, sem ninguém me dizer o que fazer.",
-        "Ter as minhas coisas e não abrir mão de nada.",
-        "Estar sempre ocupado e conversando, para não ficar comigo mesmo.",
-        "Que as pessoas dependam de mim.",
-        "Ser admirado e estar no centro das atenções.",
-        "Ter tudo sob controle e sem falhas.",
-        "Que todos gostem de mim e me aprovem.",
-        "Saber o que os outros escondem e não mostrar o que eu sinto.",
-        "Ter sempre razão e a última palavra sobre o que é certo.",
-        "Ser reconhecido pelo cargo e pelo que conquistei.",
-        "Não depender de ninguém e não me prender a nada.",
-        "Me perder em algo maior para não encarar a minha vida."
+        "Não depender de ninguém para decidir as minhas coisas.",
+        "Saber que o que é meu está garantido.",
+        "Estar sempre em movimento, com gente e assunto por perto.",
+        "Sentir que as pessoas contam comigo.",
+        "Ser visto e admirado por quem importa para mim.",
+        "Sentir que está tudo sob controle, sem falhas.",
+        "Sentir que as pessoas gostam de mim.",
+        "Guardar só para mim o que eu sinto de verdade.",
+        "Ter certeza de que estou no caminho certo.",
+        "Ser reconhecido pelo que conquistei.",
+        "Não me prender a nada nem a ninguém.",
+        "Me entregar a algo maior do que eu."
       ]
     },
     {
@@ -113,18 +113,18 @@
       "pontos": 20,
       "tema": "O que te acolhe",
       "sombras": [
-        "Explodir e descarregar a raiva em quem estiver perto.",
-        "Comer demais ou gastar para compensar.",
-        "Ficar no celular e falando sem parar para não sentir.",
-        "Me fechar em casa e ficar remoendo as mágoas.",
-        "Precisar que alguém perceba e me dê atenção, senão me ofendo.",
-        "Arrumar tudo sem parar e me cobrar pelo que não fiz.",
-        "Fingir que está tudo bem para não incomodar ninguém.",
-        "Guardar tudo e ficar ruminando quem me fez mal.",
-        "Fugir: sair, exagerar ou fazer planos para não olhar o problema.",
-        "Trabalhar ainda mais e engolir o que sinto.",
-        "Me isolar e cortar contato com todo mundo.",
-        "Me anestesiar e fugir da realidade."
+        "Pôr para fora na hora, mesmo que saia um pouco atravessado.",
+        "Comer algo bom ou me dar um presente.",
+        "Me distrair com o celular e muita conversa.",
+        "Ficar quietinho em casa, sentindo tudo de novo.",
+        "Que alguém perceba como foi o meu dia.",
+        "Arrumar tudo e repassar o que eu podia ter feito melhor.",
+        "Deixar para lá e fazer de conta que está tudo bem.",
+        "Ficar remoendo por dentro o que aconteceu.",
+        "Sair, rir e pensar em outra coisa.",
+        "Trabalhar mais um pouco e seguir em frente.",
+        "Sumir um pouco e ficar sem falar com ninguém.",
+        "Me desligar de tudo, como se pudesse fugir um pouco."
       ]
     },
     {
@@ -150,18 +150,18 @@
       "pontos": 20,
       "tema": "A sua reação",
       "sombras": [
-        "Explodir e dizer coisas de que me arrependo depois.",
-        "Teimar e não ceder nem quando vejo que errei.",
-        "Rebater com ironia e palavras afiadas.",
-        "Me fazer de vítima e passar dias magoado.",
-        "Me sentir humilhado e atacar o orgulho do outro.",
-        "Criticar de volta, apontando cada falha do outro.",
-        "Concordar por fora e guardar ressentimento por dentro.",
-        "Guardar rancor e esperar a hora de devolver.",
-        "Dar lição de moral e ser grosso sem perceber.",
-        "Ficar frio, distante, e cortar a pessoa.",
-        "Desligar e tratar o outro com indiferença.",
-        "Me sentir culpado por tudo e me anular."
+        "Responder na hora, e só depois pensar se precisava.",
+        "Não mudar de ideia, mesmo que eu escute.",
+        "Rebater com uma resposta rápida e afiada.",
+        "Ficar magoado e me recolher por uns dias.",
+        "Sentir o orgulho ferido e querer mostrar o meu valor.",
+        "Achar o ponto falho no que o outro disse.",
+        "Concordar para não brigar, e ficar com aquilo guardado.",
+        "Guardar, e não esquecer tão cedo.",
+        "Falar o que penso, sem medir muito as palavras.",
+        "Me fechar e ficar mais frio com a pessoa.",
+        "Me afastar e agir como se não tivesse me atingido.",
+        "Achar que a culpa foi minha."
       ]
     },
     {
@@ -187,18 +187,18 @@
       "pontos": 16,
       "tema": "O seu jeito de falar",
       "sombras": [
-        "Atropela e não deixa ninguém falar.",
-        "Repete a mesma coisa e não aceita outro ponto de vista.",
-        "Fala tanto e pula tanto de assunto que ninguém entende.",
-        "Leva para o lado pessoal e se ofende se não concordam.",
-        "Fala como dono da verdade e quer ser o centro.",
-        "Se perde nos detalhes e critica cada ponto.",
-        "Enrola para não desagradar e não diz o que pensa.",
-        "Usa as palavras para conseguir o que quer.",
-        "Exagera, promete demais e dá sermão.",
-        "Fala de forma seca, fria e autoritária.",
-        "Vai tão longe da realidade que ninguém acompanha.",
-        "Fica confuso, vago, e muda a versão dos fatos."
+        "Fala com tanta pressa que às vezes atropela os outros.",
+        "Insiste no seu ponto até a pessoa entender do seu jeito.",
+        "Tem tanta coisa para dizer que pula de um assunto para outro.",
+        "Sente como algo pessoal quando não concordam.",
+        "Fala com tanta convicção que pode soar como dono da verdade.",
+        "Quer explicar cada detalhe, e às vezes se perde neles.",
+        "Suaviza tanto para não desagradar que a ideia fica escondida.",
+        "Escolhe bem o que revelar e o que guardar.",
+        "Se empolga e aumenta um pouco o tamanho da ideia.",
+        "Vai direto e seco, sem muita paciência.",
+        "Vai tão longe que nem todos conseguem acompanhar.",
+        "Fica vago, mesmo sabendo bem o que sente."
       ]
     },
     {
@@ -224,18 +224,18 @@
       "pontos": 16,
       "tema": "O seu jeito de aprender",
       "sombras": [
-        "Desiste quando não aprende rápido.",
-        "Resiste ao novo e prefere o que já sabe.",
-        "Começa mil coisas e não aprofunda nenhuma.",
-        "Só aprende se gostar de quem ensina.",
-        "Finge que já sabe para não parecer por baixo.",
-        "Se cobra tanto que trava com medo de errar.",
-        "Fica indeciso entre tantos caminhos e não escolhe.",
-        "Desconfia de tudo e de todos que ensinam.",
-        "Acha que já entendeu tudo e não escuta.",
-        "Só vê valor no que dá retorno imediato.",
-        "Rejeita qualquer método só porque é tradicional.",
-        "Se distrai, viaja e não consegue focar."
+        "Perde a paciência quando não entende rápido.",
+        "Fica mais à vontade com o que já conhece.",
+        "Começa muitas coisas e aprofunda poucas.",
+        "Só aprende bem com quem faz você se sentir acolhido.",
+        "Prefere não mostrar quando ainda não sabe.",
+        "Tem tanto medo de errar que às vezes trava.",
+        "Fica em dúvida entre tantos caminhos que demora a escolher.",
+        "Só confia no que investigou a fundo, por conta própria.",
+        "Acha que já pegou a ideia e pula os detalhes.",
+        "Só se dedica ao que vai ter uma utilidade clara.",
+        "Tem dificuldade com regras e métodos prontos.",
+        "Se distrai fácil e viaja no meio da explicação."
       ]
     },
     {
@@ -255,24 +255,24 @@
         "Profundidade, mistério e verdade no olhar.",
         "Alegria, espírito de aventura e vontade de conhecer o mundo.",
         "Seriedade, lealdade e compromisso.",
-        "Originalidade e liberdade: alguém com quem também tenho amizade.",
+        "Gente bem diferente do meu meio, que me mostra outro mundo.",
         "Sensibilidade, romantismo e compaixão."
       ],
       "pontos": 15,
       "tema": "O que te encanta",
       "sombras": [
-        "Gente difícil de conquistar, que vira um desafio.",
-        "O que a pessoa tem e o conforto que ela pode me dar.",
-        "Quem me entretém, mesmo sem profundidade.",
+        "O desafio de conquistar quem parece difícil.",
+        "A segurança que a pessoa pode me dar.",
+        "Quem me diverte e nunca me deixa entediado.",
         "Quem precisa de mim e de quem eu possa cuidar.",
-        "Quem me admira e me coloca num pedestal.",
-        "Quem eu posso corrigir e melhorar.",
-        "A aparência e o que os outros vão achar do casal.",
-        "Quem é misterioso, proibido ou perigoso.",
-        "Quem não se prende e está sempre fora de alcance.",
-        "O status e a posição que a pessoa tem.",
-        "Quem é inalcançável e não exige envolvimento.",
-        "Quem precisa ser salvo."
+        "Quem me admira e me faz sentir especial.",
+        "Quem eu sinto que posso ajudar a melhorar.",
+        "Quem forma um belo par comigo aos olhos dos outros.",
+        "O mistério de quem eu não consigo desvendar.",
+        "Quem é livre demais para se prender a mim.",
+        "Quem tem uma posição que eu admiro.",
+        "Quem me deixa livre, mas nunca chega perto demais.",
+        "Quem parece precisar ser salvo."
       ]
     },
     {
@@ -298,18 +298,18 @@
       "pontos": 15,
       "tema": "O seu jeito de amar",
       "sombras": [
-        "Pressiono e quero resposta na hora; se ela não vem, perco o interesse.",
-        "Fico possessivo e quero a pessoa só para mim.",
-        "Converso muito, mas sumo quando o assunto fica sério.",
-        "Cuido tanto que sufoco, e cobro retribuição.",
-        "Quero ser o centro e me magoo se não recebo a mesma atenção.",
-        "Critico e corrijo, achando que assim estou ajudando.",
-        "Faço de tudo para agradar e esqueço do que eu quero.",
-        "Desconfio, investigo e testo a lealdade do outro.",
-        "Prometo muito, mas fujo quando vira compromisso.",
-        "Controlo, organizo a vida do outro e esfrio o afeto.",
-        "Crio regras e distância, e controlo sem perceber a liberdade que tanto defendo.",
-        "Me anulo e me sacrifico, idealizando quem não merece."
+        "Quero tudo para ontem, e perco o interesse se demora.",
+        "Quero a pessoa perto, e fico inseguro quando ela se afasta.",
+        "Converso muito, mas me esquivo quando fica sério.",
+        "Me dedico muito, e me magoo quando não sinto o mesmo cuidado de volta.",
+        "Dou muito, e preciso sentir que sou especial para a pessoa.",
+        "Mostro cuidado apontando o que pode melhorar.",
+        "Me adapto tanto à pessoa que esqueço do que eu quero.",
+        "Preciso ter certeza de que posso confiar, e fico atento a cada sinal.",
+        "Me encanto muito, mas fico com medo quando vira compromisso.",
+        "Demonstro com responsabilidade, e às vezes esqueço do carinho.",
+        "Quando me envolvo, fico com medo de me perder e crio regras para me proteger.",
+        "Me entrego tanto que às vezes me esqueço de mim."
       ]
     },
     {
@@ -335,18 +335,18 @@
       "pontos": 14,
       "tema": "A sua iniciativa",
       "sombras": [
-        "Vai com tudo, atropela quem estiver no caminho e desiste se demorar.",
-        "Fica parado esperando, com medo de perder o que já tem.",
-        "Se dispersa em vários caminhos e não termina nenhum.",
-        "Age pelo humor do dia e recua quando se magoa.",
-        "Vai mais para provar que pode do que por querer de verdade.",
-        "Planeja tanto que nunca começa.",
-        "Espera os outros decidirem por você.",
-        "Vai a qualquer custo, mesmo passando por cima de alguém.",
-        "Se joga sem pensar e se arrisca demais.",
-        "Se cobra tanto que o caminho vira peso, sem prazer.",
-        "Briga com as regras e acaba não chegando a lugar nenhum.",
-        "Espera que a vida resolva e não age."
+        "Vai com tanta pressa que desiste se demorar.",
+        "Demora a se mexer, com medo de perder o que já tem.",
+        "Abre muitos caminhos ao mesmo tempo e se dispersa.",
+        "Vai com tudo, mas recua quando se sente ferido.",
+        "Vai muito para provar que é capaz.",
+        "Planeja tanto que às vezes nunca começa.",
+        "Espera um sinal dos outros antes de ir.",
+        "Vai até o fim, custe o que custar.",
+        "Se joga sem medir muito os riscos.",
+        "Se cobra tanto que o caminho vira peso.",
+        "Briga com as regras do caminho e se perde nisso.",
+        "Espera que a vida resolva e demora a agir."
       ]
     },
     {
@@ -372,18 +372,18 @@
       "pontos": 14,
       "tema": "Quem começa a conversa",
       "sombras": [
-        "Começa brigando, no calor do momento.",
-        "Adia ao máximo e, quando fala, é de forma rígida.",
-        "Fala de forma atravessada, com indiretas.",
-        "Começa cobrando e lembrando mágoas antigas.",
-        "Transforma a conversa numa disputa de quem tem razão.",
-        "Faz uma lista de críticas e acusa.",
-        "Enrola tanto que a conversa nunca acontece.",
-        "Usa o que sabe do outro para atingir.",
-        "Fala sem filtro e magoa sem perceber.",
-        "Fala de cima, como quem dá ordem.",
-        "Fala com frieza, como se não se importasse.",
-        "Foge da conversa e espera que tudo se resolva sozinho."
+        "Começa no calor do momento, sem esperar esfriar.",
+        "Adia ao máximo e, quando fala, já está irredutível.",
+        "Fala por indiretas, para não ser tão direto.",
+        "Começa trazendo as mágoas guardadas.",
+        "Quer sair da conversa com a razão.",
+        "Chega com a lista de tudo o que está errado.",
+        "Enrola tanto que a conversa quase não acontece.",
+        "Toca exatamente onde sabe que vai doer.",
+        "Fala sem filtro e magoa sem querer.",
+        "Fala de cima, como quem já decidiu.",
+        "Fala com tanta frieza que parece não se importar.",
+        "Evita a conversa e espera que tudo se resolva sozinho."
       ]
     },
     {
@@ -409,18 +409,18 @@
       "pontos": 10,
       "tema": "Onde você cresce",
       "sombras": [
-        "Começar várias coisas, mesmo sem sustentar nenhuma.",
-        "Acumular bens, mesmo sem precisar.",
-        "Saber de tudo um pouco, sem aprofundar nada.",
-        "Ter a família por perto, mesmo que isso me prenda.",
-        "Ser admirado e aplaudido.",
-        "Ser indispensável, mesmo à custa de mim.",
-        "Ter a aprovação de todos.",
-        "Ter poder e controle sobre as situações.",
-        "Ter sempre mais: mais viagens, mais planos, sem parar.",
-        "Subir de cargo, custe o que custar.",
+        "Começar algo novo, mesmo sem terminar o anterior.",
+        "Ter mais, para me sentir seguro.",
+        "Saber um pouco de tudo.",
+        "Ter a família perto, mesmo que às vezes me prenda.",
+        "Ser admirado pelo que conquisto.",
+        "Sentir que sou indispensável.",
+        "Sentir que todos aprovam as minhas escolhas.",
+        "Ter o controle das situações.",
+        "Ter sempre mais um plano, mais uma viagem, mais um sonho.",
+        "Subir de posição, custe o que custar.",
         "Ser diferente de todo mundo.",
-        "Fugir para um mundo ideal, longe dos problemas."
+        "Sonhar com um mundo ideal, longe dos problemas."
       ]
     },
     {
@@ -446,18 +446,18 @@
       "pontos": 10,
       "tema": "O que a vida te ensina",
       "sombras": [
-        "Parar de confiar em mim e deixar de começar.",
-        "Viver com medo de faltar e me prender ao que tenho.",
-        "Duvidar de tudo o que penso e falo.",
-        "Ficar preso a feridas antigas, sem conseguir soltar.",
-        "Esconder o meu brilho com medo do julgamento.",
-        "Me cobrar perfeição: nada nunca está bom.",
-        "Ficar em relações que me pesam, com medo de ficar só.",
-        "Viver esperando a próxima crise.",
-        "Perder a fé e endurecer.",
-        "Carregar tudo sozinho e não descansar.",
-        "Me isolar por não me sentir parte de nenhum grupo.",
-        "Desistir dos sonhos por achar que não mereço."
+        "Parar de duvidar de mim antes mesmo de começar.",
+        "Soltar o medo de que me falte alguma coisa.",
+        "Confiar no que penso, sem me questionar o tempo todo.",
+        "Soltar as feridas antigas que ainda carrego.",
+        "Perder o medo do julgamento e me mostrar.",
+        "Parar de me cobrar perfeição.",
+        "Sair de relações que me pesam, sem medo de ficar só.",
+        "Parar de viver esperando a próxima crise.",
+        "Não perder a fé quando as coisas apertam.",
+        "Pedir ajuda e me permitir descansar.",
+        "Me sentir parte, sem ficar sempre de fora.",
+        "Acreditar que eu mereço os meus sonhos."
       ]
     }
   ],
@@ -553,7 +553,7 @@
     "orbe": 5,
     "planeta_no_signo": "inteiro",
     "conjuncao": "o emissor (primeiro na hierarquia Sol>Lua>Mercúrio>Vênus>Marte>Júpiter>Saturno>Urano>Netuno>Plutão) invade o receptor; a oitava maior também invade. Aspectos que saem da conjunção: sextil/trígono ou nenhum = lado bom (signo regido pelo emissor vale inteiro); quadratura/oposição = sombra (75%). Conjunções tensas por natureza (Saturno, Sol+Lua) = sombra.",
-    "quadratura_oposicao": "aparece a sombra do próprio signo, valendo 75%",
+    "quadratura_oposicao": "aparece a sombra do próprio signo (75%); o signo do planeta que aperta também vale 75%",
     "mesmo_elemento": "50%",
     "ascendente": "inteiro nas perguntas de Marte, se houver horário",
     "tom_mercurio_venus": "vale sempre: Sol em signo masculino → Mercúrio tom Gêmeos, Vênus tom Libra; feminino → Virgem e Touro; a alternativa do tom vale 75% nas perguntas de Mercúrio e Vênus",
@@ -576,8 +576,9 @@
       "Netuno": "Peixes",
       "Plutão": "Escorpião"
     },
-    "alternativas": "4: a do signo da pessoa, 1 do mesmo elemento, e as demais de outros elementos ou a sombra (se houver aspecto tenso), em ordem sorteada",
+    "alternativas": "5: a do signo da pessoa; a sombra (se houver tensão) ou outra que também conta; 1 do mesmo elemento; o resto de outros elementos que não contam. Ordem sorteada.",
     "horario": "obrigatório, com a opção 'Não sei o meu horário'",
-    "casas_angulares": "com horário: planeta nas casas 1, 4, 7 ou 10 fica forte; numa conjunção ele invade o outro mesmo vindo depois na hierarquia"
+    "casas_angulares": "com horário: planeta nas casas 1, 4, 7 ou 10 fica forte; numa conjunção ele invade o outro mesmo vindo depois na hierarquia",
+    "casas": "com horário: planeta na casa N dá o tom do signo natural da casa (casa 1 = Áries … casa 12 = Peixes), 75%; na própria casa do planeta vale 100%; na casa 12 conta a sombra de Peixes (75%)"
   }
 }

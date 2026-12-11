@@ -208,7 +208,7 @@
       <h2>Como funciona</h2>
       <ul class="regras">
         <li><span>🧭</span><span><strong>12 situações do dia a dia</strong>, uma de cada vez.</span></li>
-        <li><span>✋</span><span>Cada uma tem <strong>4 alternativas</strong>. Escolha a que mais combina com você hoje, de verdade, e não a que você gostaria que fosse.</span></li>
+        <li><span>✋</span><span>Cada uma tem <strong>5 alternativas</strong>. Escolha a que mais combina com você hoje, de verdade, e não a que você gostaria que fosse.</span></li>
         <li><span>⏱️</span><span>Você tem <strong id="regra-tempo">17 minutos</strong>. O tempo começa a contar quando você clicar em <em>Iniciar</em>. Se acabar, a gente mostra o resultado com o que você respondeu até ali.</span></li>
         <li><span>💛</span><span>Não existe resposta certa nem errada: o que conta é a sua primeira impressão. Não precisa pesquisar nada.</span></li>
       </ul>
@@ -318,6 +318,8 @@
     const OITAVA = { 0: 5, 1: 6, 2: 7, 3: 8, 4: 9 };  // Sol→Júpiter, Lua→Saturno, Mercúrio→Urano, Vênus→Netuno, Marte→Plutão
     const REGE = [4, 3, null, null, 0, 8, 9, 10, 11, 7]; // signo regido: Sol Leão, Lua Câncer, (Mercúrio e Vênus pelo tom), Marte Áries, Júpiter Sagitário, Saturno Capricórnio, Urano Aquário, Netuno Peixes, Plutão Escorpião
     const ANGULARES = [1, 4, 7, 10];
+    const CASA_PROPRIA = { 0: [5], 1: [4], 2: [3, 6], 3: [2, 7], 4: [1], 5: [9], 6: [10] }; // a casa “dele”: Vênus na 7, Mercúrio na 3…
+    const ALTERNATIVAS = 5;
     const SOMBRA = 12;                                // alternativa 12 + signo = a sombra daquele signo
     const norm = (l) => ((l % 360) + 360) % 360;
     const signoDe = (l) => Math.floor(norm(l) / 30);
@@ -369,7 +371,7 @@
       if (L[P] !== null) for (let X = 0; X < PLANETAS.length; X++) {
         if (X === P || L[X] === null) continue;
         const asp = aspecto(L[P], L[X]);
-        if (tenso(asp)) sombra = true;                             // quadratura ou oposição: a pessoa vive a sombra
+        if (tenso(asp)) { sombra = true; por(signoDe(L[X]), .75); } // quadratura ou oposição: a pessoa vive a sombra, e o signo do planeta que aperta também aparece nela (75%)
         else if (asp === 'conj') {
           // A conjunção é neutra: os aspectos que saem dela dizem se é lado bom ou sombra.
           // Saturno e Sol com Lua já são tensos por natureza.
@@ -381,12 +383,21 @@
           por(tom(X), invade ? 1 : .75);
         }
       }
+      // Casa (só com horário): o planeta ganha o tom do signo natural da casa (1 = Áries … 12 = Peixes).
+      // Na casa dele vale inteiro; na 12, quem aparece é a sombra de Peixes (atrai quem precisa ser salvo).
+      if (mapa.casas && L[P] !== null) {
+        const casa = casaDe(L[P], mapa.casas);
+        if (casa === 12) por(SOMBRA + 11, .75);
+        else por(casa - 1, CASA_PROPRIA[P]?.includes(casa) ? 1 : .75);
+      }
+      if (sombra) for (const z of proprios) por(SOMBRA + z, .75);
       for (const z of proprios) v.set(z, 1);
       return { v, sombra };
     }
-    const valorDe = (val, z) => (z === undefined ? 0 : z >= SOMBRA ? .75 : val.v.get(z) || 0);
+    const valorDe = (val, z) => (z === undefined ? 0 : val.v.get(z) || 0);
 
-    // 4 alternativas: o signo da pessoa; a sombra dele (se houver tensão) ou outra que também conta; 1 do mesmo elemento; o resto de outros elementos
+    // 5 alternativas: o signo da pessoa; a sombra dele (se houver tensão) ou outra que também conta; 1 do mesmo elemento;
+    // o resto de outros elementos que não contam (para sempre ter algo a explorar)
     function montarOpcoes(possiveis, val) {
       const principal = possiveis[0], doze = [...Array(12).keys()];
       const escolhidos = [principal];
@@ -398,7 +409,7 @@
       }
       const mesmo = doze.filter((z) => ELEMENTO(z) === ELEMENTO(principal) && !escolhidos.includes(z));
       if (mesmo.length && !escolhidos.some((z) => z < SOMBRA && z !== principal && ELEMENTO(z) === ELEMENTO(principal))) escolhidos.push(sorteio(mesmo));
-      while (escolhidos.length < 4) {
+      while (escolhidos.length < ALTERNATIVAS) {
         const livres = doze.filter((z) => !escolhidos.includes(z) && ELEMENTO(z) !== ELEMENTO(principal) && !val.v.get(z));
         escolhidos.push(sorteio(livres.length ? livres : doze.filter((z) => !escolhidos.includes(z))));
       }
