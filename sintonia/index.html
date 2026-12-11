@@ -328,6 +328,12 @@
       return embaralhar(escolhidos);
     }
 
+    // De onde a pessoa veio (?origem= do link ou QR Code, ex.: multimusic). Fica guardado na aba, mesmo se ela recarregar.
+    const ORIGEM = (() => {
+      const limpa = (v) => (/^[a-z0-9-]{1,40}$/.test(v || '') ? v : null);
+      const daUrl = limpa((new URLSearchParams(location.search).get('origem') || '').toLowerCase());
+      try { if (daUrl) sessionStorage.setItem('sintonia-origem', daUrl); return daUrl || limpa(sessionStorage.getItem('sintonia-origem')); } catch { return daUrl; }
+    })();
     const MINUTOS = 17; // tempo para a avaliação inteira: cerca de 1 minuto por situação, mais uma folga
     let banco, pessoa, perguntas, respostas, atual, inicio, cronometro, esgotou, marcadas = new Set();
     $('#regra-tempo').textContent = `${MINUTOS} minutos`;
@@ -530,7 +536,7 @@
       if (configurado && supabase) {
         const detalhe = Object.fromEntries(linhas.map((l) => [l.q.id, { escolhido: l.escolhido, possiveis: l.q.possiveis, sintonia: l.sintonia }]));
         supabase.rpc('registrar_sintonia', { p_nome: pessoa.nome, p_email: pessoa.email, p_nascimento: pessoa.nascimento, p_hora: pessoa.hora || null,
-          p_respostas: detalhe, p_pontos: pontos, p_aceita_emails: pessoa.aceita, p_segundos: segundos, p_tempo_esgotado: esgotou }).then(({ data: id, error }) => {
+          p_respostas: detalhe, p_pontos: pontos, p_aceita_emails: pessoa.aceita, p_segundos: segundos, p_tempo_esgotado: esgotou, p_origem: ORIGEM }).then(({ data: id, error }) => {
           if (error) return console.warn('Sintonia não registrada:', error.message);
           // Manda o resultado para o e-mail da pessoa
           if (id) supabase.functions.invoke('email-sintonia', { body: { id } })
