@@ -61,7 +61,7 @@ Deno.serve(async (req) => {
     if (a.respostas?.[q.id]?.sintonia) g.pontos += q.pontos;
   }
   const abertas = [...grupos].filter((g) => g.pontos < g.max).sort((x, y) => (y.max - y.pontos) - (x.max - x.pontos)).slice(0, 2)
-    .map((g) => g.areas[0].replace(/^O /, 'o ').replace(/^Onde/, 'onde'));
+    .map((g) => g.areas[0]);
 
   const nome = String(a.nome || '').split(' ')[0] || 'estrela';
   const pontos = a.pontos as number, total = (a.total as number) || 200;
@@ -70,7 +70,7 @@ Deno.serve(async (req) => {
   const imagem = `${SITE_URL}/images/sintonia/${cena}${Math.random() < .5 ? '' : '-2'}.jpg`;
   const linhasAreas = grupos.map((g) => {
     const pct = Math.round((g.pontos / g.max) * 100);
-    return `<tr><td style="padding:8px 0 2px;font-size:14px;color:#16304D;font-weight:bold">${escapar(g.areas.join(' · '))}</td>
+    return `<tr><td style="padding:8px 0 2px;font-size:14px;color:#16304D;font-weight:bold">${escapar([...new Set(g.areas)].join(' · '))}</td>
       <td style="padding:8px 0 2px;font-size:14px;color:#8A6A12;font-weight:bold;text-align:right;white-space:nowrap">${pct}%${pct === 100 ? ' ✨' : ''}</td></tr>
       <tr><td colspan="2" style="padding:0 0 6px"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#EFE7D6;border-radius:6px"><tr>
         ${pct ? `<td width="${pct}%" style="background:${pct === 100 ? '#F0C75E' : '#9FB4CB'};height:8px;border-radius:6px;font-size:0;line-height:0">&nbsp;</td>` : ''}

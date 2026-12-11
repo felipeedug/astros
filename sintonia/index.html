@@ -495,7 +495,7 @@
       const versao = sorteio(VERSOES);
       img.onerror = () => { if (versao) { img.onerror = null; img.src = `../images/sintonia/${cena}.jpg`; } };
       img.src = `../images/sintonia/${cena}${versao}.jpg`;
-      const abertas = grupos.filter((g) => g.pontos < g.max).sort((a, b) => (b.max - b.pontos) - (a.max - a.pontos)).slice(0, 2).map((g) => g.areas[0].replace(/^O /, 'o ').replace(/^Onde/, 'onde'));
+      const abertas = grupos.filter((g) => g.pontos < g.max).sort((a, b) => (b.max - b.pontos) - (a.max - a.pontos)).slice(0, 2).map((g) => g.areas[0]);
       const nome1 = escapar(pessoa.nome.split(' ')[0]);
       const muitoBem = pontos >= 180;
       $('#c-titulo').innerHTML = muitoBem ? `${nome1}, que tal compartilhar essa sintonia?` : `${nome1}, vamos conquistar esses ${100 - pct}% juntos?`;
@@ -509,7 +509,7 @@
         const cheio = g.pontos === g.max;
         const origem = g.possiveis.map((z) => `<strong>${g.nome} em ${banco.signos[z]}:</strong> ${escapar(banco.origem[`${g.planeta}:${z}`])}`).join('<br>');
         return `<div class="area${cheio ? '' : ' explorar'}">
-          <div class="area-topo">${escapar(g.areas.join(' · '))}<span>${Math.round((g.pontos / g.max) * 100)}%${cheio ? ' ✨' : ''}</span></div>
+          <div class="area-topo">${escapar([...new Set(g.areas)].join(' · '))}<span>${Math.round((g.pontos / g.max) * 100)}%${cheio ? ' ✨' : ''}</span></div>
           <div class="barra"><i style="width:${(g.pontos / g.max) * 100}%"></i></div>
           <p>${cheio ? 'Em sintonia: você se reconhece bem aqui.' : g.pontos ? 'Em parte: tem um pedaço de você aqui para explorar.' : 'Território a explorar: tem algo seu aqui que ainda pode se revelar.'}</p>
           <details><summary>De onde vem isso</summary><p>${origem}</p></details>
@@ -523,7 +523,7 @@
       const resumo = [`✨ Sintonia · Avaliação de Autoconhecimento do Entre Estrelas`, '',
         `${pessoa.nome.split(' ')[0]}, o seu Índice de Sintonia: ${pct}%`,
         pontos < total ? `Faltam ${100 - pct}% para a sintonia plena.` : 'Sintonia plena!', '',
-        'O seu resultado por área:', ...grupos.map((g) => `• ${g.areas.join(' · ')}: ${Math.round((g.pontos / g.max) * 100)}%`), '',
+        'O seu resultado por área:', ...grupos.map((g) => `• ${[...new Set(g.areas)].join(' · ')}: ${Math.round((g.pontos / g.max) * 100)}%`), '',
         `Feito em ${new Date().toLocaleDateString('pt-BR')}. Refaça daqui a 3 meses e veja a sua evolução: https://entreestrelas.com/sintonia/`,
         'Para conquistar esses pontos: https://entreestrelas.com/#fundador'].join('\n');
       $('#g-email').href = `mailto:${encodeURIComponent(pessoa.email)}?subject=${encodeURIComponent(`Meu Índice de Sintonia: ${pct}%`)}&body=${encodeURIComponent(resumo)}`;
