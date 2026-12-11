@@ -1,6 +1,6 @@
 {
-  "versao": 1,
-  "regra": "Mostrar 4 alternativas: a do signo da pessoa e 3 de signos de elementos diferentes, em ordem aleatória.",
+  "versao": 2,
+  "regra": "4 alternativas: a do signo da pessoa; a sombra do próprio signo (se houver quadratura/oposição ou conjunção tensa) ou outra que também conta (conjunção, tom, Ascendente); 1 do mesmo elemento; o resto de outros elementos. Ordem sorteada.",
   "signos": [
     "Áries",
     "Touro",
@@ -37,30 +37,58 @@
         "Sentir que ele pode tocar e acolher as pessoas."
       ],
       "pontos": 25,
-      "tema": "O que te move"
+      "tema": "O que te move",
+      "sombras": [
+        "Ganhar a disputa e chegar na frente de todo mundo, mesmo atropelando.",
+        "A segurança de não arriscar nada e não sair do conhecido.",
+        "A novidade do começo, que passa logo e me faz largar no meio.",
+        "Não ficar de fora e garantir que precisem de mim.",
+        "Ser visto e aplaudido, mais do que o projeto em si.",
+        "Fazer perfeito, a ponto de travar e nunca terminar.",
+        "Agradar a todos e evitar qualquer conflito.",
+        "Ter o controle de tudo e de todos no projeto.",
+        "Prometer grande e me empolgar mais com a ideia do que com o fazer.",
+        "Provar o meu valor e ser reconhecido pelo status.",
+        "Ser do contra e fazer diferente só por fazer.",
+        "Fugir da realidade num sonho que não sai do papel."
+      ]
     },
     {
       "id": "sol-2",
       "planeta": 0,
       "nomePlaneta": "Sol",
       "area": "Motivação",
-      "pergunta": "Num grupo de trabalho, que papel você acaba assumindo sem perceber?",
+      "pergunta": "No fundo, o que você precisa para se sentir você mesmo?",
       "alternativas": [
-        "Quem toma a iniciativa e puxa a fila.",
-        "Quem mantém a calma e segura o ritmo do grupo.",
-        "Quem faz a ponte, conversa com todo mundo e traz ideias.",
-        "Quem cuida do clima e de como cada um está se sentindo.",
-        "Quem anima, motiva e apresenta o resultado.",
-        "Quem revisa os detalhes e organiza as tarefas.",
-        "Quem media os conflitos e busca o consenso.",
-        "Quem percebe o que ninguém falou e vai direto ao ponto.",
-        "Quem amplia a visão e mantém o otimismo.",
-        "Quem define metas, prazos e responsabilidades.",
-        "Quem propõe um jeito novo de fazer.",
-        "Quem sente o que o grupo precisa e acolhe."
+        "Ser livre para começar as minhas próprias coisas.",
+        "Ter estabilidade e desfrutar do que construí.",
+        "Ter liberdade para aprender, trocar e circular.",
+        "Ter as pessoas que amo por perto e seguras.",
+        "Poder me expressar e ser reconhecido pelo que sou.",
+        "Ser útil e fazer as coisas bem-feitas.",
+        "Viver relações em harmonia e parceria.",
+        "Viver tudo com intensidade e verdade.",
+        "Ter um sentido e horizontes para explorar.",
+        "Ser respeitado pelo que conquistei com esforço.",
+        "Ser autêntico, do meu jeito, sem seguir padrão.",
+        "Sentir conexão com as pessoas e com algo maior."
       ],
       "pontos": 25,
-      "tema": "O seu jeito de brilhar"
+      "tema": "O seu jeito de ser",
+      "sombras": [
+        "Estar sempre no comando, sem ninguém me dizer o que fazer.",
+        "Ter as minhas coisas e não abrir mão de nada.",
+        "Estar sempre ocupado e conversando, para não ficar comigo mesmo.",
+        "Que as pessoas dependam de mim.",
+        "Ser admirado e estar no centro das atenções.",
+        "Ter tudo sob controle e sem falhas.",
+        "Que todos gostem de mim e me aprovem.",
+        "Saber o que os outros escondem e não mostrar o que eu sinto.",
+        "Ter sempre razão e a última palavra sobre o que é certo.",
+        "Ser reconhecido pelo cargo e pelo que conquistei.",
+        "Não depender de ninguém e não me prender a nada.",
+        "Me perder em algo maior para não encarar a minha vida."
+      ]
     },
     {
       "id": "lua-1",
@@ -83,30 +111,58 @@
         "Música, oração ou sonhar acordado: me desligar um pouco."
       ],
       "pontos": 20,
-      "tema": "O que te acolhe"
+      "tema": "O que te acolhe",
+      "sombras": [
+        "Explodir e descarregar a raiva em quem estiver perto.",
+        "Comer demais ou gastar para compensar.",
+        "Ficar no celular e falando sem parar para não sentir.",
+        "Me fechar em casa e ficar remoendo as mágoas.",
+        "Precisar que alguém perceba e me dê atenção, senão me ofendo.",
+        "Arrumar tudo sem parar e me cobrar pelo que não fiz.",
+        "Fingir que está tudo bem para não incomodar ninguém.",
+        "Guardar tudo e ficar ruminando quem me fez mal.",
+        "Fugir: sair, exagerar ou fazer planos para não olhar o problema.",
+        "Trabalhar ainda mais e engolir o que sinto.",
+        "Me isolar e cortar contato com todo mundo.",
+        "Me anestesiar e fugir da realidade."
+      ]
     },
     {
       "id": "lua-2",
       "planeta": 1,
       "nomePlaneta": "Lua",
       "area": "Forma de Sentir",
-      "pergunta": "Quando alguém que você ama está triste, você…",
+      "pergunta": "Quando alguém rebate ou critica o que você disse, por dentro a sua reação é…",
       "alternativas": [
-        "Chama para fazer alguma coisa e tirar a pessoa do lugar.",
-        "Prepara algo gostoso e oferece uma presença firme.",
-        "Conversa bastante e ajuda a pessoa a entender o que sente.",
-        "Acolhe, abraça e cuida como se fosse da família.",
-        "Faz de tudo para animar e levantar a autoestima dela.",
-        "Ajuda na prática, resolvendo o que estiver ao seu alcance.",
-        "Escuta com calma e ajuda a pessoa a voltar a ficar em paz.",
-        "Fica junto, mesmo no pior, sem medo da dor dela.",
-        "Mostra o lado bom e lembra que tudo vai passar.",
-        "Dá um conselho maduro e ajuda a pensar no próximo passo.",
-        "Respeita o espaço dela e fica por perto, com amizade.",
-        "Sente junto, quase como se a dor fosse sua."
+        "Esquentar na hora, mas esfriar rápido também.",
+        "Ficar quieto por fora, mas não mudar de ideia.",
+        "Responder rápido, com argumentos e palavras.",
+        "Me sentir ferido e me fechar para me proteger.",
+        "Sentir o orgulho tocado e querer mostrar que tenho razão.",
+        "Ficar remoendo os detalhes do que foi dito.",
+        "Ficar desconfortável e querer acalmar logo o clima.",
+        "Guardar tudo e responder na hora certa, com intensidade.",
+        "Falar o que sinto com franqueza, às vezes sem filtro.",
+        "Me controlar e responder com frieza.",
+        "Me distanciar e olhar a situação de fora.",
+        "Absorver a emoção do outro e preferir me afastar."
       ],
       "pontos": 20,
-      "tema": "O seu jeito de cuidar"
+      "tema": "A sua reação",
+      "sombras": [
+        "Explodir e dizer coisas de que me arrependo depois.",
+        "Teimar e não ceder nem quando vejo que errei.",
+        "Rebater com ironia e palavras afiadas.",
+        "Me fazer de vítima e passar dias magoado.",
+        "Me sentir humilhado e atacar o orgulho do outro.",
+        "Criticar de volta, apontando cada falha do outro.",
+        "Concordar por fora e guardar ressentimento por dentro.",
+        "Guardar rancor e esperar a hora de devolver.",
+        "Dar lição de moral e ser grosso sem perceber.",
+        "Ficar frio, distante, e cortar a pessoa.",
+        "Desligar e tratar o outro com indiferença.",
+        "Me sentir culpado por tudo e me anular."
+      ]
     },
     {
       "id": "mercurio-1",
@@ -129,30 +185,58 @@
         "Usa imagens, comparações e a intuição."
       ],
       "pontos": 16,
-      "tema": "O seu jeito de falar"
+      "tema": "O seu jeito de falar",
+      "sombras": [
+        "Atropela e não deixa ninguém falar.",
+        "Repete a mesma coisa e não aceita outro ponto de vista.",
+        "Fala tanto e pula tanto de assunto que ninguém entende.",
+        "Leva para o lado pessoal e se ofende se não concordam.",
+        "Fala como dono da verdade e quer ser o centro.",
+        "Se perde nos detalhes e critica cada ponto.",
+        "Enrola para não desagradar e não diz o que pensa.",
+        "Usa as palavras para conseguir o que quer.",
+        "Exagera, promete demais e dá sermão.",
+        "Fala de forma seca, fria e autoritária.",
+        "Vai tão longe da realidade que ninguém acompanha.",
+        "Fica confuso, vago, e muda a versão dos fatos."
+      ]
     },
     {
       "id": "mercurio-2",
       "planeta": 2,
       "nomePlaneta": "Mercúrio",
       "area": "Forma de Pensar e se Comunicar",
-      "pergunta": "Na hora de tomar uma decisão, você costuma…",
+      "pergunta": "Quando você está aprendendo algo novo, como a sua cabeça funciona melhor?",
       "alternativas": [
-        "Decidir na hora e ajustar no caminho.",
-        "Pensar com calma e só decidir quando tiver certeza.",
-        "Pesquisar várias opções e trocar ideia com muita gente.",
-        "Ouvir o que sente e lembrar de experiências passadas.",
-        "Seguir o que faz o coração brilhar, com convicção.",
-        "Fazer uma lista de prós e contras e analisar cada detalhe.",
-        "Pesar os dois lados, e às vezes demorar para escolher.",
-        "Investigar até descobrir o que está por trás.",
-        "Escolher o que abre mais horizontes, confiando que vai dar certo.",
-        "Avaliar riscos, custos e o resultado a longo prazo.",
-        "Fugir do óbvio e escolher o caminho em que ninguém pensou.",
-        "Confiar no pressentimento, mesmo sem saber explicar."
+        "Partindo direto para a prática, sem muita teoria.",
+        "Devagar e com repetição, até ficar firme.",
+        "Lendo várias fontes, pulando de um assunto para outro.",
+        "Ligando o conteúdo a algo que vivi ou que me toca.",
+        "Quando o assunto me empolga e posso mostrar o que aprendi.",
+        "Com método, anotações e cada etapa no lugar.",
+        "Estudando com alguém e trocando pontos de vista.",
+        "Mergulhando fundo até entender o que está por trás.",
+        "Entendendo o sentido geral antes dos detalhes.",
+        "Com objetivo claro e foco no que vai ser útil.",
+        "Questionando o jeito tradicional e criando o meu.",
+        "Absorvendo pelo clima, por imagens e pela intuição."
       ],
       "pontos": 16,
-      "tema": "O seu jeito de pensar"
+      "tema": "O seu jeito de aprender",
+      "sombras": [
+        "Desiste quando não aprende rápido.",
+        "Resiste ao novo e prefere o que já sabe.",
+        "Começa mil coisas e não aprofunda nenhuma.",
+        "Só aprende se gostar de quem ensina.",
+        "Finge que já sabe para não parecer por baixo.",
+        "Se cobra tanto que trava com medo de errar.",
+        "Fica indeciso entre tantos caminhos e não escolhe.",
+        "Desconfia de tudo e de todos que ensinam.",
+        "Acha que já entendeu tudo e não escuta.",
+        "Só vê valor no que dá retorno imediato.",
+        "Rejeita qualquer método só porque é tradicional.",
+        "Se distrai, viaja e não consegue focar."
+      ]
     },
     {
       "id": "venus-1",
@@ -175,7 +259,21 @@
         "Sensibilidade, romantismo e compaixão."
       ],
       "pontos": 15,
-      "tema": "O que te encanta"
+      "tema": "O que te encanta",
+      "sombras": [
+        "Gente difícil de conquistar, que vira um desafio.",
+        "O que a pessoa tem e o conforto que ela pode me dar.",
+        "Quem me entretém, mesmo sem profundidade.",
+        "Quem precisa de mim e de quem eu possa cuidar.",
+        "Quem me admira e me coloca num pedestal.",
+        "Quem eu posso corrigir e melhorar.",
+        "A aparência e o que os outros vão achar do casal.",
+        "Quem é misterioso, proibido ou perigoso.",
+        "Quem não se prende e está sempre fora de alcance.",
+        "O status e a posição que a pessoa tem.",
+        "Quem é inalcançável e não exige envolvimento.",
+        "Quem precisa ser salvo."
+      ]
     },
     {
       "id": "venus-2",
@@ -198,53 +296,95 @@
         "Com romantismo, empatia e dedicação."
       ],
       "pontos": 15,
-      "tema": "O seu jeito de amar"
+      "tema": "O seu jeito de amar",
+      "sombras": [
+        "Pressiono e quero resposta na hora; se ela não vem, perco o interesse.",
+        "Fico possessivo e quero a pessoa só para mim.",
+        "Converso muito, mas sumo quando o assunto fica sério.",
+        "Cuido tanto que sufoco, e cobro retribuição.",
+        "Quero ser o centro e me magoo se não recebo a mesma atenção.",
+        "Critico e corrijo, achando que assim estou ajudando.",
+        "Faço de tudo para agradar e esqueço do que eu quero.",
+        "Desconfio, investigo e testo a lealdade do outro.",
+        "Prometo muito, mas fujo quando vira compromisso.",
+        "Controlo, organizo a vida do outro e esfrio o afeto.",
+        "Crio regras e distância, e controlo sem perceber a liberdade que tanto defendo.",
+        "Me anulo e me sacrifico, idealizando quem não merece."
+      ]
     },
     {
       "id": "marte-1",
       "planeta": 4,
       "nomePlaneta": "Marte",
       "area": "Força de Vontade",
-      "pergunta": "Diante de um obstáculo no caminho, você…",
+      "pergunta": "Quando você decide ir atrás de algo que quer muito, você…",
       "alternativas": [
-        "Parte para cima na hora.",
-        "Insiste com paciência até resolver.",
-        "Procura uma saída criativa ou conversa para contornar.",
-        "Protege primeiro os seus e age pelo que sente.",
-        "Encara de peito aberto, por orgulho de não desistir.",
-        "Analisa o problema e monta uma estratégia eficiente.",
-        "Negocia e busca um acordo justo.",
-        "Vai até o fim, com toda a intensidade, até superar.",
-        "Acredita que vai dar certo e se joga com entusiasmo.",
+        "Vai na hora, sem esperar o momento perfeito.",
+        "Vai devagar e com persistência, até conseguir.",
+        "Busca informações, conversa e testa vários caminhos.",
+        "Vai com tudo quando aquilo toca o coração.",
+        "Vai de peito aberto, com orgulho e confiança.",
+        "Monta um plano eficiente e cuida de cada passo.",
+        "Busca aliados e um jeito elegante de chegar lá.",
+        "Vai até o fim, com toda a intensidade, sem desistir.",
+        "Se joga com entusiasmo, confiando que vai dar certo.",
         "Planeja, trabalha duro e persiste com disciplina.",
-        "Questiona as regras e inventa um caminho novo.",
-        "Confia na intuição e, às vezes, deixa a vida mostrar o caminho."
+        "Faz do seu jeito, mesmo que ninguém tenha feito antes.",
+        "Segue a intuição e deixa a vida mostrar o caminho."
       ],
       "pontos": 14,
-      "tema": "O seu jeito de agir"
+      "tema": "A sua iniciativa",
+      "sombras": [
+        "Vai com tudo, atropela quem estiver no caminho e desiste se demorar.",
+        "Fica parado esperando, com medo de perder o que já tem.",
+        "Se dispersa em vários caminhos e não termina nenhum.",
+        "Age pelo humor do dia e recua quando se magoa.",
+        "Vai mais para provar que pode do que por querer de verdade.",
+        "Planeja tanto que nunca começa.",
+        "Espera os outros decidirem por você.",
+        "Vai a qualquer custo, mesmo passando por cima de alguém.",
+        "Se joga sem pensar e se arrisca demais.",
+        "Se cobra tanto que o caminho vira peso, sem prazer.",
+        "Briga com as regras e acaba não chegando a lugar nenhum.",
+        "Espera que a vida resolva e não age."
+      ]
     },
     {
       "id": "marte-2",
       "planeta": 4,
       "nomePlaneta": "Marte",
       "area": "Força de Vontade",
-      "pergunta": "Numa discussão, você…",
+      "pergunta": "Quando é você quem precisa puxar uma conversa difícil, você…",
       "alternativas": [
-        "Esquenta rápido, mas esfria rápido também.",
-        "Demora a se irritar, mas, quando se irrita, não cede.",
-        "Argumenta muito e rebate com palavras.",
-        "Fica com o coração ferido e pode se fechar para se proteger.",
-        "Defende a sua posição com orgulho e não gosta de perder.",
-        "Aponta os detalhes e as falhas do argumento.",
-        "Evita o conflito e tenta acalmar os ânimos.",
-        "Observa, guarda e responde na hora certa, com intensidade.",
-        "Fala o que pensa com franqueza, às vezes sem filtro.",
-        "Mantém o controle e responde com firmeza e frieza.",
-        "Defende o princípio, mesmo que fique sozinho na posição.",
-        "Prefere ceder ou se afastar a brigar."
+        "Fala na hora, sem rodeios, e resolve logo.",
+        "Espera o momento certo, mas, quando fala, não volta atrás.",
+        "Prepara os argumentos e fala com clareza e rapidez.",
+        "Escolhe um momento acolhedor e fala com o coração.",
+        "Fala com firmeza e assume o comando da conversa.",
+        "Aponta os fatos e os pontos exatos que precisam mudar.",
+        "Busca um jeito diplomático para ninguém sair ferido.",
+        "Vai fundo e toca na ferida, sem medo.",
+        "Fala com franqueza e bom humor, sem medo de exagerar.",
+        "Fala com objetividade e firmeza, sem se alongar.",
+        "Coloca a questão como um princípio, de forma racional.",
+        "Fala com delicadeza e, às vezes, adia para não magoar."
       ],
       "pontos": 14,
-      "tema": "O seu jeito de lidar com conflito"
+      "tema": "Quem começa a conversa",
+      "sombras": [
+        "Começa brigando, no calor do momento.",
+        "Adia ao máximo e, quando fala, é de forma rígida.",
+        "Fala de forma atravessada, com indiretas.",
+        "Começa cobrando e lembrando mágoas antigas.",
+        "Transforma a conversa numa disputa de quem tem razão.",
+        "Faz uma lista de críticas e acusa.",
+        "Enrola tanto que a conversa nunca acontece.",
+        "Usa o que sabe do outro para atingir.",
+        "Fala sem filtro e magoa sem perceber.",
+        "Fala de cima, como quem dá ordem.",
+        "Fala com frieza, como se não se importasse.",
+        "Foge da conversa e espera que tudo se resolva sozinho."
+      ]
     },
     {
       "id": "jupiter",
@@ -267,7 +407,21 @@
         "Sentir paz e conexão com algo maior."
       ],
       "pontos": 10,
-      "tema": "Onde você cresce"
+      "tema": "Onde você cresce",
+      "sombras": [
+        "Começar várias coisas, mesmo sem sustentar nenhuma.",
+        "Acumular bens, mesmo sem precisar.",
+        "Saber de tudo um pouco, sem aprofundar nada.",
+        "Ter a família por perto, mesmo que isso me prenda.",
+        "Ser admirado e aplaudido.",
+        "Ser indispensável, mesmo à custa de mim.",
+        "Ter a aprovação de todos.",
+        "Ter poder e controle sobre as situações.",
+        "Ter sempre mais: mais viagens, mais planos, sem parar.",
+        "Subir de cargo, custe o que custar.",
+        "Ser diferente de todo mundo.",
+        "Fugir para um mundo ideal, longe dos problemas."
+      ]
     },
     {
       "id": "saturno",
@@ -290,7 +444,21 @@
         "Dar limites aos sonhos e cuidar da minha paz."
       ],
       "pontos": 10,
-      "tema": "O que a vida te ensina"
+      "tema": "O que a vida te ensina",
+      "sombras": [
+        "Parar de confiar em mim e deixar de começar.",
+        "Viver com medo de faltar e me prender ao que tenho.",
+        "Duvidar de tudo o que penso e falo.",
+        "Ficar preso a feridas antigas, sem conseguir soltar.",
+        "Esconder o meu brilho com medo do julgamento.",
+        "Me cobrar perfeição: nada nunca está bom.",
+        "Ficar em relações que me pesam, com medo de ficar só.",
+        "Viver esperando a próxima crise.",
+        "Perder a fé e endurecer.",
+        "Carregar tudo sozinho e não descansar.",
+        "Me isolar por não me sentir parte de nenhum grupo.",
+        "Desistir dos sonhos por achar que não mereço."
+      ]
     }
   ],
   "total": 200,
@@ -380,5 +548,36 @@
     "6:9": "Você amadurece através da carreira. Portanto, responsabilize-se por assumir as rédeas da sua vida e construir o seu legado.",
     "6:10": "Você amadurece através do coletivo. Portanto, responsabilize-se por inovar com responsabilidade e pensar no bem comum.",
     "6:11": "Você amadurece através da espiritualidade. Portanto, responsabilize-se por dar limites aos seus sonhos e cuidar da sua paz."
+  },
+  "regras": {
+    "orbe": 5,
+    "planeta_no_signo": "inteiro",
+    "conjuncao": "o emissor (primeiro na hierarquia Sol>Lua>Mercúrio>Vênus>Marte>Júpiter>Saturno>Urano>Netuno>Plutão) invade o receptor; a oitava maior também invade. Aspectos que saem da conjunção: sextil/trígono ou nenhum = lado bom (signo regido pelo emissor vale inteiro); quadratura/oposição = sombra (75%). Conjunções tensas por natureza (Saturno, Sol+Lua) = sombra.",
+    "quadratura_oposicao": "aparece a sombra do próprio signo, valendo 75%",
+    "mesmo_elemento": "50%",
+    "ascendente": "inteiro nas perguntas de Marte, se houver horário",
+    "tom_mercurio_venus": "vale sempre: Sol em signo masculino → Mercúrio tom Gêmeos, Vênus tom Libra; feminino → Virgem e Touro; a alternativa do tom vale 75% nas perguntas de Mercúrio e Vênus",
+    "oitavas": {
+      "Sol": "Júpiter",
+      "Lua": "Saturno",
+      "Mercúrio": "Urano",
+      "Vênus": "Netuno",
+      "Marte": "Plutão"
+    },
+    "regencias": {
+      "Sol": "Leão",
+      "Lua": "Câncer",
+      "Mercúrio": "Gêmeos ou Virgem (pelo Sol)",
+      "Vênus": "Touro ou Libra (pelo Sol)",
+      "Marte": "Áries",
+      "Júpiter": "Sagitário",
+      "Saturno": "Capricórnio",
+      "Urano": "Aquário",
+      "Netuno": "Peixes",
+      "Plutão": "Escorpião"
+    },
+    "alternativas": "4: a do signo da pessoa, 1 do mesmo elemento, e as demais de outros elementos ou a sombra (se houver aspecto tenso), em ordem sorteada",
+    "horario": "obrigatório, com a opção 'Não sei o meu horário'",
+    "casas_angulares": "com horário: planeta nas casas 1, 4, 7 ou 10 fica forte; numa conjunção ele invade o outro mesmo vindo depois na hierarquia"
   }
 }

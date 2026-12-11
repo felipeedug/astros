@@ -2,7 +2,9 @@
   const normalizePlace = (place = '') => String(place).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim();
   const selectedLocations = new Map();
   const shardCache = new Map();
-  const catalogPromise = fetch('./data/cities/index.json').then((response) => {
+  // Endereço dos dados a partir do próprio script, para funcionar também em páginas dentro de pastas (ex.: /sintonia/)
+  const BASE_CIDADES = new URL('../data/cities/', document.currentScript?.src || location.href);
+  const catalogPromise = fetch(new URL('index.json', BASE_CIDADES)).then((response) => {
     if (!response.ok) throw new Error(`HTTP ${response.status}`);
     return response.json();
   });
@@ -26,7 +28,7 @@
     let chosenRecord = null;
 
     const getShard = (country) => {
-      if (!shardCache.has(country.id)) shardCache.set(country.id, fetch(`./data/cities/${country.file}`).then((response) => {
+      if (!shardCache.has(country.id)) shardCache.set(country.id, fetch(new URL(country.file, BASE_CIDADES)).then((response) => {
         if (!response.ok) throw new Error(`HTTP ${response.status}`);
         return response.json();
       }).then((data) => data.cities || []));

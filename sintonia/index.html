@@ -57,6 +57,15 @@
     form.dados small { font-weight: 500; color: #6A7380; }
     .duas { display: grid; gap: .9rem; }
     @media (min-width: 560px) { .duas { grid-template-columns: 1fr 1fr; } }
+    form.dados select, form.dados input[type=search] { font: 500 1rem Montserrat, sans-serif; padding: .75rem .9rem; border: 1px solid #D9D2C3; border-radius: 12px; background: #FDFBF7; color: #16304D; width: 100%; box-sizing: border-box; }
+    form.dados input[type=time]:disabled { opacity: .45; }
+    .location-picker { display: grid; gap: .9rem; }
+    .location-region-field[hidden] { display: none; }
+    .location-city-field { position: relative; display: grid; gap: .3rem; font: 700 .9rem Montserrat, sans-serif; color: #16304D; }
+    .city-suggestions { position: absolute; z-index: 30; top: 100%; left: 0; right: 0; max-height: 250px; overflow: auto; background: #FDFBF7; border: 1px solid #D9D2C3; border-radius: 12px; box-shadow: 0 10px 24px rgba(22,48,77,.16); }
+    .city-suggestions[hidden] { display: none; }
+    .city-suggestion-option { display: block; width: 100%; padding: .6rem .8rem; border: 0; background: transparent; text-align: left; font: 500 .9rem Montserrat, sans-serif; color: #16304D; cursor: pointer; }
+    .city-suggestion-option:hover, .city-suggestion-option[aria-selected="true"] { background: #16304D; color: #FBF7EE; }
     .marcar { display: flex !important; gap: .6rem; align-items: flex-start; font-weight: 500 !important; line-height: 1.45; }
     .marcar input { margin-top: .25rem; width: 1.1rem; height: 1.1rem; flex: none; }
     .btn-s { display: inline-flex; justify-content: center; align-items: center; gap: .5rem; padding: .95rem 1.6rem; border: 0; border-radius: 999px; background: #F0C75E; color: #16304D; font: 800 1rem Montserrat, sans-serif; cursor: pointer; text-decoration: none; }
@@ -167,7 +176,7 @@
     <section class="cartao-s" id="etapa-dados">
       <h2>Vamos começar ✨</h2>
       <ol class="passos">
-        <li><b>1</b><span>Você informa o seu nome, o seu e-mail e a data em que nasceu.</span></li>
+        <li><b>1</b><span>Você informa o seu nome, o seu e-mail e a data, a hora e a cidade em que nasceu.</span></li>
         <li><b>2</b><span>Responde a 12 situações, escolhendo o que mais combina com você. Leva uns 3 minutos.</span></li>
         <li><b>3</b><span>Descobre o seu Índice de Sintonia e as áreas da sua vida que ainda pode explorar.</span></li>
       </ol>
@@ -176,7 +185,16 @@
         <label>Seu e-mail <input type="email" name="email" autocomplete="email" maxlength="200" required></label>
         <div class="duas">
           <label>Data de nascimento <input type="date" name="nascimento" min="1900-01-01" required></label>
-          <label>Hora de nascimento <small>(opcional)</small><input type="time" name="hora"></label>
+          <label>Hora de nascimento <input type="time" name="hora"></label>
+        </div>
+        <label class="marcar"><input type="checkbox" name="semhora" id="sem-hora"> Não sei o meu horário de nascimento</label>
+        <div class="location-picker">
+          <label for="s-country">País onde nasceu <select id="s-country"></select></label>
+          <div class="duas">
+            <label class="location-region-field" for="s-region">Estado / região <select id="s-region"></select></label>
+            <div class="location-city-field"><label for="s-city">Cidade onde nasceu</label><input id="s-city" type="search" role="combobox" aria-autocomplete="list" aria-controls="s-city-options" aria-expanded="false" placeholder="Digite para buscar" autocomplete="off"><div id="s-city-options" class="city-suggestions" role="listbox" hidden></div></div>
+          </div>
+          <input id="s-place" type="hidden" value="">
         </div>
         <label class="marcar"><input type="checkbox" name="aceita"> Quero receber também as novidades do Entre Estrelas por e-mail.</label>
         <p class="privacidade">Assim que você terminar, o seu resultado chega neste e-mail. Seus dados ficam só com a equipe do Entre Estrelas, para guardar o seu resultado e mostrar a sua evolução quando você refizer a avaliação. Responda pensando em como você <em>é</em> no dia a dia, e não em como gostaria de ser.</p>
@@ -276,15 +294,16 @@
     </section>
   </main>
 
+  <script src="../js/location-picker.js?v=20261211-sintonia"></script>
   <script type="module">
     import { supabase, configurado } from '../js/portal.js';
     import { hasHistoricalBrazilianDst } from '../js/daylight-saving.mjs';
 
     const $ = (s) => document.querySelector(s);
     const escapar = (t) => String(t ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-    const PLANETAS = ['Sun', 'Moon', 'Mercury', 'Venus', 'Mars', 'Jupiter', 'Saturn'];
+    // Planetas das perguntas (0 a 6) e, depois deles, os lentos. A ordem é a hierarquia: quem vem antes é o emissor.
+    const PLANETAS = ['Sun', 'Moon', 'Mercury', 'Venus', 'Mars', 'Jupiter', 'Saturn', 'Uranus', 'Neptune', 'Pluto'];
     const ELEMENTO = (z) => z % 4; // 0 fogo, 1 terra, 2 ar, 3 água
-    const LOCAL = { nome: 'São Paulo, SP, Brasil', lat: -23.5505, lon: -46.6333, fuso: -3 };
     const embaralhar = (a) => { const b = [...a]; for (let i = b.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [b[i], b[j]] = [b[j], b[i]]; } return b; };
     const sorteio = (a) => a[Math.floor(Math.random() * a.length)];
 
@@ -294,39 +313,106 @@
       .then(({ default: criar }) => criar({ locateFile: (f) => new URL(`../wasm/${f}`, location.href).href })));
     carregarNucleo().catch(() => null); // já começa a carregar enquanto a pessoa preenche
 
-    // Signo de cada planeta num instante
-    function signos(modulo, dia, hora, horarioDeVerao) {
-      const mapa = JSON.parse(modulo.computeJsonApi('Sintonia', dia, hora, LOCAL.nome, horarioDeVerao, LOCAL.lat, LOCAL.lon, LOCAL.fuso));
-      if (!mapa.longitudes) throw new Error('sem posições');
-      return PLANETAS.map((p) => Math.floor((((mapa.longitudes[p] % 360) + 360) % 360) / 30));
+    // ===== Metodologia Sintonia v2 (validada pelo Felipe em 11/12/2026; ver conteudo/produtos/sintonia/metodologia-sintonia.pdf) =====
+    const ORBE = 5;                                   // orbe de 5° para tudo
+    const OITAVA = { 0: 5, 1: 6, 2: 7, 3: 8, 4: 9 };  // Sol→Júpiter, Lua→Saturno, Mercúrio→Urano, Vênus→Netuno, Marte→Plutão
+    const REGE = [4, 3, null, null, 0, 8, 9, 10, 11, 7]; // signo regido: Sol Leão, Lua Câncer, (Mercúrio e Vênus pelo tom), Marte Áries, Júpiter Sagitário, Saturno Capricórnio, Urano Aquário, Netuno Peixes, Plutão Escorpião
+    const ANGULARES = [1, 4, 7, 10];
+    const SOMBRA = 12;                                // alternativa 12 + signo = a sombra daquele signo
+    const norm = (l) => ((l % 360) + 360) % 360;
+    const signoDe = (l) => Math.floor(norm(l) / 30);
+    const distancia = (a, b) => { const d = norm(a - b); return Math.min(d, 360 - d); };
+    const aspecto = (a, b) => { const d = distancia(a, b); return d <= ORBE ? 'conj' : Math.abs(d - 90) <= ORBE ? 'quad' : Math.abs(d - 180) <= ORBE ? 'opos' : null; };
+    const tenso = (x) => x === 'quad' || x === 'opos';
+    function casaDe(l, casas) {
+      for (let i = 0; i < 12; i++) if (norm(casas[i] - l) <= ORBE) return i + 1; // a 5° da cúspide já conta na casa seguinte
+      for (let i = 0; i < 12; i++) if (norm(l - casas[i]) < norm(casas[(i + 1) % 12] - casas[i])) return i + 1;
+      return 1;
     }
 
-    // Com hora: um signo por planeta. Sem hora: confere o começo e o fim do dia; se o planeta
-    // trocou de signo naquele dia (quase sempre só a Lua), os dois signos valem como sintonia.
-    async function signosDaPessoa(dia, hora) {
+    function calcular(modulo, dia, hora, lugar, verao) {
+      const m = JSON.parse(modulo.computeJsonApi('Sintonia', dia, hora, lugar.nome, verao, lugar.lat, lugar.lon, lugar.fuso));
+      if (!m.longitudes) throw new Error('sem posições');
+      return {
+        lon: PLANETAS.map((p) => (Number.isFinite(m.longitudes[p]) ? norm(m.longitudes[p]) : null)),
+        asc: Number.isFinite(m.ascendantLongitude) ? norm(m.ascendantLongitude) : null,
+        casas: Array.isArray(m.houses) && m.houses.length === 12 ? m.houses.map(norm) : null,
+      };
+    }
+
+    // Com hora: tudo exato (signos, aspectos, Ascendente e casas). Sem hora: signos do começo e do fim do dia
+    // (se a Lua trocou de signo, os dois valem), aspectos pelo meio-dia e sem a Lua (ela anda até 13° no dia).
+    async function mapaDaPessoa(dia, hora, lugar) {
       const modulo = await carregarNucleo();
       if (hora) {
-        const verao = await hasHistoricalBrazilianDst(LOCAL.nome, dia).catch(() => false);
-        return signos(modulo, dia, hora, verao).map((z) => [z]);
+        const verao = await hasHistoricalBrazilianDst(lugar.nome, dia).catch(() => false);
+        const m = calcular(modulo, dia, hora, lugar, verao);
+        return { signos: m.lon.map((l) => [signoDe(l)]), lon: m.lon, asc: m.asc === null ? null : signoDe(m.asc), casas: m.casas };
       }
-      const inicio = signos(modulo, dia, '00:00', false), fim = signos(modulo, dia, '23:59', false);
-      return inicio.map((z, i) => (z === fim[i] ? [z] : [z, fim[i]]));
+      const a = calcular(modulo, dia, '00:00', lugar, false), b = calcular(modulo, dia, '23:59', lugar, false), c = calcular(modulo, dia, '12:00', lugar, false);
+      return {
+        signos: a.lon.map((l, i) => (signoDe(l) === signoDe(b.lon[i]) ? [signoDe(l)] : [signoDe(l), signoDe(b.lon[i])])),
+        lon: c.lon.map((l, i) => (i === 1 ? null : l)), asc: null, casas: null,
+      };
     }
 
-    // 4 alternativas: a do signo da pessoa e uma de cada outro elemento (se a Lua estiver em dúvida,
-    // o outro signo possível entra no lugar do seu elemento e também vale)
-    function montarOpcoes(possiveis) {
-      const principal = possiveis[0];
-      const usados = new Set([ELEMENTO(principal)]);
+    // Quanto vale cada alternativa na pergunta do planeta P (1 = inteiro, .75, .5) e se a sombra aparece
+    function valoresDaPergunta(P, mapa) {
+      const v = new Map(), por = (z, x) => { if (z !== null && z !== undefined && (v.get(z) || 0) < x) v.set(z, x); };
+      const proprios = mapa.signos[P], L = mapa.lon;
+      const solMasculino = mapa.signos[0][0] % 2 === 0;           // fogo e ar
+      const tom = (X) => (X === 2 ? (solMasculino ? 2 : 5) : X === 3 ? (solMasculino ? 6 : 1) : REGE[X]); // Mercúrio: Gêmeos/Virgem · Vênus: Libra/Touro
+      for (const z of proprios) for (let k = 0; k < 12; k++) if (ELEMENTO(k) === ELEMENTO(z)) por(k, .5); // mesmo elemento
+      if (P === 2 || P === 3) por(tom(P), .75);                    // o tom de Mercúrio e Vênus vale sempre
+      if (P === 4 && mapa.asc !== null) por(mapa.asc, 1);          // ação: o Ascendente também é a pessoa
+      let sombra = false;
+      if (L[P] !== null) for (let X = 0; X < PLANETAS.length; X++) {
+        if (X === P || L[X] === null) continue;
+        const asp = aspecto(L[P], L[X]);
+        if (tenso(asp)) sombra = true;                             // quadratura ou oposição: a pessoa vive a sombra
+        else if (asp === 'conj') {
+          // A conjunção é neutra: os aspectos que saem dela dizem se é lado bom ou sombra.
+          // Saturno e Sol com Lua já são tensos por natureza.
+          const tensa = X === 6 || P === 6 || (P < 2 && X < 2)
+            || PLANETAS.some((_, Y) => Y !== P && Y !== X && L[Y] !== null && (tenso(aspecto(L[X], L[Y])) || tenso(aspecto(L[P], L[Y]))));
+          if (tensa) { sombra = true; continue; }
+          // O emissor (antes na hierarquia), a oitava maior ou um planeta em casa angular invadem: vale inteiro. Senão, só dá o tom: 75%.
+          const invade = X < P || OITAVA[P] === X || (mapa.casas && ANGULARES.includes(casaDe(L[X], mapa.casas)));
+          por(tom(X), invade ? 1 : .75);
+        }
+      }
+      for (const z of proprios) v.set(z, 1);
+      return { v, sombra };
+    }
+    const valorDe = (val, z) => (z === undefined ? 0 : z >= SOMBRA ? .75 : val.v.get(z) || 0);
+
+    // 4 alternativas: o signo da pessoa; a sombra dele (se houver tensão) ou outra que também conta; 1 do mesmo elemento; o resto de outros elementos
+    function montarOpcoes(possiveis, val) {
+      const principal = possiveis[0], doze = [...Array(12).keys()];
       const escolhidos = [principal];
-      if (possiveis[1] !== undefined && !usados.has(ELEMENTO(possiveis[1]))) { escolhidos.push(possiveis[1]); usados.add(ELEMENTO(possiveis[1])); }
-      for (const el of embaralhar([0, 1, 2, 3])) {
-        if (usados.has(el)) continue;
-        escolhidos.push(sorteio([0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11].filter((z) => ELEMENTO(z) === el && !possiveis.includes(z))));
-        usados.add(el);
+      if (val.sombra) escolhidos.push(SOMBRA + principal);
+      else if (possiveis[1] !== undefined) escolhidos.push(possiveis[1]);
+      else {
+        const extras = [...val.v].filter(([z, x]) => x >= .75 && !escolhidos.includes(z)).map(([z]) => z);
+        if (extras.length) escolhidos.push(sorteio(extras));
+      }
+      const mesmo = doze.filter((z) => ELEMENTO(z) === ELEMENTO(principal) && !escolhidos.includes(z));
+      if (mesmo.length && !escolhidos.some((z) => z < SOMBRA && z !== principal && ELEMENTO(z) === ELEMENTO(principal))) escolhidos.push(sorteio(mesmo));
+      while (escolhidos.length < 4) {
+        const livres = doze.filter((z) => !escolhidos.includes(z) && ELEMENTO(z) !== ELEMENTO(principal) && !val.v.get(z));
+        escolhidos.push(sorteio(livres.length ? livres : doze.filter((z) => !escolhidos.includes(z))));
       }
       return embaralhar(escolhidos);
     }
+    const textoDe = (q, z) => (z >= SOMBRA ? q.sombras[z - SOMBRA] : q.alternativas[z]);
+
+    // Seletor de cidade (o mesmo do Mapa da Vida)
+    let seletorLocal = null;
+    window.EntreEstrelasLocationPicker?.attach({
+      countrySelect: $('#s-country'), regionSelect: $('#s-region'), cityInput: $('#s-city'), suggestions: $('#s-city-options'),
+      placeInput: $('#s-place'), regionField: $('#s-region').closest('.location-region-field'), defaults: { country: 'Brasil', region: '', city: '' },
+    }).then((s) => { seletorLocal = s; $('#s-city').value = ''; $('#s-place').value = ''; }) // começa sem cidade, para ninguém ficar com a cidade de exemplo por engano.catch((e) => console.error('Seletor de cidades', e));
+    $('#sem-hora').addEventListener('change', (e) => { const h = $('#form-dados').hora; h.disabled = e.target.checked; if (e.target.checked) h.value = ''; });
 
     // De onde a pessoa veio (?origem= do link ou QR Code, ex.: multimusic). Fica guardado na aba, mesmo se ela recarregar.
     const ORIGEM = (() => {
@@ -341,18 +427,21 @@
     $('#form-dados').addEventListener('submit', async (e) => {
       e.preventDefault();
       const f = e.target, aviso = $('#aviso-dados');
-      const nome = f.nome.value.trim(), email = f.email.value.trim(), nascimento = f.nascimento.value, hora = f.hora.value;
+      const nome = f.nome.value.trim(), email = f.email.value.trim(), nascimento = f.nascimento.value, semHora = f.semhora.checked, hora = semHora ? '' : f.hora.value;
       aviso.textContent = '';
       if (!nome) return (aviso.textContent = 'Conte pra gente o seu nome.');
       if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return (aviso.textContent = 'Confira o seu e-mail.');
       if (!nascimento || nascimento < '1900-01-01' || nascimento > new Date().toISOString().slice(0, 10)) return (aviso.textContent = 'Confira a data de nascimento.');
+      if (!hora && !semHora) return (aviso.textContent = 'Informe a hora em que você nasceu, ou marque "Não sei o meu horário de nascimento".');
+      const lugarNome = $('#s-place').value, coords = lugarNome && window.EntreEstrelasLocationPicker?.cityData(lugarNome);
+      if (!coords || !$('#s-city').value.trim()) return (aviso.textContent = 'Escolha na lista de sugestões a cidade onde você nasceu.');
       const botao = $('#botao-comecar'); botao.disabled = true; botao.textContent = 'Preparando as suas perguntas…';
       try {
         banco = await bancoPromessa;
-        const possiveis = await signosDaPessoa(nascimento, hora);
-        pessoa = { nome, email, nascimento, hora, aceita: f.aceita.checked, possiveis };
+        const mapa = await mapaDaPessoa(nascimento, hora, { nome: lugarNome, lat: coords[0], lon: coords[1], fuso: coords[2] });
+        pessoa = { nome, email, nascimento, hora, lugar: lugarNome, aceita: f.aceita.checked, mapa };
         // Ordem das situações sorteada a cada vez (não segue a ordem do banco)
-        perguntas = embaralhar(banco.perguntas).map((q) => ({ ...q, possiveis: possiveis[q.planeta], opcoes: montarOpcoes(possiveis[q.planeta]) }));
+        perguntas = embaralhar(banco.perguntas).map((q) => { const val = valoresDaPergunta(q.planeta, mapa); return { ...q, possiveis: mapa.signos[q.planeta], val, opcoes: montarOpcoes(mapa.signos[q.planeta], val) }; });
         $('#etapa-dados').hidden = true; $('#etapa-regras').hidden = false;
         $('#etapa-regras').scrollIntoView({ behavior: 'smooth', block: 'start' });
         window.eePixel?.('Lead', { content_name: 'Sintonia' });
@@ -385,7 +474,7 @@
       $('#marcar-q').setAttribute('aria-pressed', String(marcada));
       $('#marcar-q').textContent = marcada ? '🔖 Marcada para conferir' : '🔖 Marcar para conferir';
       $('#avancar-q').textContent = atual === perguntas.length - 1 ? 'Ir para o fim →' : respostas[atual] === undefined ? 'Pular →' : 'Avançar →';
-      $('#opcoes').innerHTML = q.opcoes.map((z) => `<button type="button" data-signo="${z}"${respostas[atual] === z ? ' class="escolhida"' : ''}>${escapar(q.alternativas[z])}</button>`).join('');
+      $('#opcoes').innerHTML = q.opcoes.map((z) => `<button type="button" data-signo="${z}"${respostas[atual] === z ? ' class="escolhida"' : ''}>${escapar(textoDe(q, z))}</button>`).join('');
       $('#voltar-q').hidden = atual === 0;
       $('#etapa-perguntas').scrollIntoView({ behavior: 'smooth', block: 'start' });
     }
@@ -470,8 +559,8 @@
     async function mostrarResultado() {
       clearInterval(cronometro);
       const segundos = Math.round((Date.now() - inicio) / 1000);
-      const linhas = perguntas.map((q, i) => ({ q, escolhido: respostas[i], sintonia: q.possiveis.includes(respostas[i]) }));
-      const pontos = linhas.reduce((s, l) => s + (l.sintonia ? l.q.pontos : 0), 0);
+      const linhas = perguntas.map((q, i) => { const valor = valorDe(q.val, respostas[i]); return { q, escolhido: respostas[i], valor, pontos: Math.round(q.pontos * valor), sintonia: valor === 1 }; });
+      const pontos = linhas.reduce((s, l) => s + l.pontos, 0);
       const total = banco.total;
       const pct = Math.round((pontos / total) * 100); // o que a pessoa vê: percentual (os pontos ficam guardados para a gamificação)
       animarDial(pontos, total);
@@ -483,7 +572,7 @@
       for (const l of linhas) {
         let g = grupos.find((x) => x.planeta === l.q.planeta);
         if (!g) grupos.push(g = { planeta: l.q.planeta, nome: l.q.nomePlaneta, areas: [], pontos: 0, max: 0, possiveis: l.q.possiveis });
-        g.areas.push(l.q.area); g.max += l.q.pontos; if (l.sintonia) g.pontos += l.q.pontos;
+        g.areas.push(l.q.area); g.max += l.q.pontos; g.pontos += l.pontos;
       }
       grupos.sort((x, y) => x.planeta - y.planeta); // resultado sempre na mesma ordem de áreas
       // Pitch: as áreas com mais pontos a conquistar puxam o convite
@@ -534,7 +623,8 @@
       window.eePixel?.('CompleteRegistration', { content_name: 'Sintonia', value: pontos });
       // Guarda a avaliação (se falhar, a pessoa vê o resultado do mesmo jeito)
       if (configurado && supabase) {
-        const detalhe = Object.fromEntries(linhas.map((l) => [l.q.id, { escolhido: l.escolhido, possiveis: l.q.possiveis, sintonia: l.sintonia }]));
+        const detalhe = Object.fromEntries(linhas.map((l) => [l.q.id, { escolhido: l.escolhido, possiveis: l.q.possiveis, valor: l.valor, pontos: l.pontos, sintonia: l.sintonia }]));
+        detalhe._v = { versao: 2, lugar: pessoa.lugar, semHora: !pessoa.hora };
         supabase.rpc('registrar_sintonia', { p_nome: pessoa.nome, p_email: pessoa.email, p_nascimento: pessoa.nascimento, p_hora: pessoa.hora || null,
           p_respostas: detalhe, p_pontos: pontos, p_aceita_emails: pessoa.aceita, p_segundos: segundos, p_tempo_esgotado: esgotou, p_origem: ORIGEM }).then(({ data: id, error }) => {
           if (error) return console.warn('Sintonia não registrada:', error.message);

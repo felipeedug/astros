@@ -58,7 +58,8 @@ Deno.serve(async (req) => {
     let g = porPlaneta.get(q.planeta);
     if (!g) { g = { areas: [], pontos: 0, max: 0 }; porPlaneta.set(q.planeta, g); grupos.push(g); }
     g.areas.push(q.area); g.max += q.pontos;
-    if (a.respostas?.[q.id]?.sintonia) g.pontos += q.pontos;
+    const r = a.respostas?.[q.id]; // v2 guarda os pontos de cada situação (inclui 75% e 50%); v1 só dizia se estava em sintonia
+    g.pontos += typeof r?.pontos === 'number' ? r.pontos : r?.sintonia ? q.pontos : 0;
   }
   const abertas = [...grupos].filter((g) => g.pontos < g.max).sort((x, y) => (y.max - y.pontos) - (x.max - x.pontos)).slice(0, 2)
     .map((g) => g.areas[0]);
