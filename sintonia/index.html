@@ -384,11 +384,16 @@
         }
       }
       // Casa (só com horário): o planeta ganha o tom do signo natural da casa (1 = Áries … 12 = Peixes).
-      // Na casa dele vale inteiro; na 12, quem aparece é a sombra de Peixes (atrai quem precisa ser salvo).
+      // Peso da casa (Felipe): angulares (1, 4, 7, 10) 75%, depois cadentes (2, 5, 8, 11) 60%,
+      // depois sucedentes (3, 6, 9, 12) 50%. Na casa dele vale inteiro.
+      // Planeta aflito (quadratura, oposição, conjunção tensa) vive a casa pelo lado (-): conta a sombra do signo da casa.
+      // Na 12, sempre a sombra de Peixes (curva de rio: atrai quem precisa ser salvo).
       if (mapa.casas && L[P] !== null) {
-        const casa = casaDe(L[P], mapa.casas);
+        const casa = casaDe(L[P], mapa.casas), natural = casa - 1;
+        const peso = CASA_PROPRIA[P]?.includes(casa) ? 1 : ANGULARES.includes(casa) ? .75 : casa % 3 === 2 ? .6 : .5;
         if (casa === 12) por(SOMBRA + 11, .75);
-        else por(casa - 1, CASA_PROPRIA[P]?.includes(casa) ? 1 : .75);
+        else if (sombra) por(SOMBRA + natural, Math.min(peso, .75));
+        else por(natural, peso);
       }
       if (sombra) for (const z of proprios) por(SOMBRA + z, .75);
       for (const z of proprios) v.set(z, 1);
