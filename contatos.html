@@ -1,0 +1,376 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="only light">
+  <title>Contatos do dia — Área da equipe — Entre Estrelas</title>
+  <meta name="robots" content="noindex">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/portal.css?v=20261126-presente-enviado">
+  <style>
+    .ct-placar { display: flex; flex-wrap: wrap; gap: .6rem; margin-top: .8rem; }
+    .ct-placar span { padding: .45rem .8rem; border-radius: 999px; background: #F2EADA; font-size: .88rem; }
+    .ct-placar strong { color: var(--azul-marca); }
+    .ct-abas { display: flex; gap: .5rem; flex-wrap: wrap; margin-bottom: .8rem; }
+    .ct-abas button[aria-pressed="true"] { background: var(--azul-marca); color: #fff; }
+    .ct-card { border: 1px solid var(--linha); border-radius: 14px; padding: .9rem 1rem; margin-top: .8rem; background: #fff; }
+    .ct-card.feito { opacity: .6; }
+    .ct-topo { display: flex; justify-content: space-between; gap: .6rem; flex-wrap: wrap; align-items: baseline; }
+    .ct-topo strong { color: var(--azul-marca); font-size: 1.05rem; }
+    .ct-sub { font-size: .82rem; color: #5B6B7B; }
+    .ct-card textarea, .ct-form input, .ct-form select, .ct-form textarea, .ct-msgs textarea, .ct-busca input, .ct-busca select {
+      width: 100%; box-sizing: border-box; padding: .6rem .75rem; border: 1px solid rgba(44,62,80,.25); border-radius: 10px;
+      background: #fff; color: #2C3E50; font: 400 .92rem/1.5 Montserrat, sans-serif; }
+    .ct-card textarea { margin-top: .6rem; }
+    .ct-acoes { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: .6rem; align-items: center; }
+    .ct-zap { background: #25D366; color: #fff; }
+    .ct-zap:hover { background: #1EB257; color: #fff; }
+    .ct-form { display: grid; gap: .7rem; }
+    .ct-form .duas { display: grid; grid-template-columns: 1fr 1fr; gap: .7rem; }
+    @media (max-width: 560px) { .ct-form .duas { grid-template-columns: 1fr; } }
+    .ct-form label, .ct-msgs label { display: grid; gap: .3rem; font-weight: 600; color: var(--azul-marca); font-size: .88rem; }
+    .ct-msgs { display: grid; gap: .8rem; margin-top: .8rem; }
+    .ct-indicou { display: grid; gap: .5rem; margin-top: .6rem; padding: .7rem; border-radius: 10px; background: #F7F2E6; }
+    .ct-tabela { width: 100%; border-collapse: collapse; font-size: .88rem; margin-top: .6rem; }
+    .ct-tabela td, .ct-tabela th { text-align: left; padding: .45rem .3rem; border-top: 1px solid var(--linha); vertical-align: top; }
+    .ct-tabela select { padding: .3rem; border-radius: 8px; border: 1px solid var(--linha); font: inherit; }
+    .ct-busca { display: grid; grid-template-columns: 2fr 1fr 1fr; gap: .5rem; }
+    @media (max-width: 560px) { .ct-busca { grid-template-columns: 1fr; } }
+    .ct-vazio { padding: 1rem; border-radius: 12px; background: #F2EADA; margin-top: .8rem; }
+  </style>
+</head>
+<body>
+  <header class="portal-topo">
+    <a href="index.html" aria-label="Entre Estrelas, início"><img src="fonts/Logo%20Estrelas%20Novo.png" alt="Entre Estrelas"></a>
+    <nav>
+      <a href="index.html">Site</a>
+      <a href="minha-area.html">Minha área</a>
+    </nav>
+  </header>
+
+  <main class="portal-principal">
+    <section class="cartao">
+      <h1 style="margin-top:0">💬 Contatos do dia</h1>
+      <p class="suave">Até 10 conversas por dia, uma a uma, pelo seu WhatsApp. O botão verde abre a conversa com a mensagem pronta: você revisa e envia. Quem não responder volta para a lista em 3 dias com uma segunda mensagem.</p>
+      <div class="ct-placar" id="placar"></div>
+      <p class="aviso" id="aviso" role="status"></p>
+    </section>
+
+    <section class="cartao" id="cartao-fila" hidden>
+      <div class="ct-abas">
+        <button type="button" class="botao botao-leve botao-pequeno" data-aba="membro" aria-pressed="true">🙋 Membros: pedir indicação</button>
+        <button type="button" class="botao botao-leve botao-pequeno" data-aba="indicado" aria-pressed="false">✨ Indicados: convidar</button>
+      </div>
+      <div id="fila"></div>
+    </section>
+
+    <section class="cartao" id="cartao-novo" hidden>
+      <h2 style="margin-top:0">➕ Adicionar indicado</h2>
+      <p class="suave">Quando um membro passar um contato pelo WhatsApp, cole aqui. (Quem indica pela página <a href="indicar.html" target="_blank">Indicar alguém</a> entra sozinho.) Ele entra na lista de convites.</p>
+      <form class="ct-form" id="form-novo">
+        <div class="duas">
+          <label>Nome <input name="nome" required maxlength="80"></label>
+          <label>WhatsApp <input name="whatsapp" required inputmode="tel" placeholder="11 91234-5678"></label>
+        </div>
+        <label>Quem indicou <select name="indicado_por"><option value="">(não sei / ninguém)</option></select></label>
+        <label style="display:flex;gap:.5rem;align-items:center;font-weight:500"><input type="checkbox" name="identificar" style="width:auto"> Posso dizer quem indicou</label>
+        <label>Observação <small style="font-weight:400">(opcional)</small> <input name="notas" maxlength="200" placeholder="Ex.: amiga da faculdade, gosta de terapia"></label>
+        <div class="ct-acoes"><button class="botao botao-dourado" type="submit">Adicionar</button></div>
+        <p class="aviso" id="aviso-novo" role="status"></p>
+      </form>
+    </section>
+
+    <section class="cartao" id="cartao-ranking" hidden>
+      <h2 style="margin-top:0">🏆 Quem mais indicou</h2>
+      <p class="suave">Base para os pontos da comunidade: 1 indicação = contato passado; ⭐ = a pessoa entrou.</p>
+      <div id="ranking"></div>
+    </section>
+
+    <section class="cartao" id="cartao-todos" hidden>
+      <h2 style="margin-top:0">📋 Todos os contatos</h2>
+      <div class="ct-busca">
+        <input id="busca" placeholder="Buscar por nome ou número">
+        <select id="filtro-tipo"><option value="">Membros e indicados</option><option value="membro">Membros</option><option value="indicado">Indicados</option></select>
+        <select id="filtro-status"><option value="">Todos os status</option></select>
+      </div>
+      <div style="overflow-x:auto"><table class="ct-tabela"><thead><tr><th>Nome</th><th>Tipo</th><th>Status</th><th>Último contato</th></tr></thead><tbody id="todos"></tbody></table></div>
+    </section>
+
+    <section class="cartao" id="cartao-msgs" hidden>
+      <details>
+        <summary><strong>✏️ Editar as mensagens</strong> <span class="suave">(ficam salvas neste aparelho · use {nome} para o primeiro nome)</span></summary>
+        <div class="ct-msgs" id="msgs"></div>
+        <div class="ct-acoes"><button type="button" class="botao botao-leve botao-pequeno" id="restaurar">Voltar às mensagens originais</button></div>
+      </details>
+    </section>
+  </main>
+
+  <script type="module">
+    import * as portal from './js/portal.js?v=20261130-filtros';
+
+    const $ = (s, el = document) => el.querySelector(s);
+    const escapar = (t) => String(t ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    const avisar = (alvo, texto, erro = false) => { alvo.innerHTML = texto; alvo.className = erro ? 'aviso aviso-erro' : 'aviso'; };
+    const diaISO = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    const daquiA = (dias) => { const d = new Date(); d.setDate(d.getDate() + dias); return diaISO(d); };
+    const primeiro = (n) => String(n || '').trim().split(/\s+/)[0] || '';
+    const POR_DIA = 10;
+    const RETORNO_DIAS = 3;
+    const STATUS = { novo: 'Ainda não chamei', enviado: 'Mensagem enviada', respondeu: 'Respondeu', entrou: 'Entrou ✨', nao_quer: 'Não quer', parado: 'Parado' };
+
+    // ---------- Mensagens (editáveis, salvas neste aparelho)
+    const PADRAO = {
+      membro1: 'Oi, {nome}! Tudo bem? Aqui é o Felipe, do Entre Estrelas 💛\nQue bom ter você com a gente na comunidade!\n\nQueria te pedir uma ajuda: você conhece uma ou duas pessoas que têm o perfil de quem gosta de se conhecer melhor? Pode ser amiga, colega, alguém da família.\n\nSe puder me passar o nome e o WhatsApp, eu mesmo faço o convite com carinho, sem dizer que foi você, se preferir.\n\nObrigado de coração! ✨',
+      membro2: 'Oi, {nome}! Passando só para lembrar do meu pedido 😊 Se lembrar de alguém com o perfil da comunidade, é só me mandar o contato aqui. E se não lembrar agora, tudo bem também!',
+      indicado1: 'Oi, {nome}! Tudo bem? Aqui é o Felipe, do Entre Estrelas ✨\nUma pessoa da nossa comunidade lembrou de você e achou que você tem tudo a ver com a gente.\n\nO Entre Estrelas é uma comunidade de autoconhecimento: um lugar para entender melhor os seus talentos, o seu jeito de amar, de trabalhar e de tomar decisões.\n\nPosso te contar como funciona? 😊',
+      indicado1nome: 'Oi, {nome}! Tudo bem? Aqui é o Felipe, do Entre Estrelas ✨\n{quem}, que faz parte da nossa comunidade, lembrou de você e achou que você tem tudo a ver com a gente.\n\nO Entre Estrelas é uma comunidade de autoconhecimento: um lugar para entender melhor os seus talentos, o seu jeito de amar, de trabalhar e de tomar decisões.\n\nPosso te contar como funciona? 😊',
+      indicado2: 'Oi, {nome}! Passando só para saber se você viu a minha mensagem 😊\nSe quiser, você pode começar pelo seu Mapa da Vida, que é gratuito: entreestrelas.com\nQualquer dúvida, estou por aqui!',
+      obrigado: 'Oi, {nome}! A {indicado} entrou na comunidade por sua indicação 💛\nMuito obrigado por ajudar o Entre Estrelas a crescer. Você faz parte disso! ✨'
+    };
+    const ROTULOS = { membro1: 'Membro · 1ª mensagem', membro2: 'Membro · lembrete (3 dias depois)', indicado1: 'Indicado · 1ª mensagem (sem dizer quem indicou)', indicado1nome: 'Indicado · 1ª mensagem quando pode dizer quem indicou ({quem})', indicado2: 'Indicado · lembrete (3 dias depois)', obrigado: 'Agradecimento a quem indicou ({indicado} = nome de quem entrou)' };
+    const CHAVE = 'ee-contatos-mensagens';
+    let msgs = { ...PADRAO, ...(JSON.parse(localStorage.getItem(CHAVE) || '{}')) };
+    const preencherMsg = (modelo, dados) => msgs[modelo].replace(/\{nome\}/g, primeiro(dados.nome)).replace(/\{indicado\}/g, primeiro(dados.indicado)).replace(/\{quem\}/g, primeiro(dados.quem));
+
+    // WhatsApp: só números; número brasileiro sem DDI ganha o 55
+    const numeroZap = (t) => { let n = String(t || '').replace(/\D/g, ''); if (n.length === 10 || n.length === 11) n = '55' + n; return n; };
+    const linkZap = (numero, texto) => `https://wa.me/${numeroZap(numero)}?text=${encodeURIComponent(texto)}`;
+    const zapBonito = (t) => { const n = numeroZap(t); const m = n.match(/^55(\d{2})(\d{4,5})(\d{4})$/); return m ? `(${m[1]}) ${m[2]}-${m[3]}` : (t || 'sem número'); };
+
+    let contatos = [];
+    const pessoas = {}; // quem indicou: id → { nome, whatsapp }
+    let aba = 'membro';
+    const hoje = diaISO(new Date());
+    const db = () => portal.supabase.from('contatos_vendas');
+
+    async function carregar() {
+      const { data, error } = await db().select('*').order('criado_em');
+      if (error) {
+        avisar($('#aviso'), '<strong>Falta um passo no banco:</strong> rode o arquivo <code>supabase/074_contatos_do_dia.sql</code> no SQL Editor do Supabase.', true);
+        return false;
+      }
+      contatos = data || [];
+      const ids = [...new Set(contatos.map((c) => c.indicado_por).filter(Boolean))];
+      if (ids.length) {
+        const r = await portal.supabase.from('clientes').select('id, nome, email, whatsapp').in('id', ids);
+        for (const p of r.data || []) pessoas[p.id] = { nome: p.nome || (p.email || '').split('@')[0], whatsapp: p.whatsapp || '' };
+      }
+      return true;
+    }
+
+    async function salvar(id, mudancas) {
+      const { error } = await db().update({ ...mudancas, atualizado_em: new Date().toISOString() }).eq('id', id);
+      if (error) { alert('Não foi possível salvar: ' + error.message); return false; }
+      Object.assign(contatos.find((c) => c.id === id), mudancas);
+      return true;
+    }
+
+    // Fila do dia: quem nunca foi chamado + lembretes vencidos (só um lembrete por pessoa)
+    function fila(tipo) {
+      const doTipo = contatos.filter((c) => c.tipo === tipo);
+      const lembretes = doTipo.filter((c) => c.status === 'enviado' && c.tentativas < 2 && c.proximo_contato && c.proximo_contato <= hoje);
+      const novos = doTipo.filter((c) => c.status === 'novo');
+      const feitosHoje = doTipo.filter((c) => c.ultimo_contato && diaISO(new Date(c.ultimo_contato)) === hoje);
+      const vagas = Math.max(0, POR_DIA - feitosHoje.length);
+      return { pendentes: [...lembretes, ...novos].slice(0, vagas), feitosHoje };
+    }
+
+    const nomeDe = (clienteId) => pessoas[clienteId]?.nome || contatos.find((c) => c.cliente_id === clienteId)?.nome || '';
+
+    function cartao(c, feito) {
+      const lembrete = c.tentativas >= 1;
+      const quem = nomeDe(c.indicado_por);
+      const modelo = c.tipo + (lembrete ? '2' : '1') + (!lembrete && c.tipo === 'indicado' && c.identificar && quem ? 'nome' : '');
+      const indicou = c.tipo === 'indicado' && c.indicado_por
+        ? ` · indicado por ${escapar(primeiro(quem))} ${c.identificar ? '(pode dizer o nome)' : '(não dizer quem foi)'}` : '';
+      const botoes = c.tipo === 'membro'
+        ? `<button type="button" class="botao botao-dourado botao-pequeno" data-acao="indicou">🙌 Indicou alguém</button>`
+        : `<button type="button" class="botao botao-dourado botao-pequeno" data-acao="entrou">✨ Entrou</button>`;
+      return `<article class="ct-card${feito ? ' feito' : ''}" data-id="${c.id}">
+        <div class="ct-topo"><strong>${escapar(c.nome)}</strong><span class="ct-sub">${escapar(zapBonito(c.whatsapp))}${indicou}${lembrete ? ' · 🔁 lembrete' : ''}</span></div>
+        ${c.email ? `<div class="ct-sub">✉️ ${escapar(c.email)}</div>` : ''}
+        ${c.notas ? `<div class="ct-sub">📝 ${escapar(c.notas)}</div>` : ''}
+        ${feito ? `<div class="ct-sub">✓ Chamado hoje · ${escapar(STATUS[c.status])}</div>` : `<textarea rows="6">${escapar(preencherMsg(modelo, { ...c, quem }))}</textarea>`}
+        <div class="ct-acoes">
+          ${feito ? '' : '<button type="button" class="botao ct-zap botao-pequeno" data-acao="zap">Abrir no WhatsApp</button>'}
+          <button type="button" class="botao botao-leve botao-pequeno" data-acao="respondeu">💬 Respondeu</button>
+          ${botoes}
+          <button type="button" class="botao botao-leve botao-pequeno" data-acao="nao_quer">Não quer</button>
+          ${feito ? '' : '<button type="button" class="botao botao-leve botao-pequeno" data-acao="pular" title="Tira da lista sem chamar">Pular</button>'}
+        </div>
+        <div class="ct-indicou" hidden>
+          <strong style="color:var(--azul-marca);font-size:.9rem">Quem ${escapar(primeiro(c.nome))} indicou?</strong>
+          <div class="ct-form"><div class="duas"><input placeholder="Nome" data-campo="nome"><input placeholder="WhatsApp" inputmode="tel" data-campo="whatsapp"></div></div>
+          <div class="ct-acoes"><button type="button" class="botao botao-dourado botao-pequeno" data-acao="salvar-indicado">Adicionar à lista de convites</button><span class="ct-sub">Dá para adicionar mais de um, um de cada vez.</span></div>
+        </div>
+      </article>`;
+    }
+
+    function desenharFila() {
+      const { pendentes, feitosHoje } = fila(aba);
+      const total = contatos.filter((c) => c.tipo === aba).length;
+      let html = '';
+      if (!total) html = `<div class="ct-vazio">${aba === 'membro' ? 'Nenhum membro com WhatsApp na lista ainda.' : 'Nenhum indicado ainda. Quando um membro passar um contato, use “Indicou alguém” ou “Adicionar indicado”.'}</div>`;
+      else if (!pendentes.length) html = `<div class="ct-vazio">${feitosHoje.length >= POR_DIA ? '🎉 As 10 conversas de hoje estão feitas. Amanhã tem mais!' : 'Ninguém para chamar hoje nesta lista. 🙌'}</div>`;
+      html += pendentes.map((c) => cartao(c, false)).join('');
+      if (feitosHoje.length) html += `<h3 style="margin:1.2rem 0 0;font-size:1rem">Já chamados hoje (${feitosHoje.length})</h3>` + feitosHoje.map((c) => cartao(c, true)).join('');
+      $('#fila').innerHTML = html;
+    }
+
+    function desenharPlacar() {
+      const n = (f) => contatos.filter(f).length;
+      const hojeFeitos = n((c) => c.ultimo_contato && diaISO(new Date(c.ultimo_contato)) === hoje);
+      $('#placar').innerHTML = [
+        `Hoje: <strong>${hojeFeitos}</strong> conversas`,
+        `Indicados: <strong>${n((c) => c.tipo === 'indicado')}</strong>`,
+        `Responderam: <strong>${n((c) => c.status === 'respondeu')}</strong>`,
+        `Entraram: <strong>${n((c) => c.status === 'entrou')}</strong>`
+      ].map((t) => `<span>${t}</span>`).join('');
+    }
+
+    function desenharRanking() {
+      const conta = {};
+      for (const c of contatos.filter((x) => x.tipo === 'indicado' && x.indicado_por)) {
+        conta[c.indicado_por] ??= { ind: 0, entrou: 0 };
+        conta[c.indicado_por].ind++;
+        if (c.status === 'entrou') conta[c.indicado_por].entrou++;
+      }
+      const lista = Object.entries(conta).sort((a, b) => b[1].entrou - a[1].entrou || b[1].ind - a[1].ind);
+      $('#ranking').innerHTML = lista.length
+        ? `<ol style="margin:0;padding-left:1.2rem;line-height:1.9">${lista.map(([id, v]) => `<li><strong>${escapar(nomeDe(id) || 'Membro')}</strong> · ${v.ind} ${v.ind > 1 ? 'indicações' : 'indicação'}${v.entrou ? ` · ${'⭐'.repeat(v.entrou)}` : ''}</li>`).join('')}</ol>`
+        : '<p class="suave" style="margin:0">Ainda sem indicações registradas.</p>';
+      const sel = $('#form-novo').indicado_por;
+      const atual = sel.value;
+      sel.innerHTML = '<option value="">(não sei / ninguém)</option>' + contatos.filter((c) => c.tipo === 'membro' && c.cliente_id)
+        .sort((a, b) => a.nome.localeCompare(b.nome)).map((c) => `<option value="${c.cliente_id}">${escapar(c.nome)}</option>`).join('');
+      sel.value = atual;
+    }
+
+    function desenharTodos() {
+      const busca = $('#busca').value.trim().toLowerCase(), tipo = $('#filtro-tipo').value, st = $('#filtro-status').value;
+      const digitos = busca.replace(/\D/g, '');
+      const lista = contatos.filter((c) => (!tipo || c.tipo === tipo) && (!st || c.status === st)
+        && (!busca || c.nome.toLowerCase().includes(busca) || (digitos && numeroZap(c.whatsapp).includes(digitos))));
+      $('#todos').innerHTML = lista.map((c) => `<tr data-id="${c.id}">
+        <td><strong>${escapar(c.nome)}</strong><br><span class="ct-sub">${escapar(zapBonito(c.whatsapp))}</span></td>
+        <td>${c.tipo === 'membro' ? 'Membro' : 'Indicado'}</td>
+        <td><select data-status>${Object.entries(STATUS).map(([k, v]) => `<option value="${k}"${k === c.status ? ' selected' : ''}>${v}</option>`).join('')}</select></td>
+        <td class="ct-sub">${c.ultimo_contato ? new Date(c.ultimo_contato).toLocaleDateString('pt-BR') + ` (${c.tentativas}x)` : '—'}</td></tr>`).join('')
+        || '<tr><td colspan="4" class="ct-sub">Nada encontrado.</td></tr>';
+    }
+
+    const redesenhar = () => { desenharPlacar(); desenharFila(); desenharRanking(); desenharTodos(); };
+
+    function desenharMsgs() {
+      $('#msgs').innerHTML = Object.keys(PADRAO).map((k) => `<label>${ROTULOS[k]}<textarea rows="5" data-msg="${k}">${escapar(msgs[k])}</textarea></label>`).join('');
+    }
+
+    async function iniciar() {
+      // Traz os membros novos (plano ativo com WhatsApp) para a lista
+      const imp = await portal.supabase.rpc('contatos_importar_membros');
+      if (!(await carregar())) return;
+      if (imp.data) avisar($('#aviso'), `✓ ${imp.data} membro${imp.data > 1 ? 's novos entraram' : ' novo entrou'} na lista.`);
+      $('#filtro-status').innerHTML += Object.entries(STATUS).map(([k, v]) => `<option value="${k}">${v}</option>`).join('');
+      for (const id of ['cartao-fila', 'cartao-novo', 'cartao-ranking', 'cartao-todos', 'cartao-msgs']) $('#' + id).hidden = false;
+      desenharMsgs();
+      redesenhar();
+
+      document.querySelectorAll('[data-aba]').forEach((b) => b.addEventListener('click', () => {
+        aba = b.dataset.aba;
+        document.querySelectorAll('[data-aba]').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+        desenharFila();
+      }));
+
+      $('#fila').addEventListener('click', async (e) => {
+        const b = e.target.closest('[data-acao]'); if (!b) return;
+        const card = b.closest('.ct-card'), c = contatos.find((x) => x.id === card.dataset.id);
+        const acao = b.dataset.acao;
+        if (acao === 'zap') {
+          if (!numeroZap(c.whatsapp)) return alert('Este contato está sem número.');
+          window.open(linkZap(c.whatsapp, $('textarea', card).value), '_blank', 'noopener');
+          const tentativas = c.tentativas + 1;
+          await salvar(c.id, { status: 'enviado', tentativas, ultimo_contato: new Date().toISOString(), proximo_contato: tentativas < 2 ? daquiA(RETORNO_DIAS) : null });
+          redesenhar();
+        } else if (acao === 'respondeu' || acao === 'nao_quer') {
+          await salvar(c.id, { status: acao, proximo_contato: null, ultimo_contato: c.ultimo_contato || new Date().toISOString() });
+          redesenhar();
+        } else if (acao === 'pular') {
+          await salvar(c.id, { status: 'parado', proximo_contato: null });
+          redesenhar();
+        } else if (acao === 'indicou') {
+          const caixa = $('.ct-indicou', card); caixa.hidden = !caixa.hidden;
+          if (!caixa.hidden) $('[data-campo="nome"]', caixa).focus();
+        } else if (acao === 'salvar-indicado') {
+          const caixa = $('.ct-indicou', card);
+          const nome = $('[data-campo="nome"]', caixa).value.trim(), whatsapp = $('[data-campo="whatsapp"]', caixa).value.trim();
+          if (!nome || !whatsapp) return alert('Preencha o nome e o WhatsApp.');
+          if (await adicionarIndicado({ nome, whatsapp, indicado_por: c.cliente_id })) {
+            if (c.status !== 'respondeu') await salvar(c.id, { status: 'respondeu', proximo_contato: null });
+            $('[data-campo="nome"]', caixa).value = ''; $('[data-campo="whatsapp"]', caixa).value = '';
+            redesenhar();
+            avisar($('#aviso'), `✓ ${escapar(nome)} entrou na lista de convites.`);
+          }
+        } else if (acao === 'entrou') {
+          await salvar(c.id, { status: 'entrou', proximo_contato: null });
+          redesenhar();
+          const quem = pessoas[c.indicado_por] || contatos.find((x) => x.tipo === 'membro' && x.cliente_id === c.indicado_por);
+          if (quem && numeroZap(quem.whatsapp) && confirm(`Que ótimo! Quer agradecer ${primeiro(quem.nome)}, que indicou ${primeiro(c.nome)}? Vou abrir o WhatsApp com a mensagem pronta.`))
+            window.open(linkZap(quem.whatsapp, preencherMsg('obrigado', { nome: quem.nome, indicado: c.nome })), '_blank', 'noopener');
+        }
+      });
+
+      $('#form-novo').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const f = e.target;
+        const ok = await adicionarIndicado({ nome: f.nome.value.trim(), whatsapp: f.whatsapp.value.trim(), indicado_por: f.indicado_por.value || null, notas: f.notas.value.trim(), identificar: f.identificar.checked });
+        if (ok) { avisar($('#aviso-novo'), `✓ ${escapar(f.nome.value.trim())} entrou na lista de convites.`); f.reset(); redesenhar(); }
+      });
+
+      $('#todos').addEventListener('change', async (e) => {
+        const sel = e.target.closest('[data-status]'); if (!sel) return;
+        const id = sel.closest('tr').dataset.id;
+        const mud = { status: sel.value };
+        if (sel.value === 'novo') Object.assign(mud, { tentativas: 0, proximo_contato: null, ultimo_contato: null });
+        if (sel.value !== 'enviado' && sel.value !== 'novo') mud.proximo_contato = null;
+        await salvar(id, mud); redesenhar();
+      });
+      for (const id of ['busca', 'filtro-tipo', 'filtro-status']) $('#' + id).addEventListener('input', desenharTodos);
+
+      $('#msgs').addEventListener('input', (e) => {
+        const t = e.target.closest('[data-msg]'); if (!t) return;
+        msgs[t.dataset.msg] = t.value;
+        localStorage.setItem(CHAVE, JSON.stringify(msgs));
+        desenharFila();
+      });
+      $('#restaurar').addEventListener('click', () => {
+        if (!confirm('Voltar todas as mensagens ao texto original?')) return;
+        msgs = { ...PADRAO }; localStorage.removeItem(CHAVE); desenharMsgs(); desenharFila();
+      });
+    }
+
+    async function adicionarIndicado({ nome, whatsapp, indicado_por, notas = '', identificar = false }) {
+      const n = numeroZap(whatsapp);
+      if (n.length < 12) { alert('Confira o WhatsApp: coloque o DDD e o número.'); return false; }
+      const repetido = contatos.find((c) => numeroZap(c.whatsapp) === n);
+      if (repetido) { alert(`Esse número já está na lista (${repetido.nome}, ${repetido.tipo}).`); return false; }
+      const { data, error } = await db().insert({ tipo: 'indicado', nome, whatsapp, indicado_por: indicado_por || null, notas, identificar: Boolean(identificar && indicado_por) }).select().single();
+      if (error) { alert('Não foi possível adicionar: ' + error.message); return false; }
+      contatos.push(data);
+      return true;
+    }
+
+    // Começa só depois de tudo declarado
+    const sessao = await portal.sessaoAtual().catch(() => null);
+    if (!sessao) location.href = `entrar.html?voltar=${encodeURIComponent('contatos.html')}`;
+    else {
+      const eu = await portal.meuCadastro().catch(() => null);
+      if (!eu || eu.papel !== 'admin') avisar($('#aviso'), 'Esta tela é só para a administração do Entre Estrelas.', true);
+      else await iniciar();
+    }
+  </script>
+  <script type="module" src="js/menu-equipe.js?v=20261213-contatos"></script>
+</body>
+</html>

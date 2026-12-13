@@ -1,0 +1,176 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="only light">
+  <title>Indicar alguém — Entre Estrelas</title>
+  <meta name="robots" content="noindex">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/portal.css?v=20261126-presente-enviado">
+  <style>
+    .chat { display: flex; flex-direction: column; gap: .6rem; min-height: 320px; }
+    .msg { max-width: 85%; padding: .75rem 1rem; border-radius: 18px; line-height: 1.5; font-size: .97rem; animation: surgir .25s ease-out; white-space: pre-line; }
+    .msg.bot { align-self: flex-start; background: #fff; border: 1px solid var(--linha); border-bottom-left-radius: 6px; color: #2C3E50; }
+    .msg.eu { align-self: flex-end; background: #1E3A5F; color: #fff; border-bottom-right-radius: 6px; }
+    .msg.digitando { color: #8A93A0; letter-spacing: .2em; }
+    .quem { display: flex; align-items: center; gap: .5rem; font-size: .8rem; color: #5B6B7B; margin-bottom: .2rem; }
+    .quem img { width: 26px; height: 26px; }
+    @keyframes surgir { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+    @media (prefers-reduced-motion: reduce) { .msg { animation: none; } }
+    .opcoes { display: flex; flex-wrap: wrap; gap: .5rem; align-self: flex-end; justify-content: flex-end; }
+    .opcoes button { padding: .6rem 1rem; border-radius: 999px; border: 1px solid #C9A227; background: #FBF3DC; color: #16304D;
+      font: 600 .92rem Montserrat, sans-serif; cursor: pointer; }
+    .opcoes button:hover { background: #F0C75E; }
+    .barra { display: flex; gap: .5rem; margin-top: 1rem; }
+    .barra[hidden] { display: none; }
+    .barra input { flex: 1; min-width: 0; padding: .75rem .95rem; border: 1px solid rgba(44,62,80,.25); border-radius: 999px; background: #fff;
+      color: #2C3E50; font: 400 1rem Montserrat, sans-serif; }
+    .barra button { border: 0; border-radius: 999px; padding: 0 1.2rem; background: #F0C75E; color: #16304D; font: 700 .95rem Montserrat, sans-serif; cursor: pointer; }
+    .ind-placar { padding: .7rem 1rem; border-radius: 12px; background: #F2EADA; line-height: 1.5; font-size: .92rem; margin-top: .6rem; }
+    .ind-placar strong { color: var(--azul-marca); }
+  </style>
+</head>
+<body>
+  <header class="portal-topo">
+    <a href="index.html" aria-label="Entre Estrelas, início"><img src="fonts/Logo%20Estrelas%20Novo.png" alt="Entre Estrelas"></a>
+    <nav>
+      <a href="index.html">Site</a>
+      <a href="minha-area.html">Minha área</a>
+    </nav>
+  </header>
+
+  <main class="portal-principal">
+    <section class="cartao">
+      <h1 style="margin-top:0">💛 Indique alguém para a comunidade</h1>
+      <p class="suave" style="margin-bottom:0">A comunidade cresce com gente que tem a ver com a gente. Suas indicações ficam registradas e vão contar na gamificação da comunidade, que vem aí. ✨</p>
+      <div class="ind-placar" id="placar" hidden></div>
+    </section>
+
+    <section class="cartao" aria-label="Conversa para indicar alguém">
+      <div class="chat" id="chat" aria-live="polite"></div>
+      <form class="barra" id="barra" hidden autocomplete="off">
+        <input id="entrada" aria-label="Sua resposta">
+        <button type="submit">Enviar</button>
+      </form>
+    </section>
+  </main>
+
+  <script type="module">
+    import * as portal from './js/portal.js?v=20261130-filtros';
+
+    const $ = (s) => document.querySelector(s);
+    const chat = $('#chat'), barra = $('#barra'), entrada = $('#entrada');
+    const primeiro = (n) => String(n || '').trim().split(/\s+/)[0] || '';
+    const esperar = (ms) => new Promise((r) => setTimeout(r, matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : ms));
+    const rolar = () => chat.lastElementChild?.scrollIntoView({ behavior: 'smooth', block: 'end' });
+
+    // ---------- peças da conversa
+    async function bot(texto) {
+      const d = document.createElement('div'); d.className = 'msg bot digitando'; d.textContent = '•••';
+      chat.append(d); rolar();
+      await esperar(Math.min(1200, 350 + texto.length * 12));
+      d.className = 'msg bot'; d.textContent = texto; rolar();
+    }
+    function eu(texto) { const d = document.createElement('div'); d.className = 'msg eu'; d.textContent = texto; chat.append(d); rolar(); }
+
+    // Botões de resposta rápida; devolve o valor escolhido
+    function escolher(opcoes) {
+      return new Promise((ok) => {
+        const box = document.createElement('div'); box.className = 'opcoes';
+        for (const [rotulo, valor] of opcoes) {
+          const b = document.createElement('button'); b.type = 'button'; b.textContent = rotulo;
+          b.addEventListener('click', () => { box.remove(); eu(rotulo); ok(valor); });
+          box.append(b);
+        }
+        chat.append(box); rolar(); box.querySelector('button').focus();
+      });
+    }
+
+    // Campo de texto; `validar` devolve uma mensagem de erro ou nada. `pular` = botão para não responder.
+    function perguntar({ tipo = 'text', dica = '', validar = () => '', pular = null }) {
+      return new Promise((ok) => {
+        entrada.type = tipo; entrada.placeholder = dica; entrada.inputMode = tipo === 'tel' ? 'tel' : tipo === 'email' ? 'email' : 'text';
+        entrada.value = ''; barra.hidden = false; entrada.focus();
+        let box = null;
+        const fim = (valor, mostrar) => { barra.hidden = true; barra.onsubmit = null; box?.remove(); if (mostrar) eu(mostrar); ok(valor); };
+        if (pular) {
+          box = document.createElement('div'); box.className = 'opcoes';
+          const b = document.createElement('button'); b.type = 'button'; b.textContent = pular;
+          b.addEventListener('click', () => fim('', pular));
+          box.append(b); chat.append(box); rolar();
+        }
+        barra.onsubmit = async (e) => {
+          e.preventDefault();
+          const v = entrada.value.trim(); if (!v) return;
+          const erro = validar(v);
+          if (erro) { eu(v); barra.hidden = true; await bot(erro); barra.hidden = false; entrada.select(); return; }
+          fim(v, v);
+        };
+      });
+    }
+
+    const numero = (t) => { let n = t.replace(/\D/g, ''); if (n.length === 10 || n.length === 11) n = '55' + n; return n; };
+
+    async function placar() {
+      const { data, error } = await portal.supabase.rpc('minhas_indicacoes');
+      const r = Array.isArray(data) ? data[0] : data;
+      if (error || !r || !r.indicadas) return null;
+      $('#placar').hidden = false;
+      $('#placar').innerHTML = `Você já indicou <strong>${r.indicadas}</strong> ${r.indicadas > 1 ? 'pessoas' : 'pessoa'}`
+        + (r.entraram ? ` e <strong>${r.entraram}</strong> já ${r.entraram > 1 ? 'entraram' : 'entrou'} na comunidade ${'⭐'.repeat(Math.min(r.entraram, 10))}` : '') + '. Obrigado! 💛';
+      return r;
+    }
+
+    // ---------- a conversa
+    async function indicarUma(meuNome, primeiraVez) {
+      if (primeiraVez) {
+        await bot(`Oi${meuNome ? ', ' + meuNome : ''}! 💛 Que bom te ver por aqui.`);
+        await bot('Você conhece alguém que gosta de se conhecer melhor e que tem a ver com a nossa comunidade? Pode ser uma amiga, um colega, alguém da família.');
+        const r = await escolher([['Conheço, sim!', 'sim'], ['Como funciona?', 'como']]);
+        if (r === 'como') {
+          await bot('É simples: você me passa o nome e o WhatsApp da pessoa. A equipe do Entre Estrelas manda um convite com carinho, sem ficar insistindo. Se ela não quiser, a gente respeita.');
+          await bot('E você escolhe se podemos dizer que foi você quem indicou. ✨');
+          await escolher([['Entendi, quero indicar', 'sim']]);
+        }
+      }
+      await bot('Qual é o nome dessa pessoa?');
+      const nome = await perguntar({ dica: 'Nome', validar: (v) => v.length < 2 ? 'Pode escrever o nome dela, por favor?' : '' });
+      const n1 = primeiro(nome);
+      await bot(`Que legal! E qual é o WhatsApp de ${n1}? Com DDD, por favor.`);
+      const zap = await perguntar({ tipo: 'tel', dica: '11 91234-5678', validar: (v) => {
+        const n = numero(v); return n.length < 12 || n.length > 13 ? 'Hmm, esse número parece incompleto. Confere o DDD e o número para mim?' : '';
+      } });
+      await bot(`Você tem o e-mail de ${n1}? Se não tiver, tudo bem, o WhatsApp já basta.`);
+      const email = await perguntar({ tipo: 'email', dica: 'email@exemplo.com', pular: 'Não tenho',
+        validar: (v) => /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v) ? '' : 'Esse e-mail parece incompleto. Pode conferir? Ou toque em "Não tenho".' });
+      await bot(`Última pergunta: posso contar para ${n1} que foi você quem indicou?`);
+      const identificar = await escolher([['Pode, sim', true], ['Prefiro não', false]]);
+
+      const { data, error } = await portal.supabase.rpc('indicar_contato', { p_nome: nome, p_whatsapp: zap, p_email: email, p_identificar: identificar });
+      if (error) {
+        await bot(/function|schema cache/i.test(error.message) ? 'Ops, não consegui guardar agora. Tenta de novo daqui a pouco? 🙏' : error.message);
+      } else if (data === 'ja_existe') {
+        await bot(`Olha só: ${n1} já está na nossa lista de convites! Obrigado por lembrar. 💛`);
+      } else {
+        await bot(`Prontinho! 🎉 Obrigado${meuNome ? ', ' + meuNome : ''}! A gente vai convidar ${n1} com carinho${identificar ? ' e vai contar que foi você' : ', sem dizer quem indicou'}.`);
+        const r = await placar();
+        if (r?.indicadas) await bot(r.indicadas === 1 ? 'Essa foi a sua primeira indicação. ⭐ Ela já está registrada para a gamificação da comunidade!' : `Já são ${r.indicadas} indicações suas. Você está ajudando muito a comunidade a crescer! ⭐`);
+      }
+      const prox = await escolher([['Indicar mais alguém', 'mais'], ['Voltar para a Minha área', 'sair']]);
+      if (prox === 'sair') location.href = 'minha-area.html';
+      else indicarUma(meuNome, false);
+    }
+
+    const sessao = await portal.sessaoAtual().catch(() => null);
+    if (!sessao) location.href = `entrar.html?voltar=${encodeURIComponent('indicar.html')}`;
+    else {
+      const cadastro = await portal.meuCadastro().catch(() => null);
+      placar();
+      indicarUma(primeiro(cadastro?.nome), true);
+    }
+  </script>
+</body>
+</html>

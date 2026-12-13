@@ -234,6 +234,7 @@
         <div class="paginas-grade">
           <a class="pagina-atalho" href="comece/"><strong>🎓 Primeiros passos</strong><span>Para quem quer aprender: vídeos curtos de como usar a Minha área, as análises, as inscrições e os presentes.</span></a>
           <a class="pagina-atalho" href="sintonia/"><strong>✨ Sintonia</strong><span>A avaliação completa de autoconhecimento: descubra o seu Índice de Sintonia.</span></a>
+          <a class="pagina-atalho" href="indicar.html"><strong>💛 Indicar alguém</strong><span>Conhece alguém com o perfil da comunidade? Deixe o nome e o WhatsApp, e a gente faz o convite com carinho.</span></a>
           <a class="pagina-atalho" href="hoje/"><strong>☀️ Hoje</strong><span>O filtro do dia e uma dica para o seu trabalho: atendimento, vendas ou sala de aula.</span></a>
         </div>
       </section>
@@ -542,6 +543,7 @@
           veMapas && ['🗺️ Mapas', [['index.html?acesso-mapas=1#mapa', 'Gerar Mapa da Vida'], ['index.html?acesso-mapas=1&amp;modo=ano#mapa', 'Mapa do Ano'], ['sinastria.html', 'Sinastria · comparar mapas']]],
           veMapas && ['🧭 Ferramentas', [['index.html?acesso-mapas=1#efemerides', 'Caminhar dos Planetas'], ['index.html?acesso-mapas=1#lua', 'Janelas de Pausa']]],
           veConteudo && ['🎬 Conteúdo', [['gravacoes.html', 'Vídeos e textos'], ['filtros.html', 'Textos dos filtros'], ...(cliente.papel === 'admin' ? [['colunas.html', 'Publicar nas colunas']] : [])]],
+          cliente.papel === 'admin' && ['💬 Vendas', [['contatos.html', 'Contatos do dia']]],
           // Área da parceira(o): quem ela indicou, valores e repasses (página própria, parceria.html)
           cliente.parceiro && ['🤝 Indicações', [['parceria.html', 'Minhas indicações e repasses']]]
         ].filter(Boolean)
