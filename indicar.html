@@ -45,7 +45,7 @@
   <main class="portal-principal">
     <section class="cartao">
       <h1 style="margin-top:0">💛 Indique alguém para a comunidade</h1>
-      <p class="suave" style="margin-bottom:0">A comunidade cresce com gente que tem a ver com a gente. Suas indicações ficam registradas e vão contar na gamificação da comunidade, que vem aí. ✨</p>
+      <p class="suave" style="margin-bottom:0">A comunidade cresce com gente que tem a ver com a gente. Cada indicação fica registrada e, em breve, vai render pontos para você aqui na comunidade. ✨</p>
       <div class="ind-placar" id="placar" hidden></div>
     </section>
 
@@ -157,7 +157,7 @@
       } else {
         await bot(`Prontinho! 🎉 Obrigado${meuNome ? ', ' + meuNome : ''}! A gente vai convidar ${n1} com carinho${identificar ? ' e vai contar que foi você' : ', sem dizer quem indicou'}.`);
         const r = await placar();
-        if (r?.indicadas) await bot(r.indicadas === 1 ? 'Essa foi a sua primeira indicação. ⭐ Ela já está registrada para a gamificação da comunidade!' : `Já são ${r.indicadas} indicações suas. Você está ajudando muito a comunidade a crescer! ⭐`);
+        if (r?.indicadas) await bot(r.indicadas === 1 ? 'Essa foi a sua primeira indicação. ⭐ Ela já ficou registrada e, em breve, vai render pontos para você aqui na comunidade!' : `Já são ${r.indicadas} indicações suas, todas registradas para os seus pontos. Você está ajudando muito a comunidade a crescer! ⭐`);
       }
       const prox = await escolher([['Indicar mais alguém', 'mais'], ['Voltar para a Minha área', 'sair']]);
       if (prox === 'sair') location.href = 'minha-area.html';
