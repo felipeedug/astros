@@ -11,24 +11,35 @@
   <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="css/portal.css?v=20261126-presente-enviado">
   <style>
-    .chat { display: flex; flex-direction: column; gap: .6rem; min-height: 320px; }
-    .msg { max-width: 85%; padding: .75rem 1rem; border-radius: 18px; line-height: 1.5; font-size: .97rem; animation: surgir .25s ease-out; white-space: pre-line; }
-    .msg.bot { align-self: flex-start; background: #fff; border: 1px solid var(--linha); border-bottom-left-radius: 6px; color: #2C3E50; }
-    .msg.eu { align-self: flex-end; background: #1E3A5F; color: #fff; border-bottom-right-radius: 6px; }
+    /* Janela de conversa, no estilo de um aplicativo de mensagens */
+    .janela { max-width: 560px; margin: 0 auto; border-radius: 20px; overflow: hidden; border: 1px solid var(--linha);
+      background: #F7F3EE; box-shadow: 0 10px 30px rgba(13,27,42,.10); display: flex; flex-direction: column; }
+    .janela-topo { display: flex; align-items: center; gap: .7rem; padding: .8rem 1rem; background: #1E3A5F; color: #fff; }
+    .janela-topo .avatar { width: 42px; height: 42px; border-radius: 50%; background: #16304D; display: grid; place-items: center; flex: none; }
+    .janela-topo .avatar { overflow: hidden; border: 2px solid #F0C75E; }
+    .janela-topo .avatar img { width: 100%; height: 100%; object-fit: cover; }
+    .janela-topo strong { display: block; font-size: 1rem; }
+    .janela-topo span { font-size: .78rem; color: #F0C75E; }
+    .chat { display: flex; flex-direction: column; gap: .45rem; padding: 1rem; min-height: 340px; max-height: 62vh; overflow-y: auto; scroll-behavior: smooth; }
+    .msg { max-width: 80%; padding: .6rem .9rem; border-radius: 16px; line-height: 1.5; font-size: .95rem; animation: surgir .25s ease-out;
+      white-space: pre-line; box-shadow: 0 1px 1px rgba(13,27,42,.06); }
+    .msg.bot { align-self: flex-start; background: #fff; border-top-left-radius: 4px; color: #2C3E50; }
+    .msg.eu { align-self: flex-end; background: #DCE7F3; color: #16304D; border-top-right-radius: 4px; }
+    .msg.bot + .msg.eu, .msg.eu + .msg.bot, .opcoes + .msg.bot { margin-top: .4rem; }
     .msg.digitando { color: #8A93A0; letter-spacing: .2em; }
-    .quem { display: flex; align-items: center; gap: .5rem; font-size: .8rem; color: #5B6B7B; margin-bottom: .2rem; }
-    .quem img { width: 26px; height: 26px; }
     @keyframes surgir { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
-    @media (prefers-reduced-motion: reduce) { .msg { animation: none; } }
-    .opcoes { display: flex; flex-wrap: wrap; gap: .5rem; align-self: flex-end; justify-content: flex-end; }
-    .opcoes button { padding: .6rem 1rem; border-radius: 999px; border: 1px solid #C9A227; background: #FBF3DC; color: #16304D;
-      font: 600 .92rem Montserrat, sans-serif; cursor: pointer; }
+    @media (prefers-reduced-motion: reduce) { .msg { animation: none; } .chat { scroll-behavior: auto; } }
+    .opcoes { display: flex; flex-wrap: wrap; gap: .45rem; align-self: flex-start; max-width: 90%; }
+    .opcoes button { padding: .55rem .95rem; border-radius: 999px; border: 1px solid #C9A227; background: #FBF3DC; color: #16304D;
+      font: 600 .9rem Montserrat, sans-serif; cursor: pointer; }
     .opcoes button:hover { background: #F0C75E; }
-    .barra { display: flex; gap: .5rem; margin-top: 1rem; }
-    .barra[hidden] { display: none; }
-    .barra input { flex: 1; min-width: 0; padding: .75rem .95rem; border: 1px solid rgba(44,62,80,.25); border-radius: 999px; background: #fff;
+    .barra { display: flex; gap: .5rem; padding: .7rem; background: #EFE8DC; border-top: 1px solid var(--linha); }
+    .barra input { flex: 1; min-width: 0; padding: .7rem .95rem; border: 1px solid rgba(44,62,80,.2); border-radius: 999px; background: #fff;
       color: #2C3E50; font: 400 1rem Montserrat, sans-serif; }
-    .barra button { border: 0; border-radius: 999px; padding: 0 1.2rem; background: #F0C75E; color: #16304D; font: 700 .95rem Montserrat, sans-serif; cursor: pointer; }
+    .barra input:disabled { background: #F7F3EE; }
+    .barra button { border: 0; border-radius: 999px; padding: 0 1.1rem; background: #F0C75E; color: #16304D; font: 700 .92rem Montserrat, sans-serif; cursor: pointer; }
+    .barra button:disabled { opacity: .45; cursor: default; }
+    @media (max-width: 560px) { .chat { max-height: 58vh; padding: .8rem; } .msg { max-width: 88%; } }
     .ind-placar { padding: .7rem 1rem; border-radius: 12px; background: #F2EADA; line-height: 1.5; font-size: .92rem; margin-top: .6rem; }
     .ind-placar strong { color: var(--azul-marca); }
   </style>
@@ -49,11 +60,15 @@
       <div class="ind-placar" id="placar" hidden></div>
     </section>
 
-    <section class="cartao" aria-label="Conversa para indicar alguém">
+    <section class="janela" aria-label="Conversa para indicar alguém">
+      <div class="janela-topo">
+        <div class="avatar"><img src="fonts/Logo%20Estrelas%20Novo.png" alt=""></div>
+        <div><strong>Ju · Entre Estrelas</strong><span>assistente da comunidade</span></div>
+      </div>
       <div class="chat" id="chat" aria-live="polite"></div>
-      <form class="barra" id="barra" hidden autocomplete="off">
-        <input id="entrada" aria-label="Sua resposta">
-        <button type="submit">Enviar</button>
+      <form class="barra" id="barra" autocomplete="off">
+        <input id="entrada" aria-label="Sua resposta" placeholder="Escolha uma opção acima" disabled>
+        <button type="submit" disabled>Enviar</button>
       </form>
     </section>
   </main>
@@ -65,7 +80,8 @@
     const chat = $('#chat'), barra = $('#barra'), entrada = $('#entrada');
     const primeiro = (n) => String(n || '').trim().split(/\s+/)[0] || '';
     const esperar = (ms) => new Promise((r) => setTimeout(r, matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : ms));
-    const rolar = () => chat.lastElementChild?.scrollIntoView({ behavior: 'smooth', block: 'end' });
+    const rolar = () => { chat.scrollTop = chat.scrollHeight; };
+    const travar = (sim, dica = 'Escolha uma opção acima') => { entrada.disabled = sim; barra.querySelector('button').disabled = sim; entrada.placeholder = sim ? dica : entrada.placeholder; };
 
     // ---------- peças da conversa
     async function bot(texto) {
@@ -93,9 +109,9 @@
     function perguntar({ tipo = 'text', dica = '', validar = () => '', pular = null }) {
       return new Promise((ok) => {
         entrada.type = tipo; entrada.placeholder = dica; entrada.inputMode = tipo === 'tel' ? 'tel' : tipo === 'email' ? 'email' : 'text';
-        entrada.value = ''; barra.hidden = false; entrada.focus();
+        entrada.value = ''; travar(false); entrada.placeholder = dica || 'Escreva aqui'; entrada.focus();
         let box = null;
-        const fim = (valor, mostrar) => { barra.hidden = true; barra.onsubmit = null; box?.remove(); if (mostrar) eu(mostrar); ok(valor); };
+        const fim = (valor, mostrar) => { travar(true); barra.onsubmit = null; box?.remove(); if (mostrar) eu(mostrar); ok(valor); };
         if (pular) {
           box = document.createElement('div'); box.className = 'opcoes';
           const b = document.createElement('button'); b.type = 'button'; b.textContent = pular;
@@ -106,7 +122,7 @@
           e.preventDefault();
           const v = entrada.value.trim(); if (!v) return;
           const erro = validar(v);
-          if (erro) { eu(v); barra.hidden = true; await bot(erro); barra.hidden = false; entrada.select(); return; }
+          if (erro) { eu(v); travar(true, '…'); await bot(erro); travar(false); entrada.focus(); entrada.select(); return; }
           fim(v, v);
         };
       });
@@ -127,12 +143,12 @@
     // ---------- a conversa
     async function indicarUma(meuNome, primeiraVez) {
       if (primeiraVez) {
-        await bot(`Oi${meuNome ? ', ' + meuNome : ''}! 💛 Que bom te ver por aqui.`);
+        await bot(`Oi${meuNome ? ', ' + meuNome : ''}! 💛 Eu sou a Ju, assistente aqui da comunidade.`);
         await bot('Você conhece alguém que gosta de se conhecer melhor e que tem a ver com a nossa comunidade? Pode ser uma amiga, um colega, alguém da família.');
         const r = await escolher([['Conheço, sim!', 'sim'], ['Como funciona?', 'como']]);
         if (r === 'como') {
-          await bot('É simples: você me passa o nome e o WhatsApp da pessoa. A equipe do Entre Estrelas manda um convite com carinho, sem ficar insistindo. Se ela não quiser, a gente respeita.');
-          await bot('E você escolhe se podemos dizer que foi você quem indicou. ✨');
+          await bot('É simples: você me passa o nome e o WhatsApp da pessoa, e eu mando um convite para ela pelo WhatsApp do Entre Estrelas, com carinho e sem ficar insistindo. Se ela não quiser, a gente respeita.');
+          await bot('Você escolhe se posso dizer que foi você quem indicou. E, se a pessoa entrar na comunidade, eu te aviso! ✨');
           await escolher([['Entendi, quero indicar', 'sim']]);
         }
       }
@@ -155,7 +171,7 @@
       } else if (data === 'ja_existe') {
         await bot(`Olha só: ${n1} já está na nossa lista de convites! Obrigado por lembrar. 💛`);
       } else {
-        await bot(`Prontinho! 🎉 Obrigado${meuNome ? ', ' + meuNome : ''}! A gente vai convidar ${n1} com carinho${identificar ? ' e vai contar que foi você' : ', sem dizer quem indicou'}.`);
+        await bot(`Prontinho! 🎉 Obrigado${meuNome ? ', ' + meuNome : ''}! Vou convidar ${n1} com carinho${identificar ? ' e contar que foi você' : ', sem dizer quem indicou'}. Se entrar, eu te aviso!`);
         const r = await placar();
         if (r?.indicadas) await bot(r.indicadas === 1 ? 'Essa foi a sua primeira indicação. ⭐ Ela já ficou registrada e, em breve, vai render pontos para você aqui na comunidade!' : `Já são ${r.indicadas} indicações suas, todas registradas para os seus pontos. Você está ajudando muito a comunidade a crescer! ⭐`);
       }
