@@ -144,7 +144,7 @@
     async function indicarUma(meuNome, primeiraVez) {
       if (primeiraVez) {
         await bot(`Oi${meuNome ? ', ' + meuNome : ''}! 💛 Eu sou a Ju, assistente aqui da comunidade.`);
-        await bot('Você conhece alguém que gosta de se conhecer melhor e que tem a ver com a nossa comunidade? Pode ser uma amiga, um colega, alguém da família.');
+        await bot('Você conhece alguém que está buscando autoconhecimento, ou que você acha que seria bom estar aqui com a gente? Pense também em quem está pertinho de você: a sua mãe, o seu pai, uma filha, um filho, uma prima, uma amiga… Aqui cada pessoa faz a própria jornada, no seu espaço e no seu tempo, e o que é de cada um fica só com cada um. 💛');
         const r = await escolher([['Conheço, sim!', 'sim'], ['Como funciona?', 'como']]);
         if (r === 'como') {
           await bot('É simples: você me passa o nome e o WhatsApp da pessoa, e eu mando um convite para ela pelo WhatsApp do Entre Estrelas, com carinho e sem ficar insistindo. Se ela não quiser, a gente respeita.');
