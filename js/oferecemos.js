@@ -19,8 +19,9 @@ let itens = [];      // a jornada: análises e vivências
 let formacoes = [];  // para profissionais: formações e o software
 let gratuitos = [];  // para começar: análises e ferramentas abertas
 let acompanhamentos = []; // horas de acompanhamento (para ir além, na Constelação)
-// Abre na Constelação, o catálogo principal. "Comece agora" fica em primeiro na lista, mas só abre se a pessoa clicar.
-let aba = new URLSearchParams(location.search).get('aba') || 'comunidade';
+// Abre mostrando as trilhas lado a lado (aba vazia); a pessoa escolhe uma e vê os detalhes.
+// Link direto para uma trilha: ?aba=gratuitos | comunidade | vivencias | avulsos | profissionais#servicos
+let aba = new URLSearchParams(location.search).get('aba') || '';
 // Na Constelação: tudo, só análises ou só vivências (link direto: ?aba=comunidade&filtro=vivencias#servicos)
 let filtro = ['analises', 'vivencias'].includes(new URLSearchParams(location.search).get('filtro')) ? new URLSearchParams(location.search).get('filtro') : 'tudo';
 const passaFiltro = (p) => filtro === 'tudo' || (filtro === 'vivencias' ? categoria(p) === 'Vivências' : categoria(p) === 'Análises');
@@ -109,7 +110,7 @@ function cartaoEmBreve(p, maximo, rotuloVoto = '★ Quero que venha primeiro') {
       ? `<button type="button" class="oferta-voto" data-votar="${p.id}">${rotuloVoto}</button>`
       : `<a class="oferta-voto" href="${entrarPara(`index.html?votar=${p.slug}&aba=${aba}#servicos`)}">${rotuloVoto}</a>`;
   return `<article class="oferta">
-    <div class="oferta-quando">${figura(p)}<span>${escapar(quando(p))}</span>${antesFundadores(p)}</div>
+    <div class="oferta-quando">${figura(p)}<span>${escapar(periodo(p)[1])}</span>${antesFundadores(p)}</div>
     <div class="oferta-corpo">
       <p class="oferta-categoria">${escapar(categoria(p))}</p>
       ${titulo(p)}
@@ -136,6 +137,10 @@ const ABAS = {
     nome: 'Constelação',
     resumo: '<strong>Venha fazer parte desta constelação você também.</strong> A Constelação é a comunidade do Entre Estrelas: a jornada completa, com todas as análises e vivências incluídas, um novo passo por mês, e você recebe cada um antes. E você não recebe sozinho: em cada passo, a gente coloca textos, leituras e explicações para você aplicar na sua vida, e a comunidade caminha junto. É o jeito mais completo e o que sai mais em conta. Hoje, a forma de entrar é ser <strong>Membro Fundador</strong>.<span class="oferecemos-aviso"><strong>Na Constelação, a orientação é para toda a comunidade:</strong> ela acontece pelos textos, leituras e explicações que a gente coloca para todos, a cada passo. É sempre a mesma para todos: não é um atendimento individual nem personalizado. Para um olhar só para você, existem as Horas de Acompanhamento, contratadas à parte.</span>'
   },
+  vivencias: {
+    nome: 'Vivências',
+    resumo: '<strong>Encontros ao vivo para viver o autoconhecimento junto.</strong> Lives, aulas e vivências com data marcada, conduzidas pela nossa equipe. Para quem é da Constelação, as vivências já estão incluídas.'
+  },
   avulsos: {
     nome: 'Passo a passo',
     resumo: '<strong>Monte do seu jeito.</strong> Escolha só o que faz sentido agora, de qualquer catálogo, e misture como quiser: uma análise, horas com uma astróloga, uma formação... Você paga por cada passo, na hora que quiser. Os textos, leituras e orientações para a comunidade são da Constelação.'
@@ -158,7 +163,7 @@ function cartaoAvulso(p) {
       ? `<a class="oferta-voto" href="${pagina}">Quero participar · ${formatarPreco(p.preco_centavos)}</a>`
       : (disponivel ? '' : '<span class="oferta-preco">Valor avulso divulgado no lançamento</span>');
   return `<article class="oferta${disponivel ? ' oferta--destaque' : ''}">
-    <div class="oferta-quando">${figura(p)}<span>${disponivel ? 'Disponível agora' : escapar(quando(p))}</span></div>
+    <div class="oferta-quando">${figura(p)}<span>${disponivel || (p.preco_centavos && (!p.previsao || new Date(`${p.previsao}T00:00:00`) < new Date())) ? 'Disponível agora' : escapar(quando(p))}</span></div>
     <div class="oferta-corpo">
       <p class="oferta-categoria">${escapar(categoria(p))}</p>
       ${titulo(p)}
@@ -191,10 +196,6 @@ function conteudoComunidade() {
     : porData(a, b)));
   const maximo = Math.max(0, ...emBreve.map((p) => votos[p.id] || 0));
   return `
-    <div class="oferecemos-filtro" role="group" aria-label="Mostrar">
-      ${[['tudo', 'Tudo'], ['analises', 'Análises'], ['vivencias', 'Vivências']].map(([chave, nome]) => `<button type="button" data-filtro="${chave}" aria-pressed="${filtro === chave}">${nome}</button>`).join('')}
-    </div>
-    ${filtro === 'tudo' ? `<div class="jornada-linha jornada-linha--curta" aria-label="Calendário da jornada">${htmlJornada(4)}</div>` : ''}
     ${!disponiveis.length && !emBreve.length ? `<p class="oferecemos-nota">Em breve, novas ${filtro === 'vivencias' ? 'vivências' : 'análises'} aqui.</p>` : ''}
     <div class="oferecemos-cta"><a class="editorial-button" data-abrir="fundador" href="#fundador">⭐ Seja Membro Fundador</a></div>
     ${disponiveis.length ? `<section class="oferecemos-bloco" aria-labelledby="oferecemos-agora">
@@ -219,9 +220,51 @@ function conteudoComunidade() {
     </section>` : ''}`;
 }
 
+// Os próximos passos agrupados por período (no lugar da linha do tempo)
+function periodo(p) {
+  if (!p.previsao) return ['9999', 'Ainda sem data'];
+  const d = new Date(`${p.previsao}T00:00:00`);
+  const agora = new Date();
+  const chave = p.previsao.slice(0, 7);
+  if (d.getFullYear() === agora.getFullYear() && d.getMonth() === agora.getMonth()) return [chave, 'Ainda este mês'];
+  const mes = d.toLocaleDateString('pt-BR', { month: 'long' });
+  return [chave, `Em ${mes}${d.getFullYear() !== agora.getFullYear() ? ` de ${d.getFullYear()}` : ''}`];
+}
+function porPeriodo(lista, cartao) {
+  const grupos = new Map();
+  [...lista].sort(porData).forEach((p) => {
+    const [chave, nome] = periodo(p);
+    if (!grupos.has(chave)) grupos.set(chave, { nome, itens: [] });
+    grupos.get(chave).itens.push(p);
+  });
+  return [...grupos.values()].map((g) => `<div class="periodo">
+      <h3 class="periodo-titulo">${escapar(g.nome)}</h3>
+      <div class="ofertas ofertas--calendario">${g.itens.map(cartao).join('')}</div>
+    </div>`).join('');
+}
+
+const ehVivencia = (p) => categoria(p) === 'Vivências';
+function conteudoVivencias() {
+  const hojeISO = new Date().toLocaleDateString('en-CA', { timeZone: 'America/Sao_Paulo' });
+  const lista = itens.filter(ehVivencia).filter((p) => !(p.status === 'em_breve' && p.previsao && p.previsao < hojeISO));
+  const disponiveis = lista.filter((p) => p.status !== 'em_breve');
+  const emBreve = lista.filter((p) => p.status === 'em_breve');
+  const maximo = Math.max(0, ...emBreve.map((p) => votos[p.id] || 0));
+  if (!lista.length) return '<p class="oferecemos-nota">Em breve, novas vivências aqui.</p>';
+  return `${disponiveis.length ? `<section class="oferecemos-bloco"><h2 class="editorial-section-title">Disponível agora</h2>
+      <div class="ofertas">${disponiveis.map(cartaoDisponivel).join('')}</div></section>` : ''}
+    ${emBreve.length ? `<section class="oferecemos-bloco"><h2 class="editorial-section-title">As próximas vivências</h2>
+      <div class="ofertas ofertas--calendario">${[...emBreve].sort(porData).map((p) => cartaoEmBreve(p, maximo)).join('')}</div></section>` : ''}`;
+}
+
+// Passo a passo: só o que já está disponível hoje (a votação do que vem é só para quem é da comunidade)
+// (inclui o que já tem preço, como a Árvore de Natal: quem ainda quiser, compra)
+const disponivelHoje = (p) => p.status !== 'em_breve' || Boolean(p.preco_centavos);
 function conteudoAvulsos() {
-  const lista = [...itens].sort((a, b) => (a.status === 'em_breve') - (b.status === 'em_breve') || porData(a, b));
-  return `<div class="ofertas">${lista.map(cartaoAvulso).join('')}</div>`;
+  const lista = [...itens, ...acompanhamentos].filter(disponivelHoje).sort(porData);
+  return `${lista.length ? `<section class="oferecemos-bloco"><h2 class="editorial-section-title">Disponível agora</h2>
+      <div class="ofertas">${lista.map(cartaoAvulso).join('')}</div></section>` : ''}
+    <p class="oferecemos-nota trilha-nota">✨ <strong>Em breve, mais passos por aqui.</strong> Conforme cada novo produto for lançado, ele aparece nesta trilha e você monta a sua jornada do seu jeito, escolhendo só o que fizer sentido para você.</p>`;
 }
 
 function conteudoProfissionais() {
@@ -241,55 +284,70 @@ function conteudoGratuitos() {
     : '<p class="oferecemos-nota">Em breve, aqui.</p>';
 }
 
-// Os três catálogos abertos, um embaixo do outro, com todas as ilustrações (para comparar)
-function htmlCatalogosAbertos() {
-  const item = (p, origem = '') => {
-    const imagem = miniaturaProduto(p.slug);
-    return `<a class="catalogo-item${origem ? ` catalogo-item--de-${origem}` : ''}" href="${paginaDe(p)}" title="${escapar(p.nome)}">
-      ${imagem ? `<img src="${imagem}" alt="${escapar(p.nome)}" decoding="async">` : `<span class="catalogo-item-nome">${escapar(p.nome)}</span>`}
-    </a>`;
-  };
-  const constelacao = imagemProduto('constelacao')
-    ? `<a class="catalogo-item" href="#fundador" data-abrir="fundador" title="Constelação"><img src="${miniaturaProduto('constelacao')}" alt="Comunidade Constelação" decoding="async"></a>` : '';
+// Abertura: as trilhas lado a lado, cada uma com a lista do que tem dentro. A pessoa escolhe uma.
+const TRILHAS = [
+  ['gratuitos', 'comecar', 'Comece agora', 'Para dar o primeiro passo, sem pagar nada'],
+  ['comunidade', 'constelacao', 'Constelação', 'A comunidade: tudo incluído, caminhando junto'],
+  ['vivencias', 'vivencias', 'Vivências', 'Encontros ao vivo, com data marcada'],
+  ['avulsos', 'jornada', 'Passo a passo', 'Escolha só o que faz sentido agora'],
+  ['profissionais', 'profissionais', 'Para profissionais', 'Formações e ferramentas de trabalho']
+];
+function itensDaTrilha(chave) {
   const jornada = [...itens].sort((a, b) => (a.status === 'em_breve') - (b.status === 'em_breve') || porData(a, b));
-  // Passo a passo: um exemplo de mistura, de vários catálogos (ninguém precisa comprar tudo separado)
-  const primeiro = (lista, slugs) => slugs.map((sl) => lista.find((p) => p.slug === sl)).find(Boolean) || lista[0];
-  const mistura = [
-    [primeiro(jornada, ['mapa-da-vida']), 'jornada'],
-    [primeiro(formacoes, ['formacao-astrologia']), 'profissionais'],
-    [primeiro(gratuitos, ['lua-fora-de-curso', 'janelas-de-pausa']), 'comecar'],
-    [primeiro(jornada, ['mapa-do-ano']), 'jornada'],
-    [primeiro(acompanhamentos, ['horas-de-acompanhamento']), 'jornada'],
-    [primeiro(formacoes, ['efemerides', 'caminhar-dos-planetas']), 'profissionais'],
-    [primeiro(jornada, ['talisma', 'carreira-e-trabalho']), 'jornada']
-  ].filter(([p], i, todos) => p && todos.findIndex(([q]) => q === p) === i);
-  const bloco = (classe, titulo, sub, aba, html) => `<div class="catalogo-aberto catalogo-aberto--${classe}">
-      <button type="button" class="catalogo-aberto-cabecalho" data-aba="${aba}" data-subir>
-        <strong>${titulo}</strong><span>${sub}</span></button>
-      <div class="catalogo-grade">${html}</div>
-    </div>`;
-  return `<section class="catalogos-mapa" aria-labelledby="catalogos-mapa-titulo">
-      <h2 class="editorial-section-title" id="catalogos-mapa-titulo">Nossos quatro catálogos</h2>
-      ${bloco('comecar', 'Comece agora', 'Amostras do Mapa da Vida e ferramentas abertas, sem pagar nada', 'gratuitos', gratuitos.map(item).join(''))}
-      ${bloco('constelacao', 'Constelação', 'Tudo incluído, com orientações para toda a comunidade', 'comunidade', constelacao + jornada.map(item).join('') + acompanhamentos.map(item).join(''))}
-      ${bloco('jornada', 'Passo a passo', 'Monte do seu jeito: misture o que quiser, de qualquer catálogo, quando quiser', 'avulsos', mistura.map(([p, origem]) => item(p, origem)).join(''))}
-      ${bloco('profissionais', 'Para profissionais', 'Formações e ferramentas de trabalho', 'profissionais', formacoes.map(item).join(''))}
+  return {
+    gratuitos: [...gratuitos].sort((a, b) => (a.status === 'em_breve') - (b.status === 'em_breve') || (a.ordem || 0) - (b.ordem || 0)),
+    comunidade: [...jornada.filter((p) => !ehVivencia(p)), ...acompanhamentos],
+    vivencias: jornada.filter(ehVivencia),
+    avulsos: [...jornada, ...acompanhamentos].filter(disponivelHoje),
+    profissionais: formacoes
+  }[chave] || [];
+}
+function htmlTrilhas() {
+  const MOSTRA = 6;
+  const linha = (p) => {
+    const imagem = imagemProduto(p.slug) ? miniaturaProduto(p.slug) : '';
+    return `<li><a href="${paginaDe(p)}">${imagem ? `<img src="${imagem}" alt="" decoding="async" loading="lazy">` : '<span class="trilha-ponto" aria-hidden="true">✦</span>'}<span>${escapar(p.nome)}</span></a></li>`;
+  };
+  const coluna = ([chave, classe, nome, sub]) => {
+    const lista = itensDaTrilha(chave);
+    const resto = lista.length - MOSTRA;
+    return `<article class="trilha trilha--${classe}">
+      <button type="button" class="trilha-cabecalho" data-aba="${chave}" data-subir><strong>${nome}</strong><span>${sub}</span></button>
+      <ul class="trilha-lista">${lista.slice(0, MOSTRA).map(linha).join('')}${lista.length ? '' : '<li class="trilha-vazia">Em breve</li>'}</ul>
+      <button type="button" class="trilha-ver" data-aba="${chave}" data-subir>${resto > 0 ? `Ver tudo (+${resto}) →` : 'Ver a trilha →'}</button>
+    </article>`;
+  };
+  return `<section class="trilhas" aria-labelledby="trilhas-titulo">
+      <p class="trilhas-intro" id="trilhas-titulo">Escolha a sua trilha. Em cada uma, você vê tudo o que oferecemos para aquele momento da sua jornada.</p>
+      <div class="trilhas-grade">${TRILHAS.map(coluna).join('')}</div>
     </section>`;
 }
 
 function desenhar() {
-  if (!ABAS[aba]) aba = 'comunidade';
-  const conteudo = { comunidade: conteudoComunidade, avulsos: conteudoAvulsos, profissionais: conteudoProfissionais, gratuitos: conteudoGratuitos }[aba]();
-  // Cor de cada catálogo: azul (Constelação), rosa (passo a passo), roxo (profissionais), âmbar (comece agora)
-  raiz.dataset.catalogo = { comunidade: 'constelacao', avulsos: 'jornada', profissionais: 'profissionais', gratuitos: 'comecar' }[aba];
-  raiz.innerHTML = `
-    <div class="oferecemos-abas" role="tablist" aria-label="Formas de fazer a jornada">
-      ${Object.entries(ABAS).map(([chave, a]) => `<button type="button" role="tab" data-aba="${chave}" aria-selected="${chave === aba}">${a.nome}</button>`).join('')}
-    </div>
-    <p class="oferecemos-aba-resumo">${aba === 'comunidade' && imagemProduto('constelacao')
-      ? `<img class="oferecemos-aba-imagem" src="${miniaturaProduto('constelacao')}" alt="Comunidade Constelação">` : ''}${ABAS[aba].resumo}</p>
+  if (!ABAS[aba]) {
+    aba = '';
+    delete raiz.dataset.catalogo;
+    raiz.innerHTML = htmlTrilhas();
+    return;
+  }
+  const conteudo = { comunidade: conteudoComunidade, vivencias: conteudoVivencias, avulsos: conteudoAvulsos, profissionais: conteudoProfissionais, gratuitos: conteudoGratuitos }[aba]();
+  // Cor de cada trilha (ligada aos elementos): goiaba (comece agora), azul-água (Constelação),
+  // amarelo-sol (vivências), bege-areia (passo a passo), roxo (profissionais). Azul-noite com dourado fica para a marca.
+  raiz.dataset.catalogo = { comunidade: 'constelacao', vivencias: 'vivencias', avulsos: 'jornada', profissionais: 'profissionais', gratuitos: 'comecar' }[aba];
+  const imagem = aba === 'comunidade' && imagemProduto('constelacao')
+    ? `<img class="trilha-capa-imagem" src="${miniaturaProduto('constelacao')}" alt="Comunidade Constelação">` : '';
+  const atual = TRILHAS.find(([chave]) => chave === aba);
+  const outras = TRILHAS.filter(([chave]) => chave !== aba).map(([chave, classe, nome, sub]) =>
+    `<button type="button" class="trilha-outra trilha--${classe}" data-aba="${chave}" data-subir><strong>${nome}</strong><span>${sub}</span></button>`).join('');
+  raiz.innerHTML = `<div class="trilha-pagina">
+    <button type="button" class="trilhas-voltar" data-aba="" data-subir>← Ver todas as trilhas</button>
+    <header class="trilha-capa trilha--${atual[1]}">
+      <div class="trilha-capa-texto"><p class="trilha-capa-rotulo">Trilha</p><h2>${ABAS[aba].nome}</h2><p>${ABAS[aba].resumo}</p></div>
+      ${imagem}
+    </header>
     ${conteudo}
-    ${htmlCatalogosAbertos()}`;
+    <nav class="trilhas-outras" aria-label="Outras trilhas"><p>Conheça também</p><div>${outras}</div></nav>
+  </div>`;
 }
 
 // Início: a jornada em linha do tempo (o que já está disponível + os próximos, com datas)
@@ -312,10 +370,27 @@ function htmlJornada(quantos = 7) {
   };
   return [...agora.map((p) => passo(p, true)), ...proximos.map((p) => passo(p, false))].join('');
 }
+// Início e Membro Fundador: no lugar da linha do tempo, os próximos passos por período
+function htmlPeriodos(quantos = 7) {
+  const agora = itens.filter((p) => p.status !== 'em_breve');
+  const hojeISO = new Date().toLocaleDateString('en-CA', { timeZone: 'America/Sao_Paulo' });
+  const proximos = itens.filter((p) => p.status === 'em_breve' && !(p.previsao && p.previsao < hojeISO)).sort(porData).slice(0, quantos);
+  const grupos = new Map();
+  if (agora.length) grupos.set('0', { nome: 'Disponível agora', itens: agora });
+  proximos.forEach((p) => {
+    const [chave, nome] = periodo(p);
+    if (!grupos.has(chave)) grupos.set(chave, { nome, itens: [] });
+    grupos.get(chave).itens.push(p);
+  });
+  return [...grupos.values()].map((g) => `<div class="periodo-curto">
+      <h3>${escapar(g.nome)}</h3>
+      <ul>${g.itens.map((p) => `<li><a href="${paginaDe(p)}">${escapar(p.nome)}</a><span>${escapar(categoria(p))}</span></li>`).join('')}</ul>
+    </div>`).join('');
+}
 function desenharJornada() {
   if (!jornadas.length) return;
-  const html = htmlJornada();
-  jornadas.forEach((j) => { j.innerHTML = html; j.hidden = !html; });
+  const html = htmlPeriodos();
+  jornadas.forEach((j) => { j.innerHTML = html; j.hidden = !html; j.classList.add('jornada-periodos'); });
 }
 
 // Links da linha do tempo que levam para "O que oferecemos" (a navegação do site é feita pelo menu)
@@ -385,7 +460,7 @@ raiz?.addEventListener('click', async (evento) => {
   if (abaBotao) {
     aba = abaBotao.dataset.aba;
     desenhar();
-    if (abaBotao.hasAttribute('data-subir')) raiz.querySelector('.oferecemos-abas')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    if (abaBotao.hasAttribute('data-subir')) raiz.scrollIntoView({ behavior: 'smooth', block: 'start' });
     return;
   }
   const b = evento.target.closest('[data-votar], [data-tirar-voto]');
