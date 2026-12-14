@@ -184,7 +184,7 @@
         const ilustracao = imagemProduto(p.slug)
           ? `<img class="pagina-produto-imagem" src="${imagemProduto(p.slug)}" alt="${escapar(p.nome)}">` : '';
         // Campanha de Membro Fundador: convite para a jornada completa, só na página do Mapa da Vida
-        const fundadorAberto = p.slug === 'mapa-da-vida' && new Date() < new Date('2026-12-15T00:00:00-03:00') && !membro;
+        const fundadorAberto = p.slug === 'mapa-da-vida' && new Date() < new Date('2027-01-06T00:00:00-03:00') && !membro;
         const blocoFundador = fundadorAberto ? `<section class="bloco-fundador-bf">
             <p class="bloco-fundador-bf-selo">★ Membro Fundador · últimos dias</p>
             <h2>Quer a jornada completa?</h2>

@@ -112,7 +112,7 @@
       $('#gravacao-resumo').textContent = g.resumo;
       $('#gravacao-proximos').innerHTML = g.proximos?.length
         ? `<h3 class="agenda-subtitulo">O que vem por aí</h3><ul class="gravacao-proximos">${g.proximos.map((p) => `<li>${escapar(p)}</li>`).join('')}</ul>` : '';
-      if (new Date() >= new Date('2026-12-15T00:00:00-03:00')) $('#oferta-fundador').remove();
+      if (new Date() >= new Date('2027-01-06T00:00:00-03:00')) $('#oferta-fundador').remove();
 
       // Player: troca de parte e pula para o capítulo clicado
       let parteAtual = 0;
