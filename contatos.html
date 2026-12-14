@@ -63,6 +63,7 @@
       <div class="ct-abas">
         <button type="button" class="botao botao-leve botao-pequeno" data-aba="membro" aria-pressed="true">🙋 Membros: pedir indicação</button>
         <button type="button" class="botao botao-leve botao-pequeno" data-aba="indicado" aria-pressed="false">✨ Indicados: convidar</button>
+        <button type="button" class="botao botao-leve botao-pequeno" data-aba="lead" aria-pressed="false">🧭 Fizeram o Sintonia</button>
       </div>
       <div id="fila"></div>
     </section>
@@ -93,7 +94,7 @@
       <h2 style="margin-top:0">📋 Todos os contatos</h2>
       <div class="ct-busca">
         <input id="busca" placeholder="Buscar por nome ou número">
-        <select id="filtro-tipo"><option value="">Membros e indicados</option><option value="membro">Membros</option><option value="indicado">Indicados</option></select>
+        <select id="filtro-tipo"><option value="">Todos</option><option value="membro">Membros</option><option value="indicado">Indicados</option><option value="lead">Fizeram o Sintonia</option></select>
         <select id="filtro-status"><option value="">Todos os status</option></select>
       </div>
       <div style="overflow-x:auto"><table class="ct-tabela"><thead><tr><th>Nome</th><th>Tipo</th><th>Status</th><th>Último contato</th></tr></thead><tbody id="todos"></tbody></table></div>
@@ -128,10 +129,12 @@
       indicado1: 'Oi, {nome}! Tudo bem? Aqui é a Ju do Carmo, da equipe do Entre Estrelas ✨\nUma pessoa da nossa comunidade lembrou de você e achou que você tem tudo a ver com a gente.\n\nO Entre Estrelas é uma comunidade de autoconhecimento: um lugar para entender melhor os seus talentos, o seu jeito de amar, de trabalhar e de tomar decisões.\n\nPosso te contar como funciona? 😊',
       indicado1nome: 'Oi, {nome}! Tudo bem? Aqui é a Ju do Carmo, da equipe do Entre Estrelas ✨\n{quem}, que faz parte da nossa comunidade, lembrou de você e achou que você tem tudo a ver com a gente.\n\nO Entre Estrelas é uma comunidade de autoconhecimento: um lugar para entender melhor os seus talentos, o seu jeito de amar, de trabalhar e de tomar decisões.\n\nPosso te contar como funciona? 😊',
       indicado2: 'Oi, {nome}! Passando só para saber se você viu a minha mensagem 😊\nSe quiser, você pode começar pelo seu Mapa da Vida, que é gratuito: entreestrelas.com\nQualquer dúvida, estou por aqui!',
+      lead1: 'Oi, {nome}! Tudo bem? Aqui é a Ju do Carmo, da equipe do Entre Estrelas ✨\nVi que você fez o Sintonia, a nossa avaliação de autoconhecimento. Obrigada por participar! 💛\n\nO Entre Estrelas é uma comunidade de autoconhecimento: um lugar para entender melhor os seus talentos, o seu jeito de amar, de trabalhar e de tomar decisões, cada pessoa no seu tempo.\n\nPosso te contar como funciona? 😊',
+      lead2: 'Oi, {nome}! Passando só para saber se você viu a minha mensagem 😊\nSe quiser conhecer mais, é só olhar em entreestrelas.com\nQualquer dúvida, estou por aqui!',
       obrigado: 'Oi, {nome}! Aqui é a Ju, do Entre Estrelas 💛\nTenho uma notícia boa: {indicado} entrou na comunidade por sua indicação! 🎉\nMuito obrigada por ajudar o Entre Estrelas a crescer. A sua indicação já ficou registrada e, em breve, vai render pontos para você. ✨',
       naoquis: 'Oi, {nome}! Aqui é a Ju, do Entre Estrelas 💛\nFiz o convite para {indicado}, que agradeceu, mas agora não é o momento. Quem sabe mais para frente!\nObrigada por ter lembrado da comunidade. Sua indicação ficou registrada. ✨'
     };
-    const ROTULOS = { membro1: 'Membro · 1ª mensagem', membro2: 'Membro · lembrete (3 dias depois)', indicado1: 'Indicado · 1ª mensagem (sem dizer quem indicou)', indicado1nome: 'Indicado · 1ª mensagem quando pode dizer quem indicou ({quem})', indicado2: 'Indicado · lembrete (3 dias depois)', obrigado: 'Aviso a quem indicou: a pessoa entrou ({indicado} = nome dela)', naoquis: 'Aviso a quem indicou: a pessoa não quis agora' };
+    const ROTULOS = { membro1: 'Membro · 1ª mensagem', membro2: 'Membro · lembrete (3 dias depois)', indicado1: 'Indicado · 1ª mensagem (sem dizer quem indicou)', indicado1nome: 'Indicado · 1ª mensagem quando pode dizer quem indicou ({quem})', indicado2: 'Indicado · lembrete (3 dias depois)', lead1: 'Fez o Sintonia · 1ª mensagem', lead2: 'Fez o Sintonia · lembrete (3 dias depois)', obrigado: 'Aviso a quem indicou: a pessoa entrou ({indicado} = nome dela)', naoquis: 'Aviso a quem indicou: a pessoa não quis agora' };
     const CHAVE = 'ee-contatos-mensagens-v4'; // v3: "buscando autoconhecimento"
     let msgs = { ...PADRAO, ...(JSON.parse(localStorage.getItem(CHAVE) || '{}')) };
     const preencherMsg = (modelo, dados) => msgs[modelo].replace(/\{nome\}/g, primeiro(dados.nome)).replace(/\{indicado\}/g, primeiro(dados.indicado)).replace(/\{quem\}/g, primeiro(dados.quem));
@@ -214,7 +217,7 @@
       const { pendentes, feitosHoje } = fila(aba);
       const total = contatos.filter((c) => c.tipo === aba).length;
       let html = '';
-      if (!total) html = `<div class="ct-vazio">${aba === 'membro' ? 'Nenhum membro com WhatsApp na lista ainda.' : 'Nenhum indicado ainda. Quando um membro passar um contato, use “Indicou alguém” ou “Adicionar indicado”.'}</div>`;
+      if (!total) html = `<div class="ct-vazio">${aba === 'membro' ? 'Nenhum membro com WhatsApp na lista ainda.' : aba === 'lead' ? 'Ninguém fez o Sintonia ainda (ou falta rodar o supabase/077_sintonia_vira_contato.sql).' : 'Nenhum indicado ainda. Quando um membro passar um contato, use “Indicou alguém” ou “Adicionar indicado”.'}</div>`;
       else if (!pendentes.length) html = `<div class="ct-vazio">${feitosHoje.length >= POR_DIA ? '🎉 As 10 conversas de hoje estão feitas. Amanhã tem mais!' : 'Ninguém para chamar hoje nesta lista. 🙌'}</div>`;
       html += pendentes.map((c) => cartao(c, false)).join('');
       if (feitosHoje.length) html += `<h3 style="margin:1.2rem 0 0;font-size:1rem">Já chamados hoje (${feitosHoje.length})</h3>` + feitosHoje.map((c) => cartao(c, true)).join('');
@@ -227,6 +230,7 @@
       $('#placar').innerHTML = [
         `Hoje: <strong>${hojeFeitos}</strong> conversas`,
         `Indicados: <strong>${n((c) => c.tipo === 'indicado')}</strong>`,
+        `Sintonia: <strong>${n((c) => c.tipo === 'lead')}</strong>`,
         `Responderam: <strong>${n((c) => c.status === 'respondeu')}</strong>`,
         `Entraram: <strong>${n((c) => c.status === 'entrou')}</strong>`
       ].map((t) => `<span>${t}</span>`).join('');
@@ -256,8 +260,8 @@
       const lista = contatos.filter((c) => (!tipo || c.tipo === tipo) && (!st || c.status === st)
         && (!busca || c.nome.toLowerCase().includes(busca) || (digitos && numeroZap(c.whatsapp).includes(digitos))));
       $('#todos').innerHTML = lista.map((c) => `<tr data-id="${c.id}">
-        <td><strong>${escapar(c.nome)}</strong><br><span class="ct-sub">${escapar(zapBonito(c.whatsapp))}</span></td>
-        <td>${c.tipo === 'membro' ? 'Membro' : 'Indicado'}</td>
+        <td><strong>${escapar(c.nome)}</strong><br><span class="ct-sub">${escapar(numeroZap(c.whatsapp) ? zapBonito(c.whatsapp) : c.email || 'sem número')}</span></td>
+        <td>${c.tipo === 'membro' ? 'Membro' : c.tipo === 'lead' ? 'Sintonia' : 'Indicado'}</td>
         <td><select data-status>${Object.entries(STATUS).map(([k, v]) => `<option value="${k}"${k === c.status ? ' selected' : ''}>${v}</option>`).join('')}</select></td>
         <td class="ct-sub">${c.ultimo_contato ? new Date(c.ultimo_contato).toLocaleDateString('pt-BR') + ` (${c.tentativas}x)` : '—'}</td></tr>`).join('')
         || '<tr><td colspan="4" class="ct-sub">Nada encontrado.</td></tr>';

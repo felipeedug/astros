@@ -69,7 +69,11 @@ Deno.serve(async (req) => {
   const pct = Math.round((pontos / total) * 100);
   const cena = pontos >= 180 ? 'pessoa-em-paz' : pontos >= 120 ? 'pessoa-ajustando' : 'pessoa-buscando';
   const imagem = `${SITE_URL}/images/sintonia/${cena}${Math.random() < .5 ? '' : '-2'}.jpg`;
-  const linhasAreas = grupos.map((g) => {
+  // Só as áreas a explorar: as que a pessoa acertou em cheio não aparecem (não entrega o gabarito)
+  const explorar = grupos.filter((g) => g.pontos < g.max);
+  const linhasAreas = !explorar.length
+    ? '<tr><td style="padding:8px 0;font-size:14px;color:#16304D">Você está em sintonia em todas as áreas da avaliação. ✨</td></tr>'
+    : explorar.map((g) => {
     const pct = Math.round((g.pontos / g.max) * 100);
     return `<tr><td style="padding:8px 0 2px;font-size:14px;color:#16304D;font-weight:bold">${escapar([...new Set(g.areas)].join(' · '))}</td>
       <td style="padding:8px 0 2px;font-size:14px;color:#8A6A12;font-weight:bold;text-align:right;white-space:nowrap">${pct}%${pct === 100 ? ' ✨' : ''}</td></tr>
@@ -79,10 +83,10 @@ Deno.serve(async (req) => {
   }).join('');
   const muitoBem = pontos >= 180;
   const convite = muitoBem
-    ? `Você já se conhece muito bem${pontos < total ? `, e ainda tem ${100 - pct}% para explorar` : ''}. Venha para a comunidade do Entre Estrelas e compartilhe a sua jornada: quando você ajuda alguém a crescer, cresce junto. Cada pessoa que se conhece melhor ilumina o caminho de quem está ao lado.`
+    ? `Você já se conhece muito bem${pontos < total ? `, e ainda tem ${100 - pct}% para explorar` : ''}. Continue observando como você age no dia a dia: o autoconhecimento é um caminho que não acaba, e cada passo revela um pouco mais de você.`
     : pontos < total
-    ? `Os seus maiores territórios a explorar agora são <strong>${abertas.map(escapar).join('</strong> e <strong>')}</strong>. É aí que mora a parte de você que ainda pode se revelar. Na comunidade do Entre Estrelas você se conhece um pouco mais a cada passo, e a sua sintonia cresce junto.`
-    : 'Você já se reconhece muito bem. Na comunidade do Entre Estrelas você aprofunda esse conhecimento, entende o porquê de cada traço e caminha com quem está na mesma busca.';
+    ? `Os seus maiores territórios a explorar agora são <strong>${abertas.map(escapar).join('</strong> e <strong>')}</strong>. É aí que mora a parte de você que ainda pode se revelar. Vale observar, com carinho, como você age nessas áreas nos próximos dias.`
+    : 'Você já se reconhece muito bem. Continue observando como você age no dia a dia: o autoconhecimento é um caminho que não acaba.';
 
   const html = `<!doctype html><html lang="pt-BR"><body style="margin:0;background:#F5F1EA;font-family:Arial,Helvetica,sans-serif;color:#23303D">
   <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#F5F1EA;padding:24px 12px"><tr><td align="center">
@@ -97,20 +101,20 @@ Deno.serve(async (req) => {
       </td></tr>
       <tr><td><img src="${imagem}" width="580" alt="" style="display:block;width:100%;height:auto"></td></tr>
       <tr><td style="padding:24px 28px 8px">
-        <div style="font:bold 20px Georgia,serif;color:#16304D;margin-bottom:6px">O seu resultado por área</div>
+        <div style="font:bold 20px Georgia,serif;color:#16304D;margin-bottom:6px">O que você pode explorar</div>
         <table role="presentation" width="100%" cellpadding="0" cellspacing="0">${linhasAreas}</table>
       </td></tr>
       <tr><td style="padding:16px 20px 8px">
         <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#F0C75E;border-radius:14px"><tr><td style="padding:22px;text-align:center;color:#16304D">
-          <div style="font:bold 21px Georgia,serif;margin-bottom:8px">${escapar(nome)}, ${muitoBem ? 'que tal compartilhar essa sintonia?' : `vamos conquistar esses ${100 - pct}% juntos?`}</div>
-          <div style="font-size:15px;line-height:1.55;margin-bottom:12px">${convite}</div>
-          <div style="font-size:14px;line-height:1.7;text-align:left;display:inline-block">
-            🌟 Comece pelo seu <strong>Mapa da Vida</strong>, a leitura completa de quem você é<br>
-            🎥 Ações, vídeos e vivências ao vivo para se conhecer na prática<br>
-            ⭐ Acesso a tudo do Entre Estrelas, com gente caminhando junto<br>
-            🎁 Um Mapa da Vida para presentear quem você quiser</div>
-          <div style="font-weight:bold;font-size:16px;margin:12px 0 14px">Membro Fundador · valor único de R$ 49,85</div>
-          <a href="${SITE_URL}/minha-area.html?comprar=membro-fundador" style="display:inline-block;background:#16304D;color:#F0C75E;text-decoration:none;font-weight:bold;padding:14px 26px;border-radius:999px">⭐ Quero ser Membro Fundador</a>
+          <div style="font:bold 21px Georgia,serif;margin-bottom:8px">${escapar(nome)}, ${muitoBem ? 'que bonita a sua sintonia!' : 'o que observar agora'}</div>
+          <div style="font-size:15px;line-height:1.55">${convite}</div>
+          <div style="font-size:15px;line-height:1.55;margin:14px 0 16px">O Entre Estrelas é uma comunidade de autoconhecimento: um lugar para entender melhor os seus talentos, o seu jeito de amar, de trabalhar e de tomar decisões, cada pessoa no seu tempo e do seu jeito.</div>
+          <div style="font-size:14px;line-height:1.7;text-align:left;display:inline-block;margin-bottom:12px">
+            🌟 O seu <strong>Mapa da Vida</strong>: uma análise completa de quem você é<br>
+            🎥 Conteúdos e ações todos os dias para se conhecer na prática<br>
+            💬 Vivências ao vivo e gente caminhando junto</div>
+          <div style="font-size:15px;font-weight:bold;margin-bottom:16px">Vem se conhecer junto com a gente! 💛</div>
+          <a href="${SITE_URL}/#fundador" style="display:inline-block;background:#16304D;color:#F0C75E;text-decoration:none;font-weight:bold;padding:14px 26px;border-radius:999px">✨ Conhecer a comunidade</a>
         </td></tr></table>
       </td></tr>
       <tr><td style="padding:18px 28px 26px;font-size:14px;line-height:1.6;color:#4A5562">
