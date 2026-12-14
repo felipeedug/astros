@@ -123,16 +123,16 @@
 
     // ---------- Mensagens (editáveis, salvas neste aparelho)
     const PADRAO = {
-      membro1: 'Oi, {nome}! Tudo bem? Aqui é a Ju, da equipe do Entre Estrelas 💛\nQue bom ter você com a gente na comunidade!\n\nQueria te pedir uma ajuda: você conhece uma ou duas pessoas que estão buscando autoconhecimento, ou que você acha que seria bom estarem aqui com a gente? Pense também em quem está pertinho de você: a sua mãe, o seu pai, uma filha, um filho, uma prima, uma amiga… Aqui cada pessoa faz a própria jornada, no seu espaço e no seu tempo, e o que é de cada um fica só com cada um. 💛\n\nÉ só me passar o nome e o WhatsApp aqui mesmo, e eu faço o convite com carinho, sem dizer que foi você, se preferir. Se for mais fácil, também dá para indicar pelo site: entreestrelas.com/indicar.html\n\nObrigada de coração! ✨',
+      membro1: 'Oi, {nome}! Tudo bem? Aqui é a Ju do Carmo, da equipe do Entre Estrelas 💛\nQue bom ter você com a gente na comunidade!\n\nQueria te pedir uma ajuda: você conhece uma ou duas pessoas que estão buscando autoconhecimento, ou que você acha que seria bom estarem aqui com a gente? Pense também em quem está pertinho de você: a sua mãe, o seu pai, uma filha, um filho, uma prima, uma amiga… Aqui cada pessoa faz a própria jornada, no seu espaço e no seu tempo, e o que é de cada um fica só com cada um. 💛\n\nÉ só me passar o nome e o WhatsApp aqui mesmo, e eu faço o convite com carinho, sem dizer que foi você, se preferir. Se for mais fácil, também dá para indicar pelo site: entreestrelas.com/indicar.html\n\nObrigada de coração! ✨',
       membro2: 'Oi, {nome}! Aqui é a Ju, do Entre Estrelas, passando só para lembrar do meu pedido 😊 Se lembrar de alguém que esteja buscando autoconhecimento, é só me mandar o contato aqui. E se não lembrar agora, tudo bem também!',
-      indicado1: 'Oi, {nome}! Tudo bem? Aqui é a Ju, da equipe do Entre Estrelas ✨\nUma pessoa da nossa comunidade lembrou de você e achou que você tem tudo a ver com a gente.\n\nO Entre Estrelas é uma comunidade de autoconhecimento: um lugar para entender melhor os seus talentos, o seu jeito de amar, de trabalhar e de tomar decisões.\n\nPosso te contar como funciona? 😊',
-      indicado1nome: 'Oi, {nome}! Tudo bem? Aqui é a Ju, da equipe do Entre Estrelas ✨\n{quem}, que faz parte da nossa comunidade, lembrou de você e achou que você tem tudo a ver com a gente.\n\nO Entre Estrelas é uma comunidade de autoconhecimento: um lugar para entender melhor os seus talentos, o seu jeito de amar, de trabalhar e de tomar decisões.\n\nPosso te contar como funciona? 😊',
+      indicado1: 'Oi, {nome}! Tudo bem? Aqui é a Ju do Carmo, da equipe do Entre Estrelas ✨\nUma pessoa da nossa comunidade lembrou de você e achou que você tem tudo a ver com a gente.\n\nO Entre Estrelas é uma comunidade de autoconhecimento: um lugar para entender melhor os seus talentos, o seu jeito de amar, de trabalhar e de tomar decisões.\n\nPosso te contar como funciona? 😊',
+      indicado1nome: 'Oi, {nome}! Tudo bem? Aqui é a Ju do Carmo, da equipe do Entre Estrelas ✨\n{quem}, que faz parte da nossa comunidade, lembrou de você e achou que você tem tudo a ver com a gente.\n\nO Entre Estrelas é uma comunidade de autoconhecimento: um lugar para entender melhor os seus talentos, o seu jeito de amar, de trabalhar e de tomar decisões.\n\nPosso te contar como funciona? 😊',
       indicado2: 'Oi, {nome}! Passando só para saber se você viu a minha mensagem 😊\nSe quiser, você pode começar pelo seu Mapa da Vida, que é gratuito: entreestrelas.com\nQualquer dúvida, estou por aqui!',
       obrigado: 'Oi, {nome}! Aqui é a Ju, do Entre Estrelas 💛\nTenho uma notícia boa: {indicado} entrou na comunidade por sua indicação! 🎉\nMuito obrigada por ajudar o Entre Estrelas a crescer. A sua indicação já ficou registrada e, em breve, vai render pontos para você. ✨',
       naoquis: 'Oi, {nome}! Aqui é a Ju, do Entre Estrelas 💛\nFiz o convite para {indicado}, que agradeceu, mas agora não é o momento. Quem sabe mais para frente!\nObrigada por ter lembrado da comunidade. Sua indicação ficou registrada. ✨'
     };
     const ROTULOS = { membro1: 'Membro · 1ª mensagem', membro2: 'Membro · lembrete (3 dias depois)', indicado1: 'Indicado · 1ª mensagem (sem dizer quem indicou)', indicado1nome: 'Indicado · 1ª mensagem quando pode dizer quem indicou ({quem})', indicado2: 'Indicado · lembrete (3 dias depois)', obrigado: 'Aviso a quem indicou: a pessoa entrou ({indicado} = nome dela)', naoquis: 'Aviso a quem indicou: a pessoa não quis agora' };
-    const CHAVE = 'ee-contatos-mensagens-v3'; // v3: "buscando autoconhecimento"
+    const CHAVE = 'ee-contatos-mensagens-v4'; // v3: "buscando autoconhecimento"
     let msgs = { ...PADRAO, ...(JSON.parse(localStorage.getItem(CHAVE) || '{}')) };
     const preencherMsg = (modelo, dados) => msgs[modelo].replace(/\{nome\}/g, primeiro(dados.nome)).replace(/\{indicado\}/g, primeiro(dados.indicado)).replace(/\{quem\}/g, primeiro(dados.quem));
 
@@ -196,7 +196,7 @@
         ${c.notas ? `<div class="ct-sub">📝 ${escapar(c.notas)}</div>` : ''}
         ${feito ? `<div class="ct-sub">✓ Chamado hoje · ${escapar(STATUS[c.status])}</div>` : `<textarea rows="6">${escapar(preencherMsg(modelo, { ...c, quem }))}</textarea>`}
         <div class="ct-acoes">
-          ${feito ? '' : '<button type="button" class="botao ct-zap botao-pequeno" data-acao="zap">Abrir no WhatsApp</button>'}
+          ${feito ? '' : `<button type="button" class="botao ct-zap botao-pequeno" data-acao="zap">${numeroZap(c.whatsapp) || !c.email ? 'Abrir no WhatsApp' : '✉️ Mandar e-mail'}</button>`}
           <button type="button" class="botao botao-leve botao-pequeno" data-acao="respondeu">💬 Respondeu</button>
           ${botoes}
           <button type="button" class="botao botao-leve botao-pequeno" data-acao="nao_quer">Não quer</button>
@@ -290,8 +290,10 @@
         const card = b.closest('.ct-card'), c = contatos.find((x) => x.id === card.dataset.id);
         const acao = b.dataset.acao;
         if (acao === 'zap') {
-          if (!numeroZap(c.whatsapp)) return alert('Este contato está sem número.');
-          window.open(linkZap(c.whatsapp, $('textarea', card).value), '_blank', 'noopener');
+          const texto = $('textarea', card).value;
+          if (numeroZap(c.whatsapp)) window.open(linkZap(c.whatsapp, texto), '_blank', 'noopener');
+          else if (c.email) location.href = `mailto:${encodeURIComponent(c.email)}?subject=${encodeURIComponent('Um convite do Entre Estrelas ✨')}&body=${encodeURIComponent(texto)}`;
+          else return alert('Este contato está sem número e sem e-mail.');
           const tentativas = c.tentativas + 1;
           await salvar(c.id, { status: 'enviado', tentativas, ultimo_contato: new Date().toISOString(), proximo_contato: tentativas < 2 ? daquiA(RETORNO_DIAS) : null });
           redesenhar();

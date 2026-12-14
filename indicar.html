@@ -62,8 +62,8 @@
 
     <section class="janela" aria-label="Conversa para indicar alguém">
       <div class="janela-topo">
-        <div class="avatar"><img src="fonts/Logo%20Estrelas%20Novo.png" alt=""></div>
-        <div><strong>Ju · Entre Estrelas</strong><span>assistente da comunidade</span></div>
+        <div class="avatar"><img src="fonts/ju-do-carmo.webp" alt="Ju do Carmo"></div>
+        <div><strong>Ju do Carmo</strong><span>assistente da comunidade Entre Estrelas</span></div>
       </div>
       <div class="chat" id="chat" aria-live="polite"></div>
       <form class="barra" id="barra" autocomplete="off">
@@ -143,11 +143,11 @@
     // ---------- a conversa
     async function indicarUma(meuNome, primeiraVez) {
       if (primeiraVez) {
-        await bot(`Oi${meuNome ? ', ' + meuNome : ''}! 💛 Eu sou a Ju, assistente aqui da comunidade.`);
+        await bot(`Oi${meuNome ? ', ' + meuNome : ''}! 💛 Eu sou a Ju do Carmo, assistente aqui da comunidade.`);
         await bot('Você conhece alguém que está buscando autoconhecimento, ou que você acha que seria bom estar aqui com a gente? Pense também em quem está pertinho de você: a sua mãe, o seu pai, uma filha, um filho, uma prima, uma amiga… Aqui cada pessoa faz a própria jornada, no seu espaço e no seu tempo, e o que é de cada um fica só com cada um. 💛');
         const r = await escolher([['Conheço, sim!', 'sim'], ['Como funciona?', 'como']]);
         if (r === 'como') {
-          await bot('É simples: você me passa o nome e o WhatsApp da pessoa, e eu mando um convite para ela pelo WhatsApp do Entre Estrelas, com carinho e sem ficar insistindo. Se ela não quiser, a gente respeita.');
+          await bot('É simples: você me passa o nome e o WhatsApp da pessoa (ou o e-mail, se for o que você tiver), e eu mando um convite para ela pelo Entre Estrelas, com carinho e sem ficar insistindo. Se ela não quiser, a gente respeita.');
           await bot('Você escolhe se posso dizer que foi você quem indicou. E, se a pessoa entrar na comunidade, eu te aviso! ✨');
           await escolher([['Entendi, quero indicar', 'sim']]);
         }
@@ -156,12 +156,30 @@
       const nome = await perguntar({ dica: 'Nome', validar: (v) => v.length < 2 ? 'Pode escrever o nome dela, por favor?' : '' });
       const n1 = primeiro(nome);
       await bot(`Que legal! E qual é o WhatsApp de ${n1}? Com DDD, por favor.`);
-      const zap = await perguntar({ tipo: 'tel', dica: '11 91234-5678', validar: (v) => {
+      // Quem escreve algo sem número (ex.: "só tenho o e-mail") segue para o e-mail, sem bronca
+      const emailValido = (v) => /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v);
+      let zap = '', email = '';
+      const respZap = await perguntar({ tipo: 'tel', dica: '11 91234-5678', pular: 'Só tenho o e-mail', validar: (v) => {
+        if (emailValido(v) || !/\d/.test(v)) return '';
         const n = numero(v); return n.length < 12 || n.length > 13 ? 'Hmm, esse número parece incompleto. Confere o DDD e o número para mim?' : '';
       } });
-      await bot(`Você tem o e-mail de ${n1}? Se não tiver, tudo bem, o WhatsApp já basta.`);
-      const email = await perguntar({ tipo: 'email', dica: 'email@exemplo.com', pular: 'Não tenho',
-        validar: (v) => /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v) ? '' : 'Esse e-mail parece incompleto. Pode conferir? Ou toque em "Não tenho".' });
+      if (emailValido(respZap)) email = respZap;
+      else if (/\d/.test(respZap)) zap = respZap;
+      if (zap) {
+        await bot(`Você tem o e-mail de ${n1}? Se não tiver, tudo bem, o WhatsApp já basta.`);
+        email = await perguntar({ tipo: 'email', dica: 'email@exemplo.com', pular: 'Não tenho',
+          validar: (v) => emailValido(v) ? '' : 'Esse e-mail parece incompleto. Pode conferir? Ou toque em "Não tenho".' });
+      } else if (!email) {
+        await bot(`Sem problema! Então me passa o e-mail de ${n1}, que eu faço o convite por lá. 💌`);
+        email = await perguntar({ tipo: 'email', dica: 'email@exemplo.com', pular: 'Não tenho nenhum dos dois',
+          validar: (v) => emailValido(v) ? '' : 'Esse e-mail parece incompleto. Pode conferir?' });
+        if (!email) {
+          await bot(`Tudo bem! Sem um contato eu não consigo convidar ${n1}. Se você conseguir o WhatsApp ou o e-mail depois, é só voltar aqui. 💛`);
+          const prox = await escolher([['Indicar outra pessoa', 'mais'], ['Voltar para a Minha área', 'sair']]);
+          if (prox === 'sair') location.href = 'minha-area.html'; else indicarUma(meuNome, false);
+          return;
+        }
+      }
       await bot(`Última pergunta: posso contar para ${n1} que foi você quem indicou?`);
       const identificar = await escolher([['Pode, sim', true], ['Prefiro não', false]]);
 
