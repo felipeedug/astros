@@ -112,6 +112,18 @@
       </details>
     </section>
 
+    <dialog class="ct-dialogo" id="dialogo-msg">
+      <form class="ct-form" method="dialog">
+        <h2 id="msg-titulo">Próximo passo</h2>
+        <p class="ct-sub" id="msg-sub" style="margin:0"></p>
+        <textarea rows="12" id="msg-texto"></textarea>
+        <div class="ct-acoes">
+          <button type="button" class="botao ct-zap" id="msg-zap">Abrir no WhatsApp</button>
+          <button class="botao botao-leve" type="submit" value="fechar">Fechar</button>
+        </div>
+      </form>
+    </dialog>
+
     <dialog class="ct-dialogo" id="dialogo-editar">
       <form class="ct-form" id="form-editar" method="dialog">
         <h2>✏️ Corrigir contato</h2>
@@ -149,15 +161,21 @@
       membro2: 'Oi, {nome}! Aqui é a Ju, do Entre Estrelas, passando só para lembrar do meu pedido 😊 Se lembrar de alguém que esteja buscando autoconhecimento, é só me mandar o contato aqui. E se não lembrar agora, tudo bem também!',
       indicado1: 'Oi, {nome}! Tudo bem? Aqui é a Ju do Carmo, da equipe do Entre Estrelas ✨\nUma pessoa da nossa comunidade lembrou de você e achou que você tem tudo a ver com a gente.\n\nO Entre Estrelas é uma comunidade de autoconhecimento: um lugar para entender melhor os seus talentos, o seu jeito de amar, de trabalhar e de tomar decisões.\n\nPosso te contar como funciona? 😊',
       indicado1nome: 'Oi, {nome}! Tudo bem? Aqui é a Ju do Carmo, da equipe do Entre Estrelas ✨\n{quem}, que faz parte da nossa comunidade, lembrou de você e achou que você tem tudo a ver com a gente.\n\nO Entre Estrelas é uma comunidade de autoconhecimento: um lugar para entender melhor os seus talentos, o seu jeito de amar, de trabalhar e de tomar decisões.\n\nPosso te contar como funciona? 😊',
-      indicado2: 'Oi, {nome}! Passando só para saber se você viu a minha mensagem 😊\nSe quiser, você pode começar pelo seu Mapa da Vida, que é gratuito: entreestrelas.com\nQualquer dúvida, estou por aqui!',
+      indicado2: 'Oi, {nome}! Passando só para saber se você viu a minha mensagem 😊\nSe quiser conhecer mais, é só olhar em entreestrelas.com\nQualquer dúvida, estou por aqui!',
+      convite: 'Que bom, {nome}! 😊 O Entre Estrelas é uma comunidade de autoconhecimento: um lugar para você se conhecer melhor, no seu tempo. Tem análises sobre os seus talentos, o seu jeito de amar e de trabalhar, além de lives, vivências e vídeos toda semana.\n\nE, como você chegou por indicação, quero te fazer um convite especial: entrar como *Membro Fundador*. É um valor único de R$ 49,85, com acesso a tudo, inclusive à sua análise completa, o *Mapa da Vida*. Estamos nos últimos dias desse convite.\n\nQuer conhecer com calma? 👉 entreestrelas.com/fundador\n\nJá quer garantir? Este é o link direto para o pagamento 👉 entreestrelas.com/minha-area.html?comprar=membro-fundador\n(É só colocar o seu e-mail. Chega um código, você digita e o pagamento já abre. Se o código não chegar, olhe no spam ou no Lixo Eletrônico.)\n\nQualquer dúvida, estou por aqui! 💛',
+      conviteastro: 'Que bom, {nome}! 😊 Fiquei sabendo que você se interessa por astrologia: aqui você vai se sentir em casa. O Entre Estrelas é uma comunidade de autoconhecimento que usa essa base para você se conhecer melhor, no seu tempo. Tem análises sobre os seus talentos, o seu jeito de amar e de trabalhar, além de lives, vivências e vídeos toda semana.\n\nE, como você chegou por indicação, quero te fazer um convite especial: entrar como *Membro Fundador*. É um valor único de R$ 49,85, com acesso a tudo, inclusive à sua análise completa, o *Mapa da Vida*. Estamos nos últimos dias desse convite.\n\nQuer conhecer com calma? 👉 entreestrelas.com/fundador\n\nJá quer garantir? Este é o link direto para o pagamento 👉 entreestrelas.com/minha-area.html?comprar=membro-fundador\n(É só colocar o seu e-mail. Chega um código, você digita e o pagamento já abre. Se o código não chegar, olhe no spam ou no Lixo Eletrônico.)\n\nQualquer dúvida, estou por aqui! 💛',
+      agradecer: 'Que alegria, {nome}! Muito obrigada pelas indicações 💛\nVou fazer o convite com todo o carinho, no tempo de cada pessoa. As suas indicações já ficaram registradas e, em breve, vão render pontos para você. ✨\nPosso dizer que foi você que lembrou delas, ou prefere que eu não diga?',
       lead1: 'Oi, {nome}! Tudo bem? Aqui é a Ju do Carmo, da equipe do Entre Estrelas ✨\nVi que você fez o Sintonia, a nossa avaliação de autoconhecimento. Obrigada por participar! 💛\n\nO Entre Estrelas é uma comunidade de autoconhecimento: um lugar para entender melhor os seus talentos, o seu jeito de amar, de trabalhar e de tomar decisões, cada pessoa no seu tempo.\n\nPosso te contar como funciona? 😊',
       lead2: 'Oi, {nome}! Passando só para saber se você viu a minha mensagem 😊\nSe quiser conhecer mais, é só olhar em entreestrelas.com\nQualquer dúvida, estou por aqui!',
       obrigado: 'Oi, {nome}! Aqui é a Ju, do Entre Estrelas 💛\nTenho uma notícia boa: {indicado} entrou na comunidade por sua indicação! 🎉\nMuito obrigada por ajudar o Entre Estrelas a crescer. A sua indicação já ficou registrada e, em breve, vai render pontos para você. ✨',
       naoquis: 'Oi, {nome}! Aqui é a Ju, do Entre Estrelas 💛\nFiz o convite para {indicado}, que agradeceu, mas agora não é o momento. Quem sabe mais para frente!\nObrigada por ter lembrado da comunidade. Sua indicação ficou registrada. ✨'
     };
-    const ROTULOS = { membro1: 'Membro · 1ª mensagem', membro2: 'Membro · lembrete (3 dias depois)', indicado1: 'Indicado · 1ª mensagem (sem dizer quem indicou)', indicado1nome: 'Indicado · 1ª mensagem quando pode dizer quem indicou ({quem})', indicado2: 'Indicado · lembrete (3 dias depois)', lead1: 'Fez o Sintonia · 1ª mensagem', lead2: 'Fez o Sintonia · lembrete (3 dias depois)', obrigado: 'Aviso a quem indicou: a pessoa entrou ({indicado} = nome dela)', naoquis: 'Aviso a quem indicou: a pessoa não quis agora' };
-    const CHAVE = 'ee-contatos-mensagens-v4'; // v3: "buscando autoconhecimento"
-    let msgs = { ...PADRAO, ...(JSON.parse(localStorage.getItem(CHAVE) || '{}')) };
+    const ROTULOS = { membro1: 'Membro · 1ª mensagem', membro2: 'Membro · lembrete (3 dias depois)', indicado1: 'Indicado · 1ª mensagem (sem dizer quem indicou)', indicado1nome: 'Indicado · 1ª mensagem quando pode dizer quem indicou ({quem})', indicado2: 'Indicado · lembrete (3 dias depois)', convite: 'Indicado respondeu · convite de Membro Fundador', conviteastro: 'Indicado respondeu · convite de Membro Fundador (quem gosta de astrologia)', agradecer: 'Membro passou contatos · agradecimento', lead1: 'Fez o Sintonia · 1ª mensagem', lead2: 'Fez o Sintonia · lembrete (3 dias depois)', obrigado: 'Aviso a quem indicou: a pessoa entrou ({indicado} = nome dela)', naoquis: 'Aviso a quem indicou: a pessoa não quis agora' };
+    const CHAVE = 'ee-contatos-mensagens-v5'; // v5: convite de Fundador, agradecimento e lembrete sem "gratuito"
+    const CHAVE_ANTIGA = 'ee-contatos-mensagens-v4'; // v3: "buscando autoconhecimento"
+    // Guarda o que foi editado na versão anterior, menos o lembrete antigo (que falava em "gratuito")
+    const antigas = JSON.parse(localStorage.getItem(CHAVE_ANTIGA) || '{}'); delete antigas.indicado2;
+    let msgs = { ...PADRAO, ...antigas, ...(JSON.parse(localStorage.getItem(CHAVE) || '{}')) };
     const preencherMsg = (modelo, dados) => msgs[modelo].replace(/\{nome\}/g, primeiro(dados.nome)).replace(/\{indicado\}/g, primeiro(dados.indicado)).replace(/\{quem\}/g, primeiro(dados.quem));
 
     // WhatsApp: só números; número brasileiro sem DDI ganha o 55
@@ -213,7 +231,8 @@
         ? ` · indicado por ${escapar(primeiro(quem))} ${c.identificar ? '(pode dizer o nome)' : '(não dizer quem foi)'}` : '';
       const botoes = c.tipo === 'membro'
         ? `<button type="button" class="botao botao-dourado botao-pequeno" data-acao="indicou">🙌 Indicou alguém</button>`
-        : `<button type="button" class="botao botao-dourado botao-pequeno" data-acao="entrou">✨ Entrou</button>`;
+        : `<button type="button" class="botao botao-dourado botao-pequeno" data-acao="entrou">✨ Entrou</button>`
+          + (c.tipo === 'indicado' ? `<button type="button" class="botao botao-leve botao-pequeno" data-acao="convite">💌 Convite de Fundador</button>` : '');
       return `<article class="ct-card${feito ? ' feito' : ''}" data-id="${c.id}">
         <div class="ct-topo"><strong>${escapar(c.nome)}</strong><span class="ct-sub">${escapar(zapBonito(c.whatsapp))}${indicou}${lembrete ? ' · 🔁 lembrete' : ''}</span></div>
         ${c.email ? `<div class="ct-sub">✉️ ${escapar(c.email)}</div>` : ''}
@@ -231,6 +250,7 @@
           <strong style="color:var(--azul-marca);font-size:.9rem">Quem ${escapar(primeiro(c.nome))} indicou?</strong>
           <div class="ct-form"><div class="duas"><input placeholder="Nome" data-campo="nome"><input placeholder="WhatsApp" inputmode="tel" data-campo="whatsapp"></div></div>
           <div class="ct-acoes"><button type="button" class="botao botao-dourado botao-pequeno" data-acao="salvar-indicado">Adicionar à lista de convites</button><span class="ct-sub">Dá para adicionar mais de um, um de cada vez.</span></div>
+          <div class="ct-acoes" data-agradecer hidden><button type="button" class="botao ct-zap botao-pequeno" data-acao="agradecer">💛 Agradecer ${escapar(primeiro(c.nome))} pelas indicações</button></div>
         </div>
       </article>`;
     }
@@ -311,7 +331,7 @@
         <td>${c.tipo === 'membro' ? 'Membro' : c.tipo === 'lead' ? 'Sintonia' : 'Indicado'}</td>
         <td><select data-status>${Object.entries(STATUS).map(([k, v]) => `<option value="${k}"${k === c.status ? ' selected' : ''}>${v}</option>`).join('')}</select></td>
         <td class="ct-sub">${c.ultimo_contato ? new Date(c.ultimo_contato).toLocaleDateString('pt-BR') + ` (${c.tentativas}x)` : '—'}</td>
-        <td><button type="button" class="botao botao-leve botao-pequeno ct-editar" data-editar title="Corrigir nome, WhatsApp e observação">✏️ Corrigir</button></td></tr>`).join('')
+        <td style="white-space:nowrap">${c.tipo === 'indicado' && c.status !== 'entrou' ? '<button type="button" class="botao botao-leve botao-pequeno ct-editar" data-convite title="Mandar o convite de Membro Fundador">💌 Convite</button> ' : ''}<button type="button" class="botao botao-leve botao-pequeno ct-editar" data-editar title="Corrigir nome, WhatsApp e observação">✏️ Corrigir</button></td></tr>`).join('')
         || '<tr><td colspan="5" class="ct-sub">Nada encontrado.</td></tr>';
     }
 
@@ -355,6 +375,11 @@
           await salvar(c.id, { status: acao, proximo_contato: null, ultimo_contato: c.ultimo_contato || new Date().toISOString() });
           redesenhar();
           if (acao === 'nao_quer' && c.tipo === 'indicado') avisarQuemIndicou(c, 'naoquis');
+          if (acao === 'respondeu' && c.tipo === 'indicado') abrirConvite(c);
+        } else if (acao === 'convite') {
+          abrirConvite(c);
+        } else if (acao === 'agradecer') {
+          abrirMensagem({ titulo: `💛 Agradecer ${primeiro(c.nome)}`, sub: 'Mande logo depois de cadastrar os contatos que a pessoa passou.', numero: c.whatsapp, texto: preencherMsg('agradecer', c) });
         } else if (acao === 'pular') {
           await salvar(c.id, { status: 'parado', proximo_contato: null });
           redesenhar();
@@ -369,6 +394,9 @@
             if (c.status !== 'respondeu') await salvar(c.id, { status: 'respondeu', proximo_contato: null });
             $('[data-campo="nome"]', caixa).value = ''; $('[data-campo="whatsapp"]', caixa).value = '';
             redesenhar();
+            // o cartão foi redesenhado: reabre a caixa com o botão de agradecer
+            const novo = $(`.ct-card[data-id="${c.id}"]`);
+            if (novo) { $('.ct-indicou', novo).hidden = false; $('[data-agradecer]', novo).hidden = false; }
             avisar($('#aviso'), `✓ ${escapar(nome)} entrou na lista de convites.`);
           }
         } else if (acao === 'editar') {
@@ -398,6 +426,7 @@
       for (const id of ['busca', 'filtro-tipo', 'filtro-status']) $('#' + id).addEventListener('input', desenharTodos);
       $('#todos').addEventListener('click', (e) => {
         const b = e.target.closest('[data-editar]'); if (b) abrirEditar(b.closest('tr').dataset.id);
+        const cv = e.target.closest('[data-convite]'); if (cv) abrirConvite(contatos.find((x) => x.id === cv.closest('tr').dataset.id));
       });
       $('#form-editar').addEventListener('submit', async (e) => {
         if (e.submitter?.value !== 'salvar' || !editando) return;
@@ -427,6 +456,25 @@
         if (!confirm('Voltar todas as mensagens ao texto original?')) return;
         msgs = { ...PADRAO }; localStorage.removeItem(CHAVE); desenharMsgs(); desenharFila();
       });
+    }
+
+    // Janela com a mensagem pronta do próximo passo e o botão do WhatsApp
+    function abrirMensagem({ titulo, sub = '', numero, texto }) {
+      $('#msg-titulo').textContent = titulo;
+      $('#msg-sub').textContent = sub;
+      $('#msg-texto').value = texto;
+      $('#msg-zap').onclick = () => {
+        if (!numeroZap(numero)) return alert('Este contato está sem WhatsApp. Use ✏️ Corrigir para colocar o número.');
+        window.open(linkZap(numero, $('#msg-texto').value), '_blank', 'noopener');
+      };
+      $('#dialogo-msg').showModal();
+    }
+    function abrirConvite(c) {
+      if (!c) return;
+      const astro = /astrolog/i.test(c.notas || '');
+      abrirMensagem({ titulo: `💌 Convite de Fundador para ${primeiro(c.nome)}`,
+        sub: 'A pessoa respondeu que quer saber mais. Revise e mande. Quando ela pagar, marque ✨ Entrou.',
+        numero: c.whatsapp, texto: preencherMsg(astro ? 'conviteastro' : 'convite', c) });
     }
 
     // Avisa quem indicou (entrou ou não quis), pelo WhatsApp, com a mensagem pronta
