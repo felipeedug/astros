@@ -175,14 +175,15 @@ function cartaoAvulso(p) {
 
 function cartaoGratuito(p, rotulo = 'Comece agora') {
   const disponivel = p.status !== 'em_breve' && p.link_acesso;
-  const destino = disponivel ? (cliente ? p.link_acesso : entrarPara(p.link_acesso)) : '';
+  // Aberto a todos (ex.: Sintonia): vai direto, sem pedir login
+  const destino = disponivel ? (cliente || p.nivel === 'aberto' ? p.link_acesso : entrarPara(p.link_acesso)) : '';
   return `<article class="oferta oferta--gratuita${figura(p) ? ' oferta--com-imagem' : ''}">
     <div class="oferta-icone">${figura(p) || iconeProduto(p.icone || 'estrela')}</div>
     <div class="oferta-corpo">
       <p class="oferta-categoria">${rotulo}${disponivel ? '' : ' · em breve'}</p>
       ${titulo(p)}
       <p>${escapar(p.descricao || '')}</p>
-      <div class="oferta-acoes">${disponivel ? `<a class="oferta-voto" href="${destino}"${cliente ? ` data-acesso="${escapar(p.slug)}"` : ''}>Experimentar</a>` : ''}${rotulo === 'Comece agora' ? `<a class="oferta-link" href="${paginaDe(p)}&presentear=1">🎁 Presentear</a>` : ''}<a class="oferta-link" href="${paginaDe(p)}">Conhecer →</a></div>
+      <div class="oferta-acoes">${disponivel ? `<a class="oferta-voto" href="${destino}"${cliente ? ` data-acesso="${escapar(p.slug)}"` : ''}>Experimentar</a>` : ''}${rotulo === 'Comece agora' && p.nivel !== 'aberto' ? `<a class="oferta-link" href="${paginaDe(p)}&presentear=1">🎁 Presentear</a>` : ''}<a class="oferta-link" href="${paginaDe(p)}">Conhecer →</a></div>
     </div>
   </article>`;
 }
