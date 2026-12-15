@@ -31,7 +31,7 @@ const ASSUNTOS = [
   },
   {
     id: 'entrar', titulo: 'Não consigo entrar (o e-mail não chega)',
-    dica: 'O e-mail de entrada pode levar alguns minutos. Olhe também a caixa de spam e a aba "Promoções".',
+    dica: 'O e-mail de entrada pode levar alguns minutos. Olhe também o spam, o Lixo Eletrônico (Outlook e Hotmail) e a aba "Promoções" (Gmail).',
     campos: []
   },
   {

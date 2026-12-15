@@ -134,7 +134,7 @@
         emailEnviado = email;
         form.hidden = true;
         document.querySelector('#form-codigo').hidden = false;
-        mostrar(`Pronto! Enviamos um e-mail para ${email} com um link e um código. Clique no link ou digite o código acima. Se não encontrar, confira a caixa de spam. Pediu mais de uma vez? Use sempre o e-mail mais recente. Depois de entrar, você continua conectado neste aparelho.`, 'ok');
+        mostrar(`Pronto! Enviamos um e-mail para ${email} com um link e um código. Clique no link ou digite o código acima. Se não encontrar, confira o spam, o Lixo Eletrônico (Outlook e Hotmail) e a aba Promoções (Gmail). Pediu mais de uma vez? Use sempre o e-mail mais recente. Depois de entrar, você continua conectado neste aparelho.`, 'ok');
       } catch (erro) {
         mostrar(erro.message, 'erro');
       } finally {
