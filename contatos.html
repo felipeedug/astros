@@ -40,6 +40,10 @@
     .ct-busca { display: grid; grid-template-columns: 2fr 1fr 1fr; gap: .5rem; }
     @media (max-width: 560px) { .ct-busca { grid-template-columns: 1fr; } }
     .ct-vazio { padding: 1rem; border-radius: 12px; background: #F2EADA; margin-top: .8rem; }
+    .ct-dialogo { border: none; border-radius: 16px; padding: 1.2rem 1.3rem; width: min(520px, 94vw); box-shadow: 0 20px 50px rgba(22,48,77,.3); }
+    .ct-dialogo::backdrop { background: rgba(15,34,56,.45); }
+    .ct-dialogo h2 { margin: 0 0 .8rem; font-size: 1.2rem; }
+    .ct-editar { padding: .35rem .6rem; }
   </style>
 </head>
 <body>
@@ -97,7 +101,7 @@
         <select id="filtro-tipo"><option value="">Todos</option><option value="membro">Membros</option><option value="indicado">Indicados</option><option value="lead">Fizeram o Sintonia</option></select>
         <select id="filtro-status"><option value="">Todos os status</option></select>
       </div>
-      <div style="overflow-x:auto"><table class="ct-tabela"><thead><tr><th>Nome</th><th>Tipo</th><th>Status</th><th>Último contato</th></tr></thead><tbody id="todos"></tbody></table></div>
+      <div style="overflow-x:auto"><table class="ct-tabela"><thead><tr><th>Nome</th><th>Tipo</th><th>Status</th><th>Último contato</th><th></th></tr></thead><tbody id="todos"></tbody></table></div>
     </section>
 
     <section class="cartao" id="cartao-msgs" hidden>
@@ -107,6 +111,23 @@
         <div class="ct-acoes"><button type="button" class="botao botao-leve botao-pequeno" id="restaurar">Voltar às mensagens originais</button></div>
       </details>
     </section>
+
+    <dialog class="ct-dialogo" id="dialogo-editar">
+      <form class="ct-form" id="form-editar" method="dialog">
+        <h2>✏️ Corrigir contato</h2>
+        <div class="duas">
+          <label>Nome <input name="nome" required maxlength="80"></label>
+          <label>WhatsApp <input name="whatsapp" inputmode="tel" placeholder="11 91234-5678"></label>
+        </div>
+        <label data-so-indicado>Quem indicou <select name="indicado_por"></select></label>
+        <label data-so-indicado style="display:flex;gap:.5rem;align-items:center;font-weight:500"><input type="checkbox" name="identificar" style="width:auto"> Posso dizer quem indicou</label>
+        <label>Observação <input name="notas" maxlength="200"></label>
+        <div class="ct-acoes">
+          <button class="botao botao-dourado" type="submit" value="salvar">Salvar</button>
+          <button class="botao botao-leve" type="submit" value="cancelar" formnovalidate>Cancelar</button>
+        </div>
+      </form>
+    </dialog>
   </main>
 
   <script type="module">
@@ -204,6 +225,7 @@
           ${botoes}
           <button type="button" class="botao botao-leve botao-pequeno" data-acao="nao_quer">Não quer</button>
           ${feito ? '' : '<button type="button" class="botao botao-leve botao-pequeno" data-acao="pular" title="Tira da lista sem chamar">Pular</button>'}
+          <button type="button" class="botao botao-leve botao-pequeno" data-acao="editar">✏️ Corrigir</button>
         </div>
         <div class="ct-indicou" hidden>
           <strong style="color:var(--azul-marca);font-size:.9rem">Quem ${escapar(primeiro(c.nome))} indicou?</strong>
@@ -249,9 +271,34 @@
         : '<p class="suave" style="margin:0">Ainda sem indicações registradas.</p>';
       const sel = $('#form-novo').indicado_por;
       const atual = sel.value;
-      sel.innerHTML = '<option value="">(não sei / ninguém)</option>' + contatos.filter((c) => c.tipo === 'membro' && c.cliente_id)
-        .sort((a, b) => a.nome.localeCompare(b.nome)).map((c) => `<option value="${c.cliente_id}">${escapar(c.nome)}</option>`).join('');
+      sel.innerHTML = opcoesQuemIndicou();
       sel.value = atual;
+    }
+
+    const opcoesQuemIndicou = () => '<option value="">(não sei / ninguém)</option>' + contatos.filter((c) => c.tipo === 'membro' && c.cliente_id)
+      .sort((a, b) => a.nome.localeCompare(b.nome)).map((c) => `<option value="${c.cliente_id}">${escapar(c.nome)}</option>`).join('');
+
+    // Confere o número: DDD + número; celular sem o 9 da frente pede confirmação. Devolve o número limpo ou null.
+    function conferirZap(whatsapp, idProprio = null) {
+      const n = numeroZap(whatsapp);
+      if (n.length < 12) { alert('Confira o WhatsApp: coloque o DDD e o número.'); return null; }
+      if (/^55\d{2}[6-9]\d{7}$/.test(n) && !confirm(`O número ${zapBonito(n)} tem só 8 dígitos depois do DDD. Celular tem 9: parece faltar o 9 na frente.\n\nSalvar assim mesmo?`)) return null;
+      const repetido = contatos.find((c) => c.id !== idProprio && numeroZap(c.whatsapp) === n);
+      if (repetido) { alert(`Esse número já está na lista (${repetido.nome}, ${repetido.tipo}).`); return null; }
+      return n;
+    }
+
+    // Corrigir nome, WhatsApp, observação e quem indicou
+    let editando = null;
+    function abrirEditar(id) {
+      const c = contatos.find((x) => x.id === id); if (!c) return;
+      editando = c;
+      const f = $('#form-editar');
+      f.nome.value = c.nome || ''; f.whatsapp.value = c.whatsapp ? zapBonito(c.whatsapp) : ''; f.notas.value = c.notas || '';
+      f.indicado_por.innerHTML = opcoesQuemIndicou(); f.indicado_por.value = c.indicado_por || ''; f.identificar.checked = Boolean(c.identificar);
+      f.querySelectorAll('[data-so-indicado]').forEach((el) => { el.hidden = c.tipo !== 'indicado'; });
+      $('#dialogo-editar').showModal();
+      f.whatsapp.focus();
     }
 
     function desenharTodos() {
@@ -263,8 +310,9 @@
         <td><strong>${escapar(c.nome)}</strong><br><span class="ct-sub">${escapar(numeroZap(c.whatsapp) ? zapBonito(c.whatsapp) : c.email || 'sem número')}</span></td>
         <td>${c.tipo === 'membro' ? 'Membro' : c.tipo === 'lead' ? 'Sintonia' : 'Indicado'}</td>
         <td><select data-status>${Object.entries(STATUS).map(([k, v]) => `<option value="${k}"${k === c.status ? ' selected' : ''}>${v}</option>`).join('')}</select></td>
-        <td class="ct-sub">${c.ultimo_contato ? new Date(c.ultimo_contato).toLocaleDateString('pt-BR') + ` (${c.tentativas}x)` : '—'}</td></tr>`).join('')
-        || '<tr><td colspan="4" class="ct-sub">Nada encontrado.</td></tr>';
+        <td class="ct-sub">${c.ultimo_contato ? new Date(c.ultimo_contato).toLocaleDateString('pt-BR') + ` (${c.tentativas}x)` : '—'}</td>
+        <td><button type="button" class="botao botao-leve botao-pequeno ct-editar" data-editar title="Corrigir nome, WhatsApp e observação">✏️ Corrigir</button></td></tr>`).join('')
+        || '<tr><td colspan="5" class="ct-sub">Nada encontrado.</td></tr>';
     }
 
     const redesenhar = () => { desenharPlacar(); desenharFila(); desenharRanking(); desenharTodos(); };
@@ -282,6 +330,8 @@
       for (const id of ['cartao-fila', 'cartao-novo', 'cartao-ranking', 'cartao-todos', 'cartao-msgs']) $('#' + id).hidden = false;
       desenharMsgs();
       redesenhar();
+      // Vindo do Painel (✏️ Corrigir): abre o contato direto
+      const paraEditar = new URLSearchParams(location.search).get('editar');
 
       document.querySelectorAll('[data-aba]').forEach((b) => b.addEventListener('click', () => {
         aba = b.dataset.aba;
@@ -321,6 +371,8 @@
             redesenhar();
             avisar($('#aviso'), `✓ ${escapar(nome)} entrou na lista de convites.`);
           }
+        } else if (acao === 'editar') {
+          abrirEditar(c.id);
         } else if (acao === 'entrou') {
           await salvar(c.id, { status: 'entrou', proximo_contato: null });
           redesenhar();
@@ -344,6 +396,26 @@
         await salvar(id, mud); redesenhar();
       });
       for (const id of ['busca', 'filtro-tipo', 'filtro-status']) $('#' + id).addEventListener('input', desenharTodos);
+      $('#todos').addEventListener('click', (e) => {
+        const b = e.target.closest('[data-editar]'); if (b) abrirEditar(b.closest('tr').dataset.id);
+      });
+      $('#form-editar').addEventListener('submit', async (e) => {
+        if (e.submitter?.value !== 'salvar' || !editando) return;
+        e.preventDefault();
+        const f = e.target, c = editando;
+        const nome = f.nome.value.trim(), whatsapp = f.whatsapp.value.trim();
+        if (!nome) return alert('Coloque o nome.');
+        let numero = '';
+        if (whatsapp) { numero = conferirZap(whatsapp, c.id); if (!numero) return; }
+        else if (!c.email) return alert('Coloque o WhatsApp (ou o contato fica sem como ser chamado).');
+        const mud = { nome, whatsapp: numero || '', notas: f.notas.value.trim() };
+        if (c.tipo === 'indicado') Object.assign(mud, { indicado_por: f.indicado_por.value || null, identificar: Boolean(f.identificar.checked && f.indicado_por.value) });
+        if (await salvar(c.id, mud)) {
+          $('#dialogo-editar').close(); editando = null; redesenhar();
+          avisar($('#aviso'), `✓ ${escapar(nome)} corrigido.`);
+        }
+      });
+      if (paraEditar) abrirEditar(paraEditar);
 
       $('#msgs').addEventListener('input', (e) => {
         const t = e.target.closest('[data-msg]'); if (!t) return;
@@ -368,10 +440,7 @@
     }
 
     async function adicionarIndicado({ nome, whatsapp, indicado_por, notas = '', identificar = false }) {
-      const n = numeroZap(whatsapp);
-      if (n.length < 12) { alert('Confira o WhatsApp: coloque o DDD e o número.'); return false; }
-      const repetido = contatos.find((c) => numeroZap(c.whatsapp) === n);
-      if (repetido) { alert(`Esse número já está na lista (${repetido.nome}, ${repetido.tipo}).`); return false; }
+      if (!conferirZap(whatsapp)) return false;
       const { data, error } = await db().insert({ tipo: 'indicado', nome, whatsapp, indicado_por: indicado_por || null, notas, identificar: Boolean(identificar && indicado_por) }).select().single();
       if (error) { alert('Não foi possível adicionar: ' + error.message); return false; }
       contatos.push(data);

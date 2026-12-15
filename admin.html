@@ -134,6 +134,16 @@
         <div id="lista-indicacoes"></div>
       </section>
 
+      <section class="cartao" id="cartao-indicados">
+        <div style="display:flex;flex-wrap:wrap;gap:.5rem;align-items:center;justify-content:space-between;margin-bottom:.5rem">
+          <h2 style="margin:0">💬 Indicados e contatos para convidar</h2>
+          <a class="botao botao-leve botao-pequeno" href="contatos.html">Abrir Contatos do dia</a>
+        </div>
+        <p class="suave" style="font-size:.88rem">Quem os membros indicaram (pelo WhatsApp ou pela página Indicar alguém) e quem fez o Sintonia. Para corrigir nome, número ou quem indicou, clique em ✏️ Corrigir.</p>
+        <label style="max-width:320px">Buscar <input id="indicados-busca" type="search" placeholder="Nome ou número"></label>
+        <div id="lista-indicados"><p class="suave">Carregando…</p></div>
+      </section>
+
       <section class="cartao">
         <h2>Cadastrar cliente</h2>
         <p class="suave" style="font-size:.88rem">Cadastre quem comprou ou quem vai ganhar um produto. Quando a pessoa entrar com este e-mail, ela já verá o que foi liberado.</p>
@@ -589,9 +599,41 @@ Ele tem os primeiros passos. O link do grupo fica só na Minha área.`)) return 
       desenhar();
       desenharAniversarios();
       carregarSintonia();
+      carregarIndicados();
       await desenharLancamentos();
       await desenharEventos();
     }
+
+    // ---------------- Indicados e contatos (tabela contatos_vendas, a mesma de Contatos do dia)
+    let indicados = [];
+    const zapBonito = (t) => { let n = String(t || '').replace(/\D/g, ''); if (n.length === 10 || n.length === 11) n = '55' + n; const m = n.match(/^55(\d{2})(\d{4,5})(\d{4})$/); return m ? `(${m[1]}) ${m[2]}-${m[3]}` : (t || ''); };
+    const STATUS_CONTATO = { novo: 'Ainda não chamei', enviado: 'Mensagem enviada', respondeu: 'Respondeu', entrou: 'Entrou ✨', nao_quer: 'Não quer', parado: 'Parado' };
+    async function carregarIndicados() {
+      const { data, error } = await supabase.from('contatos_vendas').select('*').in('tipo', ['indicado', 'lead']).order('criado_em', { ascending: false });
+      if (error) { document.querySelector('#lista-indicados').innerHTML = `<p class="suave">Não deu para ler os contatos (${escapar(error.message)}).</p>`; return; }
+      indicados = data || [];
+      desenharIndicados();
+    }
+    function desenharIndicados() {
+      const termo = document.querySelector('#indicados-busca').value.trim().toLowerCase();
+      const digitos = termo.replace(/\D/g, '');
+      const nomeCliente = (id) => { const c = clientes.find((x) => x.id === id); return c ? (c.nome || (c.email || '').split('@')[0]) : ''; };
+      const lista = indicados.filter((c) => !termo || (c.nome || '').toLowerCase().includes(termo) || (digitos && String(c.whatsapp || '').replace(/\D/g, '').includes(digitos)));
+      const nInd = indicados.filter((c) => c.tipo === 'indicado').length;
+      document.querySelector('#lista-indicados').innerHTML = !indicados.length ? '<p class="suave">Nenhum indicado ainda.</p>' : `
+        <p style="margin:.2rem 0 .7rem"><strong>${nInd}</strong> indicados · <strong>${indicados.length - nInd}</strong> do Sintonia · <strong>${indicados.filter((c) => c.status === 'entrou').length}</strong> entraram</p>
+        <div class="tabela-wrap"><table>
+          <thead><tr><th>Pessoa</th><th>Indicado por</th><th>Status</th><th>Observação</th><th></th></tr></thead>
+          <tbody>${lista.map((c) => `<tr>
+            <td><strong>${escapar(c.nome)}</strong><br><span class="suave">${escapar(zapBonito(c.whatsapp) || c.email || 'sem número')}</span></td>
+            <td>${c.tipo === 'lead' ? '<span class="selo selo-cinza">Fez o Sintonia</span>' : escapar(nomeCliente(c.indicado_por) || '—')}</td>
+            <td>${escapar(STATUS_CONTATO[c.status] || c.status)}</td>
+            <td class="suave">${escapar(c.notas || '')}</td>
+            <td><a class="botao botao-leve botao-pequeno" href="contatos.html?editar=${encodeURIComponent(c.id)}">✏️ Corrigir</a></td>
+          </tr>`).join('') || '<tr><td colspan="5" class="suave">Nada encontrado.</td></tr>'}</tbody>
+        </table></div>`;
+    }
+    document.querySelector('#indicados-busca').addEventListener('input', desenharIndicados);
 
     async function carregarSintonia() {
       const { data, error } = await supabase.rpc('adm_listar_sintonia');
