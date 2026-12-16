@@ -664,7 +664,7 @@ Ele tem os primeiros passos. O link do grupo fica só na Minha área.`)) return 
               <td>${x.origem ? `<span class="selo">${escapar(x.origem)}</span>` : '<span class="suave">site</span>'}</td>
               <td><strong>${escapar(x.nome)}</strong><br><span class="suave">${escapar(x.email)}</span>${x.aceita_emails ? '<br><span class="selo selo-cinza">aceita e-mails</span>' : ''}</td>
               <td>${new Date(`${x.nascimento}T12:00`).toLocaleDateString('pt-BR')}${x.hora ? `<br><span class="suave">${escapar(x.hora)}</span>` : ''}</td>
-              <td><strong>${Math.round((x.pontos / (x.total || 200)) * 100)}%</strong><br><span class="suave">${x.pontos} pontos</span></td>
+              <td><strong>${Math.round((x.pontos / (x.total || 200)) * 100)}%</strong><br><span class="suave">${x.pontos} pontos</span><br><a href="sintonia/?revisar=${x.id}" target="_blank" rel="noopener">🔎 Rever</a>${x.respostas?._revisado ? ' <span class="suave">(revista)</span>' : ''}</td>
               <td>${tempo(x.segundos)}${x.tempo_esgotado ? '<br><span class="suave">tempo esgotado</span>' : ''}</td>
               <td>${cad ? (fundadorAtivo(cad) ? seloFundador('pequeno') : '✅') : '<span class="suave">não</span>'}</td>
             </tr>`;

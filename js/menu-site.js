@@ -31,9 +31,11 @@
   const a = (id, texto, destino, extra = '') =>
     `<a class="${[classe, extra].filter(Boolean).join(' ')}" href="${href(destino)}"${view(destino)}${marca(id)}>${texto}</a>`;
 
+  // Quem já entrou vê "Minha área" no lugar de "Entrar" (a sessão do login fica guardada no navegador)
+  const logado = (() => { try { return Object.keys(localStorage).some((k) => /^sb-.+-auth-token$/.test(k)); } catch { return false; } })();
   nav.innerHTML = [
     a('para-voce', '<span aria-hidden="true">★</span> Para você', '#para-voce', 'menu-para-voce'),
     `<span class="menu-institucional">${institucional.map(([id, texto, destino]) => a(id, texto, destino)).join('')}</span>`,
-    a('entrar', 'Entrar', 'minha-area.html', naInicial ? 'nav-link--entrar' : 'menu-site-entrar')
+    a('entrar', logado ? 'Minha área' : 'Entrar', 'minha-area.html', naInicial ? 'nav-link--entrar' : 'menu-site-entrar')
   ].join('');
 })();

@@ -320,6 +320,11 @@
     const ANGULARES = [1, 4, 7, 10];
     const CASA_PROPRIA = { 0: [5], 1: [4], 2: [3, 6], 3: [2, 7], 4: [1], 5: [9], 6: [10] }; // a casa “dele”: Vênus na 7, Mercúrio na 3…
     const ALTERNATIVAS = 5;
+    // Identidade (Felipe, 16/12): quem responde pelo signo do Sol, da Lua ou do Ascendente também está se reconhecendo.
+    // O Ascendente vale menos porque não passa pelo racional: a pessoa se reconhece menos nele.
+    const SOL_VALE = .75, LUA_VALE = .75, ASC_VALE = .5;
+    // Quantas das 5 alternativas não valem nada. Para uma versão mais difícil, é só aumentar.
+    const ZERADAS = 1;
     const SOMBRA = 12;                                // alternativa 12 + signo = a sombra daquele signo
     const norm = (l) => ((l % 360) + 360) % 360;
     const signoDe = (l) => Math.floor(norm(l) / 30);
@@ -395,6 +400,9 @@
         else if (sombra) por(SOMBRA + natural, Math.min(peso, .75));
         else por(natural, peso);
       }
+      if (P !== 0) por(mapa.signos[0][0], SOL_VALE);              // o signo do Sol vale em todas as situações
+      if (P !== 1) for (const z of mapa.signos[1]) por(z, LUA_VALE); // o da Lua também (sem horário, os dois signos do dia)
+      if (mapa.asc !== null) por(mapa.asc, ASC_VALE);              // o Ascendente também (só com horário)
       if (sombra) for (const z of proprios) por(SOMBRA + z, .75);
       for (const z of proprios) v.set(z, 1);
       return { v, sombra };
@@ -402,8 +410,8 @@
     const valorDe = (val, z) => (z === undefined ? 0 : val.v.get(z) || 0);
 
     // 5 alternativas: o signo da pessoa; a sombra dele (se houver tensão) ou outra que também conta; 1 do mesmo elemento;
-    // o resto de outros elementos que não contam (para sempre ter algo a explorar)
-    function montarOpcoes(possiveis, val) {
+    // mais uma que também vale (de preferência o signo do Sol, da Lua ou do Ascendente); só ZERADAS ficam sem pontos (para sempre ter algo a explorar)
+    function montarOpcoes(possiveis, val, identidade = []) {
       const principal = possiveis[0], doze = [...Array(12).keys()];
       const escolhidos = [principal];
       if (val.sombra) escolhidos.push(SOMBRA + principal);
@@ -414,12 +422,19 @@
       }
       const mesmo = doze.filter((z) => ELEMENTO(z) === ELEMENTO(principal) && !escolhidos.includes(z));
       if (mesmo.length && !escolhidos.some((z) => z < SOMBRA && z !== principal && ELEMENTO(z) === ELEMENTO(principal))) escolhidos.push(sorteio(mesmo));
+      const vale = (z) => !escolhidos.includes(z) && (val.v.get(z) || 0) > 0;
+      while (escolhidos.length < ALTERNATIVAS - ZERADAS) {
+        const ident = identidade.filter(vale), outras = [...val.v.keys()].filter(vale);
+        if (!ident.length && !outras.length) break;
+        escolhidos.push(sorteio(ident.length ? ident : outras));
+      }
       while (escolhidos.length < ALTERNATIVAS) {
         const livres = doze.filter((z) => !escolhidos.includes(z) && ELEMENTO(z) !== ELEMENTO(principal) && !val.v.get(z));
         escolhidos.push(sorteio(livres.length ? livres : doze.filter((z) => !escolhidos.includes(z))));
       }
       return embaralhar(escolhidos);
     }
+    const identidadeDe = (mapa) => [...new Set([mapa.signos[0][0], ...mapa.signos[1], mapa.asc])].filter((z) => z !== null && z !== undefined);
     const textoDe = (q, z) => (z >= SOMBRA ? q.sombras[z - SOMBRA] : q.alternativas[z]);
 
     // Seletor de cidade (o mesmo do Mapa da Vida)
@@ -457,7 +472,7 @@
         const mapa = await mapaDaPessoa(nascimento, hora, { nome: lugarNome, lat: coords[0], lon: coords[1], fuso: coords[2] });
         pessoa = { nome, email, nascimento, hora, lugar: lugarNome, aceita: f.aceita.checked, mapa };
         // Ordem das situações sorteada a cada vez (não segue a ordem do banco)
-        perguntas = embaralhar(banco.perguntas).map((q) => { const val = valoresDaPergunta(q.planeta, mapa); return { ...q, possiveis: mapa.signos[q.planeta], val, opcoes: montarOpcoes(mapa.signos[q.planeta], val) }; });
+        perguntas = embaralhar(banco.perguntas).map((q) => { const val = valoresDaPergunta(q.planeta, mapa); return { ...q, possiveis: mapa.signos[q.planeta], val, opcoes: montarOpcoes(mapa.signos[q.planeta], val, identidadeDe(mapa)) }; });
         $('#etapa-dados').hidden = true; $('#etapa-regras').hidden = false;
         $('#etapa-regras').scrollIntoView({ behavior: 'smooth', block: 'start' });
         window.eePixel?.('Lead', { content_name: 'Sintonia' });
@@ -662,6 +677,90 @@
       $('#etapa-dados').scrollIntoView({ behavior: 'smooth', block: 'start' });
     });
     window.eePixel?.('ViewContent', { content_name: 'Sintonia', content_type: 'avaliacao', content_ids: ['sintonia'] });
+    // ===== Revisão (só a equipe): sintonia/?revisar=ID mostra as respostas da pessoa e recalcula com a regra de hoje =====
+    // Ninguém perde pontos: em cada situação vale o maior entre a nota antiga e a nova.
+    const NOMES_SIGNOS = ['Áries', 'Touro', 'Gêmeos', 'Câncer', 'Leão', 'Virgem', 'Libra', 'Escorpião', 'Sagitário', 'Capricórnio', 'Aquário', 'Peixes'];
+    const nomeAlt = (z) => (z === undefined || z === null ? '—' : z >= SOMBRA ? `sombra de ${NOMES_SIGNOS[z - SOMBRA]}` : NOMES_SIGNOS[z]);
+    async function lugarGuardado(texto) {
+      const partes = String(texto || '').split(', ');
+      if (partes.length < 3) return null;
+      const pais = partes.pop(), uf = partes.pop(), cidade = partes.join(', ');
+      const base = new URL('../data/cities/', location.href);
+      const catalogo = await fetch(new URL('index.json', base)).then((r) => r.json());
+      const c = catalogo.countries.find((x) => x.name === pais);
+      if (!c) return null;
+      const cidades = (await fetch(new URL(c.file, base)).then((r) => r.json())).cities || [];
+      const r = cidades.find((x) => x[0] === cidade && x[1] === uf);
+      return r ? { nome: texto, lat: r[2], lon: r[3], fuso: r[4] } : null;
+    }
+    async function revisar(id) {
+      const sec = document.createElement('section');
+      sec.className = 'cartao-s'; sec.id = 'etapa-revisar';
+      $('#etapa-dados').hidden = true;
+      $('main.s-corpo').prepend(sec);
+      sec.innerHTML = '<p>Carregando a avaliação…</p>';
+      try {
+        const { data, error } = await supabase.rpc('adm_listar_sintonia');
+        if (error) throw new Error('Entre com a sua conta da equipe (Entrar, no topo) e abra este link de novo.');
+        const a = (data || []).find((x) => x.id === id);
+        if (!a) throw new Error('Avaliação não encontrada.');
+        banco = await bancoPromessa;
+        const info = a.respostas?._v || {};
+        const lugar = await lugarGuardado(info.lugar).catch(() => null);
+        if (!lugar) throw new Error(`Não achei a cidade “${info.lugar || '—'}” para refazer o mapa desta pessoa.`);
+        const mapa = await mapaDaPessoa(String(a.nascimento).slice(0, 10), a.hora || '', lugar);
+        const total = a.total || 200;
+        const linhas = banco.perguntas.map((q) => {
+          const r = a.respostas?.[q.id] || {};
+          const z = r.escolhido;
+          const antes = typeof r.pontos === 'number' ? r.pontos : 0;
+          const valor = Math.max(r.valor || 0, valorDe(valoresDaPergunta(q.planeta, mapa), z));
+          const depois = Math.max(antes, Math.round(q.pontos * valor));
+          return { q, r, z, antes, depois, valor };
+        });
+        const novo = linhas.reduce((s, l) => s + l.depois, 0);
+        const pc = (p) => Math.round((p / total) * 100);
+        const id_ = (z) => [z === mapa.signos[0][0] && 'do Sol', mapa.signos[1].includes(z) && 'da Lua', z === mapa.asc && 'do Ascendente'].filter(Boolean).join(' e ');
+        sec.innerHTML = `
+          <h2 style="margin-top:0">Rever a avaliação de ${escapar(a.nome)}</h2>
+          <p class="suave">${escapar(a.email)} · feita em ${new Date(a.criado_em).toLocaleString('pt-BR')} · nasceu em ${new Date(`${String(a.nascimento).slice(0, 10)}T12:00`).toLocaleDateString('pt-BR')}${a.hora ? ` às ${escapar(a.hora)}` : ', sem horário'}, ${escapar(lugar.nome)}</p>
+          <p>Sol em <strong>${NOMES_SIGNOS[mapa.signos[0][0]]}</strong> · Lua em <strong>${mapa.signos[1].map((z) => NOMES_SIGNOS[z]).join(' ou ')}</strong>${mapa.asc !== null ? ` · Ascendente em <strong>${NOMES_SIGNOS[mapa.asc]}</strong>` : ''}</p>
+          <div class="indice" style="margin:1rem 0"><div class="rotulo">Índice de Sintonia</div>
+            <div class="numero">${pc(a.pontos)}<small>%</small> → ${pc(novo)}<small>%</small></div>
+            <p>${a.pontos} → ${novo} pontos, com a regra de hoje (Sol e Lua 75%, Ascendente 50%)</p></div>
+          <div style="overflow-x:auto"><table style="width:100%;border-collapse:collapse;font-size:.92rem">
+            <thead><tr style="text-align:left"><th>Situação</th><th>O que escolheu</th><th>Antes</th><th>Agora</th></tr></thead>
+            <tbody>${linhas.map((l) => `<tr style="border-top:1px solid #EAE2D2;vertical-align:top${l.depois > l.antes ? ';background:#FFF3CC' : ''}">
+              <td style="padding:.5rem .4rem"><strong>${escapar(l.q.nomePlaneta)}</strong> · ${escapar(l.q.area)}<br><span class="suave">${escapar(l.q.pergunta)}</span></td>
+              <td style="padding:.5rem .4rem">${l.z === undefined || l.z === null ? '<em>em branco</em>' : `${escapar(textoDe(l.q, l.z))}<br><span class="suave">${nomeAlt(l.z)}${id_(l.z) && l.z < SOMBRA ? ` · o signo ${id_(l.z)}` : ''}</span>`}</td>
+              <td style="padding:.5rem .4rem;white-space:nowrap">${l.antes} / ${l.q.pontos}</td>
+              <td style="padding:.5rem .4rem;white-space:nowrap"><strong>${l.depois}</strong> / ${l.q.pontos}</td></tr>`).join('')}</tbody>
+          </table></div>
+          <p style="margin-top:1.2rem">${novo > a.pontos
+            ? '<button type="button" class="botao" id="rv-salvar">Atualizar a nota com a regra de hoje</button>'
+            : '<span class="suave">Com a regra de hoje a nota fica igual.</span>'} <span id="rv-aviso"></span></p>
+          <p><button type="button" class="botao botao-leve" id="rv-email" ${novo > a.pontos ? 'hidden' : ''}>✉️ Reenviar o resultado para ${escapar(a.email)}</button> <span id="rv-email-aviso"></span></p>
+          <p class="suave">A pessoa vê a nota nova na Minha área. O e-mail traz o Índice e só as áreas que ela ainda pode explorar.</p>`;
+        $('#rv-email').addEventListener('click', async (e) => {
+          if (!confirm(`Mandar o resultado de novo para ${a.email}?`)) return;
+          e.target.disabled = true;
+          const { data: r, error: erro } = await supabase.functions.invoke('email-sintonia', { body: { id: a.id, reenviar: true } });
+          if (erro || !r?.enviado) { e.target.disabled = false; $('#rv-email-aviso').textContent = 'Não foi possível enviar. Confira se a função email-sintonia foi publicada de novo no Supabase.'; return; }
+          $('#rv-email-aviso').textContent = '✓ E-mail enviado.';
+        });
+        $('#rv-salvar')?.addEventListener('click', async (e) => {
+          e.target.disabled = true;
+          const respostas = { ...a.respostas, _revisado: { em: new Date().toISOString(), antes: a.pontos } };
+          for (const l of linhas) if (l.depois > l.antes) respostas[l.q.id] = { ...l.r, valor: l.valor, pontos: l.depois, sintonia: l.valor === 1 };
+          const { error: erro } = await supabase.rpc('adm_rever_sintonia', { p_id: a.id, p_respostas: respostas, p_pontos: novo });
+          if (erro) { e.target.disabled = false; $('#rv-aviso').textContent = /function|schema cache/i.test(erro.message) ? 'Falta rodar o supabase/082_rever_sintonia.sql.' : erro.message; return; }
+          $('#rv-aviso').textContent = `✓ Nota atualizada para ${pc(novo)}%.`;
+          a.pontos = novo; $('#rv-email').hidden = false;
+        });
+      } catch (erro) { sec.innerHTML = `<p>${escapar(erro.message)}</p>`; }
+    }
+    const REVISAR = new URLSearchParams(location.search).get('revisar');
+    if (REVISAR) revisar(REVISAR);
   </script>
 </body>
 </html>

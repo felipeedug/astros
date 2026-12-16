@@ -140,7 +140,8 @@
       .sintonia-cartao .s-area { display: grid; grid-template-columns: 1fr auto; gap: .2rem .6rem; font-size: .88rem; }
       .sintonia-cartao .s-area i { grid-column: 1 / -1; display: block; height: 6px; border-radius: 999px; background: #EFE7D6; overflow: hidden; }
       .sintonia-cartao .s-area i span { display: block; height: 100%; background: #F0C75E; }
-  </style>
+    .minha-area-rotulo { font: 800 .78rem Montserrat, sans-serif; letter-spacing: .16em; text-transform: uppercase; color: #B08A2E; margin-bottom: .2rem; }
+</style>
 </head>
 <body>
   <header class="portal-topo">
@@ -178,6 +179,7 @@
           </div>
         <div class="cabecalho-info">
           <!-- Nome e, ao lado, os selos da pessoa (Membro Fundador e outros que vierem) -->
+          <div class="minha-area-rotulo">Minha área</div>
           <div class="saudacao-linha">
             <h1 id="saudacao">Olá!</h1>
             <div id="selos" class="selos"></div>
@@ -457,11 +459,14 @@
       const data1 = new Date(ultima.criado_em).toLocaleDateString('pt-BR');
       const total = ultima.total || 200;
       const pc = (x) => Math.round((x.pontos / (x.total || 200)) * 100);
+      // Só as áreas a explorar, como no resultado e no e-mail: as que estão em sintonia não aparecem (não entrega o gabarito)
+      const explorar = grupos.filter((g) => g.pontos < g.max);
       cartao.innerHTML = `<h2>✨ Sua Sintonia</h2>
         <div class="s-linha">
           <div class="s-indice"><small>Índice de Sintonia</small><b>${pc(ultima)}%</b></div>
-          <div class="s-areas">${grupos.map((g) => { const p = Math.round((g.pontos / g.max) * 100);
-            return `<div class="s-area"><span>${escapar(g.area)}</span><strong>${p}%</strong><i><span style="width:${p}%"></span></i></div>`; }).join('')}</div>
+          <div class="s-areas">${explorar.length ? `<small class="suave" style="display:block;margin-bottom:.3rem">O que você pode explorar</small>${explorar.map((g) => { const p = Math.round((g.pontos / g.max) * 100);
+            return `<div class="s-area"><span>${escapar(g.area)}</span><strong>${p}%</strong><i><span style="width:${p}%"></span></i></div>`; }).join('')}`
+            : '<p style="margin:0">Você está em sintonia em todas as áreas da avaliação. ✨</p>'}</div>
         </div>
         <p class="suave" style="margin:.9rem 0 .6rem">Avaliação feita em ${data1}${anterior ? ` · antes: ${pc(anterior)}%, agora: ${pc(ultima)}%${ultima.pontos > anterior.pontos ? ' ✨ você cresceu!' : ''}` : ''}.
           ${ultima.pontos < total ? `Faltam <strong>${100 - pc(ultima)}%</strong> para a sintonia plena.` : 'Sintonia plena!'}</p>

@@ -1,6 +1,7 @@
 // Manda por e-mail o resultado da Sintonia (Avaliação de Autoconhecimento) logo que a pessoa termina.
 // Chamada pela página sintonia/ com o id que registrar_sintonia devolveu. Não precisa de login:
 // só envia uma vez por avaliação e só nos primeiros 30 minutos depois de ela ser feita.
+// Reenvio ({ id, reenviar: true }): só a administração, logada (tela sintonia/?revisar=ID), a qualquer hora.
 //
 // Variáveis (Supabase → Edge Functions → Secrets), as mesmas das outras funções de e-mail:
 //   RESEND_API_KEY, RESEND_FROM, SITE_URL
@@ -35,20 +36,33 @@ Deno.serve(async (req) => {
   if (req.method !== 'POST') return resposta({ erro: 'Método não permitido.' }, 405);
   if (!RESEND_API_KEY) return resposta({ ok: false, motivo: 'RESEND_API_KEY não configurada' });
 
-  let id = '';
-  try { id = String((await req.json())?.id || ''); } catch { /* corpo inválido */ }
+  let id = '', reenviar = false;
+  try { const corpo = await req.json(); id = String(corpo?.id || ''); reenviar = corpo?.reenviar === true; } catch { /* corpo inválido */ }
   if (!/^[0-9a-f-]{36}$/i.test(id)) return resposta({ erro: 'Pedido inválido.' }, 400);
+
+  if (reenviar) {
+    // Quem pede o reenvio tem de ser da administração: confere com o login de quem chamou
+    const comoQuemChamou = createClient(SUPABASE_URL, Deno.env.get('SUPABASE_ANON_KEY')!, {
+      global: { headers: { Authorization: req.headers.get('Authorization') || '' } }
+    });
+    const { data: admin } = await comoQuemChamou.rpc('sou_admin');
+    if (admin !== true) return resposta({ erro: 'Só a administração pode reenviar o resultado.' }, 403);
+  }
 
   const servidor = createClient(SUPABASE_URL, SERVICE_KEY);
   const { data: a } = await servidor.from('sintonia_avaliacoes').select('*').eq('id', id).single();
   if (!a) return resposta({ erro: 'Avaliação não encontrada.' }, 404);
-  if (a.email_enviado_em) return resposta({ ok: true, enviado: false, motivo: 'já enviado' });
-  if (Date.now() - new Date(a.criado_em).getTime() > 30 * 60 * 1000) return resposta({ ok: true, enviado: false, motivo: 'fora do prazo' });
+  if (reenviar) {
+    await servidor.from('sintonia_avaliacoes').update({ email_enviado_em: new Date().toISOString() }).eq('id', id);
+  } else {
+    if (a.email_enviado_em) return resposta({ ok: true, enviado: false, motivo: 'já enviado' });
+    if (Date.now() - new Date(a.criado_em).getTime() > 30 * 60 * 1000) return resposta({ ok: true, enviado: false, motivo: 'fora do prazo' });
 
-  // Marca antes de enviar, para nunca mandar duas vezes
-  const { data: marcado } = await servidor.from('sintonia_avaliacoes').update({ email_enviado_em: new Date().toISOString() })
-    .eq('id', id).is('email_enviado_em', null).select('id');
-  if (!marcado?.length) return resposta({ ok: true, enviado: false, motivo: 'já enviado' });
+    // Marca antes de enviar, para nunca mandar duas vezes
+    const { data: marcado } = await servidor.from('sintonia_avaliacoes').update({ email_enviado_em: new Date().toISOString() })
+      .eq('id', id).is('email_enviado_em', null).select('id');
+    if (!marcado?.length) return resposta({ ok: true, enviado: false, motivo: 'já enviado' });
+  }
 
   // Percentual por área, a partir do mesmo banco de perguntas da página
   const banco = await fetch(`${SITE_URL}/data/sintonia.json`).then((r) => r.json()).catch(() => null);
@@ -127,7 +141,7 @@ Deno.serve(async (req) => {
   const r = await fetch('https://api.resend.com/emails', {
     method: 'POST',
     headers: { Authorization: `Bearer ${RESEND_API_KEY}`, 'Content-Type': 'application/json' },
-    body: JSON.stringify({ from: RESEND_FROM, to: [a.email], subject: `${nome}, o seu Índice de Sintonia: ${pct}% ✨`, html })
+    body: JSON.stringify({ from: RESEND_FROM, to: [a.email], subject: reenviar ? `${nome}, o seu Índice de Sintonia atualizado: ${pct}% ✨` : `${nome}, o seu Índice de Sintonia: ${pct}% ✨`, html })
   });
   if (!r.ok) {
     await servidor.from('sintonia_avaliacoes').update({ email_enviado_em: null }).eq('id', id);
