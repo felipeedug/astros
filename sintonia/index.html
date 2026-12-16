@@ -321,10 +321,11 @@
     const CASA_PROPRIA = { 0: [5], 1: [4], 2: [3, 6], 3: [2, 7], 4: [1], 5: [9], 6: [10] }; // a casa “dele”: Vênus na 7, Mercúrio na 3…
     const ALTERNATIVAS = 5;
     // Identidade (Felipe, 16/12): quem responde pelo signo do Sol, da Lua ou do Ascendente também está se reconhecendo.
-    // O Ascendente vale menos porque não passa pelo racional: a pessoa se reconhece menos nele.
-    const SOL_VALE = .75, LUA_VALE = .75, ASC_VALE = .5;
-    // Quantas das 5 alternativas não valem nada. Para uma versão mais difícil, é só aumentar.
-    const ZERADAS = 1;
+    // Valem 50%, como o mesmo elemento (cálculo simples, fácil de revisar).
+    const SOL_VALE = .5, LUA_VALE = .5, ASC_VALE = .5;
+    // Quantas das 5 alternativas não valem nada. Primeira versão: nenhuma (todas são do signo, do elemento,
+    // do Sol, da Lua, do Ascendente ou dos aspectos). Para a versão mais difícil, é só aumentar.
+    const ZERADAS = 0;
     const SOMBRA = 12;                                // alternativa 12 + signo = a sombra daquele signo
     const norm = (l) => ((l % 360) + 360) % 360;
     const signoDe = (l) => Math.floor(norm(l) / 30);
@@ -727,7 +728,7 @@
           <p>Sol em <strong>${NOMES_SIGNOS[mapa.signos[0][0]]}</strong> · Lua em <strong>${mapa.signos[1].map((z) => NOMES_SIGNOS[z]).join(' ou ')}</strong>${mapa.asc !== null ? ` · Ascendente em <strong>${NOMES_SIGNOS[mapa.asc]}</strong>` : ''}</p>
           <div class="indice" style="margin:1rem 0"><div class="rotulo">Índice de Sintonia</div>
             <div class="numero">${pc(a.pontos)}<small>%</small> → ${pc(novo)}<small>%</small></div>
-            <p>${a.pontos} → ${novo} pontos, com a regra de hoje (Sol e Lua 75%, Ascendente 50%)</p></div>
+            <p>${a.pontos} → ${novo} pontos, com a regra de hoje (Sol, Lua e Ascendente 50%)</p></div>
           <div style="overflow-x:auto"><table style="width:100%;border-collapse:collapse;font-size:.92rem">
             <thead><tr style="text-align:left"><th>Situação</th><th>O que escolheu</th><th>Antes</th><th>Agora</th></tr></thead>
             <tbody>${linhas.map((l) => `<tr style="border-top:1px solid #EAE2D2;vertical-align:top${l.depois > l.antes ? ';background:#FFF3CC' : ''}">
