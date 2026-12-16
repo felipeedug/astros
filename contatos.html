@@ -116,6 +116,7 @@
       <form class="ct-form" method="dialog">
         <h2 id="msg-titulo">Próximo passo</h2>
         <p class="ct-sub" id="msg-sub" style="margin:0"></p>
+        <div class="ct-abas" id="msg-opcoes" hidden></div>
         <textarea rows="12" id="msg-texto"></textarea>
         <div class="ct-acoes">
           <button type="button" class="botao ct-zap" id="msg-zap">Abrir no WhatsApp</button>
@@ -159,18 +160,31 @@
     const PADRAO = {
       membro1: 'Oi, {nome}! Tudo bem? Aqui é a Ju do Carmo, da equipe do Entre Estrelas 💛\nQue bom ter você com a gente na comunidade!\n\nQueria te pedir uma ajuda: você conhece uma ou duas pessoas que estão buscando autoconhecimento, ou que você acha que seria bom estarem aqui com a gente? Pense também em quem está pertinho de você: a sua mãe, o seu pai, uma filha, um filho, uma prima, uma amiga… Aqui cada pessoa faz a própria jornada, no seu espaço e no seu tempo, e o que é de cada um fica só com cada um. 💛\n\nÉ só me passar o nome e o WhatsApp aqui mesmo, e eu faço o convite com carinho, sem dizer que foi você, se preferir. Se for mais fácil, também dá para indicar pelo site: entreestrelas.com/indicar.html\n\nObrigada de coração! ✨',
       membro2: 'Oi, {nome}! Aqui é a Ju, do Entre Estrelas, passando só para lembrar do meu pedido 😊 Se lembrar de alguém que esteja buscando autoconhecimento, é só me mandar o contato aqui. E se não lembrar agora, tudo bem também!',
-      indicado1: 'Oi, {nome}! Tudo bem? Aqui é a Ju do Carmo, da equipe do Entre Estrelas ✨\nUma pessoa da nossa comunidade lembrou de você e achou que você tem tudo a ver com a gente.\n\nO Entre Estrelas é uma comunidade de autoconhecimento: um lugar para entender melhor os seus talentos, o seu jeito de amar, de trabalhar e de tomar decisões.\n\nPosso te contar como funciona? 😊',
-      indicado1nome: 'Oi, {nome}! Tudo bem? Aqui é a Ju do Carmo, da equipe do Entre Estrelas ✨\n{quem}, que faz parte da nossa comunidade, lembrou de você e achou que você tem tudo a ver com a gente.\n\nO Entre Estrelas é uma comunidade de autoconhecimento: um lugar para entender melhor os seus talentos, o seu jeito de amar, de trabalhar e de tomar decisões.\n\nPosso te contar como funciona? 😊',
+      indicado1: 'Oi, {nome}! Tudo bem? Aqui é a Ju do Carmo, da equipe do Entre Estrelas ✨\nUma pessoa da nossa comunidade lembrou de você e achou que você tem tudo a ver com a gente.\n\nO Entre Estrelas é uma comunidade de autoconhecimento: um lugar para entender melhor os seus talentos, o seu jeito de amar, de trabalhar e de tomar decisões.\n\nPosso te contar como funciona? É rapidinho, por aqui mesmo, por mensagem, e você lê quando puder 😊',
+      indicado1nome: 'Oi, {nome}! Tudo bem? Aqui é a Ju do Carmo, da equipe do Entre Estrelas ✨\n{quem}, que faz parte da nossa comunidade, lembrou de você e achou que você tem tudo a ver com a gente.\n\nO Entre Estrelas é uma comunidade de autoconhecimento: um lugar para entender melhor os seus talentos, o seu jeito de amar, de trabalhar e de tomar decisões.\n\nPosso te contar como funciona? É rapidinho, por aqui mesmo, por mensagem, e você lê quando puder 😊',
       indicado2: 'Oi, {nome}! Passando só para saber se você viu a minha mensagem 😊\nSe quiser conhecer mais, é só olhar em entreestrelas.com\nQualquer dúvida, estou por aqui!',
-      convite: 'Que bom, {nome}! 😊 O Entre Estrelas é uma comunidade de autoconhecimento: um lugar para você se conhecer melhor, no seu tempo. Tem análises sobre os seus talentos, o seu jeito de amar e de trabalhar, além de lives, vivências e vídeos toda semana.\n\nE, como você chegou por indicação, quero te fazer um convite especial: entrar como *Membro Fundador*. É um valor único de R$ 49,85, com acesso a tudo, inclusive à sua análise completa, o *Mapa da Vida*. Estamos nos últimos dias desse convite.\n\nQuer conhecer com calma? 👉 entreestrelas.com/fundador\n\nJá quer garantir? Este é o link direto para o pagamento 👉 entreestrelas.com/minha-area.html?comprar=membro-fundador\n(É só colocar o seu e-mail. Chega um código, você digita e o pagamento já abre. Se o código não chegar, olhe no spam ou no Lixo Eletrônico.)\n\nQualquer dúvida, estou por aqui! 💛',
-      conviteastro: 'Que bom, {nome}! 😊 Fiquei sabendo que você se interessa por astrologia: aqui você vai se sentir em casa. O Entre Estrelas é uma comunidade de autoconhecimento que usa essa base para você se conhecer melhor, no seu tempo. Tem análises sobre os seus talentos, o seu jeito de amar e de trabalhar, além de lives, vivências e vídeos toda semana.\n\nE, como você chegou por indicação, quero te fazer um convite especial: entrar como *Membro Fundador*. É um valor único de R$ 49,85, com acesso a tudo, inclusive à sua análise completa, o *Mapa da Vida*. Estamos nos últimos dias desse convite.\n\nQuer conhecer com calma? 👉 entreestrelas.com/fundador\n\nJá quer garantir? Este é o link direto para o pagamento 👉 entreestrelas.com/minha-area.html?comprar=membro-fundador\n(É só colocar o seu e-mail. Chega um código, você digita e o pagamento já abre. Se o código não chegar, olhe no spam ou no Lixo Eletrônico.)\n\nQualquer dúvida, estou por aqui! 💛',
+      convite: 'Que bom, {nome}! 😊 Te conto:\nO Entre Estrelas é uma comunidade de autoconhecimento.\nEle ajuda você a se entender melhor nas áreas que mais pesam no dia a dia:\n💛 no amor e nos relacionamentos: o seu jeito de amar, o que você busca numa relação e por que alguns padrões se repetem;\n💼 no trabalho: os seus talentos, onde você mais agrega e o melhor momento para uma conversa importante;\n🧭 nas decisões e nos momentos de mudança, cada um no seu tempo.\nLá você tem uma análise completa sobre você, o Mapa da Vida, o filtro de cada dia e lives e vídeos toda semana.\n\nDá uma olhada no site com calma: entreestrelas.com\nMe conta: o que mais está pedindo a sua atenção hoje, o amor, o trabalho ou algum momento de decisão? 😊',
+      conviteastro: 'Que bom, {nome}! 😊 Fiquei sabendo que você se interessa por astrologia: aqui você vai se sentir em casa.\nO Entre Estrelas é uma comunidade de autoconhecimento que usa essa base de um jeito bem prático, sem complicação.\nEle ajuda você a se entender melhor nas áreas que mais pesam no dia a dia:\n💛 no amor e nos relacionamentos: o seu jeito de amar, o que você busca numa relação e por que alguns padrões se repetem;\n💼 no trabalho: os seus talentos, onde você mais agrega e o melhor momento para uma conversa importante;\n🧭 nas decisões e nos momentos de mudança, cada um no seu tempo.\nLá você tem uma análise completa sobre você, o Mapa da Vida, o filtro de cada dia e lives e vídeos toda semana.\n\nDá uma olhada no site com calma: entreestrelas.com\nMe conta: o que mais está pedindo a sua atenção hoje, o amor, o trabalho ou algum momento de decisão? 😊',
+      r_mem_familia: 'Imagina, {nome}, sem problema nenhum! 💛\nÀs vezes a gente pensa só em amigos e esquece de quem está pertinho. Pensei, por exemplo, numa irmã, numa prima, na sua mãe, numa filha, numa colega de trabalho… alguém que esteja passando por um momento de mudança ou buscando se entender melhor.\nAqui cada pessoa faz a própria jornada, no seu tempo, e o que é de cada um fica só com cada um.\nSe vier alguém à cabeça, é só me passar o nome e o WhatsApp. Se não vier agora, tudo bem também! ✨',
+      r_mem_firme: '{nome}, vou ser sincera com você 💛\nQuem entrou como Membro Fundador entrou num momento especial: um valor simbólico, acesso a tudo, e a chance de construir a comunidade com a gente desde o começo. Os Fundadores são o coração do Entre Estrelas, e é através de vocês que ele cresce.\nPor isso eu conto com você: me passa pelo menos um nome. Uma irmã, uma prima, a sua mãe, uma colega de trabalho, alguém que esteja buscando se entender melhor. Eu faço o convite com todo o cuidado e não preciso dizer que foi você.\nMe manda o nome e o WhatsApp aqui mesmo? ✨',
+      r_mem_encerrar: 'Tudo bem, {nome}! Obrigada por me responder 💛\nO mais importante é você aproveitar a sua jornada aqui com a gente. Fica de olho na sua Minha área: sempre tem live, encontro e novidade chegando.\nSe um dia lembrar de alguém, é só me chamar! ✨',
+      r_ind_valores: 'Que bom que gostou, {nome}! 💛\nComo você chegou por indicação, quero te fazer um convite especial: entrar como *Membro Fundador*. É um valor único de R$ 49,85, sem mensalidade, com acesso a tudo, inclusive à sua análise completa, o *Mapa da Vida*. Estamos nos últimos dias desse convite.\n\nQuer ver todos os detalhes? 👉 entreestrelas.com/fundador\n\nJá quer garantir? Este é o link direto para o pagamento 👉 entreestrelas.com/minha-area.html?comprar=membro-fundador\n(É só colocar o seu e-mail. Chega um código, você digita e o pagamento já abre. Se o código não chegar, olhe no spam ou no Lixo Eletrônico.)\n\nQualquer dúvida, estou por aqui! ✨',
+      r_ind_sumiu: 'Oi, {nome}! Tudo bem? 😊 Sei que a rotina no trabalho é corrida, então fica à vontade para ver com calma.\nMe conta uma coisa: hoje, o que mais está pedindo a sua atenção, o amor, o trabalho ou algum momento de decisão?\nSe quiser um primeiro passo leve, sem compromisso nenhum, faça o Sintonia, a nossa avaliação de autoconhecimento. São poucos minutos e, no final, você vê o seu Índice de Sintonia: entreestrelas.com/sintonia\nEstou por aqui! 💛',
+      r_ind_pensar: 'Claro, {nome}! Pensa com calma 💛\nSó te lembro que estamos nos últimos dias do convite de Membro Fundador: valor único de R$ 49,85, sem mensalidade, com acesso a tudo.\nQuando decidir, o link direto é este 👉 entreestrelas.com/minha-area.html?comprar=membro-fundador\nQualquer dúvida, estou por aqui! ✨',
+      r_ind_comofunciona: 'Te conto, {nome}! 😊\nQuem entra na comunidade recebe:\n✨ a análise completa, o Mapa da Vida: os seus talentos, o seu jeito de amar e de se relacionar, como você trabalha e toma decisões;\n✨ o filtro de cada dia, para escolher a melhor hora de uma conversa importante, seja no trabalho ou em casa;\n✨ lives, vivências e vídeos toda semana.\nTudo fica na sua Minha área, no site. Quer que eu te conte como entrar?',
+      r_ind_dinheiro: 'Entendo, {nome}, e agradeço a sinceridade 💛\nSó para você saber: é um valor único de R$ 49,85, sem mensalidade, e dá para pagar no Pix ou no cartão.\nSe fizer sentido para você nestes últimos dias, o link é este 👉 entreestrelas.com/minha-area.html?comprar=membro-fundador\nE se não for o momento, tudo bem: fico por aqui! ✨',
+      r_ind_naoquer: 'Tudo bem, {nome}! Obrigada por me responder com carinho 💛\nSe um dia quiser conhecer o Entre Estrelas, as portas estão abertas: entreestrelas.com\nUm abraço! ✨',
+      r_mem_signos: 'Entendo, {nome}! 😊 Mas olha que legal: o Entre Estrelas não é sobre signo, é sobre autoconhecimento.\nA pessoa não precisa saber nada de signo nem gostar do assunto. Ela recebe uma análise sobre os talentos dela, o jeito de amar, de trabalhar e de tomar decisões, em linguagem do dia a dia. É para quem quer se entender melhor.\nPensa em alguém que esteja num momento de mudança, de dúvida no trabalho ou nos relacionamentos, ou que goste de terapia e desenvolvimento pessoal. Essa pessoa tem tudo a ver com a gente.\nVeio alguém à cabeça? Me passa o nome e o WhatsApp que eu faço o convite com todo o cuidado ✨',
+      indicado1email: 'Olá, {nome}! Tudo bem?\n\nAqui é a Ju do Carmo, assistente do Entre Estrelas ✨\nUma pessoa da nossa comunidade lembrou de você e achou que você tem tudo a ver com a gente.\n\nO Entre Estrelas é uma comunidade de autoconhecimento. Ele ajuda você a se entender melhor nas áreas que mais pesam no dia a dia:\n\n💛 No amor e nos relacionamentos: o seu jeito de amar, o que você busca numa relação e por que alguns padrões se repetem.\n💼 No trabalho: os seus talentos, onde você mais agrega e o melhor momento para uma conversa importante.\n🧭 Nas decisões e nos momentos de mudança, cada um no seu tempo.\n\nLá você encontra uma análise completa sobre você, o Mapa da Vida, o filtro de cada dia e lives e vídeos toda semana.\n\nDá uma olhada com calma: https://entreestrelas.com\n\nSe quiser saber mais, é só responder este e-mail. Vou adorar te contar como funciona e como entrar.\n\nUm abraço,\nJu do Carmo\nAssistente do Entre Estrelas\nhttps://entreestrelas.com',
+      indicado1nomeemail: 'Olá, {nome}! Tudo bem?\n\nAqui é a Ju do Carmo, assistente do Entre Estrelas ✨\n{quem}, que faz parte da nossa comunidade, lembrou de você e achou que você tem tudo a ver com a gente.\n\nO Entre Estrelas é uma comunidade de autoconhecimento. Ele ajuda você a se entender melhor nas áreas que mais pesam no dia a dia:\n\n💛 No amor e nos relacionamentos: o seu jeito de amar, o que você busca numa relação e por que alguns padrões se repetem.\n💼 No trabalho: os seus talentos, onde você mais agrega e o melhor momento para uma conversa importante.\n🧭 Nas decisões e nos momentos de mudança, cada um no seu tempo.\n\nLá você encontra uma análise completa sobre você, o Mapa da Vida, o filtro de cada dia e lives e vídeos toda semana.\n\nDá uma olhada com calma: https://entreestrelas.com\n\nSe quiser saber mais, é só responder este e-mail. Vou adorar te contar como funciona e como entrar.\n\nUm abraço,\nJu do Carmo\nAssistente do Entre Estrelas\nhttps://entreestrelas.com',
+      lead1email: 'Olá, {nome}! Tudo bem?\n\nAqui é a Ju do Carmo, assistente do Entre Estrelas ✨\nVi que você fez o Sintonia, a nossa avaliação de autoconhecimento. Obrigada por participar! 💛\n\nO Entre Estrelas é uma comunidade de autoconhecimento. Ele ajuda você a se entender melhor nas áreas que mais pesam no dia a dia:\n\n💛 No amor e nos relacionamentos: o seu jeito de amar, o que você busca numa relação e por que alguns padrões se repetem.\n💼 No trabalho: os seus talentos, onde você mais agrega e o melhor momento para uma conversa importante.\n🧭 Nas decisões e nos momentos de mudança, cada um no seu tempo.\n\nLá você encontra uma análise completa sobre você, o Mapa da Vida, o filtro de cada dia e lives e vídeos toda semana.\n\nDá uma olhada com calma: https://entreestrelas.com\n\nSe quiser saber mais, é só responder este e-mail. Vou adorar te contar como funciona e como entrar.\n\nUm abraço,\nJu do Carmo\nAssistente do Entre Estrelas\nhttps://entreestrelas.com',
       agradecer: 'Que alegria, {nome}! Muito obrigada pelas indicações 💛\nVou fazer o convite com todo o carinho, no tempo de cada pessoa. As suas indicações já ficaram registradas e, em breve, vão render pontos para você. ✨\nPosso dizer que foi você que lembrou delas, ou prefere que eu não diga?',
-      lead1: 'Oi, {nome}! Tudo bem? Aqui é a Ju do Carmo, da equipe do Entre Estrelas ✨\nVi que você fez o Sintonia, a nossa avaliação de autoconhecimento. Obrigada por participar! 💛\n\nO Entre Estrelas é uma comunidade de autoconhecimento: um lugar para entender melhor os seus talentos, o seu jeito de amar, de trabalhar e de tomar decisões, cada pessoa no seu tempo.\n\nPosso te contar como funciona? 😊',
+      lead1: 'Oi, {nome}! Tudo bem? Aqui é a Ju do Carmo, da equipe do Entre Estrelas ✨\nVi que você fez o Sintonia, a nossa avaliação de autoconhecimento. Obrigada por participar! 💛\n\nO Entre Estrelas é uma comunidade de autoconhecimento: um lugar para entender melhor os seus talentos, o seu jeito de amar, de trabalhar e de tomar decisões, cada pessoa no seu tempo.\n\nPosso te contar como funciona? É rapidinho, por aqui mesmo, por mensagem, e você lê quando puder 😊',
       lead2: 'Oi, {nome}! Passando só para saber se você viu a minha mensagem 😊\nSe quiser conhecer mais, é só olhar em entreestrelas.com\nQualquer dúvida, estou por aqui!',
       obrigado: 'Oi, {nome}! Aqui é a Ju, do Entre Estrelas 💛\nTenho uma notícia boa: {indicado} entrou na comunidade por sua indicação! 🎉\nMuito obrigada por ajudar o Entre Estrelas a crescer. A sua indicação já ficou registrada e, em breve, vai render pontos para você. ✨',
       naoquis: 'Oi, {nome}! Aqui é a Ju, do Entre Estrelas 💛\nFiz o convite para {indicado}, que agradeceu, mas agora não é o momento. Quem sabe mais para frente!\nObrigada por ter lembrado da comunidade. Sua indicação ficou registrada. ✨'
     };
-    const ROTULOS = { membro1: 'Membro · 1ª mensagem', membro2: 'Membro · lembrete (3 dias depois)', indicado1: 'Indicado · 1ª mensagem (sem dizer quem indicou)', indicado1nome: 'Indicado · 1ª mensagem quando pode dizer quem indicou ({quem})', indicado2: 'Indicado · lembrete (3 dias depois)', convite: 'Indicado respondeu · convite de Membro Fundador', conviteastro: 'Indicado respondeu · convite de Membro Fundador (quem gosta de astrologia)', agradecer: 'Membro passou contatos · agradecimento', lead1: 'Fez o Sintonia · 1ª mensagem', lead2: 'Fez o Sintonia · lembrete (3 dias depois)', obrigado: 'Aviso a quem indicou: a pessoa entrou ({indicado} = nome dela)', naoquis: 'Aviso a quem indicou: a pessoa não quis agora' };
+    const ROTULOS = { indicado1email: 'Indicado só com e-mail · 1º e-mail', indicado1nomeemail: 'Indicado só com e-mail · 1º e-mail quando pode dizer quem indicou ({quem})', lead1email: 'Fez o Sintonia, só com e-mail · 1º e-mail', r_ind_sumiu: 'Indicado parou de responder · retomar no dia seguinte, sem valor', r_ind_valores: 'Indicado gostou / quer entrar · convite de Membro Fundador com valor e links', r_mem_signos: 'Membro disse que os conhecidos não ligam para signo', r_mem_familia: 'Membro disse que não tem ninguém · puxar a memória (família)', r_mem_firme: 'Membro disse que não · cobrar com firmeza', r_mem_encerrar: 'Membro disse não de novo · encerrar com carinho', r_ind_pensar: 'Indicado disse "vou pensar"', r_ind_comofunciona: 'Indicado perguntou como funciona / o que recebe', r_ind_dinheiro: 'Indicado disse que está sem dinheiro agora', r_ind_naoquer: 'Indicado disse que não quer · encerrar com carinho', membro1: 'Membro · 1ª mensagem', membro2: 'Membro · lembrete (3 dias depois)', indicado1: 'Indicado · 1ª mensagem (sem dizer quem indicou)', indicado1nome: 'Indicado · 1ª mensagem quando pode dizer quem indicou ({quem})', indicado2: 'Indicado · lembrete (3 dias depois)', convite: 'Indicado quer saber mais · apresentação, sem valor', conviteastro: 'Indicado quer saber mais · apresentação, sem valor (quem gosta de astrologia)', agradecer: 'Membro passou contatos · agradecimento', lead1: 'Fez o Sintonia · 1ª mensagem', lead2: 'Fez o Sintonia · lembrete (3 dias depois)', obrigado: 'Aviso a quem indicou: a pessoa entrou ({indicado} = nome dela)', naoquis: 'Aviso a quem indicou: a pessoa não quis agora' };
     const CHAVE = 'ee-contatos-mensagens-v5'; // v5: convite de Fundador, agradecimento e lembrete sem "gratuito"
     const CHAVE_ANTIGA = 'ee-contatos-mensagens-v4'; // v3: "buscando autoconhecimento"
     // Guarda o que foi editado na versão anterior, menos o lembrete antigo (que falava em "gratuito")
@@ -226,24 +240,27 @@
     function cartao(c, feito) {
       const lembrete = c.tentativas >= 1;
       const quem = nomeDe(c.indicado_por);
-      const modelo = c.tipo + (lembrete ? '2' : '1') + (!lembrete && c.tipo === 'indicado' && c.identificar && quem ? 'nome' : '');
+      const soEmail = !numeroZap(c.whatsapp) && Boolean(c.email);
+      let modelo = c.tipo + (lembrete ? '2' : '1') + (!lembrete && c.tipo === 'indicado' && c.identificar && quem ? 'nome' : '');
+      if (soEmail && !lembrete && msgs[modelo + 'email']) modelo += 'email'; // sem WhatsApp: formato de e-mail
       const indicou = c.tipo === 'indicado' && c.indicado_por
         ? ` · indicado por ${escapar(primeiro(quem))} ${c.identificar ? '(pode dizer o nome)' : '(não dizer quem foi)'}` : '';
       const botoes = c.tipo === 'membro'
         ? `<button type="button" class="botao botao-dourado botao-pequeno" data-acao="indicou">🙌 Indicou alguém</button>`
         : `<button type="button" class="botao botao-dourado botao-pequeno" data-acao="entrou">✨ Entrou</button>`
-          + (c.tipo === 'indicado' ? `<button type="button" class="botao botao-leve botao-pequeno" data-acao="convite">💌 Convite de Fundador</button>` : '');
+          + (c.tipo === 'indicado' ? `<button type="button" class="botao botao-leve botao-pequeno" data-acao="convite">😊 Apresentação</button>` : '');
       return `<article class="ct-card${feito ? ' feito' : ''}" data-id="${c.id}">
         <div class="ct-topo"><strong>${escapar(c.nome)}</strong><span class="ct-sub">${escapar(zapBonito(c.whatsapp))}${indicou}${lembrete ? ' · 🔁 lembrete' : ''}</span></div>
         ${c.email ? `<div class="ct-sub">✉️ ${escapar(c.email)}</div>` : ''}
         ${c.notas ? `<div class="ct-sub">📝 ${escapar(c.notas)}</div>` : ''}
-        ${feito ? `<div class="ct-sub">✓ Chamado hoje · ${escapar(STATUS[c.status])}</div>` : `<textarea rows="6">${escapar(preencherMsg(modelo, { ...c, quem }))}</textarea>`}
+        ${feito ? `<div class="ct-sub">✓ Chamado hoje · ${escapar(STATUS[c.status])}</div>` : `<textarea rows="${soEmail ? 12 : 6}">${escapar(preencherMsg(modelo, { ...c, quem }))}</textarea>`}
         <div class="ct-acoes">
           ${feito ? '' : `<button type="button" class="botao ct-zap botao-pequeno" data-acao="zap">${numeroZap(c.whatsapp) || !c.email ? 'Abrir no WhatsApp' : '✉️ Mandar e-mail'}</button>`}
           <button type="button" class="botao botao-leve botao-pequeno" data-acao="respondeu">💬 Respondeu</button>
           ${botoes}
           <button type="button" class="botao botao-leve botao-pequeno" data-acao="nao_quer">Não quer</button>
           ${feito ? '' : '<button type="button" class="botao botao-leve botao-pequeno" data-acao="pular" title="Tira da lista sem chamar">Pular</button>'}
+          ${c.tipo !== 'lead' ? '<button type="button" class="botao botao-leve botao-pequeno" data-acao="respostas">💬 Respostas prontas</button>' : ''}
           <button type="button" class="botao botao-leve botao-pequeno" data-acao="editar">✏️ Corrigir</button>
         </div>
         <div class="ct-indicou" hidden>
@@ -331,7 +348,7 @@
         <td>${c.tipo === 'membro' ? 'Membro' : c.tipo === 'lead' ? 'Sintonia' : 'Indicado'}</td>
         <td><select data-status>${Object.entries(STATUS).map(([k, v]) => `<option value="${k}"${k === c.status ? ' selected' : ''}>${v}</option>`).join('')}</select></td>
         <td class="ct-sub">${c.ultimo_contato ? new Date(c.ultimo_contato).toLocaleDateString('pt-BR') + ` (${c.tentativas}x)` : '—'}</td>
-        <td style="white-space:nowrap">${c.tipo === 'indicado' && c.status !== 'entrou' ? '<button type="button" class="botao botao-leve botao-pequeno ct-editar" data-convite title="Mandar o convite de Membro Fundador">💌 Convite</button> ' : ''}<button type="button" class="botao botao-leve botao-pequeno ct-editar" data-editar title="Corrigir nome, WhatsApp e observação">✏️ Corrigir</button></td></tr>`).join('')
+        <td style="white-space:nowrap">${c.tipo !== 'lead' ? '<button type="button" class="botao botao-leve botao-pequeno ct-editar" data-respostas title="Mensagens prontas para cada resposta">💬 Respostas</button> ' : ''}<button type="button" class="botao botao-leve botao-pequeno ct-editar" data-editar title="Corrigir nome, WhatsApp e observação">✏️ Corrigir</button></td></tr>`).join('')
         || '<tr><td colspan="5" class="ct-sub">Nada encontrado.</td></tr>';
     }
 
@@ -366,7 +383,7 @@
         if (acao === 'zap') {
           const texto = $('textarea', card).value;
           if (numeroZap(c.whatsapp)) window.open(linkZap(c.whatsapp, texto), '_blank', 'noopener');
-          else if (c.email) location.href = `mailto:${encodeURIComponent(c.email)}?subject=${encodeURIComponent('Um convite do Entre Estrelas ✨')}&body=${encodeURIComponent(texto)}`;
+          else if (c.email) location.href = `mailto:${encodeURIComponent(c.email)}?subject=${encodeURIComponent(assuntoEmail(c))}&body=${encodeURIComponent(texto)}`;
           else return alert('Este contato está sem número e sem e-mail.');
           const tentativas = c.tentativas + 1;
           await salvar(c.id, { status: 'enviado', tentativas, ultimo_contato: new Date().toISOString(), proximo_contato: tentativas < 2 ? daquiA(RETORNO_DIAS) : null });
@@ -376,6 +393,8 @@
           redesenhar();
           if (acao === 'nao_quer' && c.tipo === 'indicado') avisarQuemIndicou(c, 'naoquis');
           if (acao === 'respondeu' && c.tipo === 'indicado') abrirConvite(c);
+        } else if (acao === 'respostas') {
+          abrirRespostas(c);
         } else if (acao === 'convite') {
           abrirConvite(c);
         } else if (acao === 'agradecer') {
@@ -426,7 +445,7 @@
       for (const id of ['busca', 'filtro-tipo', 'filtro-status']) $('#' + id).addEventListener('input', desenharTodos);
       $('#todos').addEventListener('click', (e) => {
         const b = e.target.closest('[data-editar]'); if (b) abrirEditar(b.closest('tr').dataset.id);
-        const cv = e.target.closest('[data-convite]'); if (cv) abrirConvite(contatos.find((x) => x.id === cv.closest('tr').dataset.id));
+        const rp = e.target.closest('[data-respostas]'); if (rp) abrirRespostas(contatos.find((x) => x.id === rp.closest('tr').dataset.id));
       });
       $('#form-editar').addEventListener('submit', async (e) => {
         if (e.submitter?.value !== 'salvar' || !editando) return;
@@ -458,12 +477,40 @@
       });
     }
 
+    // Respostas prontas: o que a pessoa respondeu → a mensagem
+    const RESPOSTAS = {
+      membro: [['agradecer', '🙌 Passou contatos'], ['r_mem_familia', '🙅 Disse que não tem ninguém'], ['r_mem_signos', '🔮 Ninguém liga para signo'], ['r_mem_firme', '💪 Cobrar com firmeza'], ['r_mem_encerrar', '🤍 Disse não de novo']],
+      indicado: [['convite', '😊 Quer saber mais'], ['r_ind_comofunciona', '❓ Como funciona?'], ['r_ind_valores', '💛 Gostou / quer entrar'], ['r_ind_pensar', '🤔 Vou pensar'], ['r_ind_sumiu', '⏳ Parou de responder'], ['r_ind_dinheiro', '💸 Sem dinheiro agora'], ['r_ind_naoquer', '🙅 Não quer']]
+    };
+    function abrirRespostas(c) {
+      if (!c) return;
+      const opcoes = RESPOSTAS[c.tipo] || RESPOSTAS.indicado;
+      const escolher = (k) => {
+        const modelo = k === 'convite' && /astrolog/i.test(c.notas || '') ? 'conviteastro' : k;
+        $('#msg-texto').value = preencherMsg(modelo, c);
+        $('#msg-opcoes').querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.resp === k)));
+      };
+      abrirMensagem({ titulo: `💬 Respostas prontas · ${primeiro(c.nome)}`, sub: 'O que a pessoa respondeu? Escolha, revise e mande.', numero: c.whatsapp, email: c.email, texto: '' });
+      $('#msg-opcoes').innerHTML = opcoes.map(([k, r]) => `<button type="button" class="botao botao-leve botao-pequeno" data-resp="${k}">${r}</button>`).join('');
+      $('#msg-opcoes').hidden = false;
+      $('#msg-opcoes').onclick = (e) => { const b = e.target.closest('[data-resp]'); if (b) escolher(b.dataset.resp); };
+      escolher(opcoes[c.tipo === 'membro' ? 1 : 0][0]);
+    }
+
     // Janela com a mensagem pronta do próximo passo e o botão do WhatsApp
-    function abrirMensagem({ titulo, sub = '', numero, texto }) {
+    const assuntoEmail = (c) => {
+      const quem = primeiro(nomeDe(c.indicado_por));
+      return c.tipo === 'indicado' && c.identificar && quem ? `${quem} lembrou de você ✨ Entre Estrelas` : 'Um convite do Entre Estrelas ✨';
+    };
+    function abrirMensagem({ titulo, sub = '', numero, texto, email = '', assunto = 'Entre Estrelas ✨' }) {
       $('#msg-titulo').textContent = titulo;
       $('#msg-sub').textContent = sub;
       $('#msg-texto').value = texto;
+      $('#msg-opcoes').hidden = true;
+      const porEmail = !numeroZap(numero) && Boolean(email);
+      $('#msg-zap').textContent = porEmail ? '✉️ Mandar e-mail' : 'Abrir no WhatsApp';
       $('#msg-zap').onclick = () => {
+        if (porEmail) return void (location.href = `mailto:${encodeURIComponent(email)}?subject=${encodeURIComponent(assunto)}&body=${encodeURIComponent($('#msg-texto').value)}`);
         if (!numeroZap(numero)) return alert('Este contato está sem WhatsApp. Use ✏️ Corrigir para colocar o número.');
         window.open(linkZap(numero, $('#msg-texto').value), '_blank', 'noopener');
       };
@@ -472,9 +519,9 @@
     function abrirConvite(c) {
       if (!c) return;
       const astro = /astrolog/i.test(c.notas || '');
-      abrirMensagem({ titulo: `💌 Convite de Fundador para ${primeiro(c.nome)}`,
-        sub: 'A pessoa respondeu que quer saber mais. Revise e mande. Quando ela pagar, marque ✨ Entrou.',
-        numero: c.whatsapp, texto: preencherMsg(astro ? 'conviteastro' : 'convite', c) });
+      abrirMensagem({ titulo: `😊 Apresentação para ${primeiro(c.nome)}`,
+        sub: 'A pessoa quer saber mais: apresente a comunidade, sem valor. Quando ela gostar, use 💬 Respostas prontas › 💛 Gostou / quer entrar.',
+        numero: c.whatsapp, email: c.email, texto: preencherMsg(astro ? 'conviteastro' : 'convite', c) });
     }
 
     // Avisa quem indicou (entrou ou não quis), pelo WhatsApp, com a mensagem pronta
