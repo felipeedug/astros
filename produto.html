@@ -120,6 +120,8 @@
         : ` data-compra-direta="${escapar(slug)}" data-presente="${presente ? '1' : '0'}" data-nome="${escapar(p.nome)}" data-preco="${escapar(formatarPreco(preco))}"`;
       const acoes = () => {
         const presentear = () => {
+          // Aberto a todos, sem login (ex.: Sintonia): não precisa de presente, é só mandar o link
+          if (p.nivel === 'aberto') return '';
           // Conteúdo aberto (Comece agora): presente sem pagamento, gerado na hora
           if (aberto) {
             return cliente
@@ -148,6 +150,10 @@
                ${p.preco_centavos ? '<p class="pagina-produto-nota">Membro Fundador? Entre com o seu e-mail: já está incluído no seu pacote de Membro Fundador.</p>' : ''}`;
         }
         const botoes = [];
+        // Aberto a todos, sem login (ex.: Sintonia): o botão leva direto para começar
+        if (p.nivel === 'aberto' && p.link_acesso) {
+          botoes.push(`<a class="portal-entrada-botao portal-entrada-botao--principal" href="${escapar(p.link_acesso)}">${p.slug === 'sintonia' ? 'Faça a sua avaliação agora' : 'Começar agora'} →</a>`);
+        }
         if (meu?.liberado) {
           botoes.push('<a class="portal-entrada-botao portal-entrada-botao--principal" href="minha-area.html">✓ Já faz parte da sua jornada</a>');
         } else if (p.preco_centavos) {
