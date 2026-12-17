@@ -80,7 +80,12 @@ export const registrarEncontro = (id, situacao) => rpc('registrar_encontro', { p
 export const salvarLinkEncontro = (id, link) => rpc('salvar_link_encontro', { p_id: id, p_link: link }, 'Não foi possível salvar o link.');
 export const salvarMinhaSala = (link) => rpc('salvar_minha_sala', { p_link: link }, 'Não foi possível salvar o link.');
 export async function meuCadastroDeEspecialista() {
-  const { data, error } = await supabase.from('especialistas').select('cliente_id, nome_apresentacao, sobre, frase, foto_url, link_sala, atende').maybeSingle();
+  // Filtra pela pessoa logada: a administração enxerga todas as especialistas
+  const { data: eu, error: e1 } = await supabase.rpc('meu_cliente_id');
+  falha(e1, 'Não foi possível carregar o seu cadastro de especialista.');
+  if (!eu) return null;
+  const { data, error } = await supabase.from('especialistas').select('cliente_id, nome_apresentacao, sobre, frase, foto_url, link_sala, atende')
+    .eq('cliente_id', eu).maybeSingle();
   falha(error, 'Não foi possível carregar o seu cadastro de especialista.');
   return data;
 }
