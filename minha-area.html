@@ -140,8 +140,13 @@
       .sintonia-cartao .s-area { display: grid; grid-template-columns: 1fr auto; gap: .2rem .6rem; font-size: .88rem; }
       .sintonia-cartao .s-area i { grid-column: 1 / -1; display: block; height: 6px; border-radius: 999px; background: #EFE7D6; overflow: hidden; }
       .sintonia-cartao .s-area i span { display: block; height: 100%; background: #F0C75E; }
-    .minha-area-rotulo { font: 700 clamp(1.7rem, 3.4vw, 2.3rem)/1.15 'Playfair Display', Georgia, serif; color: #1B3A5C; margin-bottom: .35rem; }
-    .minha-area-rotulo span { color: #C9A227; }
+    .topo-minha-area { background: linear-gradient(135deg, #1B3A5C 0%, #0F2238 100%); color: #F7F3EA; border-radius: 18px; padding: 1.1rem 1.5rem; margin-bottom: 1.2rem; }
+    .topo-minha-area-titulo { margin: 0; font: 700 clamp(1.8rem, 3.6vw, 2.5rem)/1.1 'Playfair Display', Georgia, serif; color: #F7F3EA; }
+    .topo-minha-area-titulo span { color: #F0C75E; }
+    .topo-minha-area-sub { margin: .3rem 0 0; font-size: .92rem; color: #C9D6E6; }
+    .presente-pronto.presente-compacto { padding: .6rem 1rem; border-width: 1px; }
+    .presente-pronto.presente-compacto h2 { display: none; }
+    .presente-pronto.presente-compacto p { margin: 0 !important; font-size: .9rem; }
 </style>
 </head>
 <body>
@@ -163,6 +168,10 @@
     <p class="aviso aviso-info" id="carregando">Carregando sua área…</p>
 
     <div id="area" hidden>
+      <div class="topo-minha-area">
+        <p class="topo-minha-area-titulo"><span aria-hidden="true">★</span> Minha área</p>
+        <p class="topo-minha-area-sub">O seu espaço na comunidade: a sua jornada, as suas análises, os encontros e os presentes.</p>
+      </div>
       <!-- Presentes comprados e ainda não enviados: sempre no topo -->
       <section class="cartao presente-pronto" id="cartao-presente-pronto" aria-labelledby="presente-pronto-titulo" hidden>
         <h2 id="presente-pronto-titulo"></h2>
@@ -180,8 +189,7 @@
           </div>
         <div class="cabecalho-info">
           <!-- Nome e, ao lado, os selos da pessoa (Membro Fundador e outros que vierem) -->
-          <div class="minha-area-rotulo"><span aria-hidden="true">★</span> Minha área</div>
-          <div class="saudacao-linha">
+                    <div class="saudacao-linha">
             <h1 id="saudacao">Olá!</h1>
             <div id="selos" class="selos"></div>
           </div>
@@ -468,11 +476,11 @@
       cartao.innerHTML = `<h2>✨ Sua Sintonia</h2>
         <div class="s-linha">
           <div class="s-indice"><small>Índice de Sintonia</small><b>${pc(ultima)}%</b></div>
-          <div class="s-areas">${explorar.length ? `<small class="suave" style="display:block;margin-bottom:.3rem">O que você pode explorar</small>${explorar.map((g) => { const p = Math.round((g.pontos / g.max) * 100);
+          <div class="s-areas">${explorar.length ? `<small class="suave" style="display:flex;justify-content:space-between;gap:.5rem;margin-bottom:.3rem"><span>O que você pode explorar</span><span>sintonia nesta área</span></small>${explorar.map((g) => { const p = Math.round((g.pontos / g.max) * 100);
             return `<div class="s-area"><span>${escapar(g.area)}</span><strong>${p}%</strong><i><span style="width:${p}%"></span></i></div>`; }).join('')}`
             : '<p style="margin:0">Você está em sintonia em todas as áreas da avaliação. ✨</p>'}</div>
         </div>
-        <p class="suave" style="margin:.9rem 0 .6rem">Avaliação feita em ${data1}${anterior ? ` · antes: ${pc(anterior)}%, agora: ${pc(ultima)}%${ultima.pontos > anterior.pontos ? ' ✨ você cresceu!' : ''}` : ''}.
+        <p class="suave" style="margin:.9rem 0 .6rem">Avaliação feita em ${data1}${anterior ? ` · antes: ${pc(anterior)}%, agora: ${pc(ultima)}%` : ''}.${anterior && ultima.pontos > anterior.pontos ? ' Você cresceu! ✨' : ''}
           ${ultima.pontos < total ? `Faltam <strong>${100 - pc(ultima)}%</strong> para a sintonia plena.` : 'Sintonia plena!'}</p>
         ${faltam > 0 ? `<p class="suave" style="margin:0">Refaça daqui a ${faltam} ${faltam === 1 ? 'dia' : 'dias'} para ver a sua evolução.</p>`
           : '<a class="botao" href="sintonia/">Refazer a avaliação e ver a minha evolução</a>'}`;
@@ -1187,6 +1195,7 @@
           ${noTopo.map(htmlPresente).join('')}
           ${esperando ? `<p class="suave" style="margin:.8rem 0 0">✓ ${esperando === 1 ? 'Um presente enviado ainda não foi aberto' : `${esperando} presentes enviados ainda não foram abertos`}. <a href="#bloco-meus-presentes">Ver ou reenviar</a></p>` : ''}`;
         cartaoTopo.hidden = !noTopo.length && !esperando;
+        cartaoTopo.classList.toggle('presente-compacto', !noTopo.length);
       };
       await desenharMeusPresentes();
       const aoClicarNoPresente = async (evento) => {
