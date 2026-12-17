@@ -147,18 +147,19 @@
       <!-- Horas de Acompanhamento: especialistas, horas do mês e encontros (js/acompanhamento-admin.js, supabase/085) -->
       <section class="cartao" id="cartao-acompanhamento">
         <h2>🗓️ Horas de Acompanhamento</h2>
-        <p class="suave" style="font-size:.88rem">Quem atende é escolhido aqui: só quem tem <strong>Atende acompanhamento</strong> ligado aparece para quem comprou horas e vê a "Minha agenda de acompanhamento" no menu Equipe. Os horários estão no horário de Brasília. O grupo continua combinado à mão pela equipe.</p>
+        <p class="suave" style="font-size:.88rem">Para escolher quem atende, use <strong>Editar cadastro</strong> na lista de clientes e marque <strong>Especialista</strong>, como na parceria (ou use o check desta lista). A foto, a bio e a frase vêm do Quem somos. Só quem está com o check ligado aparece para quem comprou horas e vê a "Minha agenda de acompanhamento" no menu Equipe. Os horários estão no horário de Brasília. O grupo continua combinado à mão pela equipe.</p>
 
         <h3>Especialistas</h3>
         <div id="esp-lista"><p class="suave">Carregando…</p></div>
-        <details style="margin-top:1rem">
-          <summary style="cursor:pointer;font-weight:700" id="esp-form-titulo">Cadastrar especialista</summary>
+        <details style="margin-top:1rem" id="esp-detalhes" hidden>
+          <summary style="cursor:pointer;font-weight:700" id="esp-form-titulo">Ajustar foto, bio ou frase</summary>
           <form id="esp-form" class="grade-form" style="margin-top:.8rem">
             <label>E-mail do cadastro <input name="email" type="email" required placeholder="a pessoa precisa estar cadastrada"></label>
             <label>Nome de apresentação <input name="nome" type="text" required maxlength="80" placeholder="ex.: Joana Silva"></label>
             <label>Ordem na lista <input name="ordem" type="number" min="1" value="100"></label>
-            <label style="grid-column:1/-1">Texto curto sobre ela <small class="suave">(até 600 letras; sem astrologiquês: fale da experiência e do jeito de acompanhar)</small>
-              <textarea name="sobre" maxlength="600"></textarea></label>
+            <label style="grid-column:1/-1">Frase <input name="frase" type="text" maxlength="400"></label>
+            <label style="grid-column:1/-1">Bio <small class="suave">(parágrafos separados por uma linha em branco; para quem compra horas, evite astrologiquês)</small>
+              <textarea name="sobre" maxlength="3000" rows="8"></textarea></label>
             <div style="grid-column:1/-1;display:flex;flex-wrap:wrap;gap:1rem;align-items:center;margin-bottom:1rem">
               <span class="esp-previa" id="esp-previa"></span>
               <label class="botao botao-leve botao-pequeno" style="cursor:pointer">Escolher foto <input type="file" id="esp-foto" accept="image/*" hidden></label>
@@ -167,7 +168,6 @@
             </div>
             <div style="grid-column:1/-1;display:flex;gap:.6rem;margin-bottom:1rem">
               <button class="botao botao-dourado" type="submit">Salvar</button>
-              <button class="botao botao-leve" type="button" id="esp-novo">Limpar</button>
             </div>
           </form>
           <p class="aviso" id="esp-aviso" role="status" hidden></p>
@@ -264,6 +264,7 @@
           <input id="editar-valor-fundador" type="text" inputmode="decimal" placeholder="vazio = 49,85 (ou o valor pago pelo portal)">
         </label>
         <label class="caixa-consentimento"><input id="editar-parceiro" type="checkbox"> Parceira(o) de indicação (recebe metade do que suas indicações pagarem)</label>
+        <label class="caixa-consentimento"><input id="editar-especialista" type="checkbox"> Especialista: atende as Horas de Acompanhamento (foto, bio e frase vêm do Quem somos)</label>
         <label>Tipo do link
           <select id="editar-tipo-parceiro">
             <option value="parceira">Parceira(o): pessoa que indica e recebe repasse</option>

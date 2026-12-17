@@ -1,11 +1,12 @@
 // Painel (admin.html): Horas de Acompanhamento (supabase/085).
-// • Especialistas: a marcação "atende acompanhamento", foto, nome de apresentação e texto curto.
+// • Especialistas: a marcação "atende acompanhamento" (também no Editar cadastro, check "Especialista"),
+//   foto, nome de apresentação, bio e frase (vêm do Quem somos, supabase/086).
 // • Horas do mês por especialista (base do repasse: no mínimo R$ 150 por hora atendida).
 // • Todos os encontros do mês: quem, com quem, quando, situação.
 import { prepararFoto } from './portal.js?v=20261130-foto';
 import {
   escapar, diaCurto, hora, textoHoras, SITUACAO, fotoOuIniciais, deBrasilia,
-  admEspecialistas, admSalvarEspecialista, admEncontros, admHorasDoMes, admEnviarFotoEspecialista,
+  admEspecialistas, admSalvarEspecialista, admMarcarEspecialista, admEncontros, admHorasDoMes, admEnviarFotoEspecialista,
   desmarcarEncontro, registrarEncontro
 } from './acompanhamento.js?v=20261217';
 
@@ -47,7 +48,7 @@ async function carregarEspecialistas() {
       <td class="num">${s.horarios_futuros}</td>
       <td><button class="botao botao-leve botao-pequeno" type="button" data-editar="${s.cliente_id}">Editar</button></td>
     </tr>`).join('')}</tbody></table></div>`
-    : '<p class="suave">Ninguém marcado ainda. Use o formulário abaixo para escolher quem atende.</p>';
+    : '<p class="suave">Ninguém marcado ainda. Em Editar cadastro, na lista de clientes, marque Especialista.</p>';
 }
 
 function preencherForm(s = null) {
@@ -56,12 +57,14 @@ function preencherForm(s = null) {
   fotoNova = null;
   f.dataset.foto = s?.foto_url || '';
   f.querySelector('[name=email]').value = s?.email || '';
-  f.querySelector('[name=email]').readOnly = Boolean(s);
+  f.querySelector('[name=email]').readOnly = true;
   f.querySelector('[name=nome]').value = s?.nome_apresentacao || '';
   f.querySelector('[name=sobre]').value = s?.sobre || '';
+  f.querySelector('[name=frase]').value = s?.frase || '';
+  $('#esp-detalhes').hidden = !s;
   f.querySelector('[name=ordem]').value = s?.ordem ?? 100;
   f.querySelector('[name=atende]').checked = s ? s.atende : true;
-  $('#esp-form-titulo').textContent = s ? `Editar: ${s.nome_apresentacao}` : 'Cadastrar especialista';
+  $('#esp-form-titulo').textContent = s ? `Ajustar foto, bio ou frase: ${s.nome_apresentacao}` : 'Ajustar foto, bio ou frase';
   $('#esp-previa').innerHTML = fotoOuIniciais(s?.foto_url, s?.nome_apresentacao || '?');
   $('#esp-tirar-foto').hidden = !s?.foto_url;
   $('#esp-aviso').hidden = true;
@@ -76,6 +79,7 @@ async function salvarEspecialista(ev) {
     let foto = f.dataset.foto || '';
     const dados = {
       email, nome: f.querySelector('[name=nome]').value.trim(), sobre: f.querySelector('[name=sobre]').value.trim(),
+      frase: f.querySelector('[name=frase]').value.trim(),
       atende: f.querySelector('[name=atende]').checked, ordem: Number(f.querySelector('[name=ordem]').value) || 100
     };
     const id = await admSalvarEspecialista({ ...dados, foto_url: foto });
@@ -156,7 +160,6 @@ async function iniciar() {
   preencherForm();
 
   $('#esp-form').addEventListener('submit', salvarEspecialista);
-  $('#esp-novo').addEventListener('click', () => preencherForm());
   $('#esp-foto').addEventListener('change', async (ev) => {
     const arquivo = ev.target.files?.[0];
     if (!arquivo) return;
@@ -181,7 +184,7 @@ async function iniciar() {
     const liga = ev.target.checked;
     if (!liga && !confirm(`Desligar o atendimento de ${s.nome_apresentacao}? Ninguém mais consegue marcar encontros novos com ela. Os encontros já marcados continuam.`)) { ev.target.checked = true; return; }
     try {
-      await admSalvarEspecialista({ email: s.email, nome: s.nome_apresentacao, sobre: s.sobre, foto_url: s.foto_url, atende: liga, ordem: s.ordem });
+      await admMarcarEspecialista(s.cliente_id, liga);
       await carregarEspecialistas();
     } catch (e) { ev.target.checked = !liga; alert(e.message); }
   });
@@ -206,7 +209,31 @@ async function iniciar() {
     }
   });
 
+  ligarEditarCadastro();
   await Promise.all([carregarEspecialistas(), carregarMes()]);
+}
+
+// Editar cadastro (lista de clientes): check "Especialista", como o de parceira
+function ligarEditarCadastro() {
+  const dialogo = document.querySelector('#dialogo-editar');
+  const check = document.querySelector('#editar-especialista');
+  if (!dialogo || !check) return;
+  let clienteId = null, antes = false;
+  // Antes do Painel abrir o diálogo, descobre de quem é o cadastro e marca o check
+  document.addEventListener('click', (ev) => {
+    const b = ev.target.closest('[data-acao="editar"]');
+    if (!b) return;
+    clienteId = b.dataset.id;
+    antes = Boolean(especialistas.find((s) => s.cliente_id === clienteId)?.atende);
+    check.checked = antes;
+  }, true);
+  dialogo.addEventListener('close', async () => {
+    if (dialogo.returnValue !== 'ok' || !clienteId || check.checked === antes) return;
+    try {
+      await admMarcarEspecialista(clienteId, check.checked);
+      await carregarEspecialistas();
+    } catch (e) { alert(`O check de especialista não foi salvo: ${e.message}`); }
+  });
 }
 
 // O Painel só aparece para a administração: espera ele abrir

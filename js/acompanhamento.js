@@ -80,7 +80,7 @@ export const registrarEncontro = (id, situacao) => rpc('registrar_encontro', { p
 export const salvarLinkEncontro = (id, link) => rpc('salvar_link_encontro', { p_id: id, p_link: link }, 'Não foi possível salvar o link.');
 export const salvarMinhaSala = (link) => rpc('salvar_minha_sala', { p_link: link }, 'Não foi possível salvar o link.');
 export async function meuCadastroDeEspecialista() {
-  const { data, error } = await supabase.from('especialistas').select('cliente_id, nome_apresentacao, sobre, foto_url, link_sala, atende').maybeSingle();
+  const { data, error } = await supabase.from('especialistas').select('cliente_id, nome_apresentacao, sobre, frase, foto_url, link_sala, atende').maybeSingle();
   falha(error, 'Não foi possível carregar o seu cadastro de especialista.');
   return data;
 }
@@ -101,8 +101,13 @@ export async function tirarHorario(id) {
 
 // ---------- Administração ----------
 export const admEspecialistas = () => rpc('adm_especialistas');
-export const admSalvarEspecialista = ({ email, nome, sobre, foto_url, atende, ordem }) =>
-  rpc('adm_salvar_especialista', { p_email: email, p_nome: nome, p_sobre: sobre, p_foto_url: foto_url, p_atende: atende, p_ordem: ordem ?? 100 }, 'Não foi possível salvar.');
+export const admSalvarEspecialista = ({ email, nome, sobre, frase, foto_url, atende, ordem }) =>
+  rpc('adm_salvar_especialista', { p_email: email, p_nome: nome, p_sobre: sobre, p_frase: frase || null, p_foto_url: foto_url, p_atende: atende, p_ordem: ordem ?? 100 }, 'Não foi possível salvar.');
+// Check "Especialista" do Editar cadastro (supabase/086): cria com a foto, a bio e a frase do Quem somos, se ainda não existir
+export const admMarcarEspecialista = (clienteId, atende) =>
+  rpc('adm_marcar_especialista', { p_cliente: clienteId, p_atende: atende }, 'Não foi possível mudar o check de especialista.');
+// Bio em parágrafos (separados por linha em branco)
+export const paragrafos = (texto) => String(texto || '').split(/\n\s*\n/).filter((p) => p.trim()).map((p) => `<p>${escapar(p.trim())}</p>`).join('');
 export const admEncontros = (de, ate) => rpc('adm_encontros', { p_de: de, p_ate: ate });
 export const admHorasDoMes = (mes) => rpc('adm_horas_do_mes', { p_mes: mes });
 // Foto da especialista: quadrado leve (o mesmo preparo da foto de perfil), em fotos/especialistas/<id>-<hora>.webp

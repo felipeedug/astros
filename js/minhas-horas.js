@@ -6,7 +6,7 @@
 import {
   escapar, diaCurto, diaLongo, hora, quando, chaveDia, dataSimples, textoHoras, SITUACAO,
   minhasHoras, meusEncontros, especialistasParaAgendar, horariosDisponiveis, marcarEncontro, desmarcarEncontro,
-  souEspecialista, fotoOuIniciais
+  souEspecialista, fotoOuIniciais, paragrafos
 } from './acompanhamento.js?v=20261217';
 
 const css = `
@@ -29,8 +29,13 @@ const css = `
 #cartao-horas .esp-foto--iniciais { display: grid; place-items: center; background: #1E3A5F; color: #F0C75E; font: 700 1rem 'Playfair Display', serif; }
 #cartao-horas .h-marcar { margin-top: 1.2rem; padding: 1.1rem; border-radius: 16px; background: #FBF3DC; border: 1px solid #EBD9A6; }
 #cartao-horas .h-especialistas { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 1fr)); gap: .8rem; }
-#cartao-horas .h-especialista { display: grid; gap: .5rem; align-content: start; padding: 1rem; border: 2px solid transparent; border-radius: 14px; background: #fff; text-align: left; font: inherit; color: inherit; cursor: pointer; }
-#cartao-horas .h-especialista:hover, #cartao-horas .h-especialista[aria-pressed="true"] { border-color: #F0C75E; }
+#cartao-horas .h-especialista { display: grid; gap: .5rem; align-content: start; padding: 1rem; border: 2px solid transparent; border-radius: 14px; background: #fff; }
+#cartao-horas .h-especialista:hover, #cartao-horas .h-especialista:has([aria-pressed="true"]) { border-color: #F0C75E; }
+#cartao-horas .h-especialista blockquote { margin: 0; font-style: italic; font-size: .88rem; line-height: 1.5; color: #4A5562; }
+#cartao-horas .h-especialista details { font-size: .84rem; line-height: 1.5; color: #4A5562; }
+#cartao-horas .h-especialista summary { cursor: pointer; font-weight: 700; color: #1E3A5F; }
+#cartao-horas .h-especialista details p { margin: .5rem 0 0; }
+#cartao-horas .h-especialista .botao { justify-self: start; }
 #cartao-horas .h-especialista .esp-foto { width: 72px; height: 72px; }
 #cartao-horas .h-especialista strong { font: 700 1.05rem 'Playfair Display', serif; color: #1E3A5F; }
 #cartao-horas .h-especialista span.suave { font-size: .84rem; line-height: 1.45; }
@@ -116,9 +121,12 @@ async function abrirMarcacao() {
   catch (e) { painel.innerHTML = `<p class="aviso aviso-erro">${escapar(e.message)}</p>`; return; }
   if (!especialistas.length) { painel.innerHTML = '<p>No momento nenhuma especialista está com a agenda aberta. Fale com a equipe pelo Contato, logo abaixo, que a gente te ajuda a marcar.</p>'; return; }
   painel.innerHTML = `<p style="margin:0 0 .8rem"><strong>1. Com quem você quer conversar?</strong></p>
-    <div class="h-especialistas">${especialistas.map((s) => `<button type="button" class="h-especialista" data-especialista="${s.id}" aria-pressed="false">
+    <div class="h-especialistas">${especialistas.map((s) => `<div class="h-especialista">
       ${fotoOuIniciais(s.foto_url, s.nome)}<strong>${escapar(s.nome)}</strong>
-      <span class="suave">Especialista do Entre Estrelas${s.sobre ? `. ${escapar(s.sobre)}` : ''}</span></button>`).join('')}</div>
+      <span class="suave">Especialista do Entre Estrelas</span>
+      ${s.frase ? `<blockquote>“${escapar(s.frase)}”</blockquote>` : ''}
+      ${s.sobre ? `<details><summary>Conhecer ${escapar(String(s.nome).split(' ')[0])}</summary>${paragrafos(s.sobre)}</details>` : ''}
+      <button type="button" class="botao botao-leve botao-pequeno" data-especialista="${s.id}" aria-pressed="false">Ver horários</button></div>`).join('')}</div>
     <div id="h-horarios"></div>`;
   if (especialistas.length === 1) mostrarHorarios(especialistas[0].id);
   painel.scrollIntoView({ behavior: 'smooth', block: 'nearest' });

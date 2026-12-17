@@ -58,7 +58,7 @@
     <div id="pagina" hidden>
       <section class="cartao">
         <div class="esp-topo" id="apresentacao"></div>
-        <p class="suave" style="margin:1rem 0 0;font-size:.88rem">Você abre os horários livres e as pessoas que compraram Horas de Acompanhamento marcam sozinhas, pela Minha área. Cada encontro tem 1 hora, por vídeo. Todos os horários estão no <strong>horário de Brasília</strong>. A foto, o nome e o texto de apresentação são ajustados pela equipe.</p>
+        <p class="suave" style="margin:1rem 0 0;font-size:.88rem">Você abre os horários livres e as pessoas que compraram Horas de Acompanhamento marcam sozinhas, pela Minha área. Cada encontro tem 1 hora, por vídeo. Todos os horários estão no <strong>horário de Brasília</strong>. A foto, a bio e a frase vêm do Quem somos e são ajustadas pela equipe.</p>
       </section>
 
       <section class="cartao" id="cartao-resumo">
@@ -146,7 +146,7 @@
       $('#apresentacao').innerHTML = `${fotoOuIniciais(eu.foto_url, eu.nome_apresentacao)}
         <div><h1 style="margin:0;font-size:1.7rem">Minha agenda de acompanhamento</h1>
         <p><strong>${escapar(eu.nome_apresentacao)}</strong>${eu.atende ? '' : ' · <span class="etiqueta etiqueta--desmarcado">agenda pausada pela equipe</span>'}</p>
-        ${eu.sobre ? `<p class="suave" style="font-size:.88rem">${escapar(eu.sobre)}</p>` : ''}</div>`;
+        ${eu.frase ? `<p class="suave" style="font-size:.88rem;font-style:italic">“${escapar(eu.frase)}”</p>` : ''}</div>`;
       $('#sala-link').value = eu.link_sala || '';
       $('#h-dia').min = hojeEmBrasilia();
       $('#h-dia').value = somarDias(hojeEmBrasilia(), 1);
