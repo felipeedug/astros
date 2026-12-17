@@ -296,7 +296,7 @@
 
   <script src="../js/location-picker.js?v=20261211-sintonia"></script>
   <script type="module">
-    import { supabase, configurado } from '../js/portal.js';
+    import { supabase, configurado, meuCadastro, mapaProprio } from '../js/portal.js';
     import { hasHistoricalBrazilianDst } from '../js/daylight-saving.mjs';
 
     const $ = (s) => document.querySelector(s);
@@ -443,7 +443,29 @@
     window.EntreEstrelasLocationPicker?.attach({
       countrySelect: $('#s-country'), regionSelect: $('#s-region'), cityInput: $('#s-city'), suggestions: $('#s-city-options'),
       placeInput: $('#s-place'), regionField: $('#s-region').closest('.location-region-field'), defaults: { country: 'Brasil', region: '', city: '' },
-    }).then((s) => { seletorLocal = s; $('#s-city').value = ''; $('#s-place').value = ''; }) // começa sem cidade, para ninguém ficar com a cidade de exemplo por engano.catch((e) => console.error('Seletor de cidades', e));
+    }).then((s) => { seletorLocal = s; $('#s-city').value = ''; $('#s-place').value = ''; preencherDoCadastro(); }) // começa sem cidade, para ninguém ficar com a cidade de exemplo por engano.catch((e) => console.error('Seletor de cidades', e));
+    // Quem já tem conta (Fundador, comunidade, quem comprou) chega com os dados preenchidos:
+    // ninguém sabe a hora de nascimento de cabeça, e ela já está no cadastro.
+    async function preencherDoCadastro() {
+      try {
+        const eu = configurado ? await meuCadastro() : null;
+        if (!eu) return;
+        const f = $('#form-dados');
+        if (eu.nome && !f.nome.value) f.nome.value = eu.nome;
+        if (eu.email && !f.email.value) f.email.value = eu.email;
+        const m = await mapaProprio(eu.id);
+        if (!m) return;
+        if (m.data_nascimento) f.nascimento.value = m.data_nascimento;
+        if (m.hora_desconhecida) { $('#sem-hora').checked = true; f.hora.value = ''; f.hora.disabled = true; }
+        else if (m.hora_nascimento) f.hora.value = String(m.hora_nascimento).slice(0, 5);
+        if (m.cidade && seletorLocal) await seletorLocal.select(m.pais, m.regiao, m.cidade, m.latitude, m.longitude);
+        const nota = document.createElement('p');
+        nota.className = 'suave';
+        nota.style.cssText = 'margin:0 0 .8rem;font-size:.9rem';
+        nota.textContent = '✓ Já preenchemos com os dados do seu cadastro. É só conferir e começar.';
+        f.prepend(nota);
+      } catch (e) { console.warn('Não foi possível trazer os dados do cadastro', e); }
+    }
     $('#sem-hora').addEventListener('change', (e) => { const h = $('#form-dados').hora; h.disabled = e.target.checked; if (e.target.checked) h.value = ''; });
 
     // De onde a pessoa veio (?origem= do link ou QR Code, ex.: multimusic). Fica guardado na aba, mesmo se ela recarregar.
