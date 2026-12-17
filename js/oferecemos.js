@@ -205,7 +205,7 @@ function conteudoComunidade() {
     </section>` : ''}
     ${acompanhamentos.length ? `<section class="oferecemos-bloco" aria-labelledby="oferecemos-alem">
       <h2 class="editorial-section-title" id="oferecemos-alem">Para ir além</h2>
-      <p class="oferecemos-nota">Quer um olhar só para você? Além das orientações para toda a comunidade, você pode ter horas de acompanhamento individual com uma astróloga.</p>
+      <p class="oferecemos-nota">Quer um olhar só para você? Além das orientações para toda a comunidade, você pode ter horas de acompanhamento individual com uma especialista do Entre Estrelas.</p>
       <div class="ofertas">${acompanhamentos.map(cartaoAvulso).join('')}</div>
     </section>` : ''}
     ${emBreve.length ? `<section class="oferecemos-bloco" aria-labelledby="oferecemos-proximos">

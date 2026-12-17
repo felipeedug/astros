@@ -154,7 +154,8 @@
         if (p.nivel === 'aberto' && p.link_acesso) {
           botoes.push(`<a class="portal-entrada-botao portal-entrada-botao--principal" href="${escapar(p.link_acesso)}">${p.slug === 'sintonia' ? 'Faça a sua avaliação agora' : 'Começar agora'} →</a>`);
         }
-        if (meu?.liberado) {
+        // Horas de acompanhamento: dá para comprar de novo sempre que quiser mais horas
+        if (meu?.liberado && p.tipo !== 'acompanhamento') {
           botoes.push('<a class="portal-entrada-botao portal-entrada-botao--principal" href="minha-area.html">✓ Já faz parte da sua jornada</a>');
         } else if (p.preco_centavos) {
           const destino = `minha-area.html?comprar=${encodeURIComponent(p.slug)}`;
