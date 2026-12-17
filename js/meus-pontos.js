@@ -9,15 +9,20 @@ import { supabase, escapar } from './portal.js?v=20261130-foto';
 const PREMIO = 'produto.html?p=leitura-de-runas-com-a-mara';
 
 const css = `
-#cartao-pontos .pt-topo { display: flex; flex-wrap: wrap; gap: 1rem 1.4rem; align-items: center; }
-#cartao-pontos .pt-numero { flex: none; padding: .9rem 1.3rem; border-radius: 18px; background: linear-gradient(170deg, #24476E, #16304D); color: #FAF7F0; text-align: center; min-width: 150px; }
-#cartao-pontos .pt-numero b { display: block; font: 800 2.4rem/1 'Playfair Display', serif; color: #F0C75E; }
+#cartao-pontos .pt-topo { display: flex; flex-wrap: wrap; gap: .6rem 1rem; align-items: center; margin-top: .7rem; }
+#cartao-pontos .pt-cabeca { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: .3rem 1rem; }
+#cartao-pontos .pt-cabeca h2 { margin: 0; }
+#cartao-pontos .pt-posicao { font-size: .88rem; font-weight: 700; color: #1E3A5F; }
+#cartao-pontos .pt-numero { flex: none; padding: .45rem .9rem; border-radius: 14px; background: linear-gradient(170deg, #24476E, #16304D); color: #FAF7F0; text-align: center; min-width: 84px; }
+#cartao-pontos .pt-numero b { display: block; font: 800 1.7rem/1 'Playfair Display', serif; color: #F0C75E; }
 #cartao-pontos .pt-numero small { font-size: .78rem; }
 #cartao-pontos .pt-barra-bloco { flex: 1 1 280px; }
-#cartao-pontos .pt-barra { position: relative; height: 16px; border-radius: 999px; background: #EEF2F6; overflow: hidden; }
+#cartao-pontos .pt-barra { position: relative; height: 12px; border-radius: 999px; background: #EEF2F6; overflow: hidden; }
 #cartao-pontos .pt-barra span { position: absolute; inset: 0 auto 0 0; border-radius: 999px; background: linear-gradient(90deg, #F0C75E, #E0A93B); }
 #cartao-pontos .pt-barra-legenda { display: flex; justify-content: space-between; font-size: .8rem; color: #4A5562; margin-top: .3rem; }
-#cartao-pontos .pt-mensagem { margin: .8rem 0 0; font-size: 1rem; line-height: 1.5; }
+#cartao-pontos .pt-mensagem { margin: .45rem 0 0; font-size: .92rem; line-height: 1.45; }
+#cartao-pontos .pt-podio { margin: .7rem 0 0; font-size: .86rem; color: #4A5562; }
+#cartao-pontos .pt-podio b { color: #1E3A5F; }
 #cartao-pontos .pt-meses { display: grid; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: .6rem; margin-top: 1.1rem; }
 #cartao-pontos .pt-mes { padding: .6rem .8rem; border-radius: 12px; background: #FBF7EE; text-align: center; }
 #cartao-pontos .pt-mes b { display: block; font: 700 1.4rem 'Playfair Display', serif; color: #1E3A5F; }
@@ -25,28 +30,26 @@ const css = `
 #cartao-pontos .pt-mes::first-letter { text-transform: uppercase; }
 #cartao-pontos .pt-mes.pt-parcial { background: #fff; border: 1px dashed #E0C57A; }
 #cartao-pontos h3 { margin: 1.4rem 0 .6rem; font-size: 1.08rem; }
-#cartao-pontos .pt-sintonia { margin-top: 1rem; padding: 1rem 1.1rem; border-radius: 16px; background: #FBF3DC; border: 1px solid #EBD9A6; }
+#cartao-pontos .pt-sintonia { margin-top: .7rem; padding: .8rem 1rem; border-radius: 16px; background: #FBF3DC; border: 1px solid #EBD9A6; }
 #cartao-pontos .pt-sintonia p { margin: 0 0 .7rem; }
-#cartao-pontos .pt-duas { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); gap: 1rem 1.4rem; }
-#cartao-pontos .pt-top3 { margin: 0; padding: 0; list-style: none; display: grid; gap: .35rem; }
-#cartao-pontos .pt-top3 li { display: flex; justify-content: space-between; gap: .6rem; padding: .45rem .8rem; border-radius: 10px; background: #FBF7EE; }
 #cartao-pontos .pt-fazer { margin: 0; padding: 0; list-style: none; display: grid; gap: .4rem; }
 #cartao-pontos .pt-fazer li { display: flex; justify-content: space-between; align-items: center; gap: .8rem; padding: .55rem .8rem; border: 1px solid var(--linha); border-radius: 12px; background: #fff; }
 #cartao-pontos .pt-fazer li a { font-weight: 700; color: #1E3A5F; }
 #cartao-pontos .pt-fazer li small { display: block; font-size: .8rem; color: #4A5562; }
 #cartao-pontos .pt-fazer li.pt-feito { opacity: .6; }
 #cartao-pontos .pt-ganho { flex: none; padding: .15rem .6rem; border-radius: 999px; background: #F0C75E; color: #1E3A5F; font-weight: 800; font-size: .85rem; white-space: nowrap; }
-#cartao-pontos .pt-live { margin-top: 1.2rem; padding: 1rem 1.1rem; border-radius: 16px; background: linear-gradient(170deg, #24476E, #16304D); color: #FAF7F0; }
-#cartao-pontos .pt-live strong { color: #F0C75E; }
-#cartao-pontos .pt-live form { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: .6rem; }
-#cartao-pontos .pt-live input { flex: 1 1 200px; padding: .6rem .8rem; border-radius: 10px; border: 0; font: inherit; }
+#cartao-pontos .pt-live { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem .6rem; margin-top: .7rem; font-size: .88rem; }
+#cartao-pontos .pt-live label { font-weight: 700; color: #1E3A5F; }
+#cartao-pontos .pt-live .aviso { flex-basis: 100%; }
+#cartao-pontos .pt-live input { flex: 0 1 220px; padding: .4rem .7rem; border-radius: 10px; border: 1px solid var(--linha); font: inherit; }
 #cartao-pontos .pt-live .aviso { margin: .6rem 0 0; }
 #cartao-pontos details { margin-top: .8rem; font-size: .9rem; }
+#cartao-pontos .pt-mais > summary { font-size: .92rem; }
 #cartao-pontos summary { cursor: pointer; font-weight: 700; color: #1E3A5F; }
 #cartao-pontos table { width: 100%; border-collapse: collapse; margin-top: .5rem; }
 #cartao-pontos td { padding: .35rem .2rem; border-bottom: 1px solid var(--linha); }
 #cartao-pontos td:last-child { text-align: right; font-weight: 700; white-space: nowrap; }
-#cartao-pontos .pt-equipe { margin: 0 0 .8rem; padding: .6rem .8rem; border-radius: 10px; background: #EEF2F6; font-size: .88rem; }
+#cartao-pontos .pt-equipe { margin: .5rem 0 0; padding: .4rem .7rem; font-size: .8rem !important; border-radius: 10px; background: #EEF2F6; font-size: .88rem; }
 `;
 
 const cartao = document.querySelector('#cartao-pontos');
@@ -85,7 +88,7 @@ function mensagem(d, sit) {
   const falta = num(d.falta);
   const base = d.meses_na_media ? 'A média é dos últimos meses fechados, então o que vale é continuar em movimento.' : 'Este é o seu primeiro mês: a média vai se formando mês a mês.';
   return {
-    abaixo: `Você está a <strong>${falta} pontos</strong> do ideal. Veja abaixo o que você pode explorar para avançar. ✨`,
+    abaixo: `Você está a <strong>${falta} pontos</strong> do ideal. Em “Ver como ganhar mais pontos” você vê o que pode explorar. ✨`,
     perto: `Você está pertinho do ideal: faltam <strong>${falta} pontos</strong>. Mais um passo e você chega lá! ✨`,
     ideal: `Você está no ideal! 🌟 ${base}`,
     acima: `Você está acima do ideal! 🌟 Que bonito ver a sua jornada em movimento. ${base}`
@@ -146,42 +149,37 @@ function htmlFazer(d) {
   return `<ul class="pt-fazer">${itens.join('')}</ul>`;
 }
 
-function htmlTop3(top, d) {
-  const premio = `<p class="suave" style="margin:.6rem 0 0">Quando o mês fecha, as 3 maiores médias ganham uma <a href="${PREMIO}">Leitura de Runas com a Mara</a>. Quem ganhou passa a vez por 3 meses, para o prêmio circular.</p>`;
-  if (!top.length) return `<p class="suave" style="margin:0">Os 3 primeiros aparecem aqui assim que os pontos começarem a contar.</p>${premio}`;
-  const minha = d.participa && d.posicao ? `<p style="margin:.6rem 0 0">Você está em <strong>${ordinal(d.posicao)} lugar</strong>${d.participantes ? ` entre ${num(d.participantes)} membros` : ''}.</p>` : '';
-  return `<ol class="pt-top3">${top.map((t) => `<li><span>${['🥇', '🥈', '🥉'][t.posicao - 1] || ordinal(t.posicao)} ${escapar(t.nome)}</span><strong>${num(t.media)}</strong></li>`).join('')}</ol>${minha}${premio}`;
-}
-
 function desenhar(d, top) {
   const ideal = Number(d.ideal) || 250;
   const sit = situacao(d);
   const largura = Math.min(100, (Number(d.media) / ideal) * 100);
-  cartao.innerHTML = `<h2>⭐ Seus pontos</h2>
-    ${d.equipe ? '<p class="pt-equipe">Você é da equipe: os seus pontos aparecem aqui só para você conferir a conta. Eles não entram no ranking nem no prêmio.</p>' : ''}
+  const posicao = d.participa && d.posicao ? `${ordinal(d.posicao)} lugar${d.participantes ? ` de ${num(d.participantes)}` : ''}` : '';
+  const podio = top.length
+    ? top.map((t) => `${['🥇', '🥈', '🥉'][t.posicao - 1] || ordinal(t.posicao)} ${escapar(t.nome)} <b>${num(t.media)}</b>`).join(' · ')
+    : 'os 3 primeiros aparecem aqui assim que os pontos começarem a contar';
+  // Compacto: só o resumo à vista; o resto fica em "Ver como ganhar mais pontos"
+  cartao.innerHTML = `<div class="pt-cabeca"><h2>⭐ Seus pontos</h2>${posicao ? `<span class="pt-posicao">${posicao}</span>` : ''}</div>
+    ${d.equipe ? '<p class="pt-equipe">Você é da equipe: seus pontos aparecem só para você conferir; não entram no ranking.</p>' : ''}
     ${!d.sintonia?.valida ? htmlSintonia(d) : ''}
-    <div class="pt-topo" style="margin-top:1rem">
-      <div class="pt-numero"><small>Média da sua jornada</small><b>${num(d.media)}</b><small>o ideal é ${num(ideal)} por mês</small></div>
+    <div class="pt-topo">
+      <div class="pt-numero"><b>${num(d.media)}</b><small>de ${num(ideal)}</small></div>
       <div class="pt-barra-bloco">
         <div class="pt-barra" role="progressbar" aria-valuemin="0" aria-valuemax="${ideal}" aria-valuenow="${Math.round(d.media)}" aria-label="Média até o ideal"><span style="width:${largura}%"></span></div>
-        <div class="pt-barra-legenda"><span>0</span><span>ideal: ${num(ideal)}${Number(d.media) > ideal ? ` · você: ${num(d.media)} 🌟` : ''}</span></div>
         <p class="pt-mensagem">${mensagem(d, sit)}</p>
       </div>
     </div>
-    ${htmlMeses(d.meses || [])}
-    ${d.sintonia?.valida ? htmlSintonia(d) : ''}
-    ${htmlDetalhe(d.meses || [])}
-    <div class="pt-duas">
-      <div><h3>🏆 Os 3 primeiros agora</h3>${htmlTop3(top, d)}</div>
-      <div><h3>✨ O que você pode explorar</h3>${htmlFazer(d)}</div>
-    </div>
-    <div class="pt-live" id="pt-live">
-      <strong>Esteve na live?</strong> Digite a palavra-chave que foi dita durante a live (vale no dia da live).
-      <form id="pt-form-live"><input id="pt-palavra" maxlength="60" autocomplete="off" placeholder="Palavra-chave" aria-label="Palavra-chave da live" required>
-        <button class="botao botao-dourado" type="submit">Registrar presença</button></form>
-      <p class="aviso" id="pt-aviso-live" role="status" hidden></p>
-    </div>
-    <p class="suave" style="margin:1rem 0 0;font-size:.84rem">Como funciona: os pontos fecham por mês e o que vale é a média dos últimos 3 meses. Nada acumula para sempre: o mês mais antigo sai da conta, então o que conta é continuar em movimento.</p>`;
+    <p class="pt-podio">🏆 ${podio} · <a href="${PREMIO}">prêmio do mês</a></p>
+    <form class="pt-live" id="pt-form-live"><label for="pt-palavra">Esteve na live?</label>
+      <input id="pt-palavra" maxlength="60" autocomplete="off" placeholder="Palavra-chave da live" required>
+      <button class="botao botao-dourado botao-pequeno" type="submit">Registrar presença</button>
+      <p class="aviso" id="pt-aviso-live" role="status" hidden></p></form>
+    <details class="pt-mais"><summary>Ver como ganhar mais pontos</summary>
+      ${htmlMeses(d.meses || [])}
+      ${d.sintonia?.valida ? htmlSintonia(d) : ''}
+      ${htmlDetalhe(d.meses || [])}
+      <h3>✨ O que você pode explorar</h3>${htmlFazer(d)}
+      <p class="suave" style="margin:1rem 0 0;font-size:.84rem">Como funciona: os pontos fecham por mês e o que vale é a média dos últimos 3 meses. Nada acumula para sempre: o mês mais antigo sai da conta, então o que conta é continuar em movimento. Quando o mês fecha, as 3 maiores médias ganham uma <a href="${PREMIO}">Leitura de Runas com a Mara</a>; quem ganhou passa a vez por 3 meses.</p>
+    </details>`;
 
   cartao.querySelector('#pt-form-live').addEventListener('submit', registrarLive);
 }
