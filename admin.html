@@ -82,6 +82,7 @@
               <select id="ev-produto"><option value="">Não (evento independente)</option></select>
             </label>
             <label>Link da live <input id="ev-link" type="url" placeholder="https://… (pode colocar depois)"></label>
+            <label>Palavra-chave da live <input id="ev-palavra" maxlength="60" autocomplete="off" placeholder="Dita durante a live (vale pontos de presença)"></label>
             <label>Imagem
               <select id="ev-imagem" data-imagem-evento><option value="">Automática (pelo título)</option></select>
               <span class="previa-imagem-evento" id="ev-imagem-previa"></span>
@@ -166,6 +167,20 @@
           </label>
         </div>
         <div id="ac-encontros" style="margin-top:.6rem"></div>
+      </section>
+
+      <!-- Pontos da comunidade: ranking, ganhadores do mês e quem está abaixo do ideal (js/pontos-admin.js, supabase/091) -->
+      <section class="cartao" id="cartao-pontos-admin" hidden>
+        <h2>⭐ Pontos da comunidade</h2>
+        <p class="suave" style="font-size:.88rem">O que vale é a média dos últimos 3 meses fechados (em dezembro de 2026, o próprio mês). Só membros; a equipe e as parceiras ficam de fora. Os valores de cada ação ficam na tabela <code>pontos_regras</code> do Supabase (Table Editor): mudou lá, muda aqui na hora.</p>
+        <h3>🏆 Ganhadores da Leitura de Runas com a Mara</h3>
+        <p class="suave" style="font-size:.85rem">Quando o mês fecha, as 3 maiores médias. Quem ganhou nos 3 meses anteriores passa a vez. Avise e combine a leitura com a Mara.</p>
+        <div id="pt-ganhadores"><p class="suave">Carregando…</p></div>
+        <h3>Ranking de agora</h3>
+        <div id="pt-ranking"><p class="suave">Carregando…</p></div>
+        <h3>Abaixo do ideal</h3>
+        <p class="suave" style="font-size:.85rem">Inclui quem ainda não fez o Sintonia (ou fez há mais de 90 dias). Para chamar 1 a 1, use a aba "⭐ Abaixo do ideal" em <a href="contatos.html">Contatos do dia</a>.</p>
+        <div id="pt-abaixo"><p class="suave">Carregando…</p></div>
       </section>
 
       <section class="cartao">
@@ -783,6 +798,7 @@ Ele tem os primeiros passos. O link do grupo fica só na Minha área.`)) return 
             <label style="grid-column:1/-1">Descrição <textarea data-campo="descricao">${escapar(e.descricao || '')}</textarea></label>
             <label>Link da live <input data-campo="link_acesso" type="url" value="${escapar(e.link_acesso || '')}"></label>
             <label>Link da gravação <input data-campo="link_gravacao" type="url" value="${escapar(e.link_gravacao || '')}" placeholder="Depois do evento"></label>
+            ${'palavra_chave' in e ? `<label>Palavra-chave da live <input data-campo="palavra_chave" maxlength="60" autocomplete="off" value="${escapar(e.palavra_chave || '')}" placeholder="Dita durante a live (pontos de presença)"></label>` : ''}
             ${'imagem' in e ? `<label>Imagem
               <select data-campo="imagem" data-imagem-evento>${opcoesImagem(e.imagem)}</select>
               <span class="previa-imagem-evento">${previaImagem(e.imagem || slugDe(e.titulo))}</span></label>` : ''}
@@ -874,6 +890,7 @@ Ele tem os primeiros passos. O link do grupo fica só na Minha área.`)) return 
           ...(valor('#ev-produto') ? { produto_id: valor('#ev-produto') } : {}),
           ...(document.querySelector('#ev-destaque').checked ? { destaque: true } : {}),
           ...(valor('#ev-imagem') ? { imagem: valor('#ev-imagem') } : {}),
+          ...(valor('#ev-palavra') ? { palavra_chave: valor('#ev-palavra') } : {}),
           link_acesso: valor('#ev-link') || null,
           descricao: valor('#ev-descricao') || null
         });
@@ -1182,5 +1199,6 @@ Ele tem os primeiros passos. O link do grupo fica só na Minha área.`)) return 
   </script>
   <script type="module" src="js/acompanhamento-admin.js?v=20261218-perfil"></script>
   <script type="module" src="js/perfil-admin.js?v=20261218"></script>
+  <script type="module" src="js/pontos-admin.js?v=20261217"></script>
 </body>
 </html>

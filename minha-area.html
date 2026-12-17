@@ -196,7 +196,7 @@
           <p class="suave" id="email-usuario"></p>
           <div class="nascimento-topo" id="nascimento-conteudo"></div>
           <div class="foto-opcoes" id="foto-opcoes" hidden>
-            <label class="foto-autoriza" id="foto-autoriza-linha" hidden><input type="checkbox" id="foto-autoriza"> Mostrar minha foto no <a href="index.html#quem-somos">Quem somos</a>, junto dos Membros Fundadores</label>
+            <label class="foto-autoriza" id="foto-autoriza-linha" hidden><input type="checkbox" id="foto-autoriza"> Mostrar minha foto no site: no <a href="index.html#quem-somos">Quem somos</a>, junto dos Membros Fundadores, e nos meus comentários (vale pontos todo mês ⭐)</label>
             <button type="button" class="link-ver-todos" id="foto-remover" hidden>Tirar minha foto</button>
             <span class="suave" id="foto-aviso" role="status"></span>
           </div>
@@ -211,6 +211,9 @@
         <p class="aniversario-texto">Hoje começa um novo ciclo na sua vida. Que ele traga luz, crescimento e encontros que façam sentido para a sua jornada.</p>
         <p class="aniversario-assinatura">Com carinho, Felipe e Mara<br><small>e toda a família Entre Estrelas ★</small></p>
       </section>
+
+      <!-- Pontos da comunidade: média, barra até o ideal, top 3 e palavra-chave da live (js/meus-pontos.js, supabase/091) -->
+      <section class="cartao" id="cartao-pontos" hidden></section>
 
       <!-- Ação do dia (Felipe) e último Inspira (Mara), lado a lado (js/acao-do-dia.js) -->
       <section class="cartao acao-dia" id="cartao-acao-dia" aria-label="Ação do dia" hidden></section>
@@ -430,14 +433,14 @@
           const url = await enviarMinhaFoto(blob, publica);
           atual = { foto_url: url, foto_publica: publica };
           desenhar();
-          aviso(!fundador ? 'Foto salva!' : publica ? 'Foto salva! Ela aparece no Quem somos.' : 'Foto salva! Para aparecer no Quem somos, marque a opção ao lado.');
+          aviso(!fundador ? 'Foto salva!' : publica ? 'Foto salva! Ela aparece no Quem somos e nos seus comentários.' : 'Foto salva! Para ela aparecer no site (e valer pontos), marque a opção ao lado.');
         } catch (erro) { aviso(erro.message || 'Não foi possível enviar a foto. Tente outra imagem.'); }
       });
       $('#foto-autoriza').addEventListener('change', async (e) => {
         try {
           await salvarAutorizacaoFoto(atual.foto_url, e.target.checked);
           atual.foto_publica = e.target.checked;
-          aviso(e.target.checked ? 'Sua foto vai aparecer no Quem somos.' : 'Sua foto não aparece mais no Quem somos.');
+          aviso(e.target.checked ? 'Sua foto vai aparecer no Quem somos e nos seus comentários. ⭐' : 'Sua foto não aparece mais no site.');
         } catch (erro) { e.target.checked = !e.target.checked; aviso(erro.message); }
       });
       $('#foto-remover').addEventListener('click', async () => {
@@ -1349,5 +1352,6 @@
   </script>
   <script type="module" src="js/suporte.js?v=20261130-duvida"></script>
   <script type="module" src="js/minhas-horas.js?v=20261217"></script>
+  <script type="module" src="js/meus-pontos.js?v=20261217"></script>
 </body>
 </html>

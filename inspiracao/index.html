@@ -106,7 +106,9 @@
   </main>
 
   <script type="module">
-    import { videosPublicados } from '../js/portal.js?v=20261130-videos';
+    import { videosPublicados, supabase } from '../js/portal.js?v=20261130-videos';
+    import { configurarVideos, ligarVideos } from '../js/video-comunidade.js?v=20261217';
+    configurarVideos({ supabase, base: '../', voltar: 'inspiracao/' });
     import { COLUNAS } from '../js/hoje.js';
     const $ = (s) => document.querySelector(s);
     const escapar = (t) => String(t ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -137,12 +139,14 @@
         const yt = idYoutube(v.youtube);
         const redes = [v.youtube && ['YouTube', v.youtube], v.instagram && ['Instagram', v.instagram], v.tiktok && ['TikTok', v.tiktok]].filter(Boolean);
         return `<article class="video${deitado(v.youtube) ? ' deitado' : ''}">
-          <div class="quadro">${yt ? `<iframe src="https://www.youtube-nocookie.com/embed/${escapar(yt)}?rel=0&modestbranding=1" title="${escapar(v.titulo)}" loading="lazy" allow="accelerometer; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe>`
+          <div class="quadro">${yt ? `<iframe src="https://www.youtube-nocookie.com/embed/${escapar(yt)}?rel=0&modestbranding=1${v.id ? '&enablejsapi=1' : ''}"${v.id ? ` data-video="video-${escapar(v.id)}"` : ''} title="${escapar(v.titulo)}" loading="lazy" allow="accelerometer; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe>`
             : `<a class="sem-video" href="${escapar(redes[0]?.[1] || '#')}" target="_blank" rel="noopener noreferrer">▶ Assistir no ${escapar(redes[0]?.[0] || '')}</a>`}</div>
           <div class="info"><p class="data">${escapar(dataBR(v.dia))}</p><h3>${escapar(v.titulo.replace(/ · .*$/, ''))}</h3>
-            <div class="redes">${redes.map(([n, u]) => `<a href="${escapar(u)}" target="_blank" rel="noopener noreferrer">${n}</a>`).join('')}</div></div>
+            <div class="redes">${redes.map(([n, u]) => `<a href="${escapar(u)}" target="_blank" rel="noopener noreferrer">${n}</a>`).join('')}</div>
+            ${v.id ? `<div data-comentarios="video-${escapar(v.id)}"></div>` : ''}</div>
         </article>`;
       }).join('');
+      ligarVideos($('#grade'));
     }
     $('#abas').addEventListener('click', (e) => { const b = e.target.closest('[data-serie]'); if (b) { aba = b.dataset.serie; desenhar(); } });
     desenhar();

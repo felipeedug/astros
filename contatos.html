@@ -68,6 +68,7 @@
         <button type="button" class="botao botao-leve botao-pequeno" data-aba="membro" aria-pressed="true">🙋 Membros: pedir indicação</button>
         <button type="button" class="botao botao-leve botao-pequeno" data-aba="indicado" aria-pressed="false">✨ Indicados: convidar</button>
         <button type="button" class="botao botao-leve botao-pequeno" data-aba="lead" aria-pressed="false">🧭 Fizeram o Sintonia</button>
+        <button type="button" class="botao botao-leve botao-pequeno" data-aba="pontos" aria-pressed="false">⭐ Abaixo do ideal</button>
       </div>
       <div id="fila"></div>
     </section>
@@ -272,7 +273,45 @@
       </article>`;
     }
 
+    // ⭐ Abaixo do ideal (pontos da comunidade, supabase/091): membros com média abaixo
+    // de 250 ou sem Sintonia nos últimos 90 dias. Um convite gentil, 1 a 1, sem falar em nota.
+    const MSG_PONTOS = {
+      sem: 'Oi, {nome}! Tudo bem? 😊 Aqui é da Equipe Entre Estrelas ✨\nPassando para te fazer um convite: {fazer} o Sintonia, a nossa avaliação de autoconhecimento. Ele é a base dos seus pontos na comunidade e mostra o quanto você já caminhou.\nÉ rapidinho: entreestrelas.com/sintonia\nNa sua Minha área você vê os seus pontos e o que mais pode explorar: entreestrelas.com/minha-area.html#cartao-pontos 💛',
+      abaixo: 'Oi, {nome}! Tudo bem? 😊 Aqui é da Equipe Entre Estrelas ✨\nPassando para contar: você está a {falta} pontos do ideal na comunidade. Um passo de cada vez já faz diferença! 💛\nNa sua Minha área tem a lista do que você pode explorar este mês, como as lives e os conteúdos novos: entreestrelas.com/minha-area.html#cartao-pontos\nQualquer dúvida, é só me chamar por aqui.'
+    };
+    let abaixoDoIdeal = null;
+    const chamadosPontos = () => { try { return JSON.parse(localStorage.getItem('pontos-chamados') || '{}'); } catch { return {}; } };
+    const textoPontos = (p) => (p.sintonia_valida ? MSG_PONTOS.abaixo : MSG_PONTOS.sem)
+      .replace('{nome}', primeiro(p.nome)).replace('{falta}', Math.round(p.falta)).replace('{fazer}', p.sintonia_indice == null ? 'fazer' : 'refazer');
+
+    async function desenharPontos() {
+      if (!abaixoDoIdeal) {
+        $('#fila').innerHTML = '<div class="ct-vazio">Carregando…</div>';
+        const { data, error } = await portal.supabase.rpc('adm_abaixo_do_ideal');
+        if (aba !== 'pontos') return;
+        if (error) { $('#fila').innerHTML = '<div class="ct-vazio">Falta rodar o <code>supabase/091_pontos_da_comunidade.sql</code> no Supabase.</div>'; return; }
+        abaixoDoIdeal = data || [];
+      }
+      const chamados = chamadosPontos();
+      const recentes = (id) => chamados[id] && (Date.now() - new Date(chamados[id])) / 864e5 < 14;
+      const lista = [...abaixoDoIdeal].sort((a, b) => recentes(a.cliente_id) - recentes(b.cliente_id));
+      if (!lista.length) { $('#fila').innerHTML = '<div class="ct-vazio">Todo mundo está no ideal. 🌟</div>'; return; }
+      $('#fila').innerHTML = '<p class="ct-sub" style="margin:0 0 .6rem">Média abaixo do ideal ou sem Sintonia nos últimos 90 dias. Quem você chamou nos últimos 14 dias vai para o fim da lista.</p>'
+        + lista.map((p) => {
+          const feito = recentes(p.cliente_id);
+          const situacao = p.sintonia_valida ? `média ${Math.round(p.media)} · faltam ${Math.round(p.falta)}` : (p.sintonia_indice == null ? 'ainda não fez o Sintonia' : 'Sintonia com mais de 90 dias');
+          return `<article class="ct-card${feito ? ' feito' : ''}" data-pt="${p.cliente_id}">
+            <div class="ct-topo"><strong>${escapar(p.nome)}</strong><span class="ct-sub">${escapar(zapBonito(p.whatsapp))} · ${escapar(situacao)}</span></div>
+            ${p.email ? `<div class="ct-sub">✉️ ${escapar(p.email)}</div>` : ''}
+            ${feito ? `<div class="ct-sub">✓ Chamado em ${new Date(chamados[p.cliente_id]).toLocaleDateString('pt-BR')}</div>` : ''}
+            <textarea rows="6">${escapar(textoPontos(p))}</textarea>
+            <div class="ct-acoes"><button type="button" class="botao ct-zap botao-pequeno" data-pt-zap>${numeroZap(p.whatsapp) || !p.email ? 'Abrir no WhatsApp' : '✉️ Mandar e-mail'}</button></div>
+          </article>`;
+        }).join('');
+    }
+
     function desenharFila() {
+      if (aba === 'pontos') return desenharPontos();
       const { pendentes, feitosHoje } = fila(aba);
       const total = contatos.filter((c) => c.tipo === aba).length;
       let html = '';
@@ -375,6 +414,19 @@
         document.querySelectorAll('[data-aba]').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
         desenharFila();
       }));
+
+      $('#fila').addEventListener('click', (e) => {
+        const b = e.target.closest('[data-pt-zap]'); if (!b) return;
+        const card = b.closest('[data-pt]'), p = (abaixoDoIdeal || []).find((x) => x.cliente_id === card.dataset.pt);
+        if (!p) return;
+        const texto = $('textarea', card).value;
+        if (numeroZap(p.whatsapp)) window.open(linkZap(p.whatsapp, texto), '_blank', 'noopener');
+        else if (p.email) location.href = `mailto:${encodeURIComponent(p.email)}?subject=${encodeURIComponent('Seus pontos na comunidade Entre Estrelas')}&body=${encodeURIComponent(texto)}`;
+        else return alert('Este membro está sem número e sem e-mail.');
+        const chamados = chamadosPontos(); chamados[p.cliente_id] = new Date().toISOString();
+        localStorage.setItem('pontos-chamados', JSON.stringify(chamados));
+        desenharPontos();
+      });
 
       $('#fila').addEventListener('click', async (e) => {
         const b = e.target.closest('[data-acao]'); if (!b) return;

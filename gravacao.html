@@ -144,13 +144,16 @@
 
       // Comentários
       const desenharComentarios = async () => {
-        const lista = await portal.comentariosDaGravacao?.(chave).catch(() => null);
+        // Com a foto de quem autorizou (supabase/092); sem o 092, a lista de antes
+        const comFoto = await portal.supabase?.rpc('comentarios_com_foto', { p_chave: chave }).catch(() => null);
+        const lista = comFoto && !comFoto.error ? (comFoto.data || []) : await portal.comentariosDaGravacao?.(chave).catch(() => null);
         if (!lista) return; // função ainda não instalada no banco: a seção fica escondida
         $('#gravacao-comentarios').hidden = false;
         $('#total-comentarios').textContent = lista.length ? `(${lista.length})` : '';
         $('#lista-comentarios').innerHTML = lista.length ? lista.slice().reverse().map((c) => `
           <article class="gravacao-comentario">
-            <div class="gravacao-comentario-avatar" aria-hidden="true">${escapar((c.autor || '?').charAt(0))}</div>
+            ${c.foto_url ? `<img class="gravacao-comentario-avatar" src="${escapar(c.foto_url)}" alt="" loading="lazy" style="object-fit:cover;padding:0">`
+              : `<div class="gravacao-comentario-avatar" aria-hidden="true">${escapar((c.autor || '?').charAt(0))}</div>`}
             <div>
               <p class="gravacao-comentario-topo"><strong>${escapar(c.autor)}</strong> <span class="suave">${new Date(c.criado_em).toLocaleDateString('pt-BR', { day: 'numeric', month: 'short' })}</span>
                 ${c.posso_apagar ? `<button type="button" class="gravacao-apagar" data-apagar="${c.id}">apagar</button>` : ''}</p>

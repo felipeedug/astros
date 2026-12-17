@@ -367,7 +367,9 @@
   <script type="module">
     import { FILTROS, FASES, FASE_E_FILTRO, RECARGA, COLUNAS, PAUSA_TEXTO, carregarCeu, filtroEm, faseEm, recargaEm, recargasEntre, diaISO, conteudoDoDia, VIDEO_AMOSTRA, aplicarAjustes,
       diaHora, diaCurto, horaH, asHora, fonteFiltro, fonteFase } from '../js/hoje.js?v=20261206-astrovida';
-    import { postsDasColunas, textosDosFiltros } from '../js/portal.js?v=20261130-filtros';
+    import { postsDasColunas, textosDosFiltros, supabase } from '../js/portal.js?v=20261130-filtros';
+    import { configurarVideos, ligarVideos } from '../js/video-comunidade.js?v=20261217';
+    configurarVideos({ supabase, base: '../', voltar: 'hoje/' });
     // Textos dos filtros alterados pela equipe (tela filtros.html)
     aplicarAjustes(await textosDosFiltros().catch(() => null));
 
@@ -607,6 +609,8 @@
     const hojeISO = diaISO(agora);
     const idYoutube = (v) => (v ? (v.match(/(?:shorts\/|v=|youtu\.be\/|embed\/)([\w-]{11})/)?.[1] || (/^[\w-]{11}$/.test(v) ? v : '')) : '');
     const deitado = (u) => Boolean(idYoutube(u)) && !/shorts\//i.test(u) && !/^[\w-]{11}$/.test(u);
+    // Chave do vídeo para os comentários e os pontos (supabase/092): hoje-<coluna>-<dia>
+    const chaveDoPost = (p) => `hoje-${String(p.coluna).toLowerCase()}-${p.dia}`;
     const htmlColuna = (col) => {
       const post = posts.find((p) => p.coluna === col.id && p.dia <= hojeISO);
       const foto = col.foto ? `<img src="../${col.foto}" alt="" loading="lazy">` : `<span class="sem-foto">✦</span>`;
@@ -625,6 +629,7 @@
         const [a, m, d] = post.dia.split('-').map(Number);
         if (post.dia !== hojeISO) edicao = ` · edição de ${new Date(a, m - 1, d).toLocaleDateString('pt-BR', { day: 'numeric', month: 'long' })}`;
         const yt = idYoutube(post.youtube), emPe = !deitado(post.youtube);
+        const chave = chaveDoPost(post);
         // A dica do dia em texto, embaixo do vídeo, para quem prefere ler (com a marca de onde vem a leitura)
         const cp = ceu ? conteudoDoDia(col.id, ceu, post.dia === hojeISO ? agora : new Date(a, m - 1, d, 12), tom) : null;
         const dicaDoPost = cp ? `<p class="materia-breve"><strong>${escapar(cp.destaque ? `${cp.chamada} ${cp.destaque}` : cp.chamada)}.</strong> ${escapar(cp.porque)}</p><p class="materia-breve">${escapar(cp.como)}${cp.fonte || ''}</p>` : '';
@@ -633,9 +638,9 @@
           post.tiktok && `<a href="${escapar(post.tiktok)}" target="_blank" rel="noopener noreferrer">Ver no TikTok</a>`
         ].filter(Boolean).join('');
         corpo = `<div class="materia-corpo${yt && emPe ? ' com-video' : ''}">
-            ${yt ? `<div><div class="materia-video${emPe ? '' : ' deitado'}"><iframe src="https://www.youtube-nocookie.com/embed/${escapar(yt)}?rel=0&modestbranding=1" title="${escapar(col.nome)}" loading="lazy" allow="accelerometer; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe></div>${redes ? `<div class="materia-redes">${redes}</div>` : ''}</div>` : ''}
+            ${yt ? `<div><div class="materia-video${emPe ? '' : ' deitado'}"><iframe src="https://www.youtube-nocookie.com/embed/${escapar(yt)}?rel=0&modestbranding=1&enablejsapi=1" data-video="${chave}" title="${escapar(col.nome)}" loading="lazy" allow="accelerometer; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe></div>${redes ? `<div class="materia-redes">${redes}</div>` : ''}</div>` : ''}
             ${post.texto || dicaDoPost ? `<div>${post.texto ? `<div class="materia-texto">${escapar(post.texto)}</div>` : ''}${dicaDoPost}</div>` : ''}
-          </div>${!yt && redes ? `<div class="materia-redes">${redes}</div>` : ''}`;
+          </div>${!yt && redes ? `<div class="materia-redes">${redes}</div>` : ''}${yt ? `<div data-comentarios="${chave}"></div>` : ''}`;
       }
       return `<article class="materia">
         <p class="rotulo">${escapar(col.nome)}${escapar(edicao)}</p>
@@ -650,6 +655,7 @@
       // As três colunas, uma embaixo da outra: a do perfil escolhido primeiro, as outras menores
       const ordem = [COLUNAS.find((c) => c.id === escolhida), ...COLUNAS.filter((c) => c.id !== escolhida)];
       $('#coluna').innerHTML = ordem.map((c, i) => htmlColuna(c).replace('<article class="materia">', `<article class="materia${i ? ' menor' : ''}">`)).join('');
+      ligarVideos($('#coluna'));
     };
     $('#quem-opcoes').addEventListener('click', (e) => {
       const b = e.target.closest('[data-coluna]');
@@ -677,10 +683,11 @@
       ? { youtube: ultimo.youtube, titulo: colDoUltimo ? `${colDoUltimo.nome}${colDoUltimo.colunista ? ` · com ${colDoUltimo.colunista}` : ''}` : 'A dica do dia em vídeo' }
       : idYoutube(VIDEO_AMOSTRA) ? { youtube: VIDEO_AMOSTRA, titulo: 'Como se preparar para o público de hoje' } : null;
     $('#h-amostra').innerHTML = comVideo
-      ? `<div class="quadro"><iframe src="https://www.youtube-nocookie.com/embed/${escapar(idYoutube(comVideo.youtube))}?rel=0&modestbranding=1" title="Vídeo de amostra" loading="lazy" allow="accelerometer; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe></div>
+      ? `<div class="quadro"><iframe src="https://www.youtube-nocookie.com/embed/${escapar(idYoutube(comVideo.youtube))}?rel=0&modestbranding=1${ultimo ? '&enablejsapi=1' : ''}"${ultimo ? ` data-video="${chaveDoPost(ultimo)}"` : ''} title="Vídeo de amostra" loading="lazy" allow="accelerometer; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe></div>
          <p class="legenda">${escapar(comVideo.titulo || 'A dica do dia em vídeo')}</p>`
       : `<a class="quadro" href="#perfil" style="display:block"><div class="poster"><span class="play" aria-hidden="true">▶</span>
            <strong>Todo dia, uma dica em vídeo para receber bem o seu público</strong><span>Em breve, com as nossas colunistas</span></div></a>`;
+    ligarVideos($('#h-amostra'));
     window.eePixel?.('ViewContent', { content_name: 'Hoje', content_type: 'conteudo', content_ids: ['hoje'] });
   </script>
 </body>
