@@ -1,0 +1,171 @@
+// Painel → Editar cadastro: perfil público da pessoa (supabase/087) e check "Especialista" (supabase/086).
+// O perfil (nome, cargo, selo, foto, bio, frase, redes) alimenta o Quem somos (js/quem-somos.js)
+// e a lista de especialistas das Horas de Acompanhamento.
+// Parceira (tipo parceira, não canal) e especialista precisam de foto, bio e frase: sem isso o cadastro não salva.
+// Este módulo só acrescenta ao diálogo do Painel: quem salva o resto do cadastro continua sendo o admin.html.
+import { prepararFoto } from './portal.js?v=20261130-foto';
+import { supabase, escapar, fotoOuIniciais, admEspecialistas, admMarcarEspecialista } from './acompanhamento.js?v=20261217';
+
+const dialogo = document.querySelector('#dialogo-editar');
+const $ = (s) => document.querySelector(s);
+let clienteId = null;
+let perfil = null;          // o que está no banco (null = ainda não tem)
+let especialistaAntes = false;
+let fotoNova = null;        // foto escolhida agora, enviada ao salvar
+let carregando = null;      // promessa do carregamento do perfil
+
+const css = `
+.perfil-publico { margin: .4rem 0 1rem; padding: .7rem .9rem; border: 1px solid var(--linha); border-radius: 12px; background: #FBF7EE; }
+.perfil-publico summary { cursor: pointer; font-weight: 700; }
+.perfil-publico summary span { font-weight: 400; font-size: .82rem; }
+.perfil-publico textarea { width: 100%; font: inherit; padding: .5rem; border: 1px solid var(--linha); border-radius: 8px; }
+.perfil-publico .esp-foto { width: 64px; height: 64px; border-radius: 50%; object-fit: cover; border: 2px solid #F0C75E; display: block; }
+.perfil-publico .esp-foto--iniciais { display: grid; place-items: center; background: #1E3A5F; color: #F0C75E; font: 700 1.1rem 'Playfair Display', serif; }
+.perfil-publico .faltando { outline: 2px solid #D98C7A; outline-offset: 1px; }
+#dialogo-editar select { width: 100%; max-width: 100%; min-width: 0; text-overflow: ellipsis; } /* opções compridas não alargam o diálogo */
+`;
+
+const aviso = (texto, tipo = 'erro') => { const el = $('#perfil-aviso'); el.textContent = texto; el.className = `aviso aviso-${tipo}`; el.hidden = !texto; };
+
+// Redes: "https://..." ou "@perfil | https://..." (uma por linha) ⇄ [{ url, texto }]
+function textoDaRede(url) {
+  const m = url.match(/(?:instagram\.com|tiktok\.com)\/(@?[\w.]+)/i);
+  if (m) return m[1].startsWith('@') ? m[1] : `@${m[1]}`;
+  return url.replace(/^https:\/\/(www\.)?/, '').replace(/\/$/, '');
+}
+const redesParaTexto = (redes) => (redes || []).map((r) => (r.texto && r.texto !== textoDaRede(r.url) ? `${r.texto} | ${r.url}` : r.url)).join('\n');
+function textoParaRedes(texto) {
+  return String(texto || '').split('\n').map((l) => l.trim()).filter(Boolean).map((l) => {
+    const [a, b] = l.includes('|') ? l.split('|').map((x) => x.trim()) : [null, l];
+    if (!/^https:\/\//.test(b)) throw new Error(`Rede inválida: "${l}". O link precisa começar com https://`);
+    return { url: b, texto: a || textoDaRede(b) };
+  });
+}
+
+function precisaDePerfil() {
+  const parceira = $('#editar-parceiro')?.checked && $('#editar-tipo-parceiro')?.value !== 'canal';
+  return Boolean(parceira || $('#editar-especialista')?.checked);
+}
+function desenharFoto() {
+  const url = fotoNova ? URL.createObjectURL(fotoNova) : perfil?.foto_url;
+  $('#perfil-previa').innerHTML = fotoOuIniciais(url, $('#perfil-nome').value || '?');
+}
+function atualizarResumo() {
+  const obrigatorio = precisaDePerfil();
+  $('#perfil-resumo').textContent = obrigatorio ? '· obrigatório para parceira e especialista' : perfil ? '' : '· opcional';
+  if (obrigatorio) $('#perfil-detalhes').open = true;
+}
+
+async function abrir(id) {
+  clienteId = id; perfil = null; fotoNova = null; aviso('');
+  document.querySelectorAll('.perfil-publico .faltando').forEach((el) => el.classList.remove('faltando'));
+  ['#perfil-nome', '#perfil-cargo', '#perfil-selo', '#perfil-sobre', '#perfil-frase', '#perfil-frase-autor', '#perfil-redes'].forEach((s) => { $(s).value = ''; });
+  $('#perfil-ordem').value = 100; $('#perfil-quem-somos').checked = true; $('#perfil-foto').value = '';
+  $('#editar-especialista').checked = false;
+  $('#perfil-detalhes').open = false;
+  carregando = (async () => {
+    const [{ data: perfis, error }, especialistas] = await Promise.all([
+      supabase.rpc('adm_perfil', { p_cliente: id }),
+      admEspecialistas().catch(() => [])
+    ]);
+    if (error) throw new Error(/adm_perfil|schema cache|does not exist/i.test(error.message) ? 'O perfil público ainda não foi ativado no banco (falta rodar o SQL 087).' : error.message);
+    if (clienteId !== id) return; // abriram outro cadastro no meio do caminho
+    perfil = perfis?.[0] || null;
+    especialistaAntes = Boolean((especialistas || []).find((s) => s.cliente_id === id)?.atende);
+    $('#editar-especialista').checked = especialistaAntes;
+    $('#perfil-nome').value = perfil?.nome || $('#editar-nome').value.trim();
+    $('#perfil-cargo').value = perfil?.cargo || '';
+    $('#perfil-selo').value = perfil?.selo || '';
+    $('#perfil-sobre').value = perfil?.sobre || '';
+    $('#perfil-frase').value = perfil?.frase || '';
+    $('#perfil-frase-autor').value = perfil?.frase_autor || '';
+    $('#perfil-redes').value = redesParaTexto(perfil?.redes);
+    $('#perfil-ordem').value = perfil?.ordem ?? 100;
+    $('#perfil-quem-somos').checked = perfil ? perfil.no_quem_somos : true;
+    desenharFoto();
+    atualizarResumo();
+  })();
+  carregando.catch((e) => aviso(e.message));
+}
+
+// O que falta para salvar (vazio = pode salvar)
+function faltando() {
+  if (!precisaDePerfil()) return [];
+  const campos = [['#perfil-nome', 'nome'], ['#perfil-sobre', 'bio'], ['#perfil-frase', 'frase']];
+  const falta = campos.filter(([s]) => !$(s).value.trim());
+  const semFoto = !fotoNova && !perfil?.foto_url;
+  document.querySelectorAll('.perfil-publico .faltando').forEach((el) => el.classList.remove('faltando'));
+  falta.forEach(([s]) => $(s).classList.add('faltando'));
+  if (semFoto) $('#perfil-previa').classList.add('faltando');
+  return [...(semFoto ? ['foto'] : []), ...falta.map(([, n]) => n)];
+}
+// Algo foi preenchido? (para não criar perfil vazio em quem não precisa)
+const temConteudo = () => Boolean(perfil || fotoNova || ['#perfil-cargo', '#perfil-selo', '#perfil-sobre', '#perfil-frase', '#perfil-redes'].some((s) => $(s).value.trim()));
+
+async function enviarFoto(blob) {
+  const caminho = `perfis/${clienteId}-${Date.now()}.${blob.type === 'image/jpeg' ? 'jpg' : 'webp'}`;
+  const { error } = await supabase.storage.from('fotos').upload(caminho, blob, { contentType: blob.type, upsert: true });
+  if (error) throw new Error('Não foi possível enviar a foto.');
+  return supabase.storage.from('fotos').getPublicUrl(caminho).data.publicUrl;
+}
+
+async function salvar(id) {
+  const redes = textoParaRedes($('#perfil-redes').value);
+  if (temConteudo() || precisaDePerfil()) {
+    const foto = fotoNova ? await enviarFoto(fotoNova) : perfil?.foto_url || null;
+    const { error } = await supabase.rpc('adm_salvar_perfil', { p_cliente: id, p_dados: {
+      nome: $('#perfil-nome').value, cargo: $('#perfil-cargo').value, selo: $('#perfil-selo').value, foto_url: foto,
+      sobre: $('#perfil-sobre').value.replace(/\r/g, ''), frase: $('#perfil-frase').value.replace(/^[“"]+|[”"]+$/g, ''),
+      frase_autor: $('#perfil-frase-autor').value, redes, no_quem_somos: $('#perfil-quem-somos').checked,
+      ordem: parseInt($('#perfil-ordem').value, 10) || 100
+    } });
+    if (error) throw new Error(error.message);
+  }
+  const especialista = $('#editar-especialista').checked;
+  if (especialista !== especialistaAntes) await admMarcarEspecialista(id, especialista);
+  document.dispatchEvent(new CustomEvent('perfil-salvo', { detail: { clienteId: id } }));
+}
+
+function iniciar() {
+  if (!dialogo || !$('#perfil-detalhes')) return;
+  const estilo = document.createElement('style');
+  estilo.textContent = css;
+  document.head.append(estilo);
+
+  // Antes do Painel abrir o diálogo, descobre de quem é o cadastro
+  document.addEventListener('click', (ev) => {
+    const b = ev.target.closest('[data-acao="editar"]');
+    if (b) abrir(b.dataset.id);
+  }, true);
+
+  ['#editar-parceiro', '#editar-tipo-parceiro', '#editar-especialista'].forEach((s) => $(s)?.addEventListener('change', atualizarResumo));
+  $('#perfil-nome').addEventListener('input', () => { if (!fotoNova && !perfil?.foto_url) desenharFoto(); });
+  $('#perfil-foto').addEventListener('change', async (ev) => {
+    const arquivo = ev.target.files?.[0];
+    if (!arquivo) return;
+    try { fotoNova = await prepararFoto(arquivo); desenharFoto(); $('#perfil-previa').classList.remove('faltando'); aviso(''); }
+    catch { aviso('Não foi possível ler esta imagem. Tente outra (JPG ou PNG).'); }
+  });
+
+  // "Salvar": confere o perfil antes de o diálogo fechar (se faltar algo, não fecha e não salva nada)
+  dialogo.querySelector('form').addEventListener('submit', (ev) => {
+    if (ev.submitter?.value !== 'ok') return;
+    const falta = faltando();
+    let redesOk = true;
+    try { textoParaRedes($('#perfil-redes').value); } catch (e) { redesOk = false; aviso(e.message); }
+    if (!falta.length && redesOk) return;
+    ev.preventDefault();
+    ev.stopImmediatePropagation();
+    $('#perfil-detalhes').open = true;
+    if (falta.length) aviso(`Para ser parceira ou especialista, o perfil público precisa de: ${falta.join(', ')}.`);
+    $('#perfil-detalhes').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }, true);
+
+  dialogo.addEventListener('close', async () => {
+    if (dialogo.returnValue !== 'ok' || !clienteId) return;
+    const id = clienteId;
+    try { await carregando; await salvar(id); }
+    catch (e) { alert(`O perfil público não foi salvo: ${e.message}`); }
+  });
+}
+iniciar();

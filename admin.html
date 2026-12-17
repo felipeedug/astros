@@ -147,31 +147,10 @@
       <!-- Horas de Acompanhamento: especialistas, horas do mês e encontros (js/acompanhamento-admin.js, supabase/085) -->
       <section class="cartao" id="cartao-acompanhamento">
         <h2>🗓️ Horas de Acompanhamento</h2>
-        <p class="suave" style="font-size:.88rem">Para escolher quem atende, use <strong>Editar cadastro</strong> na lista de clientes e marque <strong>Especialista</strong>, como na parceria (ou use o check desta lista). A foto, a bio e a frase vêm do Quem somos. Só quem está com o check ligado aparece para quem comprou horas e vê a "Minha agenda de acompanhamento" no menu Equipe. Os horários estão no horário de Brasília. O grupo continua combinado à mão pela equipe.</p>
+        <p class="suave" style="font-size:.88rem">Para escolher quem atende, use <strong>Editar cadastro</strong> na lista de clientes e marque <strong>Especialista</strong>, como na parceria (ou use o check desta lista). A foto, a bio e a frase são as do perfil público da pessoa (o mesmo do Quem somos), também no Editar cadastro. Só quem está com o check ligado aparece para quem comprou horas e vê a "Minha agenda de acompanhamento" no menu Equipe. Os horários estão no horário de Brasília. O grupo continua combinado à mão pela equipe.</p>
 
         <h3>Especialistas</h3>
         <div id="esp-lista"><p class="suave">Carregando…</p></div>
-        <details style="margin-top:1rem" id="esp-detalhes" hidden>
-          <summary style="cursor:pointer;font-weight:700" id="esp-form-titulo">Ajustar foto, bio ou frase</summary>
-          <form id="esp-form" class="grade-form" style="margin-top:.8rem">
-            <label>E-mail do cadastro <input name="email" type="email" required placeholder="a pessoa precisa estar cadastrada"></label>
-            <label>Nome de apresentação <input name="nome" type="text" required maxlength="80" placeholder="ex.: Joana Silva"></label>
-            <label>Ordem na lista <input name="ordem" type="number" min="1" value="100"></label>
-            <label style="grid-column:1/-1">Frase <input name="frase" type="text" maxlength="400"></label>
-            <label style="grid-column:1/-1">Bio <small class="suave">(parágrafos separados por uma linha em branco; para quem compra horas, evite astrologiquês)</small>
-              <textarea name="sobre" maxlength="3000" rows="8"></textarea></label>
-            <div style="grid-column:1/-1;display:flex;flex-wrap:wrap;gap:1rem;align-items:center;margin-bottom:1rem">
-              <span class="esp-previa" id="esp-previa"></span>
-              <label class="botao botao-leve botao-pequeno" style="cursor:pointer">Escolher foto <input type="file" id="esp-foto" accept="image/*" hidden></label>
-              <button class="botao botao-leve botao-pequeno" type="button" id="esp-tirar-foto" hidden>Tirar foto</button>
-              <label style="display:flex;gap:.4rem;align-items:center"><input type="checkbox" name="atende" checked> Atende acompanhamento</label>
-            </div>
-            <div style="grid-column:1/-1;display:flex;gap:.6rem;margin-bottom:1rem">
-              <button class="botao botao-dourado" type="submit">Salvar</button>
-            </div>
-          </form>
-          <p class="aviso" id="esp-aviso" role="status" hidden></p>
-        </details>
 
         <div class="filtros" style="margin-top:1.6rem">
           <label>Mês <input type="month" id="ac-mes"></label>
@@ -264,7 +243,7 @@
           <input id="editar-valor-fundador" type="text" inputmode="decimal" placeholder="vazio = 49,85 (ou o valor pago pelo portal)">
         </label>
         <label class="caixa-consentimento"><input id="editar-parceiro" type="checkbox"> Parceira(o) de indicação (recebe metade do que suas indicações pagarem)</label>
-        <label class="caixa-consentimento"><input id="editar-especialista" type="checkbox"> Especialista: atende as Horas de Acompanhamento (foto, bio e frase vêm do Quem somos)</label>
+        <label class="caixa-consentimento"><input id="editar-especialista" type="checkbox"> Especialista: atende as Horas de Acompanhamento</label>
         <label>Tipo do link
           <select id="editar-tipo-parceiro">
             <option value="parceira">Parceira(o): pessoa que indica e recebe repasse</option>
@@ -276,6 +255,25 @@
         </label>
         <label id="editar-codigo-rotulo">Código do link de indicação <input id="editar-codigo" type="text" placeholder="ex.: mara" pattern="[A-Za-z0-9_-]{2,40}"></label>
         <label>Observações (só a equipe vê) <textarea id="editar-observacoes" rows="3"></textarea></label>
+        <!-- Perfil público: alimenta o Quem somos e a agenda das especialistas (js/perfil-admin.js, supabase/087) -->
+        <details id="perfil-detalhes" class="perfil-publico">
+          <summary>Perfil público <span id="perfil-resumo" class="suave"></span></summary>
+          <p class="suave" style="font-size:.82rem;margin:.4rem 0 .6rem">Aparece no <strong>Quem somos</strong> e, para quem é especialista, na escolha das Horas de Acompanhamento. Parceira e especialista precisam de foto, bio e frase.</p>
+          <label class="caixa-consentimento"><input id="perfil-quem-somos" type="checkbox" checked> Aparece no Quem somos</label>
+          <div style="display:flex;gap:.8rem;align-items:center;margin:.4rem 0 .8rem">
+            <span id="perfil-previa"></span>
+            <label class="botao botao-leve botao-pequeno" style="cursor:pointer;margin:0">Escolher foto <input type="file" id="perfil-foto" accept="image/*" hidden></label>
+          </div>
+          <label>Nome no site <input id="perfil-nome" type="text" maxlength="80"></label>
+          <label>Cargo <small class="suave">(linha embaixo do nome; ex.: Socióloga, Psicanalista e Professora)</small><input id="perfil-cargo" type="text" maxlength="120"></label>
+          <label>Selo <small class="suave">(opcional; ex.: Parceira e Fundadora do Entre Estrelas)</small><input id="perfil-selo" type="text" maxlength="120"></label>
+          <label>Bio <small class="suave">(parágrafos separados por uma linha em branco; *itálico*; [texto](https://link))</small><textarea id="perfil-sobre" rows="7" maxlength="3000"></textarea></label>
+          <label>Frase <textarea id="perfil-frase" rows="2" maxlength="500"></textarea></label>
+          <label>Quem disse a frase <small class="suave">(opcional)</small><input id="perfil-frase-autor" type="text" maxlength="80"></label>
+          <label>Redes <small class="suave">(um link por linha; se quiser outro texto: @perfil | https://link)</small><textarea id="perfil-redes" rows="3" placeholder="https://www.instagram.com/..."></textarea></label>
+          <label>Ordem no Quem somos <input id="perfil-ordem" type="number" min="1" step="1" value="100"></label>
+        </details>
+        <p class="aviso" id="perfil-aviso" role="status" hidden></p>
         <div style="display:flex;gap:.5rem;justify-content:flex-end">
           <button class="botao botao-leve" value="cancelar" formnovalidate>Cancelar</button>
           <button class="botao" value="ok">Salvar</button>
@@ -1182,6 +1180,7 @@ Ele tem os primeiros passos. O link do grupo fica só na Minha área.`)) return 
 
     iniciar().catch((e) => erroGeral(e.message));
   </script>
-  <script type="module" src="js/acompanhamento-admin.js?v=20261217"></script>
+  <script type="module" src="js/acompanhamento-admin.js?v=20261218-perfil"></script>
+  <script type="module" src="js/perfil-admin.js?v=20261218"></script>
 </body>
 </html>

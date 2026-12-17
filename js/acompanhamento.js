@@ -101,23 +101,16 @@ export async function tirarHorario(id) {
 
 // ---------- Administração ----------
 export const admEspecialistas = () => rpc('adm_especialistas');
-export const admSalvarEspecialista = ({ email, nome, sobre, frase, foto_url, atende, ordem }) =>
-  rpc('adm_salvar_especialista', { p_email: email, p_nome: nome, p_sobre: sobre, p_frase: frase || null, p_foto_url: foto_url, p_atende: atende, p_ordem: ordem ?? 100 }, 'Não foi possível salvar.');
 // Check "Especialista" do Editar cadastro (supabase/086): cria com a foto, a bio e a frase do Quem somos, se ainda não existir
 export const admMarcarEspecialista = (clienteId, atende) =>
   rpc('adm_marcar_especialista', { p_cliente: clienteId, p_atende: atende }, 'Não foi possível mudar o check de especialista.');
 // Bio em parágrafos (separados por linha em branco)
-export const paragrafos = (texto) => String(texto || '').split(/\n\s*\n/).filter((p) => p.trim()).map((p) => `<p>${escapar(p.trim())}</p>`).join('');
+export const textoComMarcas = (texto) => escapar(texto)
+  .replace(/\[([^\]]+)\]\((https:\/\/[^\s)]+)\)/g, '<a href="$2" target="_blank" rel="noopener noreferrer">$1</a>')
+  .replace(/\*([^*\n]+)\*/g, '<em>$1</em>');
+export const paragrafos = (texto) => String(texto || '').split(/\n\s*\n/).filter((p) => p.trim()).map((p) => `<p>${textoComMarcas(p.trim())}</p>`).join('');
 export const admEncontros = (de, ate) => rpc('adm_encontros', { p_de: de, p_ate: ate });
 export const admHorasDoMes = (mes) => rpc('adm_horas_do_mes', { p_mes: mes });
-// Foto da especialista: quadrado leve (o mesmo preparo da foto de perfil), em fotos/especialistas/<id>-<hora>.webp
-export async function admEnviarFotoEspecialista(clienteId, blob) {
-  const caminho = `especialistas/${clienteId}-${Date.now()}.${blob.type === 'image/jpeg' ? 'jpg' : 'webp'}`;
-  const { error } = await supabase.storage.from('fotos').upload(caminho, blob, { contentType: blob.type, upsert: true });
-  falha(error, 'Não foi possível enviar a foto.');
-  return supabase.storage.from('fotos').getPublicUrl(caminho).data.publicUrl;
-}
-
 // Iniciais para quando não há foto
 export const iniciais = (nome) => String(nome || '?').split(/\s+/).filter(Boolean).map((p) => p[0]).slice(0, 2).join('').toUpperCase();
 export const fotoOuIniciais = (url, nome, classe = 'esp-foto') => url
