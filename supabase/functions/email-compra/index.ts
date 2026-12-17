@@ -88,6 +88,7 @@ function passoDoItem(i: Item): { html: string; texto: string } {
   if (i.plano) t = 'Você agora é Membro Fundador! Em seguida chega um e-mail de boas-vindas com os seus primeiros passos.';
   else if (i.arquivo) t = 'Para baixar, entre na sua Minha área.';
   else if (i.quando) t = `Quando: ${i.quando}. Na sua Minha área, você encontra as informações para participar.`;
+  else if (i.slug.startsWith('horas-de-acompanhamento')) t = 'As suas horas já estão na sua Minha área. Em “Minhas horas de acompanhamento”, você escolhe a especialista, o dia e o horário.';
   else if (i.slug.startsWith('mapa-')) t = 'Entre na sua Minha área para ler. Se aparecer “Falta um passo”, cadastre a data, a hora e a cidade em que você nasceu. É uma vez só.';
   return { html: paragrafo(escapar(t), '0'), texto: t };
 }

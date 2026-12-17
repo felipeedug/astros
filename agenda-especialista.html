@@ -1,0 +1,293 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="only light">
+  <meta name="robots" content="noindex">
+  <title>Minha agenda de acompanhamento — Entre Estrelas</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/portal.css?v=20261126-presente-enviado">
+  <style>
+    .esp-topo { display: flex; gap: 1rem; align-items: center; flex-wrap: wrap; }
+    .esp-foto { width: 72px; height: 72px; border-radius: 50%; object-fit: cover; border: 3px solid #F0C75E; flex: none; }
+    .esp-foto--iniciais { display: grid; place-items: center; background: #1E3A5F; color: #F0C75E; font: 700 1.4rem 'Playfair Display', serif; }
+    .esp-topo p { margin: .2rem 0 0; }
+    .linha-form { display: flex; flex-wrap: wrap; gap: .6rem; align-items: end; }
+    .linha-form label { display: grid; gap: .25rem; font-size: .85rem; font-weight: 600; flex: 1 1 150px; }
+    .linha-form input, .linha-form select { padding: .55rem .6rem; border: 1px solid var(--linha); border-radius: 8px; font: inherit; font-weight: 400; background: #fff; }
+    .linha-form .botao { flex: none; }
+    .dia-bloco { padding: .7rem 0; border-bottom: 1px solid var(--linha); }
+    .dia-bloco:last-child { border-bottom: 0; }
+    .dia-bloco h3 { margin: 0 0 .35rem; font: 700 .95rem Montserrat, sans-serif; }
+    .dia-bloco h3::first-letter { text-transform: uppercase; }
+    .janela { display: inline-flex; gap: .4rem; align-items: center; margin: 0 .4rem .4rem 0; padding: .3rem .4rem .3rem .75rem; border: 1px solid var(--linha);
+      border-radius: 999px; background: #FBF7EE; font-size: .88rem; }
+    .janela button { border: 0; background: transparent; color: #8a2f1c; cursor: pointer; font-size: .95rem; padding: .1rem .35rem; border-radius: 50%; }
+    .janela button:hover { background: #fbeae6; }
+    .encontro { display: grid; gap: .5rem; padding: 1rem; border: 1px solid var(--linha); border-left: 4px solid #F0C75E; border-radius: 12px; background: #fff; }
+    .encontro + .encontro { margin-top: .8rem; }
+    .encontro-topo { display: flex; flex-wrap: wrap; gap: .3rem 1rem; justify-content: space-between; align-items: baseline; }
+    .encontro-topo strong { font-size: 1.02rem; }
+    .encontro-contato { font-size: .88rem; color: var(--texto); }
+    .encontro-contato a { color: var(--azul-marca); font-weight: 600; }
+    .encontro .acoes { display: flex; flex-wrap: wrap; gap: .4rem; }
+    .encontro--passado { border-left-color: #9FB4CB; }
+    .etiqueta { display: inline-block; padding: .1rem .55rem; border-radius: 999px; font-size: .75rem; font-weight: 700; background: #EEF2F6; color: #1E3A5F; }
+    .etiqueta--aconteceu { background: #e8f4ea; color: #1d5a2c; }
+    .etiqueta--desmarcado, .etiqueta--faltou { background: #fbeae6; color: #8a2f1c; }
+    .resumo-mes { display: flex; flex-wrap: wrap; gap: .8rem; margin-bottom: 1rem; }
+    .resumo-mes div { padding: .7rem 1rem; border-radius: 12px; background: #16304D; color: #FAF7F0; font-size: .85rem; }
+    .resumo-mes b { display: block; color: #F0C75E; font: 700 1.6rem/1.1 'Playfair Display', serif; }
+  </style>
+</head>
+<body>
+  <header class="portal-topo">
+    <a href="index.html" aria-label="Entre Estrelas, início"><img src="fonts/Logo%20Estrelas%20Novo.png" alt="Entre Estrelas"></a>
+    <nav>
+      <a href="index.html">Site</a>
+      <a href="minha-area.html">Minha área</a>
+    </nav>
+  </header>
+
+  <main class="portal-principal">
+    <p class="aviso aviso-info" id="carregando">Carregando a sua agenda…</p>
+
+    <div id="pagina" hidden>
+      <section class="cartao">
+        <div class="esp-topo" id="apresentacao"></div>
+        <p class="suave" style="margin:1rem 0 0;font-size:.88rem">Você abre os horários livres e as pessoas que compraram Horas de Acompanhamento marcam sozinhas, pela Minha área. Cada encontro tem 1 hora, por vídeo. Todos os horários estão no <strong>horário de Brasília</strong>. A foto, o nome e o texto de apresentação são ajustados pela equipe.</p>
+      </section>
+
+      <section class="cartao" id="cartao-resumo">
+        <h2>Este mês</h2>
+        <div class="resumo-mes" id="resumo-mes"></div>
+      </section>
+
+      <section class="cartao" id="cartao-registrar" hidden>
+        <h2>✍️ Para registrar</h2>
+        <p class="suave" style="font-size:.88rem">Encontros que já passaram. Marque se aconteceu: assim a hora é descontada de vez da pessoa e entra nas suas horas do mês.</p>
+        <div id="lista-registrar"></div>
+      </section>
+
+      <section class="cartao">
+        <h2>📅 Encontros marcados</h2>
+        <div id="lista-marcados"><p class="suave">Carregando…</p></div>
+      </section>
+
+      <section class="cartao">
+        <h2>🕰️ Abrir horários livres</h2>
+        <p class="suave" style="font-size:.88rem">Escolha o dia, a hora de início e quanto tempo você fica disponível. Uma janela de 3 horas, por exemplo, vira 3 horários de 1 hora para as pessoas escolherem. Os horários aparecem para marcar a partir de 12 horas antes.</p>
+        <form class="linha-form" id="form-horario">
+          <label>Dia <input type="date" id="h-dia" required></label>
+          <label>Começa às <input type="time" id="h-hora" step="1800" value="14:00" required></label>
+          <label>Fico disponível por
+            <select id="h-duracao">
+              <option value="60">1 hora</option><option value="120">2 horas</option><option value="180" selected>3 horas</option>
+              <option value="240">4 horas</option><option value="300">5 horas</option><option value="360">6 horas</option>
+              <option value="480">8 horas</option>
+            </select>
+          </label>
+          <label>Repetir
+            <select id="h-repetir">
+              <option value="1">Só neste dia</option><option value="2">Por 2 semanas</option><option value="4">Por 4 semanas</option><option value="8">Por 8 semanas</option>
+            </select>
+          </label>
+          <button class="botao botao-dourado" type="submit">Abrir horários</button>
+        </form>
+        <p class="aviso" id="aviso-horario" role="status"></p>
+        <h3 style="margin-top:1.2rem">Seus horários abertos</h3>
+        <div id="lista-janelas"><p class="suave">Carregando…</p></div>
+      </section>
+
+      <section class="cartao">
+        <h2>🔗 Link da sua sala</h2>
+        <p class="suave" style="font-size:.88rem">Se você usa sempre o mesmo link (por exemplo, uma sala fixa do Google Meet), cole aqui: ele entra sozinho nos próximos encontros que ainda não têm link. Dá também para colar um link diferente em cada encontro.</p>
+        <form class="linha-form" id="form-sala">
+          <label style="flex:1 1 320px">Link <input type="url" id="sala-link" placeholder="https://meet.google.com/..."></label>
+          <button class="botao botao-leve" type="submit">Salvar</button>
+        </form>
+        <p class="aviso" id="aviso-sala" role="status"></p>
+      </section>
+
+      <section class="cartao">
+        <h2>Histórico</h2>
+        <p class="suave" style="font-size:.88rem">Os últimos 60 dias.</p>
+        <div id="lista-historico"></div>
+      </section>
+    </div>
+  </main>
+
+  <script type="module" src="js/menu-equipe.js?v=20261217-acompanhamento"></script>
+  <script type="module">
+    import { sessaoAtual } from './js/portal.js?v=20261130-foto';
+    import {
+      escapar, diaCurto, diaLongo, hora, quando, chaveDia, deBrasilia, hojeEmBrasilia, somarDias, textoHoras, fimDoEncontro, SITUACAO,
+      meuCadastroDeEspecialista, agendaDaEspecialista, registrarEncontro, salvarLinkEncontro, salvarMinhaSala,
+      meusHorariosLivres, abrirHorarios, tirarHorario, desmarcarEncontro, fotoOuIniciais
+    } from './js/acompanhamento.js?v=20261217';
+
+    const $ = (s) => document.querySelector(s);
+    const carregando = $('#carregando');
+    const avisar = (el, texto, tipo = 'ok') => { el.textContent = texto; el.className = `aviso aviso-${tipo}`; };
+    let eu = null;
+    let encontros = [];
+
+    async function iniciar() {
+      if (!(await sessaoAtual().catch(() => null))) { location.href = 'entrar.html?voltar=agenda-especialista.html'; return; }
+      try { eu = await meuCadastroDeEspecialista(); }
+      catch (e) { carregando.textContent = e.message; carregando.className = 'aviso aviso-erro'; return; }
+      if (!eu) {
+        carregando.textContent = 'Esta página é das especialistas que atendem as Horas de Acompanhamento. Se você deveria estar aqui, fale com a administração.';
+        return;
+      }
+      $('#apresentacao').innerHTML = `${fotoOuIniciais(eu.foto_url, eu.nome_apresentacao)}
+        <div><h1 style="margin:0;font-size:1.7rem">Minha agenda de acompanhamento</h1>
+        <p><strong>${escapar(eu.nome_apresentacao)}</strong>${eu.atende ? '' : ' · <span class="etiqueta etiqueta--desmarcado">agenda pausada pela equipe</span>'}</p>
+        ${eu.sobre ? `<p class="suave" style="font-size:.88rem">${escapar(eu.sobre)}</p>` : ''}</div>`;
+      $('#sala-link').value = eu.link_sala || '';
+      $('#h-dia').min = hojeEmBrasilia();
+      $('#h-dia').value = somarDias(hojeEmBrasilia(), 1);
+      carregando.hidden = true;
+      $('#pagina').hidden = false;
+      await Promise.all([carregarEncontros(), carregarJanelas()]);
+    }
+
+    // ---------- Encontros ----------
+    async function carregarEncontros() {
+      try { encontros = await agendaDaEspecialista(); }
+      catch (e) { $('#lista-marcados').innerHTML = `<p class="aviso aviso-erro">${escapar(e.message)}</p>`; return; }
+      const agora = Date.now();
+      const marcados = encontros.filter((e) => e.situacao === 'marcado' && new Date(e.inicio) > agora);
+      const registrar = encontros.filter((e) => e.situacao === 'marcado' && new Date(e.inicio) <= agora);
+      const historico = encontros.filter((e) => e.situacao !== 'marcado').reverse();
+
+      $('#lista-marcados').innerHTML = marcados.length ? marcados.map(htmlMarcado).join('')
+        : '<p class="suave">Nenhum encontro marcado por enquanto. Abra horários abaixo para as pessoas poderem marcar.</p>';
+      $('#cartao-registrar').hidden = !registrar.length;
+      $('#lista-registrar').innerHTML = registrar.map(htmlRegistrar).join('');
+      $('#lista-historico').innerHTML = historico.length ? historico.map(htmlHistorico).join('') : '<p class="suave">Ainda não há encontros no histórico.</p>';
+
+      const mes = chaveDia(new Date().toISOString()).slice(0, 7);
+      const doMes = encontros.filter((e) => chaveDia(e.inicio).startsWith(mes));
+      const conta = (f) => doMes.filter(f).length;
+      $('#resumo-mes').innerHTML = `
+        <div><b>${conta((e) => e.situacao === 'aconteceu')}</b>${conta((e) => e.situacao === 'aconteceu') === 1 ? 'hora atendida' : 'horas atendidas'}</div>
+        <div><b>${conta((e) => e.situacao === 'marcado' && new Date(e.inicio) > agora)}</b>ainda por vir</div>
+        <div><b>${registrar.length}</b>para registrar</div>`;
+    }
+
+    const contato = (e) => [
+      e.email && `<a href="mailto:${escapar(e.email)}">${escapar(e.email)}</a>`,
+      e.whatsapp && `<a href="https://wa.me/${escapar(String(e.whatsapp).replace(/\D/g, '').replace(/^(?!55)(\d{10,11})$/, '55$1'))}" target="_blank" rel="noopener">WhatsApp ${escapar(e.whatsapp)}</a>`
+    ].filter(Boolean).join(' · ');
+
+    const htmlMarcado = (e) => `<article class="encontro" data-id="${e.id}">
+      <div class="encontro-topo"><strong>${escapar(quando(e.inicio))}</strong><span class="suave">até ${hora(fimDoEncontro(e).toISOString())}</span></div>
+      <div><strong>${escapar(e.pessoa || 'Sem nome no cadastro')}</strong><div class="encontro-contato">${contato(e)}</div></div>
+      <form class="linha-form" data-link>
+        <label style="flex:1 1 280px">Link da chamada <input type="url" value="${escapar(e.link_chamada || '')}" placeholder="https://meet.google.com/..."></label>
+        <button class="botao botao-leve botao-pequeno" type="submit">Salvar link</button>
+      </form>
+      <div class="acoes"><button class="botao botao-leve botao-pequeno" type="button" data-desmarcar>Desmarcar</button></div>
+      <p class="aviso" role="status"></p>
+    </article>`;
+
+    const htmlRegistrar = (e) => `<article class="encontro encontro--passado" data-id="${e.id}">
+      <div class="encontro-topo"><strong>${escapar(quando(e.inicio))}</strong></div>
+      <div><strong>${escapar(e.pessoa || 'Sem nome no cadastro')}</strong><div class="encontro-contato">${contato(e)}</div></div>
+      <div class="acoes">
+        <button class="botao botao-dourado botao-pequeno" type="button" data-registrar="aconteceu">✓ Aconteceu</button>
+        <button class="botao botao-leve botao-pequeno" type="button" data-registrar="faltou">A pessoa não veio</button>
+      </div>
+      <p class="aviso" role="status"></p>
+    </article>`;
+
+    const htmlHistorico = (e) => `<div class="dia-bloco" style="display:flex;flex-wrap:wrap;gap:.3rem 1rem;justify-content:space-between">
+      <span><strong>${escapar(diaCurto(e.inicio))}, ${hora(e.inicio)}</strong> · ${escapar(e.pessoa || '')}</span>
+      <span><span class="etiqueta etiqueta--${e.situacao}">${SITUACAO[e.situacao]}</span>${e.situacao === 'desmarcado'
+        ? ` <small class="suave">por ${e.desmarcado_por === 'especialista' ? 'você' : e.desmarcado_por === 'pessoa' ? 'quem marcou' : 'a equipe'}${e.motivo ? `: ${escapar(e.motivo)}` : ''}</small>` : ''}</span>
+    </div>`;
+
+    document.addEventListener('submit', async (ev) => {
+      const form = ev.target.closest('form[data-link]');
+      if (!form) return;
+      ev.preventDefault();
+      const card = form.closest('[data-id]');
+      const aviso = card.querySelector('.aviso');
+      try { await salvarLinkEncontro(card.dataset.id, form.querySelector('input').value.trim()); avisar(aviso, 'Link salvo. A pessoa já vê o link na Minha área.'); }
+      catch (e) { avisar(aviso, e.message, 'erro'); }
+    });
+
+    document.addEventListener('click', async (ev) => {
+      const card = ev.target.closest('[data-id]');
+      if (!card) return;
+      const aviso = card.querySelector('.aviso');
+      if (ev.target.matches('[data-desmarcar]')) {
+        const motivo = prompt('Desmarcar este encontro? A hora volta para o saldo da pessoa e ela recebe um e-mail.\n\nSe quiser, escreva um recado para ela (opcional):');
+        if (motivo === null) return;
+        ev.target.disabled = true;
+        try { await desmarcarEncontro(card.dataset.id, motivo); await carregarEncontros(); }
+        catch (e) { ev.target.disabled = false; avisar(aviso, e.message, 'erro'); }
+      }
+      const situacao = ev.target.dataset.registrar;
+      if (situacao) {
+        if (situacao === 'faltou' && !confirm('Confirmar que a pessoa não veio? A hora sai do saldo dela.')) return;
+        card.querySelectorAll('button').forEach((b) => { b.disabled = true; });
+        try { await registrarEncontro(card.dataset.id, situacao); await carregarEncontros(); }
+        catch (e) { card.querySelectorAll('button').forEach((b) => { b.disabled = false; }); avisar(aviso, e.message, 'erro'); }
+      }
+    });
+
+    // ---------- Horários livres ----------
+    async function carregarJanelas() {
+      let janelas;
+      try { janelas = await meusHorariosLivres(eu.cliente_id); }
+      catch (e) { $('#lista-janelas').innerHTML = `<p class="aviso aviso-erro">${escapar(e.message)}</p>`; return; }
+      if (!janelas.length) { $('#lista-janelas').innerHTML = '<p class="suave">Nenhum horário aberto.</p>'; return; }
+      const porDia = new Map();
+      janelas.sort((a, b) => new Date(a.inicio) - new Date(b.inicio));
+      for (const j of janelas) { const k = chaveDia(j.inicio); porDia.set(k, [...(porDia.get(k) || []), j]); }
+      $('#lista-janelas').innerHTML = [...porDia.values()].map((lista) => `<div class="dia-bloco"><h3>${escapar(diaLongo(lista[0].inicio))}</h3>
+        ${lista.map((j) => { const fim = new Date(new Date(j.inicio).getTime() + j.duracao_min * 60000).toISOString();
+          return `<span class="janela">${hora(j.inicio)} às ${hora(fim)} <small class="suave">(${textoHoras(j.duracao_min / 60)})</small>
+            <button type="button" data-tirar="${j.id}" title="Tirar este horário" aria-label="Tirar o horário das ${hora(j.inicio)}">✕</button></span>`; }).join('')}</div>`).join('');
+    }
+
+    $('#lista-janelas').addEventListener('click', async (ev) => {
+      const id = ev.target.dataset.tirar;
+      if (!id) return;
+      if (!confirm('Tirar este horário da agenda? Os encontros que já foram marcados nele continuam marcados.')) return;
+      try { await tirarHorario(id); await carregarJanelas(); }
+      catch (e) { avisar($('#aviso-horario'), e.message, 'erro'); }
+    });
+
+    $('#form-horario').addEventListener('submit', async (ev) => {
+      ev.preventDefault();
+      const aviso = $('#aviso-horario');
+      const dia = $('#h-dia').value, horaMin = $('#h-hora').value;
+      const duracao = Number($('#h-duracao').value), vezes = Number($('#h-repetir').value);
+      if (!dia || !horaMin) return;
+      const janelas = Array.from({ length: vezes }, (_, i) => ({ inicio: deBrasilia(somarDias(dia, 7 * i), horaMin), duracao_min: duracao }));
+      if (new Date(janelas[0].inicio) < new Date()) { avisar(aviso, 'Escolha um dia e uma hora que ainda não passaram.', 'erro'); return; }
+      const botao = ev.submitter; botao.disabled = true;
+      try {
+        await abrirHorarios(eu.cliente_id, janelas);
+        avisar(aviso, vezes > 1 ? `Pronto! Horários abertos em ${vezes} semanas, começando em ${diaCurto(janelas[0].inicio)}.` : 'Pronto! Horário aberto.');
+        await carregarJanelas();
+      } catch (e) { avisar(aviso, e.message, 'erro'); }
+      finally { botao.disabled = false; }
+    });
+
+    $('#form-sala').addEventListener('submit', async (ev) => {
+      ev.preventDefault();
+      try { await salvarMinhaSala($('#sala-link').value.trim()); avisar($('#aviso-sala'), 'Link salvo.'); await carregarEncontros(); }
+      catch (e) { avisar($('#aviso-sala'), e.message, 'erro'); }
+    });
+
+    iniciar();
+  </script>
+</body>
+</html>

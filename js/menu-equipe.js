@@ -18,13 +18,15 @@ const css = `
 `;
 
 // temBiblioteca: só Felipe e Mara (lista no banco, supabase/057). O link é um atalho: quem protege é o banco.
-export function gruposDaEquipe(cliente, temBiblioteca = false) {
+// atendeAcompanhamento: quem tem a marcação "atende acompanhamento" (supabase/085), ligada só pela administração.
+export function gruposDaEquipe(cliente, temBiblioteca = false, atendeAcompanhamento = false) {
   const veMapas = ['admin', 'astrologa'].includes(cliente?.papel);
   const veConteudo = cliente?.papel === 'admin' || Boolean(cliente?.parceiro);
   return [
     veMapas && ['🗺️ Mapas', [['index.html?acesso-mapas=1#mapa', 'Gerar Mapa da Vida'], ['index.html?acesso-mapas=1&modo=ano#mapa', 'Mapa do Ano'], ['sinastria.html', 'Sinastria · comparar mapas']]],
     veMapas && ['🧭 Ferramentas', [['index.html?acesso-mapas=1#efemerides', 'Caminhar dos Planetas'], ['index.html?acesso-mapas=1#lua', 'Janelas de Pausa']]],
     cliente?.papel === 'admin' && ['💬 Vendas', [['contatos.html', 'Contatos do dia']]],
+    atendeAcompanhamento && ['🗓️ Acompanhamento', [['agenda-especialista.html', 'Minha agenda de acompanhamento']]],
     (veConteudo || temBiblioteca) && ['🎬 Conteúdo', [...(temBiblioteca ? [['biblioteca.html', 'Biblioteca da Mara']] : []), ...(veConteudo ? [['gravacoes.html', 'Vídeos e textos'], ['filtros.html', 'Textos dos filtros'], ...(cliente?.papel === 'admin' ? [['colunas.html', 'Publicar nas colunas']] : [])] : [])]]
   ].filter(Boolean)
     .map(([titulo, itens]) => [titulo, itens.sort((x, y) => x[1].localeCompare(y[1], 'pt-BR'))])
@@ -39,11 +41,12 @@ async function montar() {
     nav.insertAdjacentHTML('afterbegin', '<a href="index.html">Site</a>');
   }
   if (!(await sessaoAtual().catch(() => null))) return;
-  const [cliente, acesso] = await Promise.all([
+  const [cliente, acesso, especialista] = await Promise.all([
     meuCadastro().catch(() => null),
-    Promise.resolve(supabase.rpc('tenho_biblioteca')).catch(() => null)
+    Promise.resolve(supabase.rpc('tenho_biblioteca')).catch(() => null),
+    Promise.resolve(supabase.rpc('sou_especialista')).catch(() => null)
   ]);
-  const grupos = gruposDaEquipe(cliente, acesso?.data === true);
+  const grupos = gruposDaEquipe(cliente, acesso?.data === true, especialista?.data === true);
   if (!grupos.length) return;
   const estilo = document.createElement('style');
   estilo.textContent = css;
