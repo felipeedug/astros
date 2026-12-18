@@ -1,9 +1,10 @@
-// Minha área: a Jornada (pontos da comunidade, supabase/091), mostrada em percentual do ideal.
-// - Indicador "Jornada XX%" na faixa azul do topo, com a situação: na rota, voltando para a rota ou fora da rota.
-// - Ao clicar, abre o detalhe (#cartao-pontos): barra, meses, de onde veio e o que dá para explorar.
-// - Na coluna lateral (#cartao-destaques-mes): os 3 primeiros, a posição da pessoa e a palavra-chave da live.
-// Por trás, a conta continua em pontos (ideal 250 = 100%); os números vêm da tabela pontos_regras.
+// A Jornada (pontos da comunidade, supabase/091), mostrada em percentual do ideal (250 pontos = 100%).
+// - Medidor "Jornada" na faixa azul (#ma-indicadores), na Minha área e na Minha Jornada: leva para minha-jornada.html.
+// - Detalhe (#cartao-pontos, só na página Minha Jornada): barra, meses, de onde veio e o que dá para explorar.
+// - Destaques do mês (#cartao-destaques-mes): os 3 primeiros, a posição, os prêmios e a palavra-chave da live.
+// Os números vêm das tabelas pontos_regras e pontos_premios.
 import { supabase, escapar } from './portal.js?v=20261130-foto';
+import { mostrarMedidor } from './medidor.js?v=20261218';
 
 // Prêmios do mês: um por posição, mudam de mês para mês (tabela pontos_premios, supabase/093)
 const mesAtualISO = () => `${new Date().toLocaleDateString('en-CA', { timeZone: 'America/Sao_Paulo' }).slice(0, 7)}-01`;
@@ -26,7 +27,7 @@ const css = `
 #cartao-pontos .pt-barra .pt-barra--voltando { background: #6F8FB3; }
 #cartao-pontos .pt-barra .pt-barra--fora { background: #A9BCD1; }
 #cartao-pontos .pt-rota { display: inline-block; margin: 0 0 .2rem; padding: .15rem .7rem; border-radius: 999px; background: #FBF3DC; color: #16304D; font-weight: 700; font-size: .86rem; }
-#cartao-pontos { border: 2px solid #F0C75E; margin-bottom: 1.2rem; }
+#cartao-pontos { border: 2px solid #F0C75E; }
 #cartao-pontos .pt-barra-bloco { margin-top: .8rem; }
 #cartao-destaques-mes .pt-top { list-style: none; margin: 0 0 .6rem; padding: 0; display: grid; gap: .3rem; }
 #cartao-destaques-mes .pt-top li { display: flex; justify-content: space-between; gap: .6rem; padding: .35rem .6rem; border-radius: 10px; background: #FBF7EE; font-size: .9rem; }
@@ -41,7 +42,7 @@ const css = `
 #cartao-pontos .pt-mensagem { margin: .45rem 0 0; font-size: .92rem; line-height: 1.45; }
 #cartao-pontos .pt-meses { display: grid; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: .6rem; margin-top: 1.1rem; }
 #cartao-pontos .pt-mes { padding: .6rem .8rem; border-radius: 12px; background: #FBF7EE; text-align: center; }
-#cartao-pontos .pt-mes b { display: block; font: 700 1.4rem 'Playfair Display', serif; color: #1E3A5F; }
+#cartao-pontos .pt-mes b { display: block; font: 700 1.4rem Montserrat, sans-serif; color: #1E3A5F; }
 #cartao-pontos .pt-mes small { font-size: .78rem; color: #4A5562; }
 #cartao-pontos .pt-mes::first-letter { text-transform: uppercase; }
 #cartao-pontos .pt-mes.pt-parcial { background: #fff; border: 1px dashed #E0C57A; }
@@ -75,18 +76,18 @@ const ordinal = (n) => `${n}º`;
 // O que dá para fazer: cada ação, o link e um texto simples.
 // Os pontos e os limites vêm do banco (regras), para mudar num lugar só.
 const ACOES = [
-  { acao: 'live_presenca', texto: 'Participar de uma live', dica: 'Digite a palavra-chave aqui embaixo, no dia da live', link: '#pt-live' },
-  { acao: 'inscricao_evento', texto: 'Se inscrever numa live ou encontro', link: 'minha-area.html#cartao-agenda' },
+  { acao: 'live_presenca', texto: 'Participar de uma live', dica: 'No dia da live, digite a palavra-chave em Destaques do mês', link: '#pt-live' },
+  { acao: 'inscricao_evento', texto: 'Se inscrever numa live ou encontro', link: 'minha-area.html#cartao-topo' },
   { acao: 'video_assistido', texto: 'Assistir a um vídeo no Hoje ou no Inspira·Ação', dica: 'Dentro da página do site, 1 por dia', link: 'inspiracao/' },
   { acao: 'video_comentado', texto: 'Comentar um vídeo no Hoje ou no Inspira·Ação', link: 'hoje/' },
-  { acao: 'foto_publica', texto: 'Mostrar a sua foto no site', dica: 'Todo mês, enquanto ela estiver à mostra', link: '#foto-trocar', foto: true },
+  { acao: 'foto_publica', texto: 'Mostrar a sua foto no site', dica: 'Todo mês, enquanto ela estiver à mostra', link: 'minha-area.html#foto-trocar', foto: true },
   { acao: 'indicacao_entrou', texto: 'Indicar alguém', dica: 'Vale quando a pessoa entra na comunidade', link: 'indicar.html' },
-  { acao: 'presente_comprado', texto: 'Presentear alguém', dica: 'E mais pontos quando a pessoa abrir o presente', extra: 'presente_aberto', link: 'minha-area.html#cartao-presentear' },
+  { acao: 'presente_comprado', texto: 'Presentear alguém', dica: 'E mais quando a pessoa abrir o presente', extra: 'presente_aberto', link: 'minha-area.html#cartao-presentear' },
   { acao: 'conteudo_aberto', texto: 'Abrir uma análise ou um conteúdo pela primeira vez', link: 'index.html#servicos' },
   { acao: 'voto', texto: 'Votar no que você quer que a gente lance', link: 'index.html#servicos' },
   { acao: 'inscricao_lancamento', texto: 'Se inscrever num lançamento', link: 'minha-area.html#cartao-em-breve' },
   { acao: 'comentario', texto: 'Comentar a gravação de uma live ou responder a pesquisa do Mapa da Vida', link: 'minha-area.html#cartao-agenda' },
-  { acao: 'comprou_horas', texto: 'Horas de Acompanhamento', dica: 'Na compra, e mais pontos a cada hora usada', extra: 'hora_usada', link: 'produto.html?p=horas-de-acompanhamento' },
+  { acao: 'comprou_horas', texto: 'Horas de Acompanhamento', dica: 'Na compra, e mais a cada hora usada', extra: 'hora_usada', link: 'produto.html?p=horas-de-acompanhamento' },
   { acao: 'encontro_grupo', texto: 'Participar de um encontro em grupo', link: 'produto.html?p=acompanhamento-em-grupo' }
 ];
 
@@ -178,19 +179,12 @@ function htmlFazer(d) {
 const NIVEL = { acima: 'na-rota', ideal: 'na-rota', perto: 'voltando', abaixo: 'fora' };
 const ROTA = { 'na-rota': '★ Na rota', voltando: '↗ Voltando para a rota', fora: '🧭 Fora da rota' };
 
+// Medidor da Jornada na faixa azul: leva para a página Minha Jornada
 function indicador(d, sit) {
-  const lugar = document.querySelector('#ma-indicadores');
-  if (!lugar) return;
-  lugar.querySelector('[data-ind="jornada"]')?.remove();
-  lugar.insertAdjacentHTML('beforeend', `<a class="ma-indicador ma-indicador--${NIVEL[sit]}" data-ind="jornada" style="order:2" href="#cartao-pontos" aria-controls="cartao-pontos" aria-expanded="${!painel.hidden}">
-    <small>Jornada</small><b>${pct(d.media)}</b><em>${ROTA[NIVEL[sit]]}</em></a>`);
-  lugar.querySelector('[data-ind="jornada"]').addEventListener('click', (e) => { e.preventDefault(); abrirPainel(painel.hidden); });
-}
-
-function abrirPainel(abrir) {
-  painel.hidden = !abrir;
-  document.querySelector('[data-ind="jornada"]')?.setAttribute('aria-expanded', String(abrir));
-  if (abrir) painel.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  mostrarMedidor(document.querySelector('#ma-indicadores'), {
+    id: 'jornada', rotulo: 'Jornada', pc: (Number(d.media) / IDEAL) * 100, situacao: NIVEL[sit],
+    href: 'minha-jornada.html#jornada', ordem: 2, dica: d.equipe ? 'só para conferir' : ''
+  });
 }
 
 function desenhar(d, top, premios = []) {
@@ -199,8 +193,7 @@ function desenhar(d, top, premios = []) {
   const largura = Math.min(100, (Number(d.media) / IDEAL) * 100);
   indicador(d, sit);
 
-  painel.innerHTML = `<div class="pt-cabeca"><h2>⭐ Sua Jornada: ${pct(d.media)} do ideal</h2>
-      <button type="button" class="link-ver-todos pt-fechar" aria-label="Fechar a Jornada">Fechar ✕</button></div>
+  if (painel) painel.innerHTML = `<div class="pt-cabeca"><h2>⭐ Sua Jornada: ${pct(d.media)} do ideal</h2></div>
     ${d.equipe ? '<p class="pt-equipe">Você é da equipe: a sua Jornada aparece só para você conferir; não entra nos destaques.</p>' : ''}
     ${!d.sintonia?.valida ? htmlSintonia(d) : ''}
     <div class="pt-barra-bloco">
@@ -213,7 +206,7 @@ function desenhar(d, top, premios = []) {
     ${htmlDetalhe(d.meses || [])}
     <h3>✨ O que você pode explorar</h3>${htmlFazer(d)}
     <p class="suave" style="margin:1rem 0 0;font-size:.84rem">Como funciona: cada coisa que você faz na comunidade soma um pouco na sua Jornada, e 100% é o ideal do mês. O mês fecha e o que vale é a média dos últimos 3 meses: nada acumula para sempre, então o que conta é continuar em movimento. Quando o mês fecha, as 3 maiores médias ganham um prêmio (cada mês tem os seus: veja em Destaques do mês); quem ganhou passa a vez por 3 meses.</p>`;
-  painel.querySelector('.pt-fechar').addEventListener('click', () => { abrirPainel(false); document.querySelector('[data-ind="jornada"]')?.focus(); });
+  if (painel) painel.hidden = false;
 
   if (!lateral) return;
   const medalha = ['🥇', '🥈', '🥉'];
@@ -221,7 +214,7 @@ function desenhar(d, top, premios = []) {
   lateral.innerHTML = `<h2>🏆 Destaques do mês</h2>
     ${top.length ? `<ol class="pt-top">${top.map((t) => `<li><span>${medalha[t.posicao - 1] || ordinal(t.posicao)} ${escapar(t.nome)}</span><b>${pct(t.media)}</b></li>`).join('')}</ol>`
       : '<p class="suave" style="margin:0 0 .5rem;font-size:.88rem">Os 3 primeiros aparecem aqui assim que a Jornada começar a contar.</p>'}
-    ${posicao ? `<p class="pt-voce">${posicao} <a href="#cartao-pontos" data-abrir-jornada>Ver a minha Jornada</a></p>` : ''}
+    ${posicao ? `<p class="pt-voce">${posicao} ${painel ? '' : '<a href="minha-jornada.html#jornada">Ver a minha Jornada</a>'}</p>` : ''}
     <div class="pt-premios"><strong>🎁 Prêmios de ${escapar(nomeMes(mesAtualISO()))}</strong>
       ${premios.length ? `<ol>${premios.map((p) => `<li>${medalha[p.posicao - 1] || ordinal(p.posicao)} ${p.link ? `<a href="${escapar(p.link)}">${escapar(p.premio)}</a>` : escapar(p.premio)}</li>`).join('')}</ol>`
         : 'Os 3 primeiros do mês ganham um presente da equipe. ✨'}</div>
@@ -230,7 +223,6 @@ function desenhar(d, top, premios = []) {
       <button class="botao botao-dourado botao-pequeno" type="submit">Registrar presença</button>
       <p class="aviso" id="pt-aviso-live" role="status" hidden></p></form>`;
   lateral.querySelector('#pt-live').addEventListener('submit', registrarLive);
-  lateral.querySelector('[data-abrir-jornada]')?.addEventListener('click', (e) => { e.preventDefault(); abrirPainel(true); });
   lateral.hidden = false;
 }
 
@@ -268,7 +260,7 @@ async function carregarEDesenhar() {
 }
 
 async function iniciar() {
-  if (!painel) return;
+  if (!painel && !lateral && !document.querySelector('#ma-indicadores')) return;
   // Espera a Minha área terminar de carregar (ela mostra #area quando a pessoa está logada)
   const area = document.querySelector('#area');
   if (area?.hidden) await new Promise((ok) => { const o = new MutationObserver(() => { if (!area.hidden) { o.disconnect(); ok(); } }); o.observe(area, { attributes: true, attributeFilter: ['hidden'] }); });
@@ -276,7 +268,7 @@ async function iniciar() {
   estilo.textContent = css;
   document.head.append(estilo);
   if (!(await carregarEDesenhar().catch(() => false))) return;
-  if (['#cartao-pontos', '#jornada'].includes(location.hash)) abrirPainel(true);
+  if (location.hash === '#jornada') painel?.scrollIntoView({ behavior: 'smooth' });
   if (location.hash === '#pt-live') lateral?.scrollIntoView({ behavior: 'smooth' });
 }
 iniciar();

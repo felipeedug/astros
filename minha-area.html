@@ -167,13 +167,47 @@
     .ma-principal > .cartao, .ma-lateral > .cartao, .ma-principal > details { margin-top: 0 !important; }
     .ma-lateral .cartao { padding: 1rem 1.1rem; }
     .ma-lateral h2 { font-size: 1.12rem; }
-    .ma-lateral .topo-duplo { grid-template-columns: 1fr; gap: 1rem; }
     .ma-lateral #cartao-equipe .equipe-grupos { grid-template-columns: 1fr; }
     .ma-lateral .paginas-grade { grid-template-columns: 1fr; gap: .5rem; }
     .ma-lateral .pagina-atalho { padding: .6rem .8rem; }
     .ma-lateral .pagina-atalho span { font-size: .8rem; }
     .ma-lateral .grupo-fundadores h2 { font-size: 1.05rem; }
-    @media (max-width: 900px) { .ma-grade { grid-template-columns: minmax(0, 1fr); } }
+    /* Calendário (4 semanas) e Para se inscrever, lado a lado, logo no alto */
+    #cartao-topo.topo-duplo { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 1.6rem; margin-bottom: 1.2rem; }
+    #cartao-topo .mini-calendario { max-width: 420px; }
+    .insc-lista { display: grid; gap: .45rem; }
+    .insc { display: grid; grid-template-columns: 92px minmax(0, 1fr) auto; align-items: center; gap: .3rem .7rem; padding: .5rem .7rem; border-radius: 12px; background: #FBF7EE; scroll-margin-top: 90px; }
+    .insc--inscrito { background: #EEF6EF; }
+    .insc-data { font-weight: 700; font-size: .82rem; color: var(--azul-marca); }
+    .insc-titulo { font-weight: 600; font-size: .9rem; color: var(--azul-marca); min-width: 0; }
+    .insc-titulo small { display: block; font-weight: 500; font-size: .76rem; color: #4A5562; }
+    .insc-acao { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: .2rem .5rem; }
+    .insc-acao .link-cancelar { font-size: .74rem; }
+    .insc:target { box-shadow: 0 0 0 2px #F0C75E; }
+    @media (max-width: 560px) { .insc { grid-template-columns: minmax(0, 1fr) auto; } .insc-data { grid-column: 1 / -1; } }
+    /* Presentear: escolha do pacote quando o mesmo presente tem tamanhos diferentes (ex.: Horas de Acompanhamento) */
+    .presente-opcoes { display: flex; flex-wrap: wrap; gap: .4rem; margin: .2rem 0 .6rem; }
+    .presente-opcao { display: inline-flex; align-items: center; gap: .35rem; padding: .3rem .7rem; border: 1px solid #E5D7B0; border-radius: 999px; background: #fff; font-size: .85rem; font-weight: 600; color: var(--azul-marca); cursor: pointer; text-transform: none; letter-spacing: normal; white-space: nowrap; }
+    .presente-opcao:has(input:checked) { border-color: #C9A227; background: #FFF4D6; }
+    .presente-opcao input { accent-color: #C9A227; margin: 0; }
+    /* Presentear à vista, no alto da coluna lateral */
+    .presente-lateral { border: 2px solid #F0C75E; background: #FFF8E6 !important; }
+    .presente-lateral p { margin: 0 0 .6rem; font-size: .86rem; }
+    .pl-produto { display: grid; gap: .1rem; margin: 0 0 .6rem; padding: .6rem .7rem; border-radius: 12px; background: #fff; }
+    .pl-produto strong { color: var(--azul-marca); }
+    .pl-acoes { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem .8rem; }
+    .pl-meus { margin: .6rem 0 0 !important; font-weight: 600; }
+    /* O que vem pela frente: largura inteira, depois das colunas */
+    #cartao-em-breve { margin-top: 1.2rem; }
+    @media (max-width: 900px) {
+      .ma-grade { display: flex; flex-direction: column; gap: 1.2rem; }
+      .ma-principal, .ma-lateral { display: contents; }
+      .ma-principal > *, .ma-lateral > * { order: 3; min-width: 0; max-width: 100%; }
+      .ma-lateral > * { order: 4; }
+      #cartao-para-voce { order: 1; }
+      #cartao-presente-lateral { order: 2; }
+      #cartao-topo.topo-duplo { grid-template-columns: minmax(0, 1fr); }
+    }
     @media (max-width: 560px) { .ma-indicadores { width: 100%; flex-wrap: nowrap; } .ma-indicador { flex: 1 1 0; min-width: 0; padding: .45rem .5rem; } .ma-indicador b { font-size: 1.4rem; } .ma-indicador em { font-size: .68rem; } }
     /* Para você agora */
     .para-voce { border: 2px solid #F0C75E; }
@@ -213,11 +247,9 @@
           <p class="topo-minha-area-titulo"><span aria-hidden="true">★</span> Minha área</p>
           <p class="topo-minha-area-sub">O seu espaço na comunidade: a sua jornada, as suas análises, os encontros e os presentes.</p>
         </div>
-        <!-- Indicadores: Sintonia (mostrarSintonia, aqui) e Jornada (js/meus-pontos.js). Situação: na rota, voltando para a rota, fora da rota -->
+        <!-- Medidores Sintonia (aqui) e Jornada (js/meus-pontos.js), js/medidor.js. Clicando, abre minha-jornada.html -->
         <div class="ma-indicadores" id="ma-indicadores"></div>
       </div>
-      <!-- Detalhe da Jornada: abre ao clicar no indicador (js/meus-pontos.js, supabase/091) -->
-      <section class="cartao" id="cartao-pontos" hidden></section>
       <!-- Presentes comprados e ainda não enviados: sempre no topo -->
       <section class="cartao presente-pronto" id="cartao-presente-pronto" aria-labelledby="presente-pronto-titulo" hidden>
         <h2 id="presente-pronto-titulo"></h2>
@@ -258,6 +290,21 @@
         <p class="aniversario-assinatura">Com carinho, Felipe e Mara<br><small>e toda a família Entre Estrelas ★</small></p>
       </section>
 
+      <!-- Meu calendário (4 semanas) e, ao lado, o que dá para se inscrever nessas semanas -->
+      <section class="cartao topo-duplo" id="cartao-topo">
+        <div class="topo-calendario">
+          <div class="cabecalho-area" style="margin-bottom:.4rem">
+            <h2 style="margin:0">Meu calendário</h2>
+            <span class="suave" id="agenda-resumo"></span>
+          </div>
+          <div class="mini-calendario" id="mini-calendario" aria-label="Calendário das próximas quatro semanas"></div>
+          <p class="mini-calendario-legenda"><span class="ponto ponto-evento"></span> tem atividade <span class="ponto ponto-inscrito"></span> você está inscrito(a)</p>
+        </div>
+        <div class="topo-destaques" id="bloco-destaques">
+          <h2>★ Para se inscrever</h2>
+          <div class="insc-lista" id="lista-destaques"></div>
+        </div>
+      </section>
       <div class="ma-grade">
         <div class="ma-principal">
         <!-- Para você agora: as 2 a 4 coisas do momento (live de hoje, Sintonia, dados de nascimento, novidades) -->
@@ -268,49 +315,10 @@
         <!-- Ação do dia (Felipe) e último Inspira (Mara), lado a lado (js/acao-do-dia.js) -->
         <section class="cartao acao-dia" id="cartao-acao-dia" aria-label="Ação do dia" hidden></section>
         <section class="cartao" id="cartao-jornada">
-          <h2 id="jornada-titulo">O que é seu</h2>
+          <h2 id="jornada-titulo">Sua jornada</h2>
           <p class="suave" id="jornada-texto">O que você já tem, o que já abriu e onde se inscreveu.</p>
           <div class="minha-jornada" id="lista-produtos"></div>
         </section>
-        <section class="cartao" id="cartao-agenda" hidden>
-          <div class="cabecalho-area" style="margin-bottom:.4rem">
-            <h2 style="margin:0">★ Lives e encontros</h2>
-          </div>
-          <p class="suave">Lives, colunas com nossas astrólogas e encontros das próximas semanas. Inscreva-se nos que te interessam.</p>
-          <div id="agenda-gravacoes" hidden>
-            <div id="gravacao-destaque"></div>
-            <div id="agenda-lista-gravacoes-bloco" hidden>
-              <h3 class="agenda-subtitulo">Outras gravações</h3>
-              <div class="gravacoes-lista" id="agenda-lista-gravacoes"></div>
-            </div>
-          </div>
-          <div id="agenda-dias"></div>
-        </section>
-        <section class="cartao" id="cartao-em-breve" hidden>
-          <h2>★ O que vem pela frente</h2>
-          <div class="frente-bloco frente-bloco--vivencias" id="bloco-vivencias" hidden>
-            <h3>🌿 Vivências</h3>
-            <p class="suave">Experiências para viver na prática. Inscreva-se para participar ou para saber quando a data for marcada.</p>
-            <div class="produtos" id="lista-vivencias"></div>
-          </div>
-          <div class="frente-bloco" id="bloco-inscrever">
-            <h3>✍️ Análises e novidades: inscreva-se</h3>
-            <p class="suave">Já têm data: inscreva-se para participar e receber as informações por WhatsApp e e-mail.</p>
-            <div class="produtos" id="lista-em-breve"></div>
-            <button type="button" class="link-ver-todos" id="ver-todos-em-breve" hidden></button>
-          </div>
-          <div class="frente-bloco" id="bloco-votar">
-            <h3>🗳️ Análises: vote no que você quer primeiro</h3>
-            <p class="suave">Ainda sem data: vote nas análises que você quer logo. As mais votadas saem antes.</p>
-            <div class="filtros-voto" id="filtros-voto" role="group" aria-label="Filtrar"></div>
-            <div class="produtos" id="lista-votar"></div>
-            <button type="button" class="link-ver-todos" id="ver-todos-votar" hidden></button>
-          </div>
-        </section>
-        <!-- Horas de Acompanhamento: saldo, marcar e encontros (js/minhas-horas.js) -->
-        <section class="cartao" id="cartao-horas" hidden></section>
-        <!-- Sintonia: o Índice de Sintonia da pessoa (avaliações feitas com o mesmo e-mail; supabase/072) -->
-        <section class="cartao sintonia-cartao" id="cartao-sintonia" hidden></section>
         <section class="cartao cartao-festivo" id="cartao-presentear" hidden>
           <div class="festivo-laco" aria-hidden="true"></div>
           <p class="festivo-chamada">🎄 Natal e amigo secreto · autoconhecimento também é presente</p>
@@ -323,6 +331,21 @@
             <div id="lista-meus-presentes"></div>
           </div>
         </section>
+        <section class="cartao" id="cartao-agenda" hidden>
+          <div class="cabecalho-area" style="margin-bottom:.4rem">
+            <h2 style="margin:0">🎬 Gravações das lives</h2>
+          </div>
+          <div id="agenda-gravacoes" hidden>
+            <div id="gravacao-destaque"></div>
+            <div id="agenda-lista-gravacoes-bloco" hidden>
+              <h3 class="agenda-subtitulo">Outras gravações</h3>
+              <div class="gravacoes-lista" id="agenda-lista-gravacoes"></div>
+            </div>
+          </div>
+          <div id="agenda-dias" hidden></div>
+        </section>
+        <!-- Horas de Acompanhamento: saldo, marcar e encontros (js/minhas-horas.js) -->
+        <section class="cartao" id="cartao-horas" hidden></section>
         <section class="cartao" id="cartao-proximos" hidden>
           <h2>Para o seu autoconhecimento</h2>
           <div class="minha-jornada" id="lista-proximos"></div>
@@ -368,24 +391,23 @@
             </form>
             <p class="aviso" id="aviso-contato" role="status"></p>
           </section>
+          <section class="cartao" id="cartao-equipe" hidden>
+          <h2>Área da equipe</h2>
+          <div class="equipe-grupos" data-menu-equipe></div>
+          <h3 class="agenda-subtitulo" id="titulo-aniversarios-equipe" style="margin-top:1.4rem">🎂 Aniversariantes do mês</h3>
+          <div id="lista-aniversarios-equipe"><p class="suave">Carregando…</p></div>
+          </section>
         </details>
         </div>
         <aside class="ma-lateral" aria-label="Avisos e comunidade">
+        <!-- Presentear à vista: um produto, o botão e o aviso de presentes para enviar (o cartão completo fica na coluna principal) -->
+        <section class="cartao presente-lateral" id="cartao-presente-lateral" hidden></section>
         <!-- Destaques do mês: os 3 primeiros, a sua posição e a palavra da live (js/meus-pontos.js) -->
         <section class="cartao" id="cartao-destaques-mes" hidden></section>
-        <section class="cartao topo-duplo" id="cartao-topo" hidden>
-          <div class="topo-destaques" id="bloco-destaques" hidden>
-            <h2>★ Em breve</h2>
-            <div id="lista-destaques"></div>
-          </div>
-          <div class="topo-calendario">
-            <div class="cabecalho-area" style="margin-bottom:.4rem">
-              <h2 style="margin:0">Meu calendário</h2>
-              <span class="suave" id="agenda-resumo"></span>
-            </div>
-            <div class="mini-calendario" id="mini-calendario" aria-label="Calendário das próximas duas semanas"></div>
-            <p class="mini-calendario-legenda"><span class="ponto ponto-evento"></span> tem atividade <span class="ponto ponto-inscrito"></span> você está inscrito(a)</p>
-          </div>
+        <section class="cartao" id="cartao-indicar">
+          <h2>💛 Indicar alguém</h2>
+          <p class="suave" style="font-size:.86rem;margin:0 0 .7rem">Conhece alguém com o perfil da comunidade? A gente faz o convite com carinho, e vale na sua Jornada quando a pessoa entra.</p>
+          <a class="botao botao-leve botao-pequeno" href="indicar.html">Indicar alguém</a>
         </section>
         <!-- Grupo dos Fundadores no WhatsApp: o link vem do banco, só para quem tem o plano ativo (supabase/060) -->
         <section class="cartao grupo-fundadores" id="cartao-grupo" aria-labelledby="grupo-titulo" hidden>
@@ -409,18 +431,33 @@
           <div class="paginas-grade">
             <a class="pagina-atalho" href="comece/"><strong>🎓 Primeiros passos</strong><span>Para quem quer aprender: vídeos curtos de como usar a Minha área, as análises, as inscrições e os presentes.</span></a>
             <a class="pagina-atalho" href="sintonia/"><strong>✨ Sintonia</strong><span>A avaliação completa de autoconhecimento: descubra o seu Índice de Sintonia.</span></a>
-            <a class="pagina-atalho" href="indicar.html"><strong>💛 Indicar alguém</strong><span>Conhece alguém com o perfil da comunidade? Deixe o nome e o WhatsApp, e a gente faz o convite com carinho.</span></a>
             <a class="pagina-atalho" href="hoje/"><strong>☀️ Hoje</strong><span>O filtro do dia e uma dica para o seu trabalho: atendimento, vendas ou sala de aula.</span></a>
           </div>
         </section>
-        <section class="cartao" id="cartao-equipe" hidden>
-          <h2>Área da equipe</h2>
-          <div class="equipe-grupos" data-menu-equipe></div>
-          <h3 class="agenda-subtitulo" id="titulo-aniversarios-equipe" style="margin-top:1.4rem">🎂 Aniversariantes do mês</h3>
-          <div id="lista-aniversarios-equipe"><p class="suave">Carregando…</p></div>
-        </section>
         </aside>
       </div>
+      <!-- O que vem pela frente: largura inteira -->
+      <section class="cartao" id="cartao-em-breve" hidden>
+        <h2>★ O que vem pela frente</h2>
+        <div class="frente-bloco frente-bloco--vivencias" id="bloco-vivencias" hidden>
+          <h3>🌿 Vivências</h3>
+          <p class="suave">Experiências para viver na prática. Inscreva-se para participar ou para saber quando a data for marcada.</p>
+          <div class="produtos" id="lista-vivencias"></div>
+        </div>
+        <div class="frente-bloco" id="bloco-inscrever">
+          <h3>✍️ Análises e novidades: inscreva-se</h3>
+          <p class="suave">Já têm data: inscreva-se para participar e receber as informações por WhatsApp e e-mail.</p>
+          <div class="produtos" id="lista-em-breve"></div>
+          <button type="button" class="link-ver-todos" id="ver-todos-em-breve" hidden></button>
+        </div>
+        <div class="frente-bloco" id="bloco-votar">
+          <h3>🗳️ Análises: vote no que você quer primeiro</h3>
+          <p class="suave">Ainda sem data: vote nas análises que você quer logo. As mais votadas saem antes.</p>
+          <div class="filtros-voto" id="filtros-voto" role="group" aria-label="Filtrar"></div>
+          <div class="produtos" id="lista-votar"></div>
+          <button type="button" class="link-ver-todos" id="ver-todos-votar" hidden></button>
+        </div>
+      </section>
     </div>
   </main>
 
@@ -434,6 +471,8 @@
       acessarRegistrando, meusAcessos, pedidosDeVideo, minhaFoto, prepararFoto, enviarMinhaFoto, salvarAutorizacaoFoto, removerMinhaFoto, videosPublicados, supabase
     } from './js/portal.js?v=20261130-foto';
     import { mostrarAcaoDoDia } from './js/acao-do-dia.js?v=20261206-compacto';
+    import { mostrarMedidor, situacaoSintonia } from './js/medidor.js?v=20261218';
+    import { minhaSintonia } from './js/sintonia-cartao.js?v=20261218';
 
     // Ilustração da oferta no lugar do ícone, quando houver
     const miniatura = (slug) => (imagemProduto(slug)
@@ -503,19 +542,11 @@
         return `${dias <= 0 ? 'hoje' : dias === 1 ? 'amanhã' : d.toLocaleDateString('pt-BR', { weekday: 'long', day: 'numeric' })}, ${hora(d)}`;
       };
       const chave = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
-      // 1. Live ou encontro em que a pessoa está inscrita, nas próximas 24 horas
-      paraVoce.eventos.filter((e) => e.inscrito && new Date(e.inicio) - agora < 24 * 3600000).slice(0, 2).forEach((e) => {
-        const d = new Date(e.inicio);
-        itens.push({ icone: '▶️', titulo: e.titulo, sub: `Você está inscrito(a) · ${quando(d)}`,
-          acao: e.link_acesso ? `<a class="botao botao-dourado botao-pequeno" href="${escapar(e.link_acesso)}" target="_blank" rel="noopener noreferrer">Entrar agora</a>`
-            : `<a class="botao botao-leve botao-pequeno" href="#dia-${chave(d)}">Ver na agenda</a>` });
+      // 1. Live ou encontro que já abriu a sala (o resto da agenda está no calendário, logo acima)
+      paraVoce.eventos.filter((e) => e.inscrito && e.link_acesso).slice(0, 2).forEach((e) => {
+        itens.push({ icone: '▶️', titulo: e.titulo, sub: `Começa ${quando(new Date(e.inicio))}`,
+          acao: `<a class="botao botao-dourado botao-pequeno" href="${escapar(e.link_acesso)}" target="_blank" rel="noopener noreferrer">Entrar agora</a>` });
       });
-      // 2. A próxima live aberta (7 dias) em que ainda não se inscreveu
-      const proxima = paraVoce.eventos.find((e) => !e.inscrito && e.pode_participar && e.inscricoes_abertas && new Date(e.inicio) > agora && new Date(e.inicio) - agora < 7 * 864e5);
-      if (proxima) {
-        const d = new Date(proxima.inicio);
-        itens.push({ icone: '📅', titulo: proxima.titulo, sub: `${{ live: 'Próxima live', aula: 'Próxima aula', encontro: 'Próximo encontro', coluna: 'Próxima coluna' }[proxima.tipo] || 'Em breve'} · ${quando(d)}`, acao: `<a class="botao botao-leve botao-pequeno" href="#dia-${chave(d)}">Quero participar</a>` });
-      }
       // 3. Sintonia: nunca fez ou já passou dos 90 dias
       if (paraVoce.sintonia === null) itens.push({ icone: '✨', titulo: 'Faça a sua avaliação Sintonia', sub: '12 situações do dia a dia e o seu Índice de Sintonia', acao: '<a class="botao botao-leve botao-pequeno" href="sintonia/">Fazer agora</a>' });
       else if (paraVoce.sintonia && paraVoce.sintonia.dias >= 90) itens.push({ icone: '✨', titulo: 'Hora de refazer o Sintonia', sub: 'Já faz mais de 3 meses: veja a sua evolução', acao: '<a class="botao botao-leve botao-pequeno" href="sintonia/">Refazer</a>' });
@@ -528,61 +559,19 @@
       cartao.hidden = !itens.length;
     }
 
-    // Indicador da faixa azul (Sintonia aqui; a Jornada vem de js/meus-pontos.js)
-    function mostrarIndicador({ id, ordem, rotulo, valor, nivel, nota, href }) {
-      const lugar = document.querySelector('#ma-indicadores');
-      lugar.querySelector(`[data-ind="${id}"]`)?.remove();
-      lugar.insertAdjacentHTML('beforeend', `<a class="ma-indicador${nivel ? ` ma-indicador--${nivel}` : ''}" data-ind="${id}" style="order:${ordem}" href="${href}">
-        <small>${escapar(rotulo)}</small><b>${escapar(valor)}</b>${nivel ? `<em>${ROTA[nivel]}</em>` : nota ? `<em>${escapar(nota)}</em>` : ''}</a>`);
-    }
-    // Situação na rota (mesmos nomes da Jornada). Sintonia: na rota a partir de 80%, voltando de 60% a 79%, fora abaixo de 60%
-    const ROTA = { 'na-rota': '★ Na rota', voltando: '↗ Voltando para a rota', fora: '🧭 Fora da rota' };
-    const nivelSintonia = (pc) => pc >= 80 ? 'na-rota' : pc >= 60 ? 'voltando' : 'fora';
-
-    // Sintonia: último índice, evolução e percentual por área (sem mostrar os pesos)
+    // Medidor do Sintonia na faixa azul (o resultado completo fica na página Minha Jornada)
     async function mostrarSintonia() {
-      const cartao = document.querySelector('#cartao-sintonia');
-      const { data, error } = await supabase.rpc('minhas_sintonias');
-      if (error) return;
-      if (!data?.length) {
+      const sint = await minhaSintonia();
+      if (!sint) return;
+      const lugar = document.querySelector('#ma-indicadores');
+      if (!sint.ultima) {
         paraVoce.sintonia = null; desenharParaVoce();
-        mostrarIndicador({ id: 'sintonia', ordem: 1, rotulo: 'Sintonia', valor: 'Fazer', nota: 'a sua avaliação', href: 'sintonia/' });
-        cartao.innerHTML = `<h2>✨ Sintonia</h2>
-          <p>Já fez a sua <strong>avaliação completa de autoconhecimento</strong>? São 12 situações do dia a dia e, no fim, você descobre o seu Índice de Sintonia.</p>
-          <a class="botao" href="sintonia/">Fazer a minha avaliação</a>`;
-        cartao.hidden = false; return;
+        mostrarMedidor(lugar, { id: 'sintonia', rotulo: 'Sintonia', pc: null, href: 'sintonia/', ordem: 1, dica: 'fazer a avaliação' });
+        return;
       }
-      const [ultima, anterior] = data;
-      const banco = await fetch('data/sintonia.json').then((r) => r.json()).catch(() => null);
-      const grupos = [];
-      for (const q of banco?.perguntas || []) {
-        let g = grupos.find((x) => x.planeta === q.planeta);
-        if (!g) grupos.push(g = { planeta: q.planeta, area: q.area, pontos: 0, max: 0 });
-        g.max += q.pontos; const r = ultima.respostas?.[q.id]; g.pontos += typeof r?.pontos === 'number' ? r.pontos : r?.sintonia ? q.pontos : 0;
-      }
-      const dias = Math.floor((Date.now() - new Date(ultima.criado_em)) / 86400000);
-      const faltam = 90 - dias;
-      const data1 = new Date(ultima.criado_em).toLocaleDateString('pt-BR');
-      const total = ultima.total || 200;
-      const pc = (x) => Math.round((x.pontos / (x.total || 200)) * 100);
-      // Só as áreas a explorar, como no resultado e no e-mail: as que estão em sintonia não aparecem (não entrega o gabarito)
-      const explorar = grupos.filter((g) => g.pontos < g.max);
-      cartao.innerHTML = `<h2>✨ Sua Sintonia</h2>
-        <div class="s-linha">
-          <div class="s-indice"><small>Índice de Sintonia</small><b>${pc(ultima)}%</b></div>
-          <div class="s-areas">${explorar.length ? `<small class="suave" style="display:flex;justify-content:space-between;gap:.5rem;margin-bottom:.3rem"><span>O que você pode explorar</span><span>sintonia nesta área</span></small>${explorar.map((g) => { const p = Math.round((g.pontos / g.max) * 100);
-            return `<div class="s-area"><span>${escapar(g.area)}</span><strong>${p}%</strong><i><span style="width:${p}%"></span></i></div>`; }).join('')}`
-            : '<p style="margin:0">Você está em sintonia em todas as áreas da avaliação. ✨</p>'}</div>
-        </div>
-        <p class="suave" style="margin:.9rem 0 .6rem">Avaliação feita em ${data1}${anterior ? ` · antes: ${pc(anterior)}%, agora: ${pc(ultima)}%` : ''}.${anterior && ultima.pontos > anterior.pontos ? ' Você cresceu! ✨' : ''}
-          ${ultima.pontos < total ? `Faltam <strong>${100 - pc(ultima)}%</strong> para a sintonia plena.` : 'Sintonia plena!'}</p>
-        ${faltam > 0 ? `<p class="suave" style="margin:0">Refaça daqui a ${faltam} ${faltam === 1 ? 'dia' : 'dias'} para ver a sua evolução.</p>`
-          : '<a class="botao" href="sintonia/">Refazer a avaliação e ver a minha evolução</a>'}`;
-      cartao.hidden = false;
-      // Indicador na faixa azul, com a cor do nível
-      paraVoce.sintonia = { dias }; desenharParaVoce();
-      mostrarIndicador({ id: 'sintonia', ordem: 1, rotulo: 'Sintonia', valor: `${pc(ultima)}%`, nivel: nivelSintonia(pc(ultima)),
-        nota: dias >= 90 ? 'hora de refazer' : '', href: '#cartao-sintonia' });
+      paraVoce.sintonia = { dias: sint.dias }; desenharParaVoce();
+      mostrarMedidor(lugar, { id: 'sintonia', rotulo: 'Sintonia', pc: sint.pc, situacao: situacaoSintonia(sint.pc),
+        href: 'minha-jornada.html#sintonia', ordem: 1, dica: sint.dias >= 90 ? 'hora de refazer' : '' });
     }
 
     async function iniciar() {
@@ -829,7 +818,7 @@
         });
 
         document.querySelector('#agenda-dias').innerHTML = [...porDia].map(([chave, eventos]) => `
-          <div class="agenda-dia" id="dia-${chave}">
+          <div class="agenda-dia">
             <h3 class="agenda-data">${escapar(new Date(`${chave}T12:00:00`).toLocaleDateString('pt-BR', { weekday: 'long', day: 'numeric', month: 'long' }))}</h3>
             ${eventos.map((e) => `<article class="agenda-evento ${e.inscrito ? 'agenda-evento--inscrito' : ''}">
               <div class="agenda-hora">${new Date(e.inicio).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })}${miniatura(e.imagem || slugDe(e.titulo))}</div>
@@ -868,7 +857,7 @@
         }).join('');
         document.querySelector('#agenda-lista-gravacoes-bloco').hidden = anteriores.length === 0;
         document.querySelector('#agenda-gravacoes').hidden = gravacoes.length === 0;
-        document.querySelector('#cartao-agenda').hidden = agenda.length === 0;
+        document.querySelector('#cartao-agenda').hidden = gravacoes.length === 0; // só as gravações (a agenda está no calendário)
         paraVoce.eventos = agenda.filter((e) => fimDe(e) > agora).sort((x, y) => new Date(x.inicio) - new Date(y.inicio));
         desenharParaVoce();
         desenharCalendario();
@@ -1011,25 +1000,25 @@
         desenharJornada();
       };
 
-      // ---------------- Meu calendário: lives/encontros + lançamentos, esta semana e a próxima
+      // ---------------- Meu calendário (4 semanas) e Para se inscrever: lives, encontros e lançamentos dessas semanas
       desenharCalendario = () => {
         const agora = new Date();
         const hoje = new Date(); hoje.setHours(0, 0, 0, 0);
-        const itens = new Map(); // chave do dia → [{ inscrito, destino }]
-        const adicionar = (chave, item) => { if (!itens.has(chave)) itens.set(chave, []); itens.get(chave).push(item); };
-        agenda.filter((e) => fimDe(e) > agora).forEach((e) => {
-          const chave = chaveDia(new Date(e.inicio));
-          adicionar(chave, { inscrito: e.inscrito, destino: `#dia-${chave}`, tipo: 'evento' });
-        });
-        emBreve.filter((p) => p.previsao).forEach((p) => {
-          adicionar(p.previsao, { inscrito: p.inscrito, destino: '#cartao-em-breve', tipo: 'lancamento' });
-        });
-        const inscritos = [...itens.values()].flat().filter((i) => i.inscrito).length;
+        const primeiro = new Date(hoje); primeiro.setDate(hoje.getDate() - hoje.getDay());
+        const fimJanela = new Date(primeiro); fimJanela.setDate(primeiro.getDate() + 28);
+        // O que entra na lista: eventos que ainda não acabaram e lançamentos com data, dentro das 4 semanas
+        const lista = [
+          ...agenda.filter((e) => fimDe(e) > agora && new Date(e.inicio) < fimJanela).map((e) => ({ tipo: 'evento', item: e, data: new Date(e.inicio) })),
+          ...emBreve.filter((p) => p.previsao && !ehVotacao(p)).map((p) => ({ tipo: 'lancamento', item: p, data: new Date(`${p.previsao}T12:00:00`) }))
+            .filter((x) => x.data >= hoje && x.data < fimJanela)
+        ].sort((x, y) => x.data - y.data);
+        const itens = new Map(); // chave do dia → [{ inscrito }]
+        lista.forEach((x) => { const c = chaveDia(x.data); if (!itens.has(c)) itens.set(c, []); itens.get(c).push({ inscrito: x.item.inscrito }); });
+        const inscritos = lista.filter((x) => x.item.inscrito).length;
         document.querySelector('#agenda-resumo').textContent = inscritos
           ? `Você está inscrito(a) em ${inscritos} ${inscritos === 1 ? 'atividade' : 'atividades'}` : '';
-        const primeiro = new Date(hoje); primeiro.setDate(hoje.getDate() - hoje.getDay());
         const letras = ['D', 'S', 'T', 'Q', 'Q', 'S', 'S'];
-        const celulas = Array.from({ length: 14 }, (_, i) => {
+        const celulas = Array.from({ length: 28 }, (_, i) => {
           const d = new Date(primeiro); d.setDate(primeiro.getDate() + i);
           const chave = chaveDia(d);
           const doDia = itens.get(chave) || [];
@@ -1038,55 +1027,60 @@
           if (chave === chaveDia(hoje)) classes.push('mini-dia--hoje');
           if (doDia.length) classes.push('mini-dia--evento');
           if (doDia.some((x) => x.inscrito)) classes.push('mini-dia--inscrito');
-          const destino = (doDia.find((x) => x.tipo === 'evento') || doDia[0])?.destino;
           const rotulo = d.toLocaleDateString('pt-BR', { weekday: 'long', day: 'numeric', month: 'long' })
             + (doDia.length ? ` — ${doDia.length} ${doDia.length === 1 ? 'atividade' : 'atividades'}` : '');
-          return `<button type="button" class="${classes.join(' ')}" ${destino ? `data-ir="${destino}"` : 'disabled'} aria-label="${escapar(rotulo)}"><span>${d.getDate()}</span></button>`;
+          return `<button type="button" class="${classes.join(' ')}" ${doDia.length ? `data-ir="#insc-${chave}"` : 'disabled'} aria-label="${escapar(rotulo)}"><span>${d.getDate()}</span></button>`;
         });
         document.querySelector('#mini-calendario').innerHTML =
           letras.map((l) => `<span class="mini-cabecalho">${l}</span>`).join('') + celulas.join('');
 
-        // Destaques do "Em breve": lançamentos + eventos marcados como destaque (até 2)
-        const candidatos = [
-          ...emBreve.map((p) => ({ tipo: 'lancamento', item: p, data: p.previsao ? new Date(`${p.previsao}T12:00:00`) : null })),
-          ...agenda.filter((e) => e.destaque && fimDe(e) > agora).map((e) => ({ tipo: 'evento', item: e, data: new Date(e.inicio) }))
-        ].sort((x, y) => (x.data?.getTime() ?? Infinity) - (y.data?.getTime() ?? Infinity)).slice(0, 2);
-        document.querySelector('#lista-destaques').innerHTML = candidatos.map(({ tipo, item, data }) => {
-          const quando = data
-            ? data.toLocaleDateString('pt-BR', { day: 'numeric', month: 'long' })
-              + (tipo === 'evento' ? ` · ${data.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })}` : '')
-            : 'Data a confirmar';
+        const quandoCurto = (d, comHora) => {
+          const dias = Math.round((new Date(d.getFullYear(), d.getMonth(), d.getDate()) - hoje) / 864e5);
+          const dia = dias === 0 ? 'Hoje' : dias === 1 ? 'Amanhã'
+            : d.toLocaleDateString('pt-BR', { weekday: 'short', day: 'numeric' }).replace('.', '').replace(/^./, (c) => c.toUpperCase());
+          return comHora ? `${dia}, ${d.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })}` : dia;
+        };
+        const vistos = new Set();
+        document.querySelector('#lista-destaques').innerHTML = lista.map(({ tipo, item, data }) => {
+          const chave = chaveDia(data);
+          const id = vistos.has(chave) ? '' : ` id="insc-${chave}"`;
+          vistos.add(chave);
           const rotuloTipo = tipo === 'evento' ? (tiposEvento[item.tipo] || 'Evento') : (tiposLancamento[item.tipo] || 'Novidade');
           let acao;
           if (tipo === 'evento') {
             acao = !item.pode_participar ? `<span class="selo selo-cinza">${item.produto_nome ? `Incluído no ${escapar(item.produto_nome)}` : 'Exclusivo para membros'}</span>`
-              : item.inscrito ? '<span class="destaque-ok">✓ Inscrição confirmada</span>'
-              : item.inscricoes_abertas ? `<button class="botao botao-dourado botao-pequeno" data-destaque-evento="${item.id}">★ Quero participar</button>` : '';
+              : item.link_acesso ? `<a class="botao botao-dourado botao-pequeno" href="${escapar(item.link_acesso)}" target="_blank" rel="noopener noreferrer">▶ Entrar agora</a>`
+              : item.inscrito ? `<span class="destaque-ok">✓ Inscrita(o)</span><button class="link-cancelar" data-cancelar-destaque-evento="${item.id}">Cancelar</button>`
+              : item.inscricoes_abertas ? `<button class="botao botao-dourado botao-pequeno" data-destaque-evento="${item.id}">Quero participar</button>` : '<span class="selo selo-cinza">Inscrições encerradas</span>';
           } else {
-            acao = item.inscrito ? '<span class="destaque-ok">✓ Inscrição confirmada</span>'
-              : (item.preco_centavos && !item.liberado) ? `<a class="botao botao-dourado botao-pequeno" href="produto.html?p=${encodeURIComponent(item.slug)}">★ Quero participar</a>`
-              : item.inscricoes_abertas ? `<button class="botao botao-dourado botao-pequeno" data-destaque-lancamento="${item.id}">★ Quero participar</button>` : '';
+            acao = item.inscrito ? `<span class="destaque-ok">✓ Inscrita(o)</span><button class="link-cancelar" data-cancelar-destaque-lancamento="${item.id}">Cancelar</button>`
+              : (item.preco_centavos && !item.liberado) ? `<a class="botao botao-dourado botao-pequeno" href="produto.html?p=${encodeURIComponent(item.slug)}">Quero participar</a>`
+              : item.inscricoes_abertas ? `<button class="botao botao-dourado botao-pequeno" data-destaque-lancamento="${item.id}">Quero participar</button>` : '';
           }
-          return `<article class="destaque">
-            ${miniatura(item.slug || slugDe(item.titulo)) || iconeProduto(item.icone || 'estrela')}
-            <div class="destaque-info">
-              <span class="agenda-tipo">${escapar(rotuloTipo)} · ${escapar(quando)}</span>
-              <h3>${escapar(item.titulo || item.nome)}</h3>
-              ${acao}
-            </div>
+          const sub = [rotuloTipo, item.apresentadora ? `com ${item.apresentadora}` : '', item.antecipado ? '⭐ antes para Fundadores' : ''].filter(Boolean).join(' · ');
+          return `<article class="insc${item.inscrito ? ' insc--inscrito' : ''}"${id}>
+            <span class="insc-data">${escapar(quandoCurto(data, tipo === 'evento'))}</span>
+            <span class="insc-titulo">${escapar(item.titulo || item.nome)}<small>${escapar(sub)}</small></span>
+            <span class="insc-acao">${acao}</span>
           </article>`;
-        }).join('');
-        document.querySelector('#bloco-destaques').hidden = candidatos.length === 0;
-        document.querySelector('#cartao-topo').hidden = itens.size === 0 && agenda.length === 0 && candidatos.length === 0;
+        }).join('') || '<p class="suave" style="margin:0">Nada marcado nas próximas 4 semanas. Veja abaixo o que vem pela frente.</p>';
       };
 
       // Cliques nos destaques do topo
       document.querySelector('#lista-destaques').addEventListener('click', async (evento) => {
-        const alvo = evento.target.closest('[data-destaque-evento], [data-destaque-lancamento]');
+        const alvo = evento.target.closest('[data-destaque-evento], [data-destaque-lancamento], [data-cancelar-destaque-evento], [data-cancelar-destaque-lancamento]');
         if (!alvo) return;
         alvo.disabled = true;
         try {
-          if (alvo.dataset.destaqueEvento) {
+          if (alvo.dataset.cancelarDestaqueEvento) {
+            await cancelarEvento(cliente.id, alvo.dataset.cancelarDestaqueEvento);
+            agenda.find((e) => e.id === alvo.dataset.cancelarDestaqueEvento).inscrito = false;
+            desenharAgenda();
+          } else if (alvo.dataset.cancelarDestaqueLancamento) {
+            await cancelarInscricao(cliente.id, alvo.dataset.cancelarDestaqueLancamento);
+            emBreve.find((p) => p.id === alvo.dataset.cancelarDestaqueLancamento).inscrito = false;
+            desenharEmBreve();
+          } else if (alvo.dataset.destaqueEvento) {
             await inscreverEvento(cliente.id, alvo.dataset.destaqueEvento);
             agenda.find((e) => e.id === alvo.dataset.destaqueEvento).inscrito = true;
             desenharAgenda();
@@ -1179,12 +1173,12 @@
         const cartaoEvento = (e) => {
           const inicio = new Date(e.inicio);
           const chave = chaveDia(inicio);
-          return item(e.titulo, `#dia-${chave}`, passo({
-            slug: e.imagem || slugDe(e.titulo), nome: e.titulo, destino: `#dia-${chave}`,
+          return item(e.titulo, `#insc-${chave}`, passo({
+            slug: e.imagem || slugDe(e.titulo), nome: e.titulo, destino: `#insc-${chave}`,
             estado: `✓ Inscrito(a) · ${dataCurta(inicio)}, ${inicio.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })}`,
             acao: e.link_acesso
               ? `<a class="botao botao-dourado botao-pequeno" href="${escapar(e.link_acesso)}" target="_blank" rel="noopener noreferrer">▶ Entrar agora</a>`
-              : `<a class="jornada-item-link" href="#dia-${chave}">Ver na agenda</a>`
+              : `<a class="jornada-item-link" href="#insc-${chave}">Ver no calendário</a>`
           }));
         };
         const todos = [...eventosInscritos.filter(emBreveHoras).map(cartaoEvento), ...meus, ...abertos,
@@ -1225,19 +1219,68 @@
 
       // Cards de presente
       const presenteaveis = aVenda.filter((p) => p.permite_presente && p.preco_centavos);
-      document.querySelector('#lista-presentear').innerHTML = presenteaveis.map((p) => {
+      // Produtos que são o mesmo presente em tamanhos diferentes viram um cartão só, com a escolha dentro
+      const FAMILIAS = { acompanhamento: { nome: 'Horas de Acompanhamento', slugs: /^(horas-de-acompanhamento|acompanhamento-em-grupo)/ } };
+      const familiaDe = (p) => Object.keys(FAMILIAS).find((f) => FAMILIAS[f].slugs.test(p.slug));
+      const opcaoPresente = (p) => (p.slug === 'acompanhamento-em-grupo' ? 'Em grupo' : (p.nome.split('·')[1] || p.nome).trim());
+      const precoPresente = (p) => {
         const preco = precoPara(p, true);
         const comDesconto = preco < p.preco_centavos;
-        return `<article class="produto produto-presente">
-          <div class="produto-topo">${iconeProduto('presente')}<div><h3>${escapar(p.nome)}</h3>
+        return `${comDesconto ? `<s>${reais(p.preco_centavos)}</s> ` : ''}<strong>${reais(preco)}</strong>${comDesconto ? ' <span class="selo">preço de membro</span>' : ''}`;
+      };
+      const cartoesPresente = [];
+      presenteaveis.forEach((p) => {
+        const f = familiaDe(p);
+        const junto = f && cartoesPresente.find((c) => c.familia === f);
+        if (junto) junto.opcoes.push(p); else cartoesPresente.push({ familia: f, opcoes: [p] });
+      });
+      document.querySelector('#lista-presentear').innerHTML = cartoesPresente.map(({ familia, opcoes }) => {
+        if (opcoes.length > 1) opcoes.sort((x, y) => (x.horas_credito ?? 999) - (y.horas_credito ?? 999) || x.preco_centavos - y.preco_centavos);
+        const p = opcoes[0];
+        const varias = opcoes.length > 1;
+        return `<article class="produto produto-presente"${varias ? ` data-familia="${escapar(familia)}"` : ''}>
+          <div class="produto-topo">${iconeProduto('presente')}<div><h3>${escapar(varias ? FAMILIAS[familia].nome : p.nome)}</h3>
             <span class="produto-versao">de presente para alguém especial</span></div></div>
-          <p>${escapar(p.descricao || '')}</p>
-          <p class="preco-presente">${comDesconto ? `<s>${reais(p.preco_centavos)}</s> ` : ''}<strong>${reais(preco)}</strong>${comDesconto ? ' <span class="selo">preço de membro</span>' : ''}</p>
-          ${saibaMais(p.slug)}
+          ${varias ? `<div class="presente-opcoes" role="radiogroup" aria-label="Escolha o pacote">${opcoes.map((o, i) => `<label class="presente-opcao">
+            <input type="radio" name="presente-${escapar(familia)}" value="${escapar(o.slug)}"${i ? '' : ' checked'}> ${escapar(opcaoPresente(o))}</label>`).join('')}</div>` : ''}
+          <p data-presente-descricao>${escapar(p.descricao || '')}</p>
+          <p class="preco-presente" data-presente-preco>${precoPresente(p)}</p>
+          <span data-presente-saiba>${saibaMais(p.slug)}</span>
           <button class="botao botao-dourado" data-presentear="${escapar(p.slug)}">★ Presentear</button>
         </article>`;
       }).join('');
+      document.querySelector('#lista-presentear').addEventListener('change', (evento) => {
+        const radio = evento.target.closest('.presente-opcao input');
+        if (!radio) return;
+        const p = porSlug[radio.value];
+        const cartao = radio.closest('article');
+        if (!p || !cartao) return;
+        cartao.querySelector('[data-presentear]').dataset.presentear = p.slug;
+        cartao.querySelector('[data-presente-descricao]').textContent = p.descricao || '';
+        cartao.querySelector('[data-presente-preco]').innerHTML = precoPresente(p);
+        cartao.querySelector('[data-presente-saiba]').innerHTML = saibaMais(p.slug);
+      });
       document.querySelector('#cartao-presentear').hidden = presenteaveis.length === 0;
+      // Presentear à vista, no alto da coluna lateral: o presente da vez (Tema do Ano, se estiver à venda) e o botão
+      const presenteDaVez = presenteaveis.find((p) => p.slug === 'tema-do-ano-2027') || presenteaveis[0];
+      const lateralPresente = document.querySelector('#cartao-presente-lateral');
+      const desenharPresenteLateral = (pendentes = 0) => {
+        if (!presenteDaVez && !pendentes) { lateralPresente.hidden = true; return; }
+        const preco = presenteDaVez ? precoPara(presenteDaVez, true) : 0;
+        lateralPresente.innerHTML = `<h2>🎁 Presentear alguém</h2>
+          <p>Autoconhecimento também é presente: você paga, recebe um link e envia para quem quiser.</p>
+          ${presenteDaVez ? `<div class="pl-produto"><strong>${escapar(presenteDaVez.nome)}</strong>
+            <span>${preco < presenteDaVez.preco_centavos ? `<s class="suave">${reais(presenteDaVez.preco_centavos)}</s> ` : ''}<strong>${reais(preco)}</strong>${preco < presenteDaVez.preco_centavos ? ' <span class="selo">preço de membro</span>' : ''}</span></div>
+          <div class="pl-acoes"><button class="botao botao-dourado botao-pequeno" data-presentear="${escapar(presenteDaVez.slug)}">★ Presentear</button>
+            ${presenteaveis.length > 1 ? `<a href="#cartao-presentear">Ver todos (${presenteaveis.length})</a>` : ''}</div>` : ''}
+          ${pendentes ? `<p class="pl-meus">🎁 ${pendentes === 1 ? 'Você tem 1 presente para enviar' : `Você tem ${pendentes} presentes para enviar`}. <a href="#cartao-presente-pronto">Enviar</a></p>` : ''}`;
+        lateralPresente.hidden = false;
+      };
+      desenharPresenteLateral();
+      lateralPresente.addEventListener('click', (evento) => {
+        const b = evento.target.closest('[data-presentear]');
+        if (b) abrirPedido(b.dataset.presentear, true);
+      });
       document.querySelector('.festivo-chamada').hidden = !presenteaveis.some((p) => precoPara(p, true) < p.preco_centavos);
 
       // Meus presentes (links para enviar). "Enviado" fica no banco (supabase/034) e,
@@ -1296,6 +1339,7 @@
           ${noTopo.map(htmlPresente).join('')}
           ${esperando ? `<p class="suave" style="margin:.8rem 0 0">✓ ${esperando === 1 ? 'Um presente enviado ainda não foi aberto' : `${esperando} presentes enviados ainda não foram abertos`}. <a href="#bloco-meus-presentes">Ver ou reenviar</a></p>` : ''}`;
         cartaoTopo.hidden = !noTopo.length && !esperando;
+        desenharPresenteLateral(faltam);
         cartaoTopo.classList.toggle('presente-compacto', !noTopo.length);
       };
       await desenharMeusPresentes();
@@ -1450,6 +1494,6 @@
   </script>
   <script type="module" src="js/suporte.js?v=20261130-duvida"></script>
   <script type="module" src="js/minhas-horas.js?v=20261217"></script>
-  <script type="module" src="js/meus-pontos.js?v=20261218-jornada"></script>
+  <script type="module" src="js/meus-pontos.js?v=20261218-medidor"></script>
 </body>
 </html>

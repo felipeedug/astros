@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="only light">
+  <meta name="robots" content="noindex">
+  <title>Minha Jornada — Entre Estrelas</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/portal.css?v=20261126-presente-enviado">
+  <script src="js/pixel.js?v=20261125-pixel"></script>
+  <style>
+    /* Minha Jornada: o detalhe dos dois medidores da Minha área (Sintonia e Jornada) */
+    .portal-principal:has(#area) { width: min(1280px, 100%); }
+    .topo-minha-area { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .8rem 1.5rem;
+      background: linear-gradient(135deg, #1B3A5C 0%, #0F2238 100%); color: #F7F3EA; border-radius: 18px; padding: 1.1rem 1.5rem; margin-bottom: 1.2rem; }
+    .topo-minha-area-titulo { margin: 0; font: 700 clamp(1.8rem, 3.6vw, 2.5rem)/1.1 'Playfair Display', Georgia, serif; color: #F7F3EA; }
+    .topo-minha-area-titulo span { color: #F0C75E; }
+    .topo-minha-area-sub { margin: .3rem 0 0; font-size: .92rem; color: #C9D6E6; }
+    .topo-minha-area-sub a { color: #F0C75E; }
+    .ma-indicadores { display: flex; gap: .6rem; }
+    @media (max-width: 560px) { .ma-indicadores { width: 100%; } }
+    .mj-grade { display: grid; grid-template-columns: minmax(0, 1fr) minmax(280px, 340px); gap: 1.2rem; align-items: start; }
+    .mj-principal, .mj-lateral { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.2rem; align-content: start; }
+    .mj-principal > .cartao, .mj-lateral > .cartao { margin-top: 0 !important; }
+    .mj-lateral .cartao { padding: 1rem 1.1rem; }
+    .mj-lateral h2 { font-size: 1.12rem; }
+    @media (max-width: 900px) { .mj-grade { grid-template-columns: minmax(0, 1fr); } }
+    /* Sintonia (o mesmo desenho que estava na Minha área) */
+    .sintonia-cartao .s-linha { display: flex; flex-wrap: wrap; gap: 1.2rem; align-items: center; }
+    .sintonia-cartao .s-indice { flex: none; text-align: center; padding: 1rem 1.4rem; border-radius: 18px; background: linear-gradient(170deg, #24476E, #16304D); color: #FAF7F0; }
+    .sintonia-cartao .s-indice b { display: block; font: 700 2.4rem/1 Montserrat, sans-serif; color: #F0C75E; }
+    .sintonia-cartao .s-areas { flex: 1 1 280px; display: grid; gap: .45rem; }
+    .sintonia-cartao .s-area { display: grid; grid-template-columns: 1fr auto; gap: .2rem .6rem; font-size: .88rem; }
+    .sintonia-cartao .s-area i { grid-column: 1 / -1; display: block; height: 6px; border-radius: 999px; background: #EFE7D6; overflow: hidden; }
+    .sintonia-cartao .s-area i span { display: block; height: 100%; background: #F0C75E; }
+  </style>
+</head>
+<body>
+  <header class="portal-topo">
+    <a href="index.html" aria-label="Entre Estrelas, início"><img src="fonts/Logo%20Estrelas%20Novo.png" alt="Entre Estrelas"></a>
+    <nav>
+      <a href="minha-area.html">Minha área</a>
+      <a href="index.html">Site</a>
+    </nav>
+  </header>
+
+  <main class="portal-principal">
+    <p class="aviso aviso-info" id="carregando">Carregando a sua Jornada…</p>
+    <div id="area" hidden>
+      <div class="topo-minha-area">
+        <div>
+          <p class="topo-minha-area-titulo"><span aria-hidden="true">★</span> Minha Jornada</p>
+          <p class="topo-minha-area-sub">O seu Sintonia e o seu movimento na comunidade, mês a mês. <a href="minha-area.html">← Voltar para a Minha área</a></p>
+        </div>
+        <div class="ma-indicadores" id="ma-indicadores"></div>
+      </div>
+      <div class="mj-grade">
+        <div class="mj-principal">
+          <section class="cartao" id="cartao-pontos" hidden></section>
+          <section class="cartao sintonia-cartao" id="cartao-sintonia" hidden></section>
+        </div>
+        <aside class="mj-lateral">
+          <section class="cartao" id="cartao-destaques-mes" hidden></section>
+        </aside>
+      </div>
+    </div>
+  </main>
+
+  <script type="module">
+    import { configurado, sessaoAtual } from './js/portal.js?v=20261130-foto';
+    import { minhaSintonia, desenharSintonia } from './js/sintonia-cartao.js?v=20261218';
+    import { mostrarMedidor, situacaoSintonia } from './js/medidor.js?v=20261218';
+
+    async function iniciar() {
+      const carregando = document.querySelector('#carregando');
+      if (!configurado) { carregando.textContent = 'O login ainda está sendo configurado. Volte em breve.'; return; }
+      if (!(await sessaoAtual())) return location.replace(`entrar.html?voltar=${encodeURIComponent('minha-jornada.html')}`);
+      const s = await minhaSintonia().catch(() => null);
+      if (s) {
+        mostrarMedidor(document.querySelector('#ma-indicadores'), s.ultima
+          ? { id: 'sintonia', rotulo: 'Sintonia', pc: s.pc, situacao: situacaoSintonia(s.pc), href: '#cartao-sintonia', ordem: 1, dica: s.dias >= 90 ? 'hora de refazer' : '' }
+          : { id: 'sintonia', rotulo: 'Sintonia', pc: null, href: 'sintonia/', ordem: 1, dica: 'fazer a avaliação' });
+        desenharSintonia(document.querySelector('#cartao-sintonia'), s);
+      }
+      carregando.hidden = true;
+      document.querySelector('#area').hidden = false;
+      if (location.hash === '#sintonia') setTimeout(() => document.querySelector('#cartao-sintonia').scrollIntoView({ behavior: 'smooth' }), 400);
+    }
+    iniciar().catch((e) => { const c = document.querySelector('#carregando'); c.textContent = e.message; c.className = 'aviso aviso-erro'; });
+  </script>
+  <script type="module" src="js/meus-pontos.js?v=20261218-medidor"></script>
+</body>
+</html>
