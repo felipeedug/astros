@@ -69,10 +69,22 @@ export function htmlPorMes(lista, { desde = null } = {}) {
 //   Botão: Ver a minha Jornada
 //   (linha em branco e o texto)
 // Qualquer outro título com ## (ex.: ## ANOTAÇÕES) é ignorado.
+// Também aceita o texto copiado do arquivo já formatado, que perde os sinais ## e pode juntar Data, Link e Botão.
+function devolverSinais(texto) {
+  if (/^#{2,3}\s/m.test(texto)) return texto;
+  const linhas = texto.split('\n').flatMap((l) => (/^\s*data\s*:/i.test(l) ? l.trim().split(/\s+(?=(?:link|bot[aã]o)\s*:)/i) : [l.trim()]));
+  let anterior = -1; // última linha com texto: antes de "Data:" ela é o título
+  linhas.forEach((l, i) => {
+    if (/^(membros|equipe|anota[cç][oõ]es)$/i.test(l)) linhas[i] = `## ${l}`;
+    else if (/^data\s*:/i.test(l) && anterior >= 0 && !linhas[anterior].startsWith('#')) linhas[anterior] = `### ${linhas[anterior]}`;
+    if (l) anterior = i;
+  });
+  return linhas.join('\n');
+}
 export function lerRascunho(texto) {
   const itens = [];
   let publico = null, atual = null, noTexto = false;
-  for (const linha of String(texto || '').replace(/\r/g, '').split('\n')) {
+  for (const linha of devolverSinais(String(texto || '').replace(/\r/g, '')).split('\n')) {
     const secao = linha.match(/^##\s+([^#].*)$/);
     if (secao) { publico = /membros/i.test(secao[1]) ? 'membros' : /equipe/i.test(secao[1]) ? 'equipe' : null; atual = null; continue; }
     if (!publico) continue;

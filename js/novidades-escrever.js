@@ -1,6 +1,6 @@
 // "Vídeos e textos" (gravacoes.html) → aba ✨ Novidades (supabase/106).
 // A equipe escreve o rascunho (ou cola o rascunho da semana); só a administração publica.
-import { escapar, PUBLICOS, dataCurta, hojeISO, listarNovidades, rpcNovidades, htmlNovidade, lerRascunho, palavrasAEvitar, faltaSQL } from './novidades.js?v=20261218-novidades';
+import { escapar, PUBLICOS, dataCurta, hojeISO, listarNovidades, rpcNovidades, htmlNovidade, lerRascunho, palavrasAEvitar, faltaSQL } from './novidades.js?v=20261218-colar';
 
 export async function montarNovidades(caixa, { admin = false, aoMudar = () => {} } = {}) {
   let lista = [];
@@ -87,7 +87,7 @@ export async function montarNovidades(caixa, { admin = false, aoMudar = () => {}
   $('[data-criar]').addEventListener('click', async (e) => {
     const campo = $('[data-texto-colado]');
     const itens = lerRascunho(campo.value);
-    if (!itens.length) { avisar('Não encontrei novidades nesse texto. Ele precisa ter "## MEMBROS" ou "## EQUIPE" e, embaixo, cada título começando com ###.', true); return; }
+    if (!itens.length) { avisar('Não encontrei novidades nesse texto. Copie o arquivo inteiro, desde a linha MEMBROS. Cada novidade precisa ter o título e, logo abaixo, a linha "Data:".', true); return; }
     e.target.disabled = true;
     let criadas = 0, repetidas = 0;
     try {

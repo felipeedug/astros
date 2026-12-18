@@ -145,6 +145,7 @@ Faça nesta ordem. A função dos pagamentos só muda no fim, depois que o teste
 
 ### Novidades e newsletter do mês
 1. **Banco:** rode [`106_novidades.sql`](106_novidades.sql). No resultado, as três tabelas precisam dar `true`.
+   Depois rode [`107_novidades_fundadores.sql`](107_novidades_fundadores.sql): Membros Fundadores recebem sempre.
 2. **Chave do Resend:** no Resend, em API Keys, crie uma chave com acesso completo (Full access). No Supabase, em
    Edge Functions → Secrets, guarde com o nome `RESEND_LISTA_KEY`. Não troque a `RESEND_API_KEY`, que as outras funções usam.
    (Se a `RESEND_API_KEY` já tiver acesso completo, este passo não é necessário.)

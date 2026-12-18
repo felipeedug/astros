@@ -6,10 +6,12 @@
 //
 // O envio é um Broadcast do Resend (a campanha do painel deles), que não gasta o limite diário dos outros e-mails
 // do site. A função deixa o grupo "Novidades do mês (site)" com as pessoas certas, confere e só então envia.
-// O link "Não quero mais receber" é o do próprio Resend.
+// O link "Sair desta lista" é o do próprio Resend. Não tire: sem ele, as pessoas marcam como spam, e isso
+// atrapalha também os e-mails de login e de compra.
 //
 // Quem recebe: membros com plano ativo, menos quem pediu para sair, no site (aceita_novidades desmarcado)
-// ou pelo link dos e-mails (contatos "unsubscribed" no Resend).
+// ou pelo link dos e-mails (contatos "unsubscribed" no Resend). Para Membros Fundadores, receber faz parte
+// (supabase/107): a marcação do site não conta, e quem sai pelo link aparece com nome no Painel.
 //
 // Publicar com "Verify JWT" DESLIGADO: quem pode usar é conferido aqui.
 // Variáveis (Supabase → Edge Functions → Secrets), as mesmas das outras funções de e-mail:
@@ -37,7 +39,7 @@ const esperar = (ms: number) => new Promise((ok) => setTimeout(ok, ms));
 const GRUPO = 'Novidades do mês (site)';
 
 type Novidade = { id: string; dia: string; titulo: string; texto: string; link: string; link_texto: string; atualizado_em: string };
-type Pessoa = { cliente_id: string; nome: string | null; email: string; escolha: 'aceitou' | 'sem_resposta' | 'saiu' };
+type Pessoa = { cliente_id: string; nome: string | null; email: string; escolha: 'fundador' | 'aceitou' | 'sem_resposta' | 'saiu' };
 
 const servidor = createClient(SUPABASE_URL, SERVICE_KEY);
 
@@ -68,7 +70,7 @@ function montarEmail(mes: string, novidades: Novidade[], nome: string, linkSair:
       <tr><td style="padding:18px 28px 6px;text-align:center"><a href="${SITE_URL}/novidades.html" style="display:inline-block;background:#16304D;color:#F0C75E;text-decoration:none;font-weight:bold;padding:13px 26px;border-radius:999px">Ver todas as novidades</a></td></tr>
       <tr><td style="padding:18px 28px 26px;font-size:15px;line-height:1.6;color:#23303D">Com carinho,<br><strong style="color:#16304D">Equipe Entre Estrelas</strong>
         <p style="margin:22px 0 0;font-size:12px;line-height:1.6;color:#5F6672">Você recebe este e-mail porque faz parte da comunidade Entre Estrelas.<br>
-        <a href="${linkSair}" style="color:#5F6672">Não quero mais receber estes e-mails</a></p>
+        <a href="${linkSair}" style="color:#5F6672">Sair desta lista</a></p>
       </td></tr>
     </table></td></tr></table></body></html>`;
 }
@@ -124,12 +126,15 @@ async function montarLista(mes: string) {
   const [todos, recebidos, contatos] = await Promise.all([membros(), jaReceberam(mes), listarNoResend('contacts')]);
   // Tudo por e-mail: se duas pessoas usam o mesmo, vai uma mensagem só, e basta uma ter saído
   const fora = new Set((contatos || []).filter((c) => c.unsubscribed).map((c) => limpo(c.email)));
+  // Fundadores que saíram pelo link do e-mail: a administração conversa com cada um
+  const fundadores_sairam = todos.filter((p) => p.escolha === 'fundador' && fora.has(p.email)).map((p) => ({ nome: p.nome || '', email: p.email }));
   todos.filter((p) => p.escolha === 'saiu').forEach((p) => fora.add(p.email));
   const feitos = new Set(todos.filter((p) => recebidos.has(p.cliente_id)).map((p) => p.email));
   const vao = new Map<string, Pessoa>();
   for (const p of todos) if (!fora.has(p.email) && !feitos.has(p.email) && !vao.has(p.email)) vao.set(p.email, p);
   return {
     contatos,
+    fundadores_sairam,
     sairam: todos.filter((p) => fora.has(p.email)).length,
     ja_receberam: todos.filter((p) => !fora.has(p.email) && feitos.has(p.email)).length,
     vao: [...vao.values()]
@@ -282,7 +287,8 @@ Deno.serve(async (req) => {
     if (acao === 'previa') {
       return resposta({
         ok: true, assunto, versao, html: montarEmail(mes, novidades, 'Maria', '#'),
-        vao_receber: lista.vao.length, aceitaram: lista.vao.filter((p) => p.escolha === 'aceitou').length,
+        vao_receber: lista.vao.length, fundadores: lista.vao.filter((p) => p.escolha === 'fundador').length, fundadores_sairam: lista.fundadores_sairam,
+        aceitaram: lista.vao.filter((p) => p.escolha === 'aceitou').length,
         sem_resposta: lista.vao.filter((p) => p.escolha === 'sem_resposta').length,
         sairam: lista.sairam, ja_receberam: lista.ja_receberam, lista_resend: lista.contatos !== null
       });

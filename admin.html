@@ -37,6 +37,15 @@
     .rm-trilho { display: block; position: relative; height: 12px; border-radius: 4px; background: #E6EBF1; overflow: hidden; }
     .rm-trilho span { display: block; height: 100%; border-radius: 4px; background: #1E3A5F; }
     .rm-linha--batida .rm-trilho span { background: #C9A227; }
+    /* Partes do Painel: só os blocos da parte escolhida aparecem */
+    .partes { position: sticky; top: 0; z-index: 5; display: flex; flex-wrap: wrap; gap: .4rem; margin: 0 0 1rem; padding: .6rem 0; background: var(--off-white); }
+    .partes button { padding: .6rem .8rem; border: 1px solid var(--linha); border-radius: 999px; background: #fff; color: var(--azul-marca); font: 700 .8rem Montserrat, sans-serif; white-space: nowrap; cursor: pointer; }
+    .partes button:hover { border-color: var(--azul-marca); }
+    .partes button:focus-visible { outline: 3px solid #C9A227; outline-offset: 2px; }
+    .partes button[aria-current="true"] { background: var(--azul-marca); color: #fff; border-color: var(--azul-marca); }
+    #painel > section.fora { display: none; }
+    #painel > section { scroll-margin-top: 5rem; }
+    @media (max-width: 700px) { .partes { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; } .partes::-webkit-scrollbar { display: none; } }
   </style>
 </head>
 <body>
@@ -55,14 +64,25 @@
         </div>
       </div>
 
-      <section class="cartao" aria-labelledby="titulo-numeros">
+      <!-- As partes do Painel: cada bloco (section) diz em data-parte em qual botão aparece. Bloco novo: é só pôr o data-parte. -->
+      <nav class="partes" id="partes" aria-label="Partes do Painel">
+        <button type="button" data-ir="clientes">👥 Clientes</button>
+        <button type="button" data-ir="agenda">★ Agenda</button>
+        <button type="button" data-ir="acompanhamento">🗓️ Acompanhamento</button>
+        <button type="button" data-ir="indicacoes">💬 Indicações</button>
+        <button type="button" data-ir="comunidade">⭐ Comunidade</button>
+        <button type="button" data-ir="novidades">✨ Novidades</button>
+        <button type="button" data-ir="numeros">📊 Indicadores</button>
+      </nav>
+
+      <section class="cartao" aria-labelledby="titulo-numeros" data-parte="numeros">
         <h2 id="titulo-numeros">Indicadores</h2>
         <div id="resumo" class="resumo-numeros"></div>
         <p class="suave resumo-dica">Clique num número para ver quem são, na lista de Clientes.</p>
         <div id="resumo-metas"></div>
       </section>
 
-      <section class="cartao" id="cartao-agenda-admin" hidden>
+      <section class="cartao" id="cartao-agenda-admin" data-parte="agenda" hidden>
         <h2>★ Agenda</h2>
         <details>
           <summary class="botao botao-dourado" style="display:inline-flex">+ Novo evento</summary>
@@ -96,18 +116,18 @@
         <div id="lista-eventos" style="margin-top:1rem"></div>
       </section>
 
-      <section class="cartao" id="cartao-lancamentos" hidden>
+      <section class="cartao" id="cartao-lancamentos" data-parte="agenda" hidden>
         <h2>★ Lançamentos e inscrições</h2>
         <p class="suave" style="font-size:.88rem">Quem clicou em "Quero participar". Para criar um lançamento: Supabase → Table Editor → produtos, com status <code>em_breve</code> e inscricoes_abertas ligado.</p>
         <div id="lista-lancamentos"></div>
       </section>
 
-      <section class="cartao" id="cartao-aniversarios">
+      <section class="cartao" id="cartao-aniversarios" data-parte="comunidade">
         <h2 id="titulo-aniversarios">🎂 Aniversariantes do mês</h2>
         <div id="lista-aniversarios"><p class="suave">Carregando…</p></div>
       </section>
 
-      <section class="cartao" id="cartao-sintonia">
+      <section class="cartao" id="cartao-sintonia" data-parte="comunidade">
         <div style="display:flex;flex-wrap:wrap;gap:.5rem;align-items:center;justify-content:space-between;margin-bottom:.5rem">
           <h2 style="margin:0">✨ Sintonia · quem fez a avaliação</h2>
           <span style="display:flex;flex-wrap:wrap;gap:.4rem">
@@ -120,7 +140,7 @@
         <div id="lista-sintonia"><p class="suave">Carregando…</p></div>
       </section>
 
-      <section class="cartao" id="cartao-indicacoes">
+      <section class="cartao" id="cartao-indicacoes" data-parte="indicacoes">
         <div class="cabecalho-area" style="margin-bottom:.5rem;display:flex;flex-wrap:wrap;gap:.5rem;align-items:center;justify-content:space-between">
           <h2 style="margin:0">Indicações e repasses</h2>
           <span style="display:flex;flex-wrap:wrap;gap:.4rem">
@@ -135,7 +155,7 @@
         <div id="lista-indicacoes"></div>
       </section>
 
-      <section class="cartao" id="cartao-indicados">
+      <section class="cartao" id="cartao-indicados" data-parte="indicacoes">
         <div style="display:flex;flex-wrap:wrap;gap:.5rem;align-items:center;justify-content:space-between;margin-bottom:.5rem">
           <h2 style="margin:0">💬 Indicados e contatos para convidar</h2>
           <a class="botao botao-leve botao-pequeno" href="contatos.html">Abrir Contatos do dia</a>
@@ -146,7 +166,7 @@
       </section>
 
       <!-- Horas de Acompanhamento: especialistas, horas do mês e encontros (js/acompanhamento-admin.js, supabase/085) -->
-      <section class="cartao" id="cartao-acompanhamento">
+      <section class="cartao" id="cartao-acompanhamento" data-parte="acompanhamento">
         <h2>🗓️ Horas de Acompanhamento</h2>
         <p class="suave" style="font-size:.88rem">Para escolher quem atende, use <strong>Editar cadastro</strong> na lista de clientes e marque <strong>Especialista</strong>, como na parceria (ou use o check desta lista). A foto, a bio e a frase são as do perfil público da pessoa (o mesmo do Quem somos), também no Editar cadastro. Só quem está com o check ligado aparece para quem comprou horas e vê a "Minha agenda de acompanhamento" no menu Equipe. Os horários estão no horário de Brasília. O grupo continua combinado à mão pela equipe.</p>
 
@@ -170,9 +190,9 @@
       </section>
 
       <!-- Novidades do mês por e-mail (js/novidades-admin.js, supabase/106, função email-novidades) -->
-      <section class="cartao" id="cartao-novidades-admin" hidden>
+      <section class="cartao" id="cartao-novidades-admin" data-parte="novidades" hidden>
         <h2>✨ Novidades do mês por e-mail</h2>
-        <p class="suave" style="font-size:.88rem">Junta num e-mail só as novidades publicadas para os membros naquele mês. Recebe quem tem plano ativo e não pediu para sair da lista, uma vez por mês. Para escrever e publicar: <a href="gravacoes.html?aba=novidades">Vídeos e textos → ✨ Novidades</a>.</p>
+        <p class="suave" style="font-size:.88rem">Junta num e-mail só as novidades publicadas para os membros naquele mês. Recebe quem tem plano ativo e não pediu para sair da lista, uma vez por mês. Para Membros Fundadores, receber faz parte: se alguém sair pelo link do e-mail, o nome aparece aqui na prévia. Para escrever e publicar: <a href="gravacoes.html?aba=novidades">Vídeos e textos → ✨ Novidades</a>.</p>
         <div id="nv-form" hidden>
           <label style="max-width:320px">Mês <select id="nv-mes"></select></label>
           <button type="button" class="botao" id="nv-ver">Enviar as novidades do mês por e-mail</button>
@@ -183,7 +203,7 @@
       </section>
 
       <!-- Pontos da comunidade: ranking, ganhadores do mês e quem está abaixo do ideal (js/pontos-admin.js, supabase/091) -->
-      <section class="cartao" id="cartao-pontos-admin" hidden>
+      <section class="cartao" id="cartao-pontos-admin" data-parte="comunidade" hidden>
         <h2>⭐ Pontos da comunidade</h2>
         <p class="suave" style="font-size:.88rem">O que vale é a média dos últimos 3 meses fechados (em dezembro de 2026, o próprio mês). Só membros; a equipe e as parceiras ficam de fora. Os valores de cada ação ficam na tabela <code>pontos_regras</code> do Supabase (Table Editor): mudou lá, muda aqui na hora.</p>
         <h3>🏆 Ganhadores do mês</h3>
@@ -196,8 +216,10 @@
         <div id="pt-abaixo"><p class="suave">Carregando…</p></div>
       </section>
 
-      <section class="cartao">
-        <h2>Cadastrar cliente</h2>
+      <section class="cartao" data-parte="clientes">
+        <details id="cadastrar-cliente">
+        <summary class="botao botao-dourado" style="display:inline-flex">+ Cadastrar cliente</summary>
+        <div style="margin-top:1rem"></div>
         <p class="suave" style="font-size:.88rem">Cadastre quem comprou ou quem vai ganhar um produto. Quando a pessoa entrar com este e-mail, ela já verá o que foi liberado.</p>
         <form id="form-novo" class="grade-form">
           <label>E-mail <input id="novo-email" type="email" required></label>
@@ -215,9 +237,10 @@
           <div style="margin-bottom:1rem"><button class="botao" type="submit">Cadastrar</button></div>
         </form>
         <p class="aviso" id="aviso-novo" role="status"></p>
+        </details>
       </section>
 
-      <section class="cartao">
+      <section class="cartao" id="cartao-clientes" data-parte="clientes">
         <div class="cabecalho-area" style="margin-bottom:.5rem">
           <h2 style="margin:0">Clientes <span class="filtro-ativo" id="filtro-ativo" hidden></span></h2>
           <label style="margin:0;min-width:260px">Buscar <input id="busca" type="search" placeholder="Nome, e-mail ou WhatsApp"></label>
@@ -1049,7 +1072,32 @@ Ele tem os primeiros passos. O link do grupo fica só na Minha área.`)) return 
       await recarregar();
       carregando.hidden = true;
       document.querySelector('#painel').hidden = false;
+      parteDoEndereco();
     }
+
+    // Partes do Painel (Clientes, Agenda...): a escolhida fica no endereço (admin.html#agenda), para recarregar ou guardar o atalho.
+    // Também aceita o id de um bloco (admin.html#cartao-indicacoes).
+    const partes = document.querySelector('#partes');
+    function abrirParte(nome, guardar = true) {
+      document.querySelectorAll('#painel > section').forEach((s) => s.classList.toggle('fora', s.dataset.parte !== nome));
+      partes.querySelectorAll('[data-ir]').forEach((b) => {
+        const atual = b.dataset.ir === nome;
+        if (atual) b.setAttribute('aria-current', 'true'); else b.removeAttribute('aria-current');
+        if (atual) partes.scrollLeft = b.offsetLeft - (partes.clientWidth - b.offsetWidth) / 2;
+      });
+      if (guardar) history.replaceState(null, '', `#${nome}`);
+    }
+    function parteDoEndereco() {
+      const pedido = location.hash.slice(1);
+      const bloco = pedido && document.getElementById(pedido)?.closest('#painel > section');
+      if (bloco) { abrirParte(bloco.dataset.parte, false); bloco.scrollIntoView({ block: 'start' }); return; }
+      abrirParte([...partes.querySelectorAll('[data-ir]')].some((b) => b.dataset.ir === pedido) ? pedido : 'clientes', false);
+    }
+    partes.addEventListener('click', (evento) => {
+      const b = evento.target.closest('[data-ir]');
+      if (b) { abrirParte(b.dataset.ir); window.scrollTo(0, 0); }
+    });
+    window.addEventListener('hashchange', parteDoEndereco);
 
     document.querySelector('#busca').addEventListener('input', desenhar);
     // Clicar num número filtra a lista de Clientes (clicar de novo mostra todos)
@@ -1058,7 +1106,7 @@ Ele tem os primeiros passos. O link do grupo fica só na Minha área.`)) return 
       if (!b) return;
       filtro = filtro === b.dataset.filtro ? '' : b.dataset.filtro;
       desenhar();
-      if (filtro) document.querySelector('#linhas').closest('section').scrollIntoView({ behavior: 'smooth', block: 'start' });
+      if (filtro) { abrirParte('clientes'); document.querySelector('#cartao-clientes').scrollIntoView({ block: 'start' }); }
     });
     document.querySelector('#filtro-ativo').addEventListener('click', (evento) => {
       if (!evento.target.closest('[data-limpar-filtro]')) return;
@@ -1223,6 +1271,6 @@ Ele tem os primeiros passos. O link do grupo fica só na Minha área.`)) return 
   <script type="module" src="js/acompanhamento-admin.js?v=20261218-perfil"></script>
   <script type="module" src="js/perfil-admin.js?v=20261218-opcional"></script>
   <script type="module" src="js/pontos-admin.js?v=20261218-premios"></script>
-  <script type="module" src="js/novidades-admin.js?v=20261218-broadcast"></script>
+  <script type="module" src="js/novidades-admin.js?v=20261218-fundadores"></script>
 </body>
 </html>
