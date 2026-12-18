@@ -69,16 +69,31 @@
           <p class="aviso" id="aviso" role="status"></p>
         </form>
       </section>
+
+      <section class="cartao">
+        <h2>Vídeos, livros e cursos</h2>
+        <p class="suave"><strong>Receba uma mensagem minha:</strong> na sua página, a pessoa toca no botão e recebe um destes vídeos, sorteado. Cole os links do YouTube, um por linha. Vídeos na vertical ficam melhores. Para tirar um vídeo, apague a linha dele.</p>
+        <form id="form-mensagens">
+          <label>Links dos vídeos
+            <textarea id="mensagens" rows="8" placeholder="https://youtu.be/..."></textarea></label>
+          <label>Livros e cursos <small>Um por linha, assim: Título | https://link | uma frase. Vale para Amazon, Hotmart ou outro lugar.</small>
+            <textarea id="vitrine" rows="4" placeholder="Nome do livro | https://www.amazon.com.br/... | Uma frase sobre ele"></textarea></label>
+          <p class="suave" style="font-size:.85rem">A próxima palestra aparece sozinha no alto da página: ela vem da Agenda, que a equipe preenche no Painel.</p>
+          <button class="botao" type="submit">Salvar</button>
+          <p class="aviso" id="aviso-mensagens" role="status"></p>
+        </form>
+      </section>
     </div>
   </main>
 
   <script type="module" src="js/menu-equipe.js?v=20261218-minha-pagina"></script>
   <script type="module">
     import { sessaoAtual, prepararFoto } from './js/portal.js?v=20261130-foto';
-    import { supabase, minhaPagina, salvarMinhaPagina, enviarFotoDaPagina, enderecoDaPagina, redesParaTexto, textoParaRedes } from './js/paginas-especialistas.js?v=20261218';
+    import { supabase, minhaPagina, salvarMinhaPagina, enviarFotoDaPagina, enderecoDaPagina, redesParaTexto, textoParaRedes, meusExtras, salvarMeusExtras, textoParaMensagens, vitrineParaTexto, textoParaVitrine } from './js/paginas-especialistas.js?v=20261218-mara';
 
     const $ = (s) => document.querySelector(s);
     const avisar = (texto, tipo = 'ok') => { $('#aviso').textContent = texto; $('#aviso').className = `aviso aviso-${tipo}`; };
+    const avisarMensagens = (texto, tipo = 'ok') => { $('#aviso-mensagens').textContent = texto; $('#aviso-mensagens').className = `aviso aviso-${tipo}`; };
     const recado = (texto, tipo = 'info') => { $('#carregando').textContent = texto; $('#carregando').className = `aviso aviso-${tipo}`; };
     // ?de=<cadastro>: a administração abre a página de outra pessoa (link no Painel → Editar cadastro)
     const de = new URLSearchParams(location.search).get('de') || null;
@@ -110,6 +125,8 @@
       try { pagina = await minhaPagina(de); } catch (e) { return recado(e.message, 'erro'); }
       if (!pagina) return recado('Esta área é de quem tem página própria no Entre Estrelas. Se você deveria estar aqui, fale com a administração.');
       desenhar();
+      meusExtras(de).then((x) => { $('#mensagens').value = (x?.mensagens || []).join('\n'); $('#vitrine').value = vitrineParaTexto(x?.vitrine); })
+        .catch((e) => { $('#form-mensagens [type="submit"]').disabled = true; avisarMensagens(e.message, 'erro'); });
       $('#carregando').hidden = true;
       $('#pagina').hidden = false;
       if (!de) supabase.rpc('sou_especialista').then(({ data }) => { $('#agenda').hidden = data !== true; });
@@ -133,6 +150,20 @@
         fotoNova = null;
         avisar('Salvo. Clique em "Ver a página" para conferir.');
       } catch (e) { avisar(e.message, 'erro'); }
+      finally { botao.disabled = false; }
+    });
+
+    $('#form-mensagens').addEventListener('submit', async (ev) => {
+      ev.preventDefault();
+      const botao = ev.target.querySelector('[type="submit"]');
+      botao.disabled = true;
+      try {
+        const links = textoParaMensagens($('#mensagens').value);
+        const vitrine = textoParaVitrine($('#vitrine').value);
+        await salvarMeusExtras(links, vitrine, de);
+        $('#mensagens').value = links.join('\n');
+        avisarMensagens(`Salvo: ${links.length} ${links.length === 1 ? 'vídeo' : 'vídeos'} no sorteio e ${vitrine.length} em Livros e cursos. O que ficar vazio não aparece na página.`);
+      } catch (e) { avisarMensagens(e.message, 'erro'); }
       finally { botao.disabled = false; }
     });
 

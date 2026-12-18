@@ -18,6 +18,29 @@ export const minhaPagina = (cliente = null) => rpc('minha_pagina', { p_cliente: 
 export const salvarMinhaPagina = (dados, cliente = null) => rpc('salvar_minha_pagina', { p_dados: dados, p_cliente: cliente });
 export const admDefinirPagina = (cliente, situacao, endereco) => rpc('adm_definir_pagina', { p_cliente: cliente, p_situacao: situacao, p_endereco: endereco });
 
+// "Receba uma mensagem minha": links do YouTube (supabase/105), guardados sempre como https://youtu.be/<código>
+export const meusExtras = (cliente = null) => rpc('meus_extras', { p_cliente: cliente });
+export const salvarMeusExtras = (mensagens, vitrine, cliente = null) => rpc('salvar_meus_extras', { p_mensagens: mensagens, p_vitrine: vitrine, p_cliente: cliente });
+export const idYoutube = (link) => String(link || '').match(/(?:youtu\.be\/|youtube(?:-nocookie)?\.com\/(?:shorts\/|embed\/|live\/|watch\?(?:.*&)?v=))([\w-]{11})(?![\w-])/)?.[1] || null;
+export function textoParaMensagens(texto) {
+  const ids = String(texto || '').split(/\s+/).filter(Boolean).map((l) => {
+    const id = idYoutube(l);
+    if (!id) throw new Error(`Este não parece um link do YouTube: "${l}"`);
+    return id;
+  });
+  return [...new Set(ids)].map((id) => `https://youtu.be/${id}`);
+}
+
+// Livros e cursos: "Título | https://link | uma frase (opcional)", um por linha ⇄ [{ titulo, link, texto }]
+export const vitrineParaTexto = (lista) => (lista || []).map((o) => [o.titulo, o.link, o.texto].filter(Boolean).join(' | ')).join('\n');
+export function textoParaVitrine(texto) {
+  return String(texto || '').split('\n').map((l) => l.trim()).filter(Boolean).map((l) => {
+    const [titulo, link, ...resto] = l.split('|').map((x) => x.trim());
+    if (!titulo || !/^https:\/\/\S+$/.test(link || '')) throw new Error(`Confira esta linha: "${l}". O jeito é: Título | https://link | uma frase`);
+    return { titulo, link, texto: resto.join(' | ') };
+  });
+}
+
 export async function enviarFotoDaPagina(blob, cliente) {
   const caminho = `paginas/${cliente}/${Date.now()}.${blob.type === 'image/jpeg' ? 'jpg' : 'webp'}`;
   const { error } = await supabase.storage.from('fotos').upload(caminho, blob, { contentType: blob.type });

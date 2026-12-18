@@ -9,63 +9,152 @@
   <meta name="description" content="Conheça as especialistas do Entre Estrelas.">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,600;0,700;1,600&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/portal.css?v=20261126-presente-enviado">
-  <link rel="stylesheet" href="css/em-destaque.css?v=20261130-destaque">
-  <link rel="stylesheet" href="css/vitrine.css?v=20261206-menu">
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;1,9..144,400&display=swap" rel="stylesheet">
   <script src="js/pixel.js?v=20261125-pixel"></script>
   <style>
-    /* Página modelo das especialistas: a mesma para todas, o conteúdo vem do banco (supabase/104) */
-    .e-previa { margin: 0; padding: .7rem 1rem; background: #F0C75E; color: #16304D; font-weight: 600; font-size: .88rem; text-align: center; }
-    .e-previa a { color: inherit; }
-    .e-topo { background: linear-gradient(160deg, #1B3A5C, #0F2238 65%, #0A1626); color: #F5F1EA; padding: clamp(2rem, 6vw, 4rem) clamp(1rem, 4vw, 2.5rem); }
-    .e-topo-dentro { display: flex; align-items: center; gap: clamp(1.4rem, 4vw, 3rem); width: min(960px, 100%); margin: 0 auto; }
-    .e-foto { width: clamp(150px, 22vw, 220px); aspect-ratio: 1; flex: none; border-radius: 50%; object-fit: cover; border: 4px solid #F0C75E; }
-    .e-topo-texto { min-width: 0; }
-    .e-topo h1 { margin: 0 0 .35rem; color: #fff; font-size: clamp(2rem, 5vw, 3rem); }
-    .e-cargo { margin: 0; color: #F0C75E; font-weight: 600; }
-    .e-selo { margin: .2rem 0 0; font-size: .88rem; color: rgba(245,241,234,.8); }
-    .e-chamada { margin: 1.1rem 0 0; font: italic 600 clamp(1.1rem, 2.4vw, 1.4rem)/1.5 'Playfair Display', serif; }
-    .e-redes { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: 1.3rem; }
-    .e-redes a { padding: .45rem .9rem; border: 1px solid rgba(240,199,94,.55); border-radius: 999px; color: #F5F1EA; font-size: .85rem; font-weight: 600; text-decoration: none; overflow-wrap: anywhere; }
-    .e-redes a:hover, .e-redes a:focus-visible { background: #F0C75E; color: #16304D; }
-    .e-corpo { display: grid; gap: 1.2rem; width: min(960px, 100%); margin: 0 auto; padding: clamp(1.5rem, 4vw, 2.5rem) clamp(1rem, 4vw, 2.5rem) 4rem; }
-    .e-corpo .cartao + .cartao { margin-top: 0; }
-    .e-espaco { margin: 0; color: var(--texto); font-size: .9rem; }
-    .e-texto { color: #42505E; line-height: 1.75; overflow-wrap: anywhere; }
-    .e-texto h3 { margin: 1.4rem 0 .5rem; font-size: 1.15rem; }
-    .e-texto h3:first-child { margin-top: 0; }
-    .e-texto ul { margin: 0 0 1rem; padding-left: 1.2rem; }
-    .e-texto li { margin-bottom: .35rem; }
-    .e-texto > :last-child { margin-bottom: 0; }
-    .e-texto a { color: var(--azul-marca); font-weight: 600; }
-    .e-frase { margin: 1.4rem 0 0; padding-left: 1rem; border-left: 3px solid #F0C75E; font: italic 600 1.05rem/1.6 'Playfair Display', serif; }
-    .e-frase cite { display: block; margin-top: .4rem; font: 500 .85rem Montserrat, sans-serif; color: var(--texto); }
-    .e-acompanhamento { background: #16304D; color: #F5F1EA; }
-    .e-acompanhamento h2 { color: #F0C75E; }
-    .e-voltar { font-weight: 600; font-size: .9rem; color: var(--azul-marca); }
-    @media (max-width: 640px) {
-      .e-topo-dentro { flex-direction: column; text-align: center; }
-      .e-redes { justify-content: center; }
+    /* Página modelo das especialistas: a estrutura é a mesma, a identidade (cor, letra, moldura da foto) é de cada uma.
+       De propósito, não usa o visual do Entre Estrelas. Para criar uma identidade nova, copie um bloco [data-tema]. */
+    :root { --forte: #5A5048; --escuro: #39322C; --claro: #F7F3EE; --medio: #E6DCD1; --realce: #A0704A; --sobre-forte: #FFF; --tinta: #453E38; --titulo: 'Fraunces', Georgia, serif; --peso: 600; --italico: italic; --canto: 14px; }
+    /* Mara: o bege e o mostarda do post que ela escolheu, com uma segunda cor (--forte, --escuro). Sem azul e sem vermelho. */
+    [data-tema="lenco"] { --forte: #6A2F4B; --escuro: #3F1B2D; --vivo: #94506F; --claro: #FCF7EC; --medio: #F3EAD5; --realce: #856210; --mostarda: #B98B1C; --sobre-forte: #F3D58A; --tinta: #4A3D38; --canto: 999px;
+      --listras: var(--escuro) 0 14px, var(--forte) 14px 46px, var(--mostarda) 46px 62px, #E3C67E 62px 68px, var(--mostarda) 68px 78px, var(--vivo) 78px 102px, #F5E7C4 102px 108px, var(--forte) 108px 126px; }
+
+    * { box-sizing: border-box; }
+    [hidden] { display: none !important; }
+    html { scroll-behavior: smooth; scroll-padding-top: 1rem; }
+    body { margin: 0; background: var(--claro); color: var(--tinta); font: 400 1rem/1.75 Montserrat, sans-serif; overflow-wrap: anywhere; }
+    a { color: var(--realce); }
+    a:focus-visible { outline: 3px solid var(--realce); outline-offset: 3px; }
+    h1, h2, h3 { margin: 0; color: var(--escuro); font-family: var(--titulo); font-weight: var(--peso); line-height: 1.12; }
+    p { margin: 0 0 1rem; }
+    .dentro { width: min(1140px, 100%); margin: 0 auto; padding-inline: clamp(1.2rem, 4vw, 2.5rem); }
+
+    .volta { background: var(--escuro); color: #fff; font-size: .78rem; }
+    .volta .dentro { display: flex; justify-content: space-between; gap: 1rem; padding-block: .5rem; }
+    .volta a { color: #fff; text-decoration: none; font-weight: 600; }
+    .volta a:hover { text-decoration: underline; }
+    .previa { margin: 0; padding: .6rem 1rem; background: #fff; color: var(--escuro); font-weight: 600; font-size: .85rem; text-align: center; }
+
+    .capa { position: relative; overflow: hidden; background: var(--medio); }
+    .capa .dentro { position: relative; display: grid; grid-template-columns: 1.1fr .9fr; align-items: center; gap: clamp(1.5rem, 5vw, 4rem); min-height: 580px; padding-block: clamp(2rem, 5vw, 4rem); }
+    .cargo { margin: 0 0 1rem; color: var(--realce); font-size: .8rem; font-weight: 700; letter-spacing: .14em; line-height: 1.5; text-transform: uppercase; }
+    .capa h1 { font-size: clamp(2.9rem, 7.2vw, 5.6rem); line-height: .98; text-wrap: balance; }
+    .chamada { max-width: 30em; margin: 1.5rem 0 0; font: var(--italico) 400 clamp(1.15rem, 2vw, 1.5rem)/1.45 var(--titulo); }
+    .acoes { display: flex; flex-wrap: wrap; align-items: center; gap: .7rem 1.4rem; margin-top: 2rem; }
+    .botao { display: inline-block; padding: .95rem 1.7rem; border-radius: var(--canto); background: var(--forte); color: #fff; font-weight: 700; line-height: 1.3; text-decoration: none; }
+    .botao:hover { background: var(--escuro); }
+    .redes { display: flex; flex-wrap: wrap; gap: .4rem 1.2rem; }
+    .redes a { font-weight: 600; text-underline-offset: 4px; }
+    .retrato { position: relative; justify-self: center; width: min(400px, 100%); }
+    .retrato img { position: relative; display: block; width: 100%; object-fit: cover; }
+
+    /* Mara: o nome enorme, a foto com o lenço e as listras atravessando a capa */
+    [data-tema="lenco"] .capa { background: linear-gradient(170deg, #FCF6E9, #F3EAD5 60%, #EBDDBE); }
+    [data-tema="lenco"] .capa .dentro { grid-template-columns: 1.15fr .85fr; min-height: 660px; padding-block: 0; }
+    [data-tema="lenco"] .capa .dentro > :first-child { padding-block: 4rem; }
+    [data-tema="lenco"] .capa::before { content: ""; position: absolute; inset: 0 0 0 auto; width: calc(50vw - 190px); background: repeating-linear-gradient(90deg, var(--listras)); }
+    [data-tema="lenco"] .capa h1 { color: var(--forte); font-size: clamp(4.2rem, 11.5vw, 9.6rem); line-height: .84; letter-spacing: -.035em; }
+    [data-tema="lenco"] .capa h1 span { display: block; }
+    [data-tema="lenco"] .capa h1 span + span { color: var(--mostarda); font-style: italic; font-weight: 600; }
+    [data-tema="lenco"] .chamada { font-size: clamp(1.3rem, 2.3vw, 1.75rem); color: var(--escuro); }
+    [data-tema="lenco"] .retrato { align-self: end; width: 100%; }
+    [data-tema="lenco"] .retrato img { aspect-ratio: 3 / 4; object-position: 60% 50%; border-radius: 240px 240px 0 0; box-shadow: 0 0 0 14px var(--claro); }
+    [data-tema="lenco"] .franja { height: 26px; background: repeating-linear-gradient(90deg, var(--listras)); }
+    [data-tema="lenco"] .oferta { padding: 0; border: 0; }
+    [data-tema="lenco"] .oferta::before { content: ""; display: block; width: 126px; height: 10px; margin-bottom: 1.2rem; background: repeating-linear-gradient(90deg, var(--listras)); }
+    [data-tema="lenco"] .oferta h3 { color: var(--forte); font-size: 1.9rem; }
+    .palavra { background: var(--escuro); color: #FFF3DF; }
+    .palavra .dentro { display: grid; grid-template-columns: .8fr 1.2fr; align-items: center; gap: clamp(2rem, 5vw, 4.5rem); padding-block: clamp(3rem, 6vw, 5rem); }
+    .palavra img { display: block; width: 100%; border-radius: 18px; }
+    .palavra h2 { color: var(--sobre-forte); font-size: clamp(2rem, 4vw, 3rem); }
+    .palavra .trecho { margin: 1.2rem 0 1.6rem; font: italic 400 clamp(1.1rem, 1.8vw, 1.35rem)/1.6 var(--titulo); }
+    .palavra a { color: var(--sobre-forte); font-weight: 700; text-underline-offset: 4px; }
+    body:not([data-tema]) .retrato img { aspect-ratio: 4 / 5; border-radius: var(--canto); }
+
+    .secao { padding-block: clamp(3rem, 7vw, 5.5rem); }
+    .secao h2 { font-size: clamp(2rem, 4.2vw, 3.1rem); }
+    .ofertas { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 270px), 1fr)); gap: clamp(1.8rem, 4vw, 3rem); margin-top: 2.2rem; }
+    .oferta { padding-top: 1.3rem; border-top: 3px solid var(--forte); }
+    .oferta h3 { margin-bottom: .7rem; font-size: 1.6rem; }
+    .abertura { max-width: 44em; margin-top: 1.4rem; }
+    .secao ul { margin: 0 0 1rem; padding-left: 1.15rem; }
+    .secao li::marker { color: var(--realce); }
+    .faixa { background: var(--forte); color: #fff; }
+    .faixa .dentro { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 1.5rem 3rem; padding-block: clamp(2.4rem, 5vw, 3.6rem); }
+    .faixa h2 { color: var(--sobre-forte); font-size: clamp(1.9rem, 3.6vw, 2.7rem); }
+    .faixa p { max-width: 38em; margin: .8rem 0 0; }
+    .faixa .botao { background: var(--claro); color: var(--escuro); }
+    .faixa .botao:hover { background: var(--sobre-forte); }
+    .sobre { display: grid; grid-template-columns: .8fr 1.4fr; gap: 1.5rem clamp(2rem, 6vw, 5rem); }
+    .sobre h3 { margin: 1.5rem 0 .6rem; font-size: 1.4rem; }
+    .fim { background: var(--escuro); color: #fff; }
+    .fim .dentro { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 1rem 2rem; padding-block: 2.2rem 5.5rem; }
+    .fim strong { color: var(--sobre-forte); font: var(--peso) 1.6rem var(--titulo); }
+    .fim a { color: #fff; font-size: .9rem; }
+    /* Com palestra marcada, ela é o maior destaque; o nome vira a assinatura no alto */
+    .vem-ai .assinatura { margin-bottom: clamp(1.6rem, 4vw, 3rem); }
+    .vem-ai .capa h1, .capa.vem-ai h1 { font-size: clamp(1.7rem, 3vw, 2.3rem) !important; line-height: 1.1 !important; letter-spacing: -.01em !important; }
+    .capa.vem-ai h1 span { display: inline !important; }
+    .vem-ai .cargo { margin: .3rem 0 0; font-size: .72rem; }
+    .vem-ai .data { display: inline-block; margin: 0 0 1.1rem; padding: .5rem 1.1rem; border-radius: var(--canto); background: var(--escuro); color: #fff; font-weight: 700; font-size: .95rem; line-height: 1.4; }
+    .vem-ai .evento { color: var(--forte); font-size: clamp(3.3rem, 8vw, 6.9rem); line-height: .9; letter-spacing: -.03em; }
+    .vem-ai .evento em { display: block; color: var(--mostarda, var(--realce)); }
+    .vem-ai .acoes .botao { padding: 1.1rem 2rem; font-size: 1.1rem; }
+    .vem-ai .resumo { max-width: 33em; margin: 1rem 0 0; }
+    .apresenta .dentro { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1.2rem 3rem; padding-block: 2.4rem; }
+    .apresenta .chamada { margin: 0; }
+    .apresenta .acoes { margin: 0; }
+    .botao--contorno { background: transparent; color: var(--forte); box-shadow: inset 0 0 0 2px var(--forte); }
+    .botao--contorno:hover { color: #fff; }
+    .vitrine { background: var(--medio); }
+    .obra { display: grid; grid-template-columns: 1.2fr 1fr; align-items: center; gap: 1.4rem clamp(2rem, 6vw, 5rem); padding-block: 2.2rem; border-top: 2px solid var(--forte); }
+    .vitrine h2 { margin-bottom: 2rem; }
+    .obra h3 { color: var(--forte); font-size: clamp(1.7rem, 3.4vw, 2.6rem); text-wrap: balance; }
+    .obra small { display: block; margin-bottom: .6rem; color: var(--realce); font-weight: 700; font-size: .95rem; }
+    .mensagem { background: var(--medio); }
+    .mensagem .dentro { display: grid; grid-template-columns: 1fr 320px; align-items: center; gap: clamp(2rem, 6vw, 5rem); padding-block: clamp(3rem, 6vw, 5rem); }
+    .mensagem h2 { font-size: clamp(2.2rem, 5vw, 3.8rem); text-wrap: balance; }
+    .mensagem p { max-width: 32em; margin: 1.2rem 0 1.8rem; font-size: 1.08rem; }
+    .mensagem button { border: 0; font-family: inherit; font-size: 1rem; cursor: pointer; }
+    .mensagem button:focus-visible { outline: 3px solid var(--realce); outline-offset: 3px; }
+    .tela { position: relative; overflow: hidden; aspect-ratio: 9 / 16; border-radius: 28px; background: var(--forte); box-shadow: 0 0 0 10px var(--claro); }
+    .tela iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+    .tela .abrir { position: absolute; inset: 0; display: grid; place-items: center; width: 100%; padding: 0; background: var(--forte); }
+    [data-tema="lenco"] .tela .abrir { background: repeating-linear-gradient(90deg, var(--listras)); }
+    .tela .abrir span { display: grid; justify-items: center; align-content: center; gap: .9rem; width: 78%; aspect-ratio: 1; padding: 1.4rem; border-radius: 50%; background: var(--claro); color: var(--escuro); font: italic 400 1.35rem/1.25 var(--titulo); }
+    .tela .abrir svg { width: 46px; fill: var(--forte); }
+    .tela .abrir:hover svg { fill: var(--escuro); }
+    .suporte-botao, .suporte-botao:hover { background: var(--escuro) !important; }
+    .fim .dentro { padding-right: clamp(1.2rem, 4vw, 2.5rem); }
+    .recado { max-width: 620px; margin: 12vh auto; padding: 0 1.5rem; }
+    .recado h1 { margin-bottom: 1rem; font-size: 2.2rem; }
+
+    @media (max-width: 760px) {
+      .capa .dentro { grid-template-columns: 1fr; min-height: 0; gap: 2.4rem; }
+      [data-tema="lenco"] .capa .dentro { grid-template-columns: 1fr; gap: 0; min-height: 0; }
+      [data-tema="lenco"] .capa .dentro > :first-child { padding-block: 2.2rem 2.6rem; }
+      [data-tema="lenco"] .capa::before { inset: auto 0 0; width: auto; height: 300px; }
+      [data-tema="lenco"] .capa h1 { font-size: clamp(4rem, 23vw, 7rem); }
+      [data-tema="lenco"] .retrato { width: min(300px, 80%); }
+      .palavra .dentro { grid-template-columns: 1fr; }
+      .vem-ai .evento { font-size: clamp(3rem, 16vw, 5rem); }
+      .obra, .faixa .dentro, .sobre, .mensagem .dentro { grid-template-columns: 1fr; }
+      .tela { width: min(300px, 100%); margin: 0 auto; }
+      .faixa .botao { justify-self: start; }
     }
+    @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
   </style>
 </head>
 <body>
-  <header class="portal-topo">
-    <a href="index.html" aria-label="Entre Estrelas, início"><img src="fonts/Logo%20Estrelas%20Novo.png" alt="Entre Estrelas"></a>
-    <nav class="menu-site" aria-label="Navegação principal" data-menu-site></nav>
-    <script src="js/menu-site.js?v=20261206-menu" data-atual="quem-somos"></script>
-  </header>
-
-  <div id="pagina" aria-live="polite"><p class="aviso aviso-info" style="max-width:720px;margin:2rem auto">Carregando…</p></div>
+  <div id="pagina" aria-live="polite"><p class="recado">Carregando…</p></div>
 
   <script type="module">
-    import { paginaDaEspecialista, enderecoDaPagina, textoFormatado, escapar } from './js/paginas-especialistas.js?v=20261218';
+    import { paginaDaEspecialista, enderecoDaPagina, textoFormatado, escapar, idYoutube } from './js/paginas-especialistas.js?v=20261218-mara';
 
     const alvo = document.querySelector('#pagina');
     const endereco = (new URLSearchParams(location.search).get('e') || '').trim().toLowerCase();
     const recado = (titulo, texto) => {
-      alvo.innerHTML = `<main class="portal-principal"><section class="cartao"><h1>${titulo}</h1><p>${texto}</p><a class="botao" href="index.html#quem-somos">Ver quem somos</a></section></main>`;
+      alvo.innerHTML = `<main class="recado"><h1>${titulo}</h1><p>${texto}</p><a class="botao" href="index.html#quem-somos">Ver quem somos</a></main>`;
     };
     const meta = (atributo, chave, valor) => {
       let el = document.head.querySelector(`meta[${atributo}="${chave}"]`);
@@ -83,39 +172,111 @@
       meta('property', 'og:title', titulo);
       meta('property', 'og:description', descricao);
       meta('property', 'og:url', url);
-      if (p.foto_url) meta('property', 'og:image', p.foto_url);
+      if (p.foto_url) meta('property', 'og:image', new URL(p.foto_url, 'https://entreestrelas.com/').href);
       if (!p.no_ar) meta('name', 'robots', 'noindex');
       const link = document.createElement('link');
       link.rel = 'canonical'; link.href = url;
       document.head.append(link);
     }
 
+    // "O que ofereço": cada "## Título" vira uma coluna; o que vem antes do primeiro título é a abertura
+    function ofertas(texto) {
+      const [abertura, ...grupos] = textoFormatado(texto).split('<h3>');
+      return `${abertura ? `<div class="abertura">${abertura}</div>` : ''}
+        ${grupos.length ? `<div class="ofertas">${grupos.map((g) => `<div class="oferta"><h3>${g}</div>`).join('')}</div>` : ''}`;
+    }
+
     function desenhar(p) {
-      const redes = (p.redes || []).filter((r) => /^https:\/\//.test(r?.url || ''));
+      if (p.tema) document.body.dataset.tema = p.tema;
+      const nome = escapar(p.nome);
+      const redes = (p.redes || []).filter((r) => /^https:\/\//.test(r?.url || ''))
+        .map((r) => `<a href="${escapar(r.url)}" target="_blank" rel="noopener noreferrer">${escapar(r.texto || r.url)}</a>`).join('');
       const chamada = p.chamada || p.frase;
+      const botao = p.atende_acompanhamento ? ['produto.html?p=horas-de-acompanhamento', 'Marcar uma hora'] : p.oferece ? ['#ofereco', 'Ver o que ofereço'] : null;
+      const acoes = (extra = '') => `<div class="acoes">${botao ? `<a class="botao ${extra}" href="${botao[0]}">${botao[1]}</a>` : ''}${redes ? `<nav class="redes" aria-label="Redes de ${nome}">${redes}</nav>` : ''}</div>`;
+      const nomeHTML = `<h1>${nome.split(' ').map((x) => `<span>${x}</span>`).join(' ')}</h1>`;
+      const cargoHTML = p.cargo ? `<p class="cargo">${escapar(p.cargo)}</p>` : '';
+      const chamadaHTML = chamada ? `<p class="chamada">${escapar(chamada)}</p>` : '';
+      const ev = p.proximo;
       alvo.innerHTML = `
-        ${p.no_ar ? '' : '<p class="e-previa">Prévia: esta página ainda não está no ar. Só você e a equipe estão vendo. <a href="minha-pagina.html">Minha página</a></p>'}
-        <section class="e-topo"><div class="e-topo-dentro">
-          ${p.foto_url ? `<img class="e-foto" src="${escapar(p.foto_url)}" alt="Foto de ${escapar(p.nome)}">` : ''}
-          <div class="e-topo-texto">
-            <h1>${escapar(p.nome)}</h1>
-            ${p.cargo ? `<p class="e-cargo">${escapar(p.cargo)}</p>` : ''}
-            ${p.selo && p.selo !== p.cargo ? `<p class="e-selo">${escapar(p.selo)}</p>` : ''}
-            ${chamada ? `<p class="e-chamada">${escapar(chamada)}</p>` : ''}
-            ${redes.length ? `<nav class="e-redes" aria-label="Redes de ${escapar(p.nome)}">${redes.map((r) => `<a href="${escapar(r.url)}" target="_blank" rel="noopener noreferrer">${escapar(r.texto || r.url)}</a>`).join('')}</nav>` : ''}
-          </div>
-        </div></section>
-        <main class="e-corpo">
-          <p class="e-espaco">Este é o espaço profissional de <strong>${escapar(p.nome)}</strong> no Entre Estrelas, com a linguagem e o olhar do seu trabalho.</p>
-          ${p.oferece ? `<section class="cartao"><h2>O que ofereço</h2><div class="e-texto">${textoFormatado(p.oferece)}</div></section>` : ''}
-          ${p.atende_acompanhamento ? `<section class="cartao e-acompanhamento"><h2>Horas de Acompanhamento</h2>
-            <p>Um encontro individual, por vídeo, só para você e para o seu momento. Depois da compra, você escolhe a especialista e o horário na Minha área.</p>
-            <a class="botao botao-dourado" href="produto.html?p=horas-de-acompanhamento">Conhecer as Horas de Acompanhamento</a></section>` : ''}
-          ${p.sobre ? `<section class="cartao"><h2>Sobre mim</h2><div class="e-texto">${textoFormatado(p.sobre)}</div>
-            ${p.chamada && p.frase ? `<blockquote class="e-frase">“${escapar(p.frase)}”${p.frase_autor && p.frase_autor !== p.nome ? `<cite>${escapar(p.frase_autor)}</cite>` : ''}</blockquote>` : ''}</section>` : ''}
-          <a class="e-voltar" href="index.html#quem-somos">← Quem somos</a>
-        </main>`;
+        <div class="volta"><div class="dentro"><a href="index.html">← Entre Estrelas</a><a href="minha-area.html">Minha área</a></div></div>
+        ${p.no_ar ? '' : '<p class="previa">Prévia: esta página ainda não está no ar. Só você e a equipe estão vendo.</p>'}
+        <main>
+          <section class="capa${ev ? ' vem-ai' : ''}"><div class="dentro">
+            <div>${ev ? `
+              <div class="assinatura">${nomeHTML}${cargoHTML}</div>
+              <p class="data">${escapar(quandoEvento(ev.inicio))}</p>
+              <h2 class="evento">${tituloEvento(ev.titulo)}</h2>
+              ${ev.slogan ? `<p class="chamada">${escapar(ev.slogan)}</p>` : ''}
+              ${ev.descricao ? `<p class="resumo">${escapar(ev.descricao)}</p>` : ''}
+              <div class="acoes"><a class="botao" href="${ev.produto ? `produto.html?p=${encodeURIComponent(ev.produto)}` : 'minha-area.html'}">Quero participar${ev.preco_centavos ? ` · ${(ev.preco_centavos / 100).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })}` : ''}</a></div>` : `
+              ${cargoHTML}${nomeHTML}${chamadaHTML}${acoes()}`}
+            </div>
+            ${p.foto_url ? `<div class="retrato"><img src="${escapar(p.foto_url)}" alt="Foto de ${nome}"></div>` : ''}
+          </div></section>
+          <div class="franja"></div>
+          ${ev ? `<section class="apresenta"><div class="dentro">${chamadaHTML}${acoes('botao--contorno')}</div></section>` : ''}
+          <section class="mensagem" id="mensagem" hidden></section>
+          ${p.oferece ? `<section class="secao dentro" id="ofereco"><h2>O que ofereço</h2>${ofertas(p.oferece)}</section>` : ''}
+          ${obras(p.vitrine)}
+          ${p.publicacao ? `<section class="palavra"><div class="dentro"><img src="${escapar(p.publicacao.imagem)}" alt=""><div><h2>${escapar(p.publicacao.titulo)}</h2><p class="trecho">${escapar(p.publicacao.trecho)}</p><a href="${escapar(p.publicacao.link)}">Ler o texto completo</a></div></div></section>` : ''}
+          ${p.atende_acompanhamento ? `<section class="faixa"><div class="dentro"><div><h2>Horas de Acompanhamento</h2>
+            <p>Um encontro individual, por vídeo, só para você e para o seu momento. Depois da compra, você escolhe a especialista e o horário na Minha área.</p></div>
+            <a class="botao" href="produto.html?p=horas-de-acompanhamento">Ver as opções</a></div></section>` : ''}
+          ${p.sobre ? `<section class="secao dentro sobre"><h2>Sobre ${nome}</h2><div>${textoFormatado(p.sobre)}</div></section>` : ''}
+        </main>
+        <div class="franja"></div><footer class="fim"><div class="dentro"><strong>${nome}</strong><a href="index.html#quem-somos">Parte da comunidade Entre Estrelas</a></div></footer>`;
       cabecalho(p);
+      mensagens(p);
+    }
+
+    // Próxima palestra: "Quarta-feira, 23 de dezembro, às 20h", sempre no horário de Brasília
+    function quandoEvento(iso) {
+      const d = new Date(iso), fuso = { timeZone: 'America/Sao_Paulo' };
+      const dia = d.toLocaleDateString('pt-BR', { ...fuso, weekday: 'long', day: 'numeric', month: 'long' });
+      const [h, m] = d.toLocaleTimeString('pt-BR', { ...fuso, hour: '2-digit', minute: '2-digit' }).split(':');
+      return `${dia[0].toUpperCase()}${dia.slice(1)}, às ${Number(h)}h${m === '00' ? '' : m}`;
+    }
+    // A segunda parte do título ganha a outra cor: "Reflexão" + "de Natal"
+    const tituloEvento = (t) => { const [um, ...resto] = String(t).split(' '); return `${escapar(um)}${resto.length ? ` <em>${escapar(resto.join(' '))}</em>` : ''}`; };
+
+    // Livros e cursos vendidos fora daqui (Amazon, Hotmart...)
+    function obras(lista) {
+      const itens = (lista || []).filter((o) => o?.titulo && /^https:\/\//.test(o.link || ''));
+      if (!itens.length) return '';
+      const loja = (link) => (/(^|\.)(amazon\.|amzn\.)/.test(new URL(link).hostname) ? ['Livro', 'Comprar na Amazon'] : /hotmart/.test(new URL(link).hostname) ? ['Curso', 'Ver o curso na Hotmart'] : ['', 'Conhecer']);
+      return `<section class="vitrine"><div class="secao dentro"><h2>Livros e cursos</h2>${itens.map((o) => { const [tipo, texto] = loja(o.link);
+        return `<article class="obra"><div>${tipo ? `<small>${tipo}</small>` : ''}<h3>${escapar(o.titulo)}</h3></div>
+          <div>${o.texto ? `<p>${escapar(o.texto)}</p>` : ''}<a class="botao" href="${escapar(o.link)}" target="_blank" rel="noopener noreferrer">${texto}</a></div></article>`; }).join('')}</div></section>`;
+    }
+
+    // "Receba uma mensagem minha": sorteia um dos vídeos cadastrados em Minha página. Sem nenhum, a seção não aparece.
+    function mensagens(p) {
+      const videos = (p.mensagens || []).map(idYoutube).filter(Boolean);
+      if (!videos.length) return;
+      const secao = document.querySelector('#mensagem');
+      secao.innerHTML = `<div class="dentro"><div>
+          <h2>Receba uma mensagem minha agora</h2>
+          <p>Respire fundo, pense no seu momento e toque no botão. Uma mensagem vai chegar para você.</p>
+          <button class="botao" type="button" data-sortear>Receber a minha mensagem</button>
+        </div>
+        <div class="tela" aria-live="polite"><button class="abrir" type="button" data-sortear aria-label="Receber a minha mensagem">
+          <span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3l16 9-16 9z"/></svg>Uma mensagem para você</span></button></div></div>`;
+      secao.hidden = false;
+      // Passa por todas, em ordem sorteada, antes de repetir; e nunca a mesma duas vezes seguidas
+      let fila = [], ultima = null;
+      secao.addEventListener('click', (ev) => {
+        if (!ev.target.closest('[data-sortear]')) return;
+        if (!fila.length) {
+          fila = videos.map((v) => [Math.random(), v]).sort((a, b) => a[0] - b[0]).map(([, v]) => v);
+          if (fila.length > 1 && fila[0] === ultima) fila.push(fila.shift());
+        }
+        const v = ultima = fila.shift();
+        secao.querySelector('.tela').innerHTML = `<iframe src="https://www.youtube-nocookie.com/embed/${v}?autoplay=1&rel=0&playsinline=1" title="Mensagem de ${escapar(p.nome)}" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe>`;
+        const botao = secao.querySelector('.botao');
+        botao.textContent = 'Receber outra mensagem';
+        botao.hidden = videos.length < 2;
+      });
     }
 
     try {
