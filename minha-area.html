@@ -1187,14 +1187,15 @@
         const VISIVEIS = 5;
         const minhaJornada = todos.map((x) => x.html);
         const resto = todos.slice(VISIVEIS).map((x) => [x.nome, x.href]);
-        // Horas de Acompanhamento (1, 4, 8 horas e em grupo) viram um cartão só, com a escolha do pacote dentro
-        const ehHoras = (p) => /^(horas-de-acompanhamento|acompanhamento-em-grupo)/.test(p.slug) && p.preco_centavos;
+        // Horas de Acompanhamento individuais (1, 4, 8 horas) viram um cartão só, com a escolha do pacote dentro.
+        // O Acompanhamento em Grupo é outro cartão.
+        const ehHoras = (p) => /^horas-de-acompanhamento/.test(p.slug) && p.preco_centavos;
         const aVendaProximos = pagos.filter((p) => !p.liberado && (p.preco_centavos || p.link_pagamento));
         const pacotesHoras = aVendaProximos.filter(ehHoras)
-          .sort((x, y) => (x.horas_credito ?? 999) - (y.horas_credito ?? 999) || x.preco_centavos - y.preco_centavos);
+          .sort((x, y) => x.preco_centavos - y.preco_centavos);
         const proximos = aVendaProximos.filter((p) => !ehHoras(p) || (pacotesHoras.length > 1 ? p === pacotesHoras[0] : true)).map((p) => {
           if (pacotesHoras.length > 1 && p === pacotesHoras[0]) {
-            const rotulo = (o) => (o.slug === 'acompanhamento-em-grupo' ? 'Em grupo' : (o.nome.split('·')[1] || o.nome).trim());
+            const rotulo = (o) => (o.nome.split('·')[1] || o.nome).trim();
             return passo({
               slug: p.slug, icone: p.icone, nome: 'Horas de Acompanhamento', destino: `produto.html?p=${encodeURIComponent(p.slug)}`,
               estado: `<span data-horas-preco>${formatarPreco(precoPara(p, false))}</span>`,
@@ -1231,6 +1232,8 @@
         cartao.querySelector('[data-comprar]').dataset.comprar = escolha.value;
         const preco = cartao.querySelector('[data-horas-preco]');
         if (preco) preco.textContent = escolha.selectedOptions[0].dataset.preco;
+        const pagina = `produto.html?p=${encodeURIComponent(escolha.value)}`;
+        cartao.querySelectorAll('a.jornada-item-imagem').forEach((a) => { a.href = pagina; });
       });
       paraVoce.novidades = pagos.filter((p) => p.liberado && p.nova_versao);
       desenharParaVoce();
@@ -1246,9 +1249,9 @@
       // Cards de presente
       const presenteaveis = aVenda.filter((p) => p.permite_presente && p.preco_centavos);
       // Produtos que são o mesmo presente em tamanhos diferentes viram um cartão só, com a escolha dentro
-      const FAMILIAS = { acompanhamento: { nome: 'Horas de Acompanhamento', slugs: /^(horas-de-acompanhamento|acompanhamento-em-grupo)/ } };
+      const FAMILIAS = { acompanhamento: { nome: 'Horas de Acompanhamento', slugs: /^horas-de-acompanhamento/ } };
       const familiaDe = (p) => Object.keys(FAMILIAS).find((f) => FAMILIAS[f].slugs.test(p.slug));
-      const opcaoPresente = (p) => (p.slug === 'acompanhamento-em-grupo' ? 'Em grupo' : (p.nome.split('·')[1] || p.nome).trim());
+      const opcaoPresente = (p) => (p.nome.split('·')[1] || p.nome).trim();
       const precoPresente = (p) => {
         const preco = precoPara(p, true);
         const comDesconto = preco < p.preco_centavos;
@@ -1261,7 +1264,7 @@
         if (junto) junto.opcoes.push(p); else cartoesPresente.push({ familia: f, opcoes: [p] });
       });
       document.querySelector('#lista-presentear').innerHTML = cartoesPresente.map(({ familia, opcoes }) => {
-        if (opcoes.length > 1) opcoes.sort((x, y) => (x.horas_credito ?? 999) - (y.horas_credito ?? 999) || x.preco_centavos - y.preco_centavos);
+        if (opcoes.length > 1) opcoes.sort((x, y) => x.preco_centavos - y.preco_centavos);
         const p = opcoes[0];
         const varias = opcoes.length > 1;
         return `<article class="produto produto-presente"${varias ? ` data-familia="${escapar(familia)}"` : ''}>
