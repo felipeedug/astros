@@ -2222,7 +2222,7 @@ function showView(viewId) {
     comunidade: 'Comunidade | Entre Estrelas | Autoconhecimento',
     fundador: 'Membro Fundador | Entre Estrelas | Autoconhecimento'
   };
-  document.title = pageTitles[viewId] || 'Entre Estrelas — Todos somos feitos do pó de estrelas.';
+  document.title = pageTitles[viewId] || 'Entre Estrelas: um portal para dentro de você';
   navigationLinks.forEach((link) => {
     const isActive = link.dataset.view === viewId
       && (viewId !== 'mapa' || link.dataset.mapMode === currentMapMode);
