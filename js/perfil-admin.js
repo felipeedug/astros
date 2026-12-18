@@ -1,7 +1,8 @@
 // Painel → Editar cadastro: perfil público da pessoa (supabase/087) e check "Especialista" (supabase/086).
 // O perfil (nome, cargo, selo, foto, bio, frase, redes) alimenta o Quem somos (js/quem-somos.js)
 // e a lista de especialistas das Horas de Acompanhamento.
-// Parceira (tipo parceira, não canal) e especialista precisam de foto, bio e frase: sem isso o cadastro não salva.
+// Só a especialista (quem atende) precisa de foto, bio e frase, porque a pessoa escolhe com quem marcar; o banco também exige.
+// Para parceira é opcional: sem foto e bio, ela só não aparece no Quem somos.
 // Este módulo só acrescenta ao diálogo do Painel: quem salva o resto do cadastro continua sendo o admin.html.
 import { prepararFoto } from './portal.js?v=20261130-foto';
 import { supabase, escapar, fotoOuIniciais, admEspecialistas, admMarcarEspecialista } from './acompanhamento.js?v=20261217';
@@ -44,10 +45,8 @@ function textoParaRedes(texto) {
   });
 }
 
-function precisaDePerfil() {
-  const parceira = $('#editar-parceiro')?.checked && $('#editar-tipo-parceiro')?.value !== 'canal';
-  return Boolean(parceira || $('#editar-especialista')?.checked);
-}
+const ehParceira = () => Boolean($('#editar-parceiro')?.checked && $('#editar-tipo-parceiro')?.value !== 'canal');
+const precisaDePerfil = () => Boolean($('#editar-especialista')?.checked);
 function desenharFoto() {
   const url = fotoNova ? URL.createObjectURL(fotoNova) : perfil?.foto_url;
   $('#perfil-previa').innerHTML = fotoOuIniciais(url, $('#perfil-nome').value || '?');
@@ -61,7 +60,7 @@ function desenharPagina() {
 }
 function atualizarResumo() {
   const obrigatorio = precisaDePerfil();
-  $('#perfil-resumo').textContent = obrigatorio ? '· obrigatório para parceira e especialista' : perfil ? '' : '· opcional';
+  $('#perfil-resumo').textContent = obrigatorio ? '· obrigatório para especialista' : ehParceira() ? '· opcional: sem foto e bio, só não aparece no Quem somos' : perfil ? '' : '· opcional';
   if (obrigatorio) $('#perfil-detalhes').open = true;
 }
 
@@ -176,7 +175,7 @@ function iniciar() {
     ev.preventDefault();
     ev.stopImmediatePropagation();
     $('#perfil-detalhes').open = true;
-    if (falta.length) aviso(`Para ser parceira ou especialista, o perfil público precisa de: ${falta.join(', ')}.`);
+    if (falta.length) aviso(`Para ser especialista (atender com hora marcada), o perfil público precisa de: ${falta.join(', ')}.`);
     $('#perfil-detalhes').scrollIntoView({ behavior: 'smooth', block: 'start' });
   }, true);
 
