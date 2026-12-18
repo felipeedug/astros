@@ -59,7 +59,7 @@
       </div>
       <div class="mj-grade">
         <div class="mj-principal">
-          <section class="cartao" id="cartao-pontos" hidden></section>
+          <section class="cartao" id="cartao-pontos" data-completo hidden></section>
           <section class="cartao sintonia-cartao" id="cartao-sintonia" hidden></section>
         </div>
         <aside class="mj-lateral">
@@ -71,8 +71,8 @@
 
   <script type="module">
     import { configurado, sessaoAtual } from './js/portal.js?v=20261130-foto';
-    import { minhaSintonia, desenharSintonia } from './js/sintonia-cartao.js?v=20261218';
-    import { mostrarMedidor, situacaoSintonia } from './js/medidor.js?v=20261218';
+    import { minhaSintonia, desenharSintonia } from './js/sintonia-cartao.js?v=20261218-niveis';
+    import { mostrarMedidor, situacaoSintonia } from './js/medidor.js?v=20261218-niveis';
 
     async function iniciar() {
       const carregando = document.querySelector('#carregando');
@@ -91,6 +91,6 @@
     }
     iniciar().catch((e) => { const c = document.querySelector('#carregando'); c.textContent = e.message; c.className = 'aviso aviso-erro'; });
   </script>
-  <script type="module" src="js/meus-pontos.js?v=20261218-medidor"></script>
+  <script type="module" src="js/meus-pontos.js?v=20261218-niveis"></script>
 </body>
 </html>

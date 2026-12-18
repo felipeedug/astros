@@ -4,7 +4,7 @@
 // - Destaques do mês (#cartao-destaques-mes): os 3 primeiros, a posição, os prêmios e a palavra-chave da live.
 // Os números vêm das tabelas pontos_regras e pontos_premios.
 import { supabase, escapar } from './portal.js?v=20261130-foto';
-import { mostrarMedidor } from './medidor.js?v=20261218';
+import { mostrarMedidor, niveisHTML, fotoNivelHTML } from './medidor.js?v=20261218-niveis';
 
 // Prêmios do mês: um por posição, mudam de mês para mês (tabela pontos_premios, supabase/093)
 const mesAtualISO = () => `${new Date().toLocaleDateString('en-CA', { timeZone: 'America/Sao_Paulo' }).slice(0, 7)}-01`;
@@ -196,14 +196,15 @@ function desenhar(d, top, premios = []) {
   if (painel) painel.innerHTML = `<div class="pt-cabeca"><h2>⭐ Sua Jornada: ${pct(d.media)} do ideal</h2></div>
     ${d.equipe ? '<p class="pt-equipe">Você é da equipe: a sua Jornada aparece só para você conferir; não entra nos destaques.</p>' : ''}
     ${!d.sintonia?.valida ? htmlSintonia(d) : ''}
-    <div class="pt-barra-bloco">
+    <div class="nivel-lado"><div class="pt-barra-bloco">
       <div class="pt-barra" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${Math.round(largura)}" aria-label="Jornada até o ideal"><span class="pt-barra--${NIVEL[sit]}" style="width:${largura}%"></span></div>
       <div class="pt-barra-legenda"><span>0%</span><span>100% = ideal</span></div>
       <p class="pt-mensagem"><span class="pt-rota">${ROTA[NIVEL[sit]]}</span><br>${mensagem(d, sit)}</p>
-    </div>
+    </div>${painel?.dataset.completo != null ? fotoNivelHTML(NIVEL[sit]) : ''}</div>
     ${htmlMeses(d.meses || [])}
     ${d.sintonia?.valida ? htmlSintonia(d) : ''}
     ${htmlDetalhe(d.meses || [])}
+    ${painel?.dataset.completo != null ? niveisHTML('jornada', NIVEL[sit]) : ''}
     <h3>✨ O que você pode explorar</h3>${htmlFazer(d)}
     <p class="suave" style="margin:1rem 0 0;font-size:.84rem">Como funciona: cada coisa que você faz na comunidade soma um pouco na sua Jornada, e 100% é o ideal do mês. O mês fecha e o que vale é a média dos últimos 3 meses: nada acumula para sempre, então o que conta é continuar em movimento. Quando o mês fecha, as 3 maiores médias ganham um prêmio (cada mês tem os seus: veja em Destaques do mês); quem ganhou passa a vez por 3 meses.</p>`;
   if (painel) painel.hidden = false;

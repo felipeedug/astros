@@ -1,7 +1,9 @@
 // Medidor em meia-lua da Minha área e da Minha Jornada (Sintonia e Jornada).
-// O arco enche até 100% e muda de cor conforme a situação; o nome da situação vem escrito
-// embaixo (com ícone), para não depender só da cor:
-//   🧭 Fora da rota (azul claro) · ↗ Voltando para a rota (azul médio) · ★ Na rota (amarelo das estrelas)
+// O arco enche até 100% e muda de cor conforme o nível; o nome do nível vem escrito
+// embaixo (com ícone), para não depender só da cor. Cada medidor tem os seus níveis:
+//   Jornada:  🧭 Fora da rota · ↗ Voltando para a rota · ★ Na rota
+//   Sintonia: os mesmos da página do Sintonia (as cenas da pessoa com fone):
+//             📻 Buscando a sintonia (até 59%) · 🎚️ Ajustando a sintonia (60% a 89%) · 🎧 Em sintonia (90% ou mais)
 
 export const ROTA = {
   fora: { nome: 'Fora da rota', icone: '🧭', cor: '#A9C6E8' },
@@ -9,8 +11,14 @@ export const ROTA = {
   'na-rota': { nome: 'Na rota', icone: '★', cor: '#F0C75E' }
 };
 
-// Sintonia: na rota a partir de 80%, voltando de 60% a 79%, fora abaixo de 60%
-export const situacaoSintonia = (pc) => (pc >= 80 ? 'na-rota' : pc >= 60 ? 'voltando' : 'fora');
+// Níveis do Sintonia (iguais aos de sintonia/index.html: 120 e 180 pontos de 200 = 60% e 90%)
+export const SINTONIA = {
+  buscando: { nome: 'Buscando a sintonia', icone: '📻', cor: '#A9C6E8' },
+  ajustando: { nome: 'Ajustando a sintonia', icone: '🎚️', cor: '#6F9BD1' },
+  'em-sintonia': { nome: 'Em sintonia', icone: '🎧', cor: '#F0C75E' }
+};
+export const situacaoSintonia = (pc) => (pc >= 90 ? 'em-sintonia' : pc >= 60 ? 'ajustando' : 'buscando');
+const NIVEIS = { ...ROTA, ...SINTONIA };
 
 const css = `
 .medidor { display: grid; justify-items: center; gap: .1rem; width: 150px; text-align: center; line-height: 1.25; padding: .45rem .6rem .55rem; border-radius: 14px; background: rgba(255,255,255,.08);
@@ -22,6 +30,16 @@ const css = `
 .medidor-rota { font-size: .72rem; font-weight: 600; }
 .medidor-dica { font-size: .66rem; color: #C9D6E6; }
 @media (max-width: 560px) { .medidor { width: auto; flex: 1 1 0; min-width: 0; } .medidor svg { width: 100%; max-width: 116px; } }
+.nivel-foto { display: block; flex: none; width: 150px; height: auto; aspect-ratio: 3 / 2; object-fit: cover; border-radius: 14px; }
+.nivel-lado { display: flex; flex-wrap: wrap; align-items: center; gap: .8rem 1rem; }
+.nivel-lado > :not(.nivel-foto) { flex: 1 1 240px; min-width: 0; }
+.niveis { margin: 1rem 0 0; padding: .9rem 1rem; border-radius: 14px; background: #F4F7FB; }
+.niveis h3 { margin: 0 0 .5rem; font-size: 1rem; }
+.niveis ul { list-style: none; margin: 0; padding: 0; display: grid; gap: .45rem; }
+.niveis li { padding: .45rem .65rem; border-radius: 10px; font-size: .86rem; line-height: 1.45; color: #3A4654; }
+.niveis li strong { color: #16304D; }
+.niveis li.nivel-atual { background: #fff; box-shadow: 0 0 0 2px #F0C75E; }
+.niveis li.nivel-atual::after { content: ' ← você está aqui'; font-weight: 700; font-size: .76rem; color: #8A6A10; }
 `;
 let estiloPosto = false;
 function estilo() {
@@ -40,7 +58,7 @@ const ponto = (f) => {
 // pc: percentual (número) ou null quando ainda não há valor; situacao: chave de ROTA
 export function medidorHTML({ id, rotulo, pc, situacao, href, dica = '', ordem = 0 }) {
   estilo();
-  const rota = ROTA[situacao];
+  const rota = NIVEIS[situacao];
   const f = pc == null ? 0 : Math.max(0, Math.min(1, pc / 100));
   const [x, y] = ponto(f);
   const arco = f > 0 ? `<path d="M10 60 A50 50 0 0 1 ${x} ${y}" fill="none" stroke="${rota?.cor || '#A9C6E8'}" stroke-width="10" stroke-linecap="round"/>` : '';
@@ -55,6 +73,46 @@ export function medidorHTML({ id, rotulo, pc, situacao, href, dica = '', ordem =
     ${rota ? `<span class="medidor-rota" style="color:${rota.cor}">${rota.icone} ${rota.nome}</span>` : ''}
     ${dica ? `<span class="medidor-dica">${dica}</span>` : ''}
   </a>`;
+}
+
+// O que significa cada nível, do mais alto ao mais baixo, com o da pessoa marcado
+const SIGNIFICADO = {
+  'em-sintonia': ['90% ou mais', 'Você se reconhece no jeito como age no dia a dia. Agora é aprofundar e brilhar ainda mais.'],
+  ajustando: ['de 60% a 89%', 'Você já se conhece em muitas áreas; algumas ainda pedem um ajuste fino. É aí que mora a parte de você que pode se revelar.'],
+  buscando: ['abaixo de 60%', 'Tem muito de você esperando para ser descoberto. E esse é o começo mais bonito da jornada.'],
+  'na-rota': ['100% ou mais do ideal', 'Você está em movimento na comunidade, no ritmo ideal. Continue assim: a jornada não para.'],
+  voltando: ['de 80% a 99% do ideal', 'Falta pouco: um ou dois passos neste mês e você chega ao ideal.'],
+  fora: ['abaixo de 80% do ideal', 'A jornada é contínua, e sempre dá para retomar. Comece por um dos passos abaixo, no seu ritmo.']
+};
+export function niveisHTML(tipo, atual) {
+  estilo();
+  const chaves = tipo === 'sintonia' ? ['em-sintonia', 'ajustando', 'buscando'] : ['na-rota', 'voltando', 'fora'];
+  return `<div class="niveis"><h3>O que significa cada nível ${tipo === 'sintonia' ? 'do Sintonia' : 'da Jornada'}</h3><ul>${chaves.map((k) => {
+    const n = NIVEIS[k], [faixa, texto] = SIGNIFICADO[k];
+    return `<li${k === atual ? ' class="nivel-atual"' : ''}><strong>${n.icone} ${n.nome}</strong> (${faixa}): ${texto}</li>`;
+  }).join('')}</ul></div>`;
+}
+
+// Foto que ilustra o nível. Sintonia: as cenas da pessoa com fone (images/sintonia/, as mesmas da avaliação).
+// Jornada: images/jornada/<nível>.jpg; se a foto ainda não existir, não aparece nada.
+const FOTO = {
+  'em-sintonia': ['sintonia/pessoa-em-paz', 'Pessoa de olhos fechados, com fones de ouvido, em paz'],
+  ajustando: ['sintonia/pessoa-ajustando', 'Pessoa com fones de ouvido, ajustando o som com a mão'],
+  buscando: ['sintonia/pessoa-buscando', 'Pessoa com fones de ouvido, buscando a estação certa'],
+  'na-rota': ['jornada/na-rota', 'A assistente caminhando segura por um caminho de estrelas'],
+  voltando: ['jornada/voltando-para-a-rota', 'A assistente voltando para o caminho de estrelas'],
+  fora: ['jornada/fora-da-rota', 'A assistente com uma bússola, procurando o caminho']
+};
+export function fotoNivelHTML(nivel) {
+  const f = FOTO[nivel];
+  if (!f) return '';
+  // Sintonia tem duas versões de cada cena: sorteia uma (se a 2ª faltar, usa a 1ª)
+  const versao = f[0].startsWith('sintonia/') && Math.random() < .5 ? '-2' : '';
+  const base = `images/${f[0]}`;
+  // Fica escondida até carregar: foto que não existe não deixa espaço vazio
+  const erro = versao ? `if(this.dataset.t){this.remove()}else{this.dataset.t=1;this.src='${base}.jpg'}` : 'this.remove()';
+  return `<img class="nivel-foto" src="${base}${versao}.jpg" alt="${f[1]}" width="1200" height="800" style="display:none"
+    onload="this.style.display=''" onerror="${erro}">`;
 }
 
 // Põe (ou troca) o medidor dentro de um lugar (ex.: #ma-indicadores)

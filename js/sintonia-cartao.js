@@ -1,6 +1,7 @@
 // Sintonia da pessoa (supabase/072): o índice mais recente e as áreas que ela pode explorar.
 // Usado na Minha área (só o medidor) e na página Minha Jornada (o cartão completo).
 import { supabase, escapar } from './portal.js?v=20261130-foto';
+import { situacaoSintonia, SINTONIA, niveisHTML, fotoNivelHTML } from './medidor.js?v=20261218-niveis';
 
 // Devolve { lista, ultima, anterior, pc, dias } ou null (banco sem a função); lista vazia = nunca fez
 export async function minhaSintonia() {
@@ -36,8 +37,9 @@ export async function desenharSintonia(cartao, s) {
   const data1 = new Date(ultima.criado_em).toLocaleDateString('pt-BR');
   const total = ultima.total || 200;
   const explorar = grupos.filter((g) => g.pontos < g.max);
-  cartao.innerHTML = `<h2>✨ Sua Sintonia</h2>
-    <div class="s-linha">
+  const nivel = situacaoSintonia(s.pc);
+  cartao.innerHTML = `<h2>✨ Sua Sintonia: ${SINTONIA[nivel].icone} ${SINTONIA[nivel].nome}</h2>
+    <div class="s-linha">${fotoNivelHTML(nivel)}
       <div class="s-indice"><small>Índice de Sintonia</small><b>${s.pc}%</b></div>
       <div class="s-areas">${explorar.length ? `<small class="suave" style="display:flex;justify-content:space-between;gap:.5rem;margin-bottom:.3rem"><span>O que você pode explorar</span><span>sintonia nesta área</span></small>${explorar.map((g) => { const p = Math.round((g.pontos / g.max) * 100);
         return `<div class="s-area"><span>${escapar(g.area)}</span><strong>${p}%</strong><i><span style="width:${p}%"></span></i></div>`; }).join('')}`
@@ -46,6 +48,7 @@ export async function desenharSintonia(cartao, s) {
     <p class="suave" style="margin:.9rem 0 .6rem">Avaliação feita em ${data1}${anterior ? ` · antes: ${s.pcAnterior}%, agora: ${s.pc}%` : ''}.${anterior && ultima.pontos > anterior.pontos ? ' Você cresceu! ✨' : ''}
       ${ultima.pontos < total ? `Faltam <strong>${100 - s.pc}%</strong> para a sintonia plena.` : 'Sintonia plena!'}</p>
     ${faltam > 0 ? `<p class="suave" style="margin:0">Refaça daqui a ${faltam} ${faltam === 1 ? 'dia' : 'dias'} para ver a sua evolução.</p>`
-      : '<a class="botao" href="sintonia/">Refazer a avaliação e ver a minha evolução</a>'}`;
+      : '<a class="botao" href="sintonia/">Refazer a avaliação e ver a minha evolução</a>'}
+    ${niveisHTML('sintonia', nivel)}`;
   cartao.hidden = false;
 }
