@@ -145,9 +145,12 @@ Faça nesta ordem. A função dos pagamentos só muda no fim, depois que o teste
 
 ### Novidades e newsletter do mês
 1. **Banco:** rode [`106_novidades.sql`](106_novidades.sql). No resultado, as três tabelas precisam dar `true`.
-2. **Função nova:** em Edge Functions, crie **`email-novidades`** com o conteúdo de `functions/email-novidades/index.ts`
-   e **desligue "Verify JWT"** (a própria função confere quem pode usar). Os segredos são os mesmos das outras.
-3. **Teste:** publique uma novidade para os membros em Vídeos e textos → ✨ Novidades. Depois, Painel → Novidades do mês por e-mail
+2. **Chave do Resend:** no Resend, em API Keys, crie uma chave com acesso completo (Full access). No Supabase, em
+   Edge Functions → Secrets, guarde com o nome `RESEND_LISTA_KEY`. Não troque a `RESEND_API_KEY`, que as outras funções usam.
+   (Se a `RESEND_API_KEY` já tiver acesso completo, este passo não é necessário.)
+3. **Função nova:** em Edge Functions, crie **`email-novidades`** com o conteúdo de `functions/email-novidades/index.ts`
+   e **desligue "Verify JWT"** (a própria função confere quem pode usar).
+4. **Teste:** publique uma novidade para os membros em Vídeos e textos → ✨ Novidades. Depois, Painel → Novidades do mês por e-mail
    → **Enviar as novidades do mês por e-mail** (abre a prévia) → **Mandar um teste só para mim**.
-4. **Se a prévia disser que o envio está travado:** a chave do Resend só envia, e não deixa conferir quem já saiu da lista.
-   No Resend, crie uma chave com acesso completo (Full access) e guarde nos Secrets com o nome `RESEND_LISTA_KEY`.
+5. **Como sai:** é um Broadcast do Resend, para o grupo (Segment) **Novidades do mês (site)**, que a função cria e mantém
+   sozinha. Não mude esse grupo à mão. O plano gratuito aceita 3 grupos e 1.000 contatos.

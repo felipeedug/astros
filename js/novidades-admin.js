@@ -28,7 +28,7 @@ function mostrarPrevia(p) {
       <li>${pessoas(p.sairam)} ${p.sairam === 1 ? 'pediu para sair da lista e não recebe' : 'pediram para sair da lista e não recebem'}.</li>
       ${p.ja_receberam ? `<li>${pessoas(p.ja_receberam)} já ${p.ja_receberam === 1 ? 'recebeu este mês e não recebe' : 'receberam este mês e não recebem'} de novo.</li>` : ''}
     </ul>
-    ${p.lista_resend ? '' : '<p class="aviso aviso-erro">O envio está travado: não consegui conferir no Resend quem clicou em "Não quero mais receber e-mails" nos envios antigos. No Resend, crie uma chave com acesso completo (Full access) e guarde no Supabase, em Edge Functions → Secrets, com o nome RESEND_LISTA_KEY.</p>'}
+    ${p.lista_resend ? '' : '<p class="aviso aviso-erro">O envio está travado: a chave do Resend que está no Supabase não deixa ver os contatos nem quem saiu da lista. No Resend, crie uma chave com acesso completo (Full access) e guarde no Supabase, em Edge Functions → Secrets, com o nome RESEND_LISTA_KEY.</p>'}
     ${p.mes === hojeISO().slice(0, 7) ? '<p class="aviso aviso-info">Este mês ainda não terminou. Quem receber agora não recebe as novidades que forem publicadas depois.</p>' : ''}
     <div style="display:flex;flex-wrap:wrap;gap:.6rem;margin-top:1rem">
       <button type="button" class="botao botao-leve" id="nv-teste">Mandar um teste só para mim</button>
@@ -76,12 +76,12 @@ async function iniciar() {
     }
     if (e.target.id === 'nv-enviar') {
       if (!confirm(`Enviar as novidades de ${mesAno(mes)} por e-mail para ${pessoas(quantas)}? Não dá para desfazer.`)) return;
-      fazer(e.target, 'Enviando…', async () => {
+      fazer(e.target, 'Preparando a lista e enviando… (até 2 minutos)', async () => {
         const r = await chamar('enviar', mes, { versao });
         previa = null;
         $('#nv-previa').innerHTML = '';
-        if (r.motivo) avisar(`Enviado para ${pessoas(r.enviados)}, mas o envio parou antes do fim: ${r.motivo}. Abra a prévia para ver quem falta e envie de novo: quem já recebeu não recebe outra vez.`, 'erro');
-        else avisar(`✓ Pronto: o e-mail saiu para ${pessoas(r.enviados)}.`, 'ok');
+        const fora = r.recusados?.length ? ` O Resend não aceitou ${r.recusados.length === 1 ? 'este e-mail' : 'estes e-mails'}, confira o cadastro: ${r.recusados.join(', ')}.` : '';
+        avisar(`✓ Pronto: o e-mail está saindo para ${pessoas(r.enviados)}. Pode levar alguns minutos para chegar a todos.${fora}`, 'ok');
       });
     }
   });
