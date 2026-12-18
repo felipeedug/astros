@@ -190,6 +190,7 @@
     .presente-opcao { display: inline-flex; align-items: center; gap: .35rem; padding: .3rem .7rem; border: 1px solid #E5D7B0; border-radius: 999px; background: #fff; font-size: .85rem; font-weight: 600; color: var(--azul-marca); cursor: pointer; text-transform: none; letter-spacing: normal; white-space: nowrap; }
     .presente-opcao:has(input:checked) { border-color: #C9A227; background: #FFF4D6; }
     .presente-opcao input { accent-color: #C9A227; margin: 0; }
+    .proximo-pacote { width: 100%; padding: .3rem .4rem; border: 1px solid #E5D7B0; border-radius: 8px; background: #fff; font: 600 .8rem 'Montserrat', sans-serif; color: var(--azul-marca); }
     /* Presentear à vista, no alto da coluna lateral */
     .presente-lateral { border: 2px solid #F0C75E; background: #FFF8E6 !important; }
     .presente-lateral p { margin: 0 0 .6rem; font-size: .86rem; }
@@ -1186,13 +1187,29 @@
         const VISIVEIS = 5;
         const minhaJornada = todos.map((x) => x.html);
         const resto = todos.slice(VISIVEIS).map((x) => [x.nome, x.href]);
-        const proximos = pagos.filter((p) => !p.liberado && (p.preco_centavos || p.link_pagamento)).map((p) => passo({
-          slug: p.slug, icone: p.icone, nome: p.nome, destino: `produto.html?p=${encodeURIComponent(p.slug)}`,
-          estado: p.preco_centavos ? formatarPreco(precoPara(p, false)) : '',
-          acao: p.preco_centavos
-            ? `<button class="botao botao-leve botao-pequeno" data-comprar="${escapar(p.slug)}">Quero este</button>`
-            : `<a class="botao botao-leve botao-pequeno" href="${escapar(p.link_pagamento)}" target="_blank" rel="noopener noreferrer">Quero este</a>`
-        }));
+        // Horas de Acompanhamento (1, 4, 8 horas e em grupo) viram um cartão só, com a escolha do pacote dentro
+        const ehHoras = (p) => /^(horas-de-acompanhamento|acompanhamento-em-grupo)/.test(p.slug) && p.preco_centavos;
+        const aVendaProximos = pagos.filter((p) => !p.liberado && (p.preco_centavos || p.link_pagamento));
+        const pacotesHoras = aVendaProximos.filter(ehHoras)
+          .sort((x, y) => (x.horas_credito ?? 999) - (y.horas_credito ?? 999) || x.preco_centavos - y.preco_centavos);
+        const proximos = aVendaProximos.filter((p) => !ehHoras(p) || (pacotesHoras.length > 1 ? p === pacotesHoras[0] : true)).map((p) => {
+          if (pacotesHoras.length > 1 && p === pacotesHoras[0]) {
+            const rotulo = (o) => (o.slug === 'acompanhamento-em-grupo' ? 'Em grupo' : (o.nome.split('·')[1] || o.nome).trim());
+            return passo({
+              slug: p.slug, icone: p.icone, nome: 'Horas de Acompanhamento', destino: `produto.html?p=${encodeURIComponent(p.slug)}`,
+              estado: `<span data-horas-preco>${formatarPreco(precoPara(p, false))}</span>`,
+              acao: `<select class="proximo-pacote" name="proximo-horas" aria-label="Escolha o pacote">${pacotesHoras.map((o) => `<option value="${escapar(o.slug)}" data-preco="${escapar(formatarPreco(precoPara(o, false)))}">${escapar(rotulo(o))}</option>`).join('')}</select>
+                <button class="botao botao-leve botao-pequeno" data-comprar="${escapar(p.slug)}">Quero este</button>`
+            });
+          }
+          return passo({
+            slug: p.slug, icone: p.icone, nome: p.nome, destino: `produto.html?p=${encodeURIComponent(p.slug)}`,
+            estado: p.preco_centavos ? formatarPreco(precoPara(p, false)) : '',
+            acao: p.preco_centavos
+              ? `<button class="botao botao-leve botao-pequeno" data-comprar="${escapar(p.slug)}">Quero este</button>`
+              : `<a class="botao botao-leve botao-pequeno" href="${escapar(p.link_pagamento)}" target="_blank" rel="noopener noreferrer">Quero este</a>`
+          });
+        });
         document.querySelector('#lista-produtos').innerHTML = `
           ${minhaJornada.length
             ? `<div class="jornada-faixa">${minhaJornada.slice(0, VISIVEIS).join('')}</div>
@@ -1206,6 +1223,15 @@
         }
       };
       desenharJornada();
+      // Escolha do pacote de Horas no "Para dar o próximo passo": troca o preço e o que o "Quero este" compra
+      document.addEventListener('change', (evento) => {
+        const escolha = evento.target.closest('select[name="proximo-horas"]');
+        const cartao = escolha?.closest('.jornada-item');
+        if (!cartao) return;
+        cartao.querySelector('[data-comprar]').dataset.comprar = escolha.value;
+        const preco = cartao.querySelector('[data-horas-preco]');
+        if (preco) preco.textContent = escolha.selectedOptions[0].dataset.preco;
+      });
       paraVoce.novidades = pagos.filter((p) => p.liberado && p.nova_versao);
       desenharParaVoce();
       if (gratuitos.length) {
