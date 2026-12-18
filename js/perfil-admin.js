@@ -5,6 +5,7 @@
 // Este módulo só acrescenta ao diálogo do Painel: quem salva o resto do cadastro continua sendo o admin.html.
 import { prepararFoto } from './portal.js?v=20261130-foto';
 import { supabase, escapar, fotoOuIniciais, admEspecialistas, admMarcarEspecialista } from './acompanhamento.js?v=20261217';
+import { admDefinirPagina, enderecoDaPagina, paraEndereco } from './paginas-especialistas.js?v=20261218';
 
 const dialogo = document.querySelector('#dialogo-editar');
 const $ = (s) => document.querySelector(s);
@@ -13,6 +14,7 @@ let perfil = null;          // o que está no banco (null = ainda não tem)
 let especialistaAntes = false;
 let fotoNova = null;        // foto escolhida agora, enviada ao salvar
 let carregando = null;      // promessa do carregamento do perfil
+let pagina = null;          // página própria (supabase/104); null = nunca teve
 
 const css = `
 .perfil-publico { margin: .4rem 0 1rem; padding: .7rem .9rem; border: 1px solid var(--linha); border-radius: 12px; background: #FBF7EE; }
@@ -50,6 +52,13 @@ function desenharFoto() {
   const url = fotoNova ? URL.createObjectURL(fotoNova) : perfil?.foto_url;
   $('#perfil-previa').innerHTML = fotoOuIniciais(url, $('#perfil-nome').value || '?');
 }
+function desenharPagina() {
+  const ligada = $('#pagina-situacao').value !== 'desligada';
+  $('#pagina-endereco-rotulo').hidden = !ligada;
+  if (ligada && !$('#pagina-endereco').value) $('#pagina-endereco').value = paraEndereco($('#perfil-nome').value.trim().split(/\s+/)[0]);
+  $('#pagina-links').hidden = !pagina;
+  if (pagina) $('#pagina-links').innerHTML = `<a href="${enderecoDaPagina(pagina.endereco)}" target="_blank" rel="noopener">Ver a página</a> · <a href="minha-pagina.html?de=${encodeURIComponent(clienteId)}" target="_blank" rel="noopener">Editar os textos</a>`;
+}
 function atualizarResumo() {
   const obrigatorio = precisaDePerfil();
   $('#perfil-resumo').textContent = obrigatorio ? '· obrigatório para parceira e especialista' : perfil ? '' : '· opcional';
@@ -63,10 +72,12 @@ async function abrir(id) {
   $('#perfil-ordem').value = 100; $('#perfil-quem-somos').checked = true; $('#perfil-foto').value = '';
   $('#editar-especialista').checked = false;
   $('#perfil-detalhes').open = false;
+  pagina = null; $('#pagina-situacao').value = 'desligada'; $('#pagina-endereco').value = ''; desenharPagina();
   carregando = (async () => {
-    const [{ data: perfis, error }, especialistas] = await Promise.all([
+    const [{ data: perfis, error }, especialistas, { data: paginaDoBanco }] = await Promise.all([
       supabase.rpc('adm_perfil', { p_cliente: id }),
-      admEspecialistas().catch(() => [])
+      admEspecialistas().catch(() => []),
+      supabase.from('paginas_especialistas').select('endereco, situacao').eq('cliente_id', id).maybeSingle()
     ]);
     if (error) throw new Error(/adm_perfil|schema cache|does not exist/i.test(error.message) ? 'O perfil público ainda não foi ativado no banco (falta rodar o SQL 087).' : error.message);
     if (clienteId !== id) return; // abriram outro cadastro no meio do caminho
@@ -82,7 +93,11 @@ async function abrir(id) {
     $('#perfil-redes').value = redesParaTexto(perfil?.redes);
     $('#perfil-ordem').value = perfil?.ordem ?? 100;
     $('#perfil-quem-somos').checked = perfil ? perfil.no_quem_somos : true;
+    pagina = paginaDoBanco || null;
+    $('#pagina-situacao').value = pagina?.situacao || 'desligada';
+    $('#pagina-endereco').value = pagina?.endereco || '';
     desenharFoto();
+    desenharPagina();
     atualizarResumo();
   })();
   carregando.catch((e) => aviso(e.message));
@@ -123,6 +138,9 @@ async function salvar(id) {
   }
   const especialista = $('#editar-especialista').checked;
   if (especialista !== especialistaAntes) await admMarcarEspecialista(id, especialista);
+  const situacao = $('#pagina-situacao').value;
+  const endereco = paraEndereco($('#pagina-endereco').value);
+  if (situacao !== (pagina?.situacao || 'desligada') || (situacao !== 'desligada' && endereco !== pagina?.endereco)) await admDefinirPagina(id, situacao, endereco);
   document.dispatchEvent(new CustomEvent('perfil-salvo', { detail: { clienteId: id } }));
 }
 
@@ -139,6 +157,7 @@ function iniciar() {
   }, true);
 
   ['#editar-parceiro', '#editar-tipo-parceiro', '#editar-especialista'].forEach((s) => $(s)?.addEventListener('change', atualizarResumo));
+  $('#pagina-situacao').addEventListener('change', desenharPagina);
   $('#perfil-nome').addEventListener('input', () => { if (!fotoNova && !perfil?.foto_url) desenharFoto(); });
   $('#perfil-foto').addEventListener('change', async (ev) => {
     const arquivo = ev.target.files?.[0];

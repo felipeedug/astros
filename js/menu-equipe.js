@@ -19,7 +19,8 @@ const css = `
 
 // temBiblioteca: só Felipe e Mara (lista no banco, supabase/057). O link é um atalho: quem protege é o banco.
 // atendeAcompanhamento: quem tem a marcação "atende acompanhamento" (supabase/085), ligada só pela administração.
-export function gruposDaEquipe(cliente, temBiblioteca = false, atendeAcompanhamento = false) {
+// temPagina: quem tem página própria de especialista (supabase/104), também ligada só pela administração.
+export function gruposDaEquipe(cliente, temBiblioteca = false, atendeAcompanhamento = false, temPagina = false) {
   const veMapas = ['admin', 'astrologa'].includes(cliente?.papel);
   const veConteudo = cliente?.papel === 'admin' || Boolean(cliente?.parceiro);
   return [
@@ -27,6 +28,7 @@ export function gruposDaEquipe(cliente, temBiblioteca = false, atendeAcompanhame
     veMapas && ['🧭 Ferramentas', [['index.html?acesso-mapas=1#efemerides', 'Caminhar dos Planetas'], ['index.html?acesso-mapas=1#lua', 'Janelas de Pausa']]],
     cliente?.papel === 'admin' && ['💬 Vendas', [['contatos.html', 'Contatos do dia']]],
     atendeAcompanhamento && ['🗓️ Acompanhamento', [['agenda-especialista.html', 'Minha agenda de acompanhamento']]],
+    temPagina && ['✨ Especialista', [['minha-pagina.html', 'Minha página']]],
     (veConteudo || temBiblioteca) && ['🎬 Conteúdo', [...(temBiblioteca ? [['biblioteca.html', 'Biblioteca da Mara']] : []), ...(veConteudo ? [['gravacoes.html', 'Vídeos e textos'], ['filtros.html', 'Textos dos filtros'], ...(cliente?.papel === 'admin' ? [['colunas.html', 'Publicar nas colunas']] : [])] : [])]]
   ].filter(Boolean)
     .map(([titulo, itens]) => [titulo, itens.sort((x, y) => x[1].localeCompare(y[1], 'pt-BR'))])
@@ -41,12 +43,13 @@ async function montar() {
     nav.insertAdjacentHTML('afterbegin', '<a href="index.html">Site</a>');
   }
   if (!(await sessaoAtual().catch(() => null))) return;
-  const [cliente, acesso, especialista] = await Promise.all([
+  const [cliente, acesso, especialista, pagina] = await Promise.all([
     meuCadastro().catch(() => null),
     Promise.resolve(supabase.rpc('tenho_biblioteca')).catch(() => null),
-    Promise.resolve(supabase.rpc('sou_especialista')).catch(() => null)
+    Promise.resolve(supabase.rpc('sou_especialista')).catch(() => null),
+    Promise.resolve(supabase.rpc('tenho_pagina')).catch(() => null)
   ]);
-  const grupos = gruposDaEquipe(cliente, acesso?.data === true, especialista?.data === true);
+  const grupos = gruposDaEquipe(cliente, acesso?.data === true, especialista?.data === true, pagina?.data === true);
   if (!grupos.length) return;
   const estilo = document.createElement('style');
   estilo.textContent = css;

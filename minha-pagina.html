@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="only light">
+  <meta name="robots" content="noindex">
+  <title>Minha página — Entre Estrelas</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/portal.css?v=20261126-presente-enviado">
+  <style>
+    .mp-topo { display: flex; flex-wrap: wrap; gap: 1rem; align-items: center; }
+    .mp-topo h1 { margin: 0; font-size: 1.7rem; }
+    .mp-topo p { margin: .2rem 0 0; }
+    .mp-foto { width: 96px; height: 96px; flex: none; border-radius: 50%; object-fit: cover; border: 3px solid #F0C75E; background: #1E3A5F; }
+    .mp-acoes { display: flex; flex-wrap: wrap; gap: .6rem; align-items: center; margin-top: 1.1rem; }
+    form textarea { width: 100%; font: inherit; font-weight: 400; line-height: 1.6; padding: .7rem .8rem; border: 1px solid var(--linha); border-radius: 9px; color: inherit; resize: vertical; }
+    form textarea:focus { outline: 2px solid var(--dourado); outline-offset: 1px; }
+    form small { font-weight: 400; color: var(--texto); }
+    .mp-foto-linha { display: flex; gap: 1rem; align-items: center; margin-bottom: 1.2rem; }
+    .mp-foto-linha label { margin: 0; cursor: pointer; }
+    .mp-foto-linha label:focus-within { outline: 2px solid var(--dourado); outline-offset: 2px; }
+    .mp-foto-linha input { position: absolute; width: 1px; height: 1px; opacity: 0; }
+  </style>
+</head>
+<body>
+  <header class="portal-topo">
+    <a href="index.html" aria-label="Entre Estrelas, início"><img src="fonts/Logo%20Estrelas%20Novo.png" alt="Entre Estrelas"></a>
+    <nav>
+      <a href="index.html">Site</a>
+      <a href="minha-area.html">Minha área</a>
+    </nav>
+  </header>
+
+  <main class="portal-principal">
+    <p class="aviso aviso-info" id="carregando">Carregando a página…</p>
+
+    <div id="pagina" hidden>
+      <section class="cartao">
+        <div class="mp-topo">
+          <div><h1 id="titulo">Minha página</h1><p id="situacao"></p></div>
+        </div>
+        <div class="mp-acoes">
+          <a class="botao botao-dourado" id="ver" target="_blank" rel="noopener">Ver a página</a>
+          <a class="botao botao-leve" id="agenda" href="agenda-especialista.html" hidden>Minha agenda de acompanhamento</a>
+        </div>
+      </section>
+
+      <section class="cartao">
+        <h2>Perfil</h2>
+        <p class="suave">Este é o seu espaço profissional: aqui você pode usar a linguagem do seu trabalho. O nome e o cargo são ajustados pela equipe.</p>
+        <form id="form-perfil">
+          <div class="mp-foto-linha">
+            <img class="mp-foto" id="foto" alt="Sua foto">
+            <label class="botao botao-leve botao-pequeno">Trocar a foto <input type="file" id="arquivo" accept="image/*"></label>
+          </div>
+          <label>Frase curta <small>Aparece no alto da página. Em branco, usa a frase do Quem somos.</small>
+            <input id="chamada" type="text" maxlength="200"></label>
+          <label>O que ofereço <small>Uma linha em branco separa os parágrafos. Para lista, comece a linha com "- ". Para título, "## ". Para negrito, **assim**.</small>
+            <textarea id="oferece" rows="9" maxlength="6000"></textarea></label>
+          <label>Sobre mim <small>Em branco, usa a bio do Quem somos.</small>
+            <textarea id="sobre" rows="9" maxlength="6000"></textarea></label>
+          <label>Redes <small>Um link por linha, começando com https://. Se quiser outro texto: meu site | https://link</small>
+            <textarea id="redes" rows="3" placeholder="https://www.instagram.com/..."></textarea></label>
+          <p class="suave" style="font-size:.85rem">A foto e as redes são as mesmas do Quem somos: ao salvar, mudam nos dois lugares.</p>
+          <button class="botao" type="submit">Salvar</button>
+          <p class="aviso" id="aviso" role="status"></p>
+        </form>
+      </section>
+    </div>
+  </main>
+
+  <script type="module" src="js/menu-equipe.js?v=20261218-minha-pagina"></script>
+  <script type="module">
+    import { sessaoAtual, prepararFoto } from './js/portal.js?v=20261130-foto';
+    import { supabase, minhaPagina, salvarMinhaPagina, enviarFotoDaPagina, enderecoDaPagina, redesParaTexto, textoParaRedes } from './js/paginas-especialistas.js?v=20261218';
+
+    const $ = (s) => document.querySelector(s);
+    const avisar = (texto, tipo = 'ok') => { $('#aviso').textContent = texto; $('#aviso').className = `aviso aviso-${tipo}`; };
+    const recado = (texto, tipo = 'info') => { $('#carregando').textContent = texto; $('#carregando').className = `aviso aviso-${tipo}`; };
+    // ?de=<cadastro>: a administração abre a página de outra pessoa (link no Painel → Editar cadastro)
+    const de = new URLSearchParams(location.search).get('de') || null;
+    const SITUACAO = {
+      no_ar: '✓ No ar: qualquer pessoa pode ver.',
+      preparacao: 'Em preparação: por enquanto, só você e a equipe veem.',
+      desligada: 'Desligada.'
+    };
+    let pagina = null, fotoNova = null;
+
+    function desenhar() {
+      $('#titulo').textContent = de ? `Página de ${pagina.nome}` : 'Minha página';
+      $('#situacao').textContent = SITUACAO[pagina.situacao];
+      $('#ver').href = enderecoDaPagina(pagina.endereco);
+      if (pagina.foto_url) $('#foto').src = pagina.foto_url;
+      $('#chamada').value = pagina.chamada || '';
+      $('#chamada').placeholder = pagina.frase || '';
+      $('#oferece').value = pagina.oferece || '';
+      $('#sobre').value = pagina.sobre || '';
+      $('#sobre').placeholder = pagina.bio_quem_somos || '';
+      $('#redes').value = redesParaTexto(pagina.redes);
+    }
+
+    async function iniciar() {
+      if (!(await sessaoAtual().catch(() => null))) {
+        location.href = `entrar.html?voltar=${encodeURIComponent(`minha-pagina.html${location.search}`)}`;
+        return;
+      }
+      try { pagina = await minhaPagina(de); } catch (e) { return recado(e.message, 'erro'); }
+      if (!pagina) return recado('Esta área é de quem tem página própria no Entre Estrelas. Se você deveria estar aqui, fale com a administração.');
+      desenhar();
+      $('#carregando').hidden = true;
+      $('#pagina').hidden = false;
+      if (!de) supabase.rpc('sou_especialista').then(({ data }) => { $('#agenda').hidden = data !== true; });
+    }
+
+    $('#arquivo').addEventListener('change', async (ev) => {
+      const arquivo = ev.target.files?.[0];
+      if (!arquivo) return;
+      try { fotoNova = await prepararFoto(arquivo); $('#foto').src = URL.createObjectURL(fotoNova); avisar('Foto escolhida. Clique em Salvar para confirmar.', 'info'); }
+      catch { avisar('Não foi possível ler esta imagem. Tente outra (JPG ou PNG).', 'erro'); }
+    });
+
+    $('#form-perfil').addEventListener('submit', async (ev) => {
+      ev.preventDefault();
+      const botao = ev.target.querySelector('[type="submit"]');
+      botao.disabled = true;
+      try {
+        const redes = textoParaRedes($('#redes').value);
+        const foto_url = fotoNova ? await enviarFotoDaPagina(fotoNova, pagina.cliente_id) : null;
+        await salvarMinhaPagina({ chamada: $('#chamada').value, oferece: $('#oferece').value, sobre: $('#sobre').value, redes, foto_url }, de);
+        fotoNova = null;
+        avisar('Salvo. Clique em "Ver a página" para conferir.');
+      } catch (e) { avisar(e.message, 'erro'); }
+      finally { botao.disabled = false; }
+    });
+
+    iniciar();
+  </script>
+</body>
+</html>

@@ -287,6 +287,16 @@
           <label>Quem disse a frase <small class="suave">(opcional)</small><input id="perfil-frase-autor" type="text" maxlength="80"></label>
           <label>Redes <small class="suave">(um link por linha; se quiser outro texto: @perfil | https://link)</small><textarea id="perfil-redes" rows="3" placeholder="https://www.instagram.com/..."></textarea></label>
           <label>Ordem no Quem somos <small class="suave">(deixe 100 para entrar em ordem alfabética; números menores ficam fixos na linha de cima: Felipe 1, Mara 2, Ana Lia 3, Jussara 4)</small><input id="perfil-ordem" type="number" min="1" step="1" value="100"></label>
+          <!-- Página própria (especialista.html, supabase/104): só a administração liga -->
+          <label>Página própria no site <small class="suave">(não depende de ser parceira nem de atender acompanhamento)</small>
+            <select id="pagina-situacao">
+              <option value="desligada">Não tem página</option>
+              <option value="preparacao">Em preparação: só a pessoa e a equipe veem</option>
+              <option value="no_ar">No ar: aparece em Nossas especialistas</option>
+            </select>
+          </label>
+          <label id="pagina-endereco-rotulo">Endereço da página <small class="suave">(entreestrelas.com/especialista.html?e=…)</small><input id="pagina-endereco" type="text" maxlength="40" placeholder="ex.: ana-lia"></label>
+          <p id="pagina-links" style="font-size:.88rem" hidden></p>
         </details>
         <p class="aviso" id="perfil-aviso" role="status" hidden></p>
         <div style="display:flex;gap:.5rem;justify-content:flex-end">
@@ -1198,7 +1208,7 @@ Ele tem os primeiros passos. O link do grupo fica só na Minha área.`)) return 
     iniciar().catch((e) => erroGeral(e.message));
   </script>
   <script type="module" src="js/acompanhamento-admin.js?v=20261218-perfil"></script>
-  <script type="module" src="js/perfil-admin.js?v=20261218"></script>
+  <script type="module" src="js/perfil-admin.js?v=20261218-pagina"></script>
   <script type="module" src="js/pontos-admin.js?v=20261218-premios"></script>
 </body>
 </html>

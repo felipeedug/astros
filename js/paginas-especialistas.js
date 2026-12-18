@@ -1,0 +1,71 @@
+// Páginas das especialistas (supabase/104). Usado por especialista.html (pública), minha-pagina.html (equipe)
+// e js/perfil-admin.js (Painel).
+import { supabase, escapar } from './portal.js?v=20261130-foto';
+
+export { supabase, escapar };
+
+const rpc = async (nome, args) => {
+  const { data, error } = await supabase.rpc(nome, args);
+  if (!error) return data;
+  const msg = error.message || '';
+  if (/does not exist|schema cache|Could not find the function/i.test(msg)) throw new Error('As páginas das especialistas ainda não foram ativadas no banco (falta rodar o SQL 104).');
+  throw new Error(msg && !/fetch|JWT/i.test(msg) ? msg : 'Não foi possível conectar. Tente de novo.');
+};
+
+export const enderecoDaPagina = (endereco) => `especialista.html?e=${encodeURIComponent(endereco)}`;
+export const paginaDaEspecialista = (endereco) => rpc('pagina_da_especialista', { p_endereco: endereco });
+export const minhaPagina = (cliente = null) => rpc('minha_pagina', { p_cliente: cliente });
+export const salvarMinhaPagina = (dados, cliente = null) => rpc('salvar_minha_pagina', { p_dados: dados, p_cliente: cliente });
+export const admDefinirPagina = (cliente, situacao, endereco) => rpc('adm_definir_pagina', { p_cliente: cliente, p_situacao: situacao, p_endereco: endereco });
+
+export async function enviarFotoDaPagina(blob, cliente) {
+  const caminho = `paginas/${cliente}/${Date.now()}.${blob.type === 'image/jpeg' ? 'jpg' : 'webp'}`;
+  const { error } = await supabase.storage.from('fotos').upload(caminho, blob, { contentType: blob.type });
+  if (error) throw new Error('Não foi possível enviar a foto.');
+  return supabase.storage.from('fotos').getPublicUrl(caminho).data.publicUrl;
+}
+
+// "Ana Lia Vandoni" → "ana-lia-vandoni"
+export const paraEndereco = (t) => String(t || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+
+// Redes: "https://..." ou "@perfil | https://..." (uma por linha) ⇄ [{ url, texto }]
+function textoDaRede(url) {
+  const m = url.match(/(?:instagram\.com|tiktok\.com)\/(@?[\w.]+)/i);
+  if (m) return m[1].startsWith('@') ? m[1] : `@${m[1]}`;
+  return url.replace(/^https:\/\/(www\.)?/, '').replace(/\/$/, '').slice(0, 80);
+}
+export const redesParaTexto = (redes) => (redes || []).map((r) => (r.texto && r.texto !== textoDaRede(r.url) ? `${r.texto} | ${r.url}` : r.url)).join('\n');
+export function textoParaRedes(texto) {
+  return String(texto || '').split('\n').map((l) => l.trim()).filter(Boolean).map((l) => {
+    const [a, b] = l.includes('|') ? l.split('|').map((x) => x.trim()) : [null, l];
+    if (!/^https:\/\/\S+$/.test(b)) throw new Error(`Rede inválida: "${l}". O link precisa começar com https://`);
+    return { url: b, texto: a || textoDaRede(b) };
+  });
+}
+
+// Textos da página: "## Título", "- item", **negrito**, *itálico* e [texto](https://link);
+// linha em branco separa os parágrafos.
+const marcas = (t) => escapar(t)
+  .replace(/\[([^\]]+)\]\((https:\/\/[^\s)]+)\)/g, '<a href="$2" target="_blank" rel="noopener noreferrer">$1</a>')
+  .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
+  .replace(/\*([^*\n]+)\*/g, '<em>$1</em>');
+export function textoFormatado(texto) {
+  const saida = [];
+  for (const bloco of String(texto || '').replace(/\r/g, '').split(/\n\s*\n/)) {
+    let tipo = null, linhas = [];
+    const fechar = () => {
+      if (linhas.length) saida.push(tipo === 'lista' ? `<ul>${linhas.map((l) => `<li>${l}</li>`).join('')}</ul>` : `<p>${linhas.join('<br>')}</p>`);
+      tipo = null; linhas = [];
+    };
+    for (const linha of bloco.split('\n').map((l) => l.trim()).filter(Boolean)) {
+      if (/^#{1,3} /.test(linha)) { fechar(); saida.push(`<h3>${marcas(linha.replace(/^#+ /, ''))}</h3>`); continue; }
+      const item = /^[-•] /.test(linha);
+      const novo = item ? 'lista' : 'texto';
+      if (tipo && tipo !== novo) fechar();
+      tipo = novo;
+      linhas.push(marcas(item ? linha.slice(2) : linha));
+    }
+    fechar();
+  }
+  return saida.join('');
+}
