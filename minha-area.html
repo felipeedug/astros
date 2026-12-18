@@ -147,6 +147,46 @@
     .presente-pronto.presente-compacto { padding: .6rem 1rem; border-width: 1px; }
     .presente-pronto.presente-compacto h2 { display: none; }
     .presente-pronto.presente-compacto p { margin: 0 !important; font-size: .9rem; }
+    /* ===== Nova organização (dez/2026): faixa com indicadores, coluna principal e coluna lateral ===== */
+    .portal-principal:has(#area) { width: min(1280px, 100%); }
+    .topo-minha-area { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .8rem 1.5rem; }
+    .ma-indicadores { display: flex; flex-wrap: wrap; gap: .6rem; }
+    .ma-indicador { display: grid; gap: .1rem; min-width: 118px; padding: .5rem .9rem; border: 0; border-radius: 14px; font: inherit; text-align: center; text-decoration: none; cursor: pointer;
+      background: rgba(255,255,255,.12); color: #F7F3EA; transition: transform .15s; }
+    .ma-indicador:hover, .ma-indicador:focus-visible { transform: translateY(-1px); outline: 2px solid #F0C75E; outline-offset: 2px; }
+    .ma-indicador small { font-size: .74rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; }
+    .ma-indicador b { font: 700 1.6rem/1.1 'Playfair Display', serif; }
+    .ma-indicador em { font-style: normal; font-size: .72rem; }
+    /* Três situações com nome e ícone (não dependem só da cor): na rota, voltando para a rota, fora da rota */
+    .ma-indicador--na-rota { background: #F0C75E; color: #16304D; }
+    .ma-indicador--voltando { background: #FBF3DC; color: #16304D; box-shadow: inset 0 0 0 2px #F0C75E; }
+    .ma-indicador--fora { background: rgba(255,255,255,.1); color: #F7F3EA; box-shadow: inset 0 0 0 2px rgba(240,199,94,.55); outline-offset: 2px; }
+    .ma-indicador em { font-weight: 700; }
+    .ma-grade { display: grid; grid-template-columns: minmax(0, 1fr) minmax(280px, 340px); gap: 1.2rem; align-items: start; }
+    .ma-principal, .ma-lateral { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.2rem; align-content: start; min-width: 0; }
+    .ma-principal > .cartao, .ma-lateral > .cartao, .ma-principal > details { margin-top: 0 !important; }
+    .ma-lateral .cartao { padding: 1rem 1.1rem; }
+    .ma-lateral h2 { font-size: 1.12rem; }
+    .ma-lateral .topo-duplo { grid-template-columns: 1fr; gap: 1rem; }
+    .ma-lateral #cartao-equipe .equipe-grupos { grid-template-columns: 1fr; }
+    .ma-lateral .paginas-grade { grid-template-columns: 1fr; gap: .5rem; }
+    .ma-lateral .pagina-atalho { padding: .6rem .8rem; }
+    .ma-lateral .pagina-atalho span { font-size: .8rem; }
+    .ma-lateral .grupo-fundadores h2 { font-size: 1.05rem; }
+    @media (max-width: 900px) { .ma-grade { grid-template-columns: minmax(0, 1fr); } }
+    @media (max-width: 560px) { .ma-indicadores { width: 100%; flex-wrap: nowrap; } .ma-indicador { flex: 1 1 0; min-width: 0; padding: .45rem .5rem; } .ma-indicador b { font-size: 1.4rem; } .ma-indicador em { font-size: .68rem; } }
+    /* Para você agora */
+    .para-voce { border: 2px solid #F0C75E; }
+    .para-voce h2 { margin-bottom: .5rem; }
+    .pv-lista { list-style: none; margin: 0; padding: 0; display: grid; gap: .5rem; }
+    .pv-lista li { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .4rem .8rem; padding: .6rem .8rem; border-radius: 12px; background: #FBF7EE; }
+    .pv-lista li span { flex: 1 1 220px; }
+    .pv-lista li small { display: block; color: #4A5562; font-size: .8rem; }
+    /* O resto, guardado */
+    .ma-mais { border: 1px dashed var(--linha); border-radius: 14px; padding: .8rem 1.1rem; background: #fff; }
+    .ma-mais > summary { cursor: pointer; font-weight: 700; color: var(--azul-marca); }
+    .ma-mais[open] > summary { margin-bottom: 1rem; }
+    .ma-mais .cartao { box-shadow: none; padding: 1rem 0 0; border: 0; border-top: 1px solid var(--linha); border-radius: 0; }
 </style>
 </head>
 <body>
@@ -169,9 +209,15 @@
 
     <div id="area" hidden>
       <div class="topo-minha-area">
-        <p class="topo-minha-area-titulo"><span aria-hidden="true">★</span> Minha área</p>
-        <p class="topo-minha-area-sub">O seu espaço na comunidade: a sua jornada, as suas análises, os encontros e os presentes.</p>
+        <div>
+          <p class="topo-minha-area-titulo"><span aria-hidden="true">★</span> Minha área</p>
+          <p class="topo-minha-area-sub">O seu espaço na comunidade: a sua jornada, as suas análises, os encontros e os presentes.</p>
+        </div>
+        <!-- Indicadores: Sintonia (mostrarSintonia, aqui) e Jornada (js/meus-pontos.js). Situação: na rota, voltando para a rota, fora da rota -->
+        <div class="ma-indicadores" id="ma-indicadores"></div>
       </div>
+      <!-- Detalhe da Jornada: abre ao clicar no indicador (js/meus-pontos.js, supabase/091) -->
+      <section class="cartao" id="cartao-pontos" hidden></section>
       <!-- Presentes comprados e ainda não enviados: sempre no topo -->
       <section class="cartao presente-pronto" id="cartao-presente-pronto" aria-labelledby="presente-pronto-titulo" hidden>
         <h2 id="presente-pronto-titulo"></h2>
@@ -212,173 +258,169 @@
         <p class="aniversario-assinatura">Com carinho, Felipe e Mara<br><small>e toda a família Entre Estrelas ★</small></p>
       </section>
 
-      <!-- Pontos da comunidade: média, barra até o ideal, top 3 e palavra-chave da live (js/meus-pontos.js, supabase/091) -->
-      <section class="cartao" id="cartao-pontos" hidden></section>
-
-      <!-- Ação do dia (Felipe) e último Inspira (Mara), lado a lado (js/acao-do-dia.js) -->
-      <section class="cartao acao-dia" id="cartao-acao-dia" aria-label="Ação do dia" hidden></section>
-
-      <section class="cartao topo-duplo" id="cartao-topo" hidden>
-        <div class="topo-destaques" id="bloco-destaques" hidden>
-          <h2>★ Em breve</h2>
-          <div id="lista-destaques"></div>
-        </div>
-        <div class="topo-calendario">
+      <div class="ma-grade">
+        <div class="ma-principal">
+        <!-- Para você agora: as 2 a 4 coisas do momento (live de hoje, Sintonia, dados de nascimento, novidades) -->
+        <section class="cartao para-voce" id="cartao-para-voce" hidden>
+          <h2>✨ Para você agora</h2>
+          <ul class="pv-lista" id="lista-para-voce"></ul>
+        </section>
+        <!-- Ação do dia (Felipe) e último Inspira (Mara), lado a lado (js/acao-do-dia.js) -->
+        <section class="cartao acao-dia" id="cartao-acao-dia" aria-label="Ação do dia" hidden></section>
+        <section class="cartao" id="cartao-jornada">
+          <h2 id="jornada-titulo">O que é seu</h2>
+          <p class="suave" id="jornada-texto">O que você já tem, o que já abriu e onde se inscreveu.</p>
+          <div class="minha-jornada" id="lista-produtos"></div>
+        </section>
+        <section class="cartao" id="cartao-agenda" hidden>
           <div class="cabecalho-area" style="margin-bottom:.4rem">
-            <h2 style="margin:0">Meu calendário</h2>
-            <span class="suave" id="agenda-resumo"></span>
+            <h2 style="margin:0">★ Lives e encontros</h2>
           </div>
-          <div class="mini-calendario" id="mini-calendario" aria-label="Calendário das próximas duas semanas"></div>
-          <p class="mini-calendario-legenda"><span class="ponto ponto-evento"></span> tem atividade <span class="ponto ponto-inscrito"></span> você está inscrito(a)</p>
-        </div>
-      </section>
-
-      <section class="cartao" id="cartao-jornada">
-        <h2 id="jornada-titulo">Minha jornada</h2>
-        <p class="suave" id="jornada-texto">O que você já tem, o que já abriu e onde se inscreveu.</p>
-        <div class="minha-jornada" id="lista-produtos"></div>
-      </section>
-
-      <!-- Sintonia: o Índice de Sintonia da pessoa (avaliações feitas com o mesmo e-mail; supabase/072) -->
-      <section class="cartao sintonia-cartao" id="cartao-sintonia" hidden></section>
-
-      <!-- Nossas páginas: para todo mundo (o Inspira·Ação já está lá em cima) -->
-      <section class="cartao nossas-paginas" aria-labelledby="paginas-titulo">
-        <h2 id="paginas-titulo">Nossas páginas</h2>
-        <div class="paginas-grade">
-          <a class="pagina-atalho" href="comece/"><strong>🎓 Primeiros passos</strong><span>Para quem quer aprender: vídeos curtos de como usar a Minha área, as análises, as inscrições e os presentes.</span></a>
-          <a class="pagina-atalho" href="sintonia/"><strong>✨ Sintonia</strong><span>A avaliação completa de autoconhecimento: descubra o seu Índice de Sintonia.</span></a>
-          <a class="pagina-atalho" href="indicar.html"><strong>💛 Indicar alguém</strong><span>Conhece alguém com o perfil da comunidade? Deixe o nome e o WhatsApp, e a gente faz o convite com carinho.</span></a>
-          <a class="pagina-atalho" href="hoje/"><strong>☀️ Hoje</strong><span>O filtro do dia e uma dica para o seu trabalho: atendimento, vendas ou sala de aula.</span></a>
-        </div>
-      </section>
-
-      <!-- Grupo dos Fundadores no WhatsApp: o link vem do banco, só para quem tem o plano ativo (supabase/060) -->
-      <section class="cartao grupo-fundadores" id="cartao-grupo" aria-labelledby="grupo-titulo" hidden>
-        <div><h2 id="grupo-titulo">📲 Grupo dos Fundadores no WhatsApp</h2>
-          <p class="suave">Só a equipe publica, sem enxurrada de mensagens: lives, vivências e lançamentos em primeira mão. O link é só para Membros Fundadores: por favor, não encaminhe.</p></div>
-        <a class="botao botao-dourado" id="grupo-link" href="#" target="_blank" rel="noopener noreferrer">Entrar no grupo</a>
-      </section>
-
-      <section class="cartao" id="cartao-agenda" hidden>
-        <div class="cabecalho-area" style="margin-bottom:.4rem">
-          <h2 style="margin:0">★ Lives e encontros</h2>
-        </div>
-        <p class="suave">Lives, colunas com nossas astrólogas e encontros das próximas semanas. Inscreva-se nos que te interessam.</p>
-        <div id="agenda-gravacoes" hidden>
-          <div id="gravacao-destaque"></div>
-          <div id="agenda-lista-gravacoes-bloco" hidden>
-            <h3 class="agenda-subtitulo">Outras gravações</h3>
-            <div class="gravacoes-lista" id="agenda-lista-gravacoes"></div>
+          <p class="suave">Lives, colunas com nossas astrólogas e encontros das próximas semanas. Inscreva-se nos que te interessam.</p>
+          <div id="agenda-gravacoes" hidden>
+            <div id="gravacao-destaque"></div>
+            <div id="agenda-lista-gravacoes-bloco" hidden>
+              <h3 class="agenda-subtitulo">Outras gravações</h3>
+              <div class="gravacoes-lista" id="agenda-lista-gravacoes"></div>
+            </div>
           </div>
-        </div>
-        <div id="agenda-dias"></div>
-      </section>
-
-      <section class="cartao" id="cartao-em-breve" hidden>
-        <h2>★ O que vem pela frente</h2>
-        <div class="frente-bloco frente-bloco--vivencias" id="bloco-vivencias" hidden>
-          <h3>🌿 Vivências</h3>
-          <p class="suave">Experiências para viver na prática. Inscreva-se para participar ou para saber quando a data for marcada.</p>
-          <div class="produtos" id="lista-vivencias"></div>
-        </div>
-        <div class="frente-bloco" id="bloco-inscrever">
-          <h3>✍️ Análises e novidades: inscreva-se</h3>
-          <p class="suave">Já têm data: inscreva-se para participar e receber as informações por WhatsApp e e-mail.</p>
-          <div class="produtos" id="lista-em-breve"></div>
-          <button type="button" class="link-ver-todos" id="ver-todos-em-breve" hidden></button>
-        </div>
-        <div class="frente-bloco" id="bloco-votar">
-          <h3>🗳️ Análises: vote no que você quer primeiro</h3>
-          <p class="suave">Ainda sem data: vote nas análises que você quer logo. As mais votadas saem antes.</p>
-          <div class="filtros-voto" id="filtros-voto" role="group" aria-label="Filtrar"></div>
-          <div class="produtos" id="lista-votar"></div>
-          <button type="button" class="link-ver-todos" id="ver-todos-votar" hidden></button>
-        </div>
-      </section>
-
-      <section class="cartao" id="cartao-aniversarios-comunidade" hidden>
-        <h2 id="titulo-aniversarios-comunidade">🎂 Aniversariantes do mês</h2>
-        <p class="suave">Quem da nossa constelação faz aniversário neste mês. Que tal mandar um carinho no grupo?</p>
-        <div id="lista-aniversarios-comunidade"></div>
-      </section>
-
-      <section class="cartao cartao-festivo" id="cartao-presentear" hidden>
-        <div class="festivo-laco" aria-hidden="true"></div>
-        <p class="festivo-chamada">🎄 Natal e amigo secreto · autoconhecimento também é presente</p>
-        <h2>🎁 Presentear alguém</h2>
-        <p class="festivo-texto">Amigo secreto, família, filhos: neste Natal, dê autoconhecimento de presente. Faz bem para a pessoa, para você e para todo mundo, sem frete e sem esperar a entrega. Você paga, recebe um link e envia para quem quiser: a pessoa abre, entra com o próprio e-mail e recebe.</p>
-        <!-- Primeiro o que dá para comprar; os presentes já comprados ficam embaixo (os que faltam enviar já aparecem no topo da página) -->
-        <div class="produtos" id="lista-presentear"></div>
-        <div id="bloco-meus-presentes" style="margin-top:1.6rem" hidden>
-          <h3 class="agenda-subtitulo">Meus presentes</h3>
-          <div id="lista-meus-presentes"></div>
-        </div>
-      </section>
-
-      <!-- Horas de Acompanhamento: saldo, marcar e encontros (js/minhas-horas.js) -->
-      <section class="cartao" id="cartao-horas" hidden></section>
-
-      <section class="cartao" id="cartao-proximos" hidden>
-        <h2>Para o seu autoconhecimento</h2>
-        <div class="minha-jornada" id="lista-proximos"></div>
-      </section>
-
-      <dialog id="dialogo-pedido" class="cartao dialogo-pedido">
-        <form method="dialog" id="form-pedido">
-          <h2>Seu pedido</h2>
-          <div id="pedido-itens"></div>
-          <div id="pedido-extra"></div>
-          <div id="pedido-contato" class="pedido-contato" hidden>
-            <p class="suave">Para a gente te mandar as informações (lives, novidades) por WhatsApp e e-mail:</p>
-            <label>Nome completo <input id="pedido-nome" type="text" autocomplete="name"></label>
-            <label>WhatsApp <input id="pedido-whatsapp" type="tel" autocomplete="tel" placeholder="(11) 90000-0000"></label>
+          <div id="agenda-dias"></div>
+        </section>
+        <section class="cartao" id="cartao-em-breve" hidden>
+          <h2>★ O que vem pela frente</h2>
+          <div class="frente-bloco frente-bloco--vivencias" id="bloco-vivencias" hidden>
+            <h3>🌿 Vivências</h3>
+            <p class="suave">Experiências para viver na prática. Inscreva-se para participar ou para saber quando a data for marcada.</p>
+            <div class="produtos" id="lista-vivencias"></div>
           </div>
-          <p class="pedido-total">Total <strong id="pedido-total"></strong></p>
-          <p class="aviso" id="aviso-pedido" role="status"></p>
-          <div class="pedido-acoes">
-            <button class="botao botao-leve" value="cancelar" formnovalidate>Voltar</button>
-            <button class="botao botao-dourado" type="button" id="ir-pagar">Ir para o pagamento</button>
+          <div class="frente-bloco" id="bloco-inscrever">
+            <h3>✍️ Análises e novidades: inscreva-se</h3>
+            <p class="suave">Já têm data: inscreva-se para participar e receber as informações por WhatsApp e e-mail.</p>
+            <div class="produtos" id="lista-em-breve"></div>
+            <button type="button" class="link-ver-todos" id="ver-todos-em-breve" hidden></button>
           </div>
-          <p class="suave" style="font-size:.8rem;margin-top:.8rem">O pagamento é feito na InfinitePay, por Pix ou cartão.</p>
-        </form>
-      </dialog>
-
-      <section class="cartao" id="cartao-gravacoes" hidden>
-        <h2>🎬 Vídeos e textos</h2>
-        <p class="suave" id="resumo-gravacoes"></p>
-        <a class="botao botao-dourado" href="gravacoes.html">Ver pendências</a>
-      </section>
-
-      <section class="cartao" id="cartao-gratuitas" hidden>
-        <h2>Ferramentas de apoio</h2>
-        <p class="suave">Incluídas no seu cadastro no Entre Estrelas.</p>
-        <div class="produtos" id="lista-gratuitas"></div>
-      </section>
-
-      <section class="cartao" id="cartao-madrinha" hidden>
-        <h2 id="titulo-aniversarios-madrinha">🎂 Aniversariantes das suas indicações</h2>
-        <p class="suave">As pessoas que você trouxe para o Entre Estrelas e fazem aniversário este mês. Que tal mandar um carinho?</p>
-        <div id="lista-aniversarios-madrinha"></div>
-      </section>
-
-      <section class="cartao" id="cartao-equipe" hidden>
-        <h2>Área da equipe</h2>
-        <div class="equipe-grupos" data-menu-equipe></div>
-        <h3 class="agenda-subtitulo" id="titulo-aniversarios-equipe" style="margin-top:1.4rem">🎂 Aniversariantes do mês</h3>
-        <div id="lista-aniversarios-equipe"><p class="suave">Carregando…</p></div>
-      </section>
-
-      <section class="cartao">
-        <h2>Contato</h2>
-        <form id="form-contato" class="grade-form">
-          <label>Nome <input id="contato-nome" type="text" autocomplete="name"></label>
-          <label>WhatsApp <input id="contato-whatsapp" type="tel" autocomplete="tel" placeholder="(11) 90000-0000"></label>
-          <label class="caixa-consentimento"><input id="contato-novidades" type="checkbox"> Quero receber novidades e conteúdos do Entre Estrelas.</label>
-          <div style="margin-bottom:1rem"><button class="botao botao-leve" type="submit">Salvar</button></div>
-        </form>
-        <p class="aviso" id="aviso-contato" role="status"></p>
-      </section>
+          <div class="frente-bloco" id="bloco-votar">
+            <h3>🗳️ Análises: vote no que você quer primeiro</h3>
+            <p class="suave">Ainda sem data: vote nas análises que você quer logo. As mais votadas saem antes.</p>
+            <div class="filtros-voto" id="filtros-voto" role="group" aria-label="Filtrar"></div>
+            <div class="produtos" id="lista-votar"></div>
+            <button type="button" class="link-ver-todos" id="ver-todos-votar" hidden></button>
+          </div>
+        </section>
+        <!-- Horas de Acompanhamento: saldo, marcar e encontros (js/minhas-horas.js) -->
+        <section class="cartao" id="cartao-horas" hidden></section>
+        <!-- Sintonia: o Índice de Sintonia da pessoa (avaliações feitas com o mesmo e-mail; supabase/072) -->
+        <section class="cartao sintonia-cartao" id="cartao-sintonia" hidden></section>
+        <section class="cartao cartao-festivo" id="cartao-presentear" hidden>
+          <div class="festivo-laco" aria-hidden="true"></div>
+          <p class="festivo-chamada">🎄 Natal e amigo secreto · autoconhecimento também é presente</p>
+          <h2>🎁 Presentear alguém</h2>
+          <p class="festivo-texto">Amigo secreto, família, filhos: neste Natal, dê autoconhecimento de presente. Faz bem para a pessoa, para você e para todo mundo, sem frete e sem esperar a entrega. Você paga, recebe um link e envia para quem quiser: a pessoa abre, entra com o próprio e-mail e recebe.</p>
+          <!-- Primeiro o que dá para comprar; os presentes já comprados ficam embaixo (os que faltam enviar já aparecem no topo da página) -->
+          <div class="produtos" id="lista-presentear"></div>
+          <div id="bloco-meus-presentes" style="margin-top:1.6rem" hidden>
+            <h3 class="agenda-subtitulo">Meus presentes</h3>
+            <div id="lista-meus-presentes"></div>
+          </div>
+        </section>
+        <section class="cartao" id="cartao-proximos" hidden>
+          <h2>Para o seu autoconhecimento</h2>
+          <div class="minha-jornada" id="lista-proximos"></div>
+        </section>
+        <dialog id="dialogo-pedido" class="cartao dialogo-pedido">
+          <form method="dialog" id="form-pedido">
+            <h2>Seu pedido</h2>
+            <div id="pedido-itens"></div>
+            <div id="pedido-extra"></div>
+            <div id="pedido-contato" class="pedido-contato" hidden>
+              <p class="suave">Para a gente te mandar as informações (lives, novidades) por WhatsApp e e-mail:</p>
+              <label>Nome completo <input id="pedido-nome" type="text" autocomplete="name"></label>
+              <label>WhatsApp <input id="pedido-whatsapp" type="tel" autocomplete="tel" placeholder="(11) 90000-0000"></label>
+            </div>
+            <p class="pedido-total">Total <strong id="pedido-total"></strong></p>
+            <p class="aviso" id="aviso-pedido" role="status"></p>
+            <div class="pedido-acoes">
+              <button class="botao botao-leve" value="cancelar" formnovalidate>Voltar</button>
+              <button class="botao botao-dourado" type="button" id="ir-pagar">Ir para o pagamento</button>
+            </div>
+            <p class="suave" style="font-size:.8rem;margin-top:.8rem">O pagamento é feito na InfinitePay, por Pix ou cartão.</p>
+          </form>
+        </dialog>
+        <section class="cartao" id="cartao-gravacoes" hidden>
+          <h2>🎬 Vídeos e textos</h2>
+          <p class="suave" id="resumo-gravacoes"></p>
+          <a class="botao botao-dourado" href="gravacoes.html">Ver pendências</a>
+        </section>
+        <details class="ma-mais">
+          <summary>Mais: ferramentas de apoio e seus dados de contato</summary>
+          <section class="cartao" id="cartao-gratuitas" hidden>
+            <h2>Ferramentas de apoio</h2>
+            <p class="suave">Incluídas no seu cadastro no Entre Estrelas.</p>
+            <div class="produtos" id="lista-gratuitas"></div>
+          </section>
+          <section class="cartao">
+            <h2>Contato</h2>
+            <form id="form-contato" class="grade-form">
+              <label>Nome <input id="contato-nome" type="text" autocomplete="name"></label>
+              <label>WhatsApp <input id="contato-whatsapp" type="tel" autocomplete="tel" placeholder="(11) 90000-0000"></label>
+              <label class="caixa-consentimento"><input id="contato-novidades" type="checkbox"> Quero receber novidades e conteúdos do Entre Estrelas.</label>
+              <div style="margin-bottom:1rem"><button class="botao botao-leve" type="submit">Salvar</button></div>
+            </form>
+            <p class="aviso" id="aviso-contato" role="status"></p>
+          </section>
+        </details>
+        </div>
+        <aside class="ma-lateral" aria-label="Avisos e comunidade">
+        <!-- Destaques do mês: os 3 primeiros, a sua posição e a palavra da live (js/meus-pontos.js) -->
+        <section class="cartao" id="cartao-destaques-mes" hidden></section>
+        <section class="cartao topo-duplo" id="cartao-topo" hidden>
+          <div class="topo-destaques" id="bloco-destaques" hidden>
+            <h2>★ Em breve</h2>
+            <div id="lista-destaques"></div>
+          </div>
+          <div class="topo-calendario">
+            <div class="cabecalho-area" style="margin-bottom:.4rem">
+              <h2 style="margin:0">Meu calendário</h2>
+              <span class="suave" id="agenda-resumo"></span>
+            </div>
+            <div class="mini-calendario" id="mini-calendario" aria-label="Calendário das próximas duas semanas"></div>
+            <p class="mini-calendario-legenda"><span class="ponto ponto-evento"></span> tem atividade <span class="ponto ponto-inscrito"></span> você está inscrito(a)</p>
+          </div>
+        </section>
+        <!-- Grupo dos Fundadores no WhatsApp: o link vem do banco, só para quem tem o plano ativo (supabase/060) -->
+        <section class="cartao grupo-fundadores" id="cartao-grupo" aria-labelledby="grupo-titulo" hidden>
+          <div><h2 id="grupo-titulo">📲 Grupo dos Fundadores no WhatsApp</h2>
+            <p class="suave">Só a equipe publica, sem enxurrada de mensagens: lives, vivências e lançamentos em primeira mão. O link é só para Membros Fundadores: por favor, não encaminhe.</p></div>
+          <a class="botao botao-dourado" id="grupo-link" href="#" target="_blank" rel="noopener noreferrer">Entrar no grupo</a>
+        </section>
+        <section class="cartao" id="cartao-aniversarios-comunidade" hidden>
+          <h2 id="titulo-aniversarios-comunidade">🎂 Aniversariantes do mês</h2>
+          <p class="suave">Quem da nossa constelação faz aniversário neste mês. Que tal mandar um carinho no grupo?</p>
+          <div id="lista-aniversarios-comunidade"></div>
+        </section>
+        <section class="cartao" id="cartao-madrinha" hidden>
+          <h2 id="titulo-aniversarios-madrinha">🎂 Aniversariantes das suas indicações</h2>
+          <p class="suave">As pessoas que você trouxe para o Entre Estrelas e fazem aniversário este mês. Que tal mandar um carinho?</p>
+          <div id="lista-aniversarios-madrinha"></div>
+        </section>
+        <!-- Nossas páginas: para todo mundo (o Inspira·Ação já está lá em cima) -->
+        <section class="cartao nossas-paginas" aria-labelledby="paginas-titulo">
+          <h2 id="paginas-titulo">Nossas páginas</h2>
+          <div class="paginas-grade">
+            <a class="pagina-atalho" href="comece/"><strong>🎓 Primeiros passos</strong><span>Para quem quer aprender: vídeos curtos de como usar a Minha área, as análises, as inscrições e os presentes.</span></a>
+            <a class="pagina-atalho" href="sintonia/"><strong>✨ Sintonia</strong><span>A avaliação completa de autoconhecimento: descubra o seu Índice de Sintonia.</span></a>
+            <a class="pagina-atalho" href="indicar.html"><strong>💛 Indicar alguém</strong><span>Conhece alguém com o perfil da comunidade? Deixe o nome e o WhatsApp, e a gente faz o convite com carinho.</span></a>
+            <a class="pagina-atalho" href="hoje/"><strong>☀️ Hoje</strong><span>O filtro do dia e uma dica para o seu trabalho: atendimento, vendas ou sala de aula.</span></a>
+          </div>
+        </section>
+        <section class="cartao" id="cartao-equipe" hidden>
+          <h2>Área da equipe</h2>
+          <div class="equipe-grupos" data-menu-equipe></div>
+          <h3 class="agenda-subtitulo" id="titulo-aniversarios-equipe" style="margin-top:1.4rem">🎂 Aniversariantes do mês</h3>
+          <div id="lista-aniversarios-equipe"><p class="suave">Carregando…</p></div>
+        </section>
+        </aside>
+      </div>
     </div>
   </main>
 
@@ -450,12 +492,61 @@
       });
     }
 
+    // ---------- Para você agora: as poucas coisas do momento, no alto da coluna principal ----------
+    const paraVoce = { eventos: [], novidades: [], sintonia: undefined, nascimentoFalta: false };
+    function desenharParaVoce() {
+      const itens = [];
+      const agora = new Date();
+      const hora = (d) => d.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+      const quando = (d) => {
+        const dias = Math.round((new Date(d.getFullYear(), d.getMonth(), d.getDate()) - new Date(agora.getFullYear(), agora.getMonth(), agora.getDate())) / 864e5);
+        return `${dias <= 0 ? 'hoje' : dias === 1 ? 'amanhã' : d.toLocaleDateString('pt-BR', { weekday: 'long', day: 'numeric' })}, ${hora(d)}`;
+      };
+      const chave = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+      // 1. Live ou encontro em que a pessoa está inscrita, nas próximas 24 horas
+      paraVoce.eventos.filter((e) => e.inscrito && new Date(e.inicio) - agora < 24 * 3600000).slice(0, 2).forEach((e) => {
+        const d = new Date(e.inicio);
+        itens.push({ icone: '▶️', titulo: e.titulo, sub: `Você está inscrito(a) · ${quando(d)}`,
+          acao: e.link_acesso ? `<a class="botao botao-dourado botao-pequeno" href="${escapar(e.link_acesso)}" target="_blank" rel="noopener noreferrer">Entrar agora</a>`
+            : `<a class="botao botao-leve botao-pequeno" href="#dia-${chave(d)}">Ver na agenda</a>` });
+      });
+      // 2. A próxima live aberta (7 dias) em que ainda não se inscreveu
+      const proxima = paraVoce.eventos.find((e) => !e.inscrito && e.pode_participar && e.inscricoes_abertas && new Date(e.inicio) > agora && new Date(e.inicio) - agora < 7 * 864e5);
+      if (proxima) {
+        const d = new Date(proxima.inicio);
+        itens.push({ icone: '📅', titulo: proxima.titulo, sub: `${{ live: 'Próxima live', aula: 'Próxima aula', encontro: 'Próximo encontro', coluna: 'Próxima coluna' }[proxima.tipo] || 'Em breve'} · ${quando(d)}`, acao: `<a class="botao botao-leve botao-pequeno" href="#dia-${chave(d)}">Quero participar</a>` });
+      }
+      // 3. Sintonia: nunca fez ou já passou dos 90 dias
+      if (paraVoce.sintonia === null) itens.push({ icone: '✨', titulo: 'Faça a sua avaliação Sintonia', sub: '12 situações do dia a dia e o seu Índice de Sintonia', acao: '<a class="botao botao-leve botao-pequeno" href="sintonia/">Fazer agora</a>' });
+      else if (paraVoce.sintonia && paraVoce.sintonia.dias >= 90) itens.push({ icone: '✨', titulo: 'Hora de refazer o Sintonia', sub: 'Já faz mais de 3 meses: veja a sua evolução', acao: '<a class="botao botao-leve botao-pequeno" href="sintonia/">Refazer</a>' });
+      // 4. Dados de nascimento faltando
+      if (paraVoce.nascimentoFalta) itens.push({ icone: '📝', titulo: 'Cadastre os seus dados de nascimento', sub: 'Você preenche uma única vez', acao: '<a class="botao botao-leve botao-pequeno" href="index.html?meu-mapa=1#mapa">Cadastrar</a>' });
+      // 5. Nova versão de algo que já é seu
+      paraVoce.novidades.slice(0, 1).forEach((p) => itens.push({ icone: '★', titulo: `Nova versão: ${p.nome}`, sub: 'Veja o que mudou', acao: `<a class="botao botao-leve botao-pequeno" href="#cartao-jornada">Ver</a>` }));
+      const cartao = document.querySelector('#cartao-para-voce');
+      document.querySelector('#lista-para-voce').innerHTML = itens.slice(0, 4).map((i) => `<li><span><strong>${i.icone} ${escapar(i.titulo)}</strong><small>${escapar(i.sub)}</small></span>${i.acao}</li>`).join('');
+      cartao.hidden = !itens.length;
+    }
+
+    // Indicador da faixa azul (Sintonia aqui; a Jornada vem de js/meus-pontos.js)
+    function mostrarIndicador({ id, ordem, rotulo, valor, nivel, nota, href }) {
+      const lugar = document.querySelector('#ma-indicadores');
+      lugar.querySelector(`[data-ind="${id}"]`)?.remove();
+      lugar.insertAdjacentHTML('beforeend', `<a class="ma-indicador${nivel ? ` ma-indicador--${nivel}` : ''}" data-ind="${id}" style="order:${ordem}" href="${href}">
+        <small>${escapar(rotulo)}</small><b>${escapar(valor)}</b>${nivel ? `<em>${ROTA[nivel]}</em>` : nota ? `<em>${escapar(nota)}</em>` : ''}</a>`);
+    }
+    // Situação na rota (mesmos nomes da Jornada). Sintonia: na rota a partir de 80%, voltando de 60% a 79%, fora abaixo de 60%
+    const ROTA = { 'na-rota': '★ Na rota', voltando: '↗ Voltando para a rota', fora: '🧭 Fora da rota' };
+    const nivelSintonia = (pc) => pc >= 80 ? 'na-rota' : pc >= 60 ? 'voltando' : 'fora';
+
     // Sintonia: último índice, evolução e percentual por área (sem mostrar os pesos)
     async function mostrarSintonia() {
       const cartao = document.querySelector('#cartao-sintonia');
       const { data, error } = await supabase.rpc('minhas_sintonias');
       if (error) return;
       if (!data?.length) {
+        paraVoce.sintonia = null; desenharParaVoce();
+        mostrarIndicador({ id: 'sintonia', ordem: 1, rotulo: 'Sintonia', valor: 'Fazer', nota: 'a sua avaliação', href: 'sintonia/' });
         cartao.innerHTML = `<h2>✨ Sintonia</h2>
           <p>Já fez a sua <strong>avaliação completa de autoconhecimento</strong>? São 12 situações do dia a dia e, no fim, você descobre o seu Índice de Sintonia.</p>
           <a class="botao" href="sintonia/">Fazer a minha avaliação</a>`;
@@ -488,8 +579,10 @@
         ${faltam > 0 ? `<p class="suave" style="margin:0">Refaça daqui a ${faltam} ${faltam === 1 ? 'dia' : 'dias'} para ver a sua evolução.</p>`
           : '<a class="botao" href="sintonia/">Refazer a avaliação e ver a minha evolução</a>'}`;
       cartao.hidden = false;
-      // Selo ao lado do nome, junto do Membro Fundador
-      document.querySelector('#selos').insertAdjacentHTML('beforeend', ` <a class="selo selo-sintonia" href="#cartao-sintonia" title="O seu Índice de Sintonia">✨ Sintonia ${pc(ultima)}%</a>`);
+      // Indicador na faixa azul, com a cor do nível
+      paraVoce.sintonia = { dias }; desenharParaVoce();
+      mostrarIndicador({ id: 'sintonia', ordem: 1, rotulo: 'Sintonia', valor: `${pc(ultima)}%`, nivel: nivelSintonia(pc(ultima)),
+        nota: dias >= 90 ? 'hora de refazer' : '', href: '#cartao-sintonia' });
     }
 
     async function iniciar() {
@@ -650,6 +743,7 @@
         nascimentoConteudo.hidden = true; // ainda não tem nada que precise desses dados
       } else {
         nascimentoConteudo.classList.add('nascimento-topo--faltando');
+        paraVoce.nascimentoFalta = true;
         nascimentoConteudo.innerHTML = `
           <span class="nascimento-rotulo">Falta um passo: seus dados de nascimento</span>
           <span class="nascimento-nota">A data, a hora e a cidade em que você nasceu são essenciais para muitas das análises que fazemos para você. Você preenche <strong>uma única vez</strong>.</span>
@@ -775,6 +869,8 @@
         document.querySelector('#agenda-lista-gravacoes-bloco').hidden = anteriores.length === 0;
         document.querySelector('#agenda-gravacoes').hidden = gravacoes.length === 0;
         document.querySelector('#cartao-agenda').hidden = agenda.length === 0;
+        paraVoce.eventos = agenda.filter((e) => fimDe(e) > agora).sort((x, y) => new Date(x.inicio) - new Date(y.inicio));
+        desenharParaVoce();
         desenharCalendario();
         desenharJornada();
       };
@@ -1116,6 +1212,8 @@
         }
       };
       desenharJornada();
+      paraVoce.novidades = pagos.filter((p) => p.liberado && p.nova_versao);
+      desenharParaVoce();
       if (gratuitos.length) {
         document.querySelector('#lista-gratuitas').innerHTML = gratuitos.map((p) => cartaoProduto(p, false)).join('');
         document.querySelector('#cartao-gratuitas').hidden = false;
@@ -1352,6 +1450,6 @@
   </script>
   <script type="module" src="js/suporte.js?v=20261130-duvida"></script>
   <script type="module" src="js/minhas-horas.js?v=20261217"></script>
-  <script type="module" src="js/meus-pontos.js?v=20261218-compacto"></script>
+  <script type="module" src="js/meus-pontos.js?v=20261218-jornada"></script>
 </body>
 </html>

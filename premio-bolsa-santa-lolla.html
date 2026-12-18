@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="only light">
+  <title>Bolsa Santa Lolla · Prêmio da Jornada — Entre Estrelas</title>
+  <meta name="robots" content="noindex">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/portal.css?v=20261126-presente-enviado">
+  <link rel="stylesheet" href="css/vitrine.css?v=20261206-menu">
+  <script src="js/pixel.js?v=20261125-pixel"></script>
+  <style>
+    /* Página do prêmio da Jornada (o 1º lugar de dezembro de 2026). Fotos: images/bolsa/ */
+    .premio-topo { background: linear-gradient(135deg, #1B3A5C 0%, #0F2238 60%, #0A1626 100%); color: #F7F3EA; border-radius: 18px; padding: clamp(1.4rem, 4vw, 2.4rem); }
+    .premio-topo .rotulo { margin: 0 0 .4rem; color: #F0C75E; font-weight: 700; font-size: .8rem; letter-spacing: .12em; text-transform: uppercase; }
+    .premio-topo h1 { margin: 0 0 .6rem; color: #fff; }
+    .premio-topo p { margin: 0; max-width: 640px; color: #D9E2EE; line-height: 1.6; }
+    .premio-fotos { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 180px), 1fr)); gap: .8rem; margin: 1.4rem 0; }
+    .premio-fotos img { display: block; width: 100%; aspect-ratio: 3 / 4; object-fit: cover; border-radius: 14px; background: #FAF8F5; border: 1px solid var(--linha); }
+    .premio-fotos img:first-child { object-fit: contain; }
+    .premio-como ul { margin: .4rem 0 0; padding-left: 1.2rem; line-height: 1.7; }
+  </style>
+</head>
+<body>
+  <header class="portal-topo">
+    <a href="index.html" aria-label="Entre Estrelas, início"><img src="fonts/Logo%20Estrelas%20Novo.png" alt="Entre Estrelas"></a>
+    <nav class="menu-site" aria-label="Navegação principal" data-menu-site></nav>
+    <script src="js/menu-site.js?v=20261206-menu"></script>
+  </header>
+
+  <main class="portal-principal">
+    <section class="premio-topo">
+      <p class="rotulo">🥇 Prêmio de dezembro · 1º lugar da Jornada</p>
+      <h1>Bolsa Santa Lolla</h1>
+      <p>Uma bolsa exclusiva Santa Lolla, gentilmente oferecida para apoiar o Entre Estrelas. Em dezembro, ela é o presente de quem ficar em 1º lugar na Jornada da comunidade.</p>
+    </section>
+
+    <div class="premio-fotos">
+      <img src="images/bolsa/bolsa-1.jpg" alt="Bolsa dourada Santa Lolla em diferentes ângulos" loading="lazy" decoding="async">
+      <img src="images/bolsa/bolsa-2.jpg" alt="Bolsa dourada Santa Lolla em uma modelo" loading="lazy" decoding="async">
+      <img src="images/bolsa/bolsa-3.jpg" alt="Bolsa dourada Santa Lolla em uma modelo em ambiente externo" loading="lazy" decoding="async">
+      <img src="images/bolsa/bolsa-4.jpg" alt="Bolsa dourada Santa Lolla combinada com look claro" loading="lazy" decoding="async">
+      <img src="images/bolsa/bolsa-5.jpg" alt="Bolsa dourada Santa Lolla combinada com vestido azul" loading="lazy" decoding="async">
+    </div>
+
+    <section class="cartao premio-como">
+      <h2>Como funciona</h2>
+      <ul>
+        <li>Todo mês, as 3 pessoas mais em movimento na Jornada da comunidade ganham um prêmio, cada posição com o seu.</li>
+        <li>O que vale é a média dos últimos 3 meses: o que conta é continuar em movimento.</li>
+        <li>Quem ganhou passa a vez nos 3 meses seguintes, para o prêmio circular.</li>
+      </ul>
+      <p style="margin:1rem 0 0">A sua Jornada, a sua posição e os prêmios do mês ficam na sua <a href="minha-area.html">Minha área</a>.</p>
+    </section>
+  </main>
+</body>
+</html>

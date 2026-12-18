@@ -1,28 +1,44 @@
-// Minha área: cartão "⭐ Seus pontos" (supabase/091).
-// Mostra a média da jornada (últimos 3 meses fechados) com a barra até o ideal,
-// os pontos de cada mês, a mensagem do momento, a posição, os 3 primeiros,
-// o que ainda dá para fazer (com link) e o campo da palavra-chave da live.
-// Os números (pontos de cada ação, ideal, limites) vêm do banco: tabela pontos_regras.
-// O cartão aparece para quem participa (membro) e para a equipe (só para conferir).
+// Minha área: a Jornada (pontos da comunidade, supabase/091), mostrada em percentual do ideal.
+// - Indicador "Jornada XX%" na faixa azul do topo, com a situação: na rota, voltando para a rota ou fora da rota.
+// - Ao clicar, abre o detalhe (#cartao-pontos): barra, meses, de onde veio e o que dá para explorar.
+// - Na coluna lateral (#cartao-destaques-mes): os 3 primeiros, a posição da pessoa e a palavra-chave da live.
+// Por trás, a conta continua em pontos (ideal 250 = 100%); os números vêm da tabela pontos_regras.
 import { supabase, escapar } from './portal.js?v=20261130-foto';
 
-const PREMIO = 'produto.html?p=leitura-de-runas-com-a-mara';
+// Prêmios do mês: um por posição, mudam de mês para mês (tabela pontos_premios, supabase/093)
+const mesAtualISO = () => `${new Date().toLocaleDateString('en-CA', { timeZone: 'America/Sao_Paulo' }).slice(0, 7)}-01`;
+async function premiosDoMes() {
+  try {
+    const { data, error } = await supabase.from('pontos_premios').select('posicao, premio, link').eq('mes', mesAtualISO()).order('posicao');
+    return error ? [] : (data || []);
+  } catch { return []; }
+}
 
 const css = `
-#cartao-pontos .pt-topo { display: flex; flex-wrap: wrap; gap: .6rem 1rem; align-items: center; margin-top: .7rem; }
 #cartao-pontos .pt-cabeca { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: .3rem 1rem; }
 #cartao-pontos .pt-cabeca h2 { margin: 0; }
+#cartao-pontos .pt-fechar { margin: 0; padding: .3rem .9rem; font-size: .82rem; }
 #cartao-pontos .pt-posicao { font-size: .88rem; font-weight: 700; color: #1E3A5F; }
-#cartao-pontos .pt-numero { flex: none; padding: .45rem .9rem; border-radius: 14px; background: linear-gradient(170deg, #24476E, #16304D); color: #FAF7F0; text-align: center; min-width: 84px; }
-#cartao-pontos .pt-numero b { display: block; font: 800 1.7rem/1 'Playfair Display', serif; color: #F0C75E; }
-#cartao-pontos .pt-numero small { font-size: .78rem; }
 #cartao-pontos .pt-barra-bloco { flex: 1 1 280px; }
 #cartao-pontos .pt-barra { position: relative; height: 12px; border-radius: 999px; background: #EEF2F6; overflow: hidden; }
-#cartao-pontos .pt-barra span { position: absolute; inset: 0 auto 0 0; border-radius: 999px; background: linear-gradient(90deg, #F0C75E, #E0A93B); }
+#cartao-pontos .pt-barra span { position: absolute; inset: 0 auto 0 0; border-radius: 999px; background: #E0A93B; }
+#cartao-pontos .pt-barra .pt-barra--na-rota { background: #E0A93B; }
+#cartao-pontos .pt-barra .pt-barra--voltando { background: #6F8FB3; }
+#cartao-pontos .pt-barra .pt-barra--fora { background: #A9BCD1; }
+#cartao-pontos .pt-rota { display: inline-block; margin: 0 0 .2rem; padding: .15rem .7rem; border-radius: 999px; background: #FBF3DC; color: #16304D; font-weight: 700; font-size: .86rem; }
+#cartao-pontos { border: 2px solid #F0C75E; margin-bottom: 1.2rem; }
+#cartao-pontos .pt-barra-bloco { margin-top: .8rem; }
+#cartao-destaques-mes .pt-top { list-style: none; margin: 0 0 .6rem; padding: 0; display: grid; gap: .3rem; }
+#cartao-destaques-mes .pt-top li { display: flex; justify-content: space-between; gap: .6rem; padding: .35rem .6rem; border-radius: 10px; background: #FBF7EE; font-size: .9rem; }
+#cartao-destaques-mes .pt-top b { color: #1E3A5F; }
+#cartao-destaques-mes .pt-voce { margin: 0 0 .5rem; font-size: .86rem; }
+#cartao-destaques-mes .pt-premios { margin: .3rem 0 .7rem; padding: .6rem .7rem; border-radius: 12px; background: #FBF3DC; border: 1px solid #EBD9A6; font-size: .86rem; }
+#cartao-destaques-mes .pt-premios strong { display: block; margin-bottom: .25rem; color: #1E3A5F; }
+#cartao-destaques-mes .pt-premios ol { list-style: none; margin: 0; padding: 0; display: grid; gap: .2rem; }
+#cartao-destaques-mes .pt-live { flex-direction: column; align-items: stretch; padding-top: .7rem; border-top: 1px solid var(--linha); }
+#cartao-destaques-mes .pt-live input { flex: none; }
 #cartao-pontos .pt-barra-legenda { display: flex; justify-content: space-between; font-size: .8rem; color: #4A5562; margin-top: .3rem; }
 #cartao-pontos .pt-mensagem { margin: .45rem 0 0; font-size: .92rem; line-height: 1.45; }
-#cartao-pontos .pt-podio { margin: .7rem 0 0; font-size: .86rem; color: #4A5562; }
-#cartao-pontos .pt-podio b { color: #1E3A5F; }
 #cartao-pontos .pt-meses { display: grid; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: .6rem; margin-top: 1.1rem; }
 #cartao-pontos .pt-mes { padding: .6rem .8rem; border-radius: 12px; background: #FBF7EE; text-align: center; }
 #cartao-pontos .pt-mes b { display: block; font: 700 1.4rem 'Playfair Display', serif; color: #1E3A5F; }
@@ -38,11 +54,11 @@ const css = `
 #cartao-pontos .pt-fazer li small { display: block; font-size: .8rem; color: #4A5562; }
 #cartao-pontos .pt-fazer li.pt-feito { opacity: .6; }
 #cartao-pontos .pt-ganho { flex: none; padding: .15rem .6rem; border-radius: 999px; background: #F0C75E; color: #1E3A5F; font-weight: 800; font-size: .85rem; white-space: nowrap; }
-#cartao-pontos .pt-live { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem .6rem; margin-top: .7rem; font-size: .88rem; }
-#cartao-pontos .pt-live label { font-weight: 700; color: #1E3A5F; }
-#cartao-pontos .pt-live .aviso { flex-basis: 100%; }
-#cartao-pontos .pt-live input { flex: 0 1 220px; padding: .4rem .7rem; border-radius: 10px; border: 1px solid var(--linha); font: inherit; }
-#cartao-pontos .pt-live .aviso { margin: .6rem 0 0; }
+#cartao-destaques-mes .pt-live { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem .6rem; margin-top: .7rem; font-size: .88rem; }
+#cartao-destaques-mes .pt-live label { font-weight: 700; color: #1E3A5F; }
+#cartao-destaques-mes .pt-live .aviso { flex-basis: 100%; }
+#cartao-destaques-mes .pt-live input { flex: none; padding: .4rem .7rem; border-radius: 10px; border: 1px solid var(--linha); font: inherit; }
+#cartao-destaques-mes .pt-live .aviso { margin: .6rem 0 0; }
 #cartao-pontos details { margin-top: .8rem; font-size: .9rem; }
 #cartao-pontos .pt-mais > summary { font-size: .92rem; }
 #cartao-pontos summary { cursor: pointer; font-weight: 700; color: #1E3A5F; }
@@ -52,7 +68,6 @@ const css = `
 #cartao-pontos .pt-equipe { margin: .5rem 0 0; padding: .4rem .7rem; font-size: .8rem !important; border-radius: 10px; background: #EEF2F6; font-size: .88rem; }
 `;
 
-const cartao = document.querySelector('#cartao-pontos');
 const num = (v) => Math.round(Number(v) || 0).toLocaleString('pt-BR');
 const nomeMes = (iso) => new Date(`${iso}T12:00:00`).toLocaleDateString('pt-BR', { month: 'long' });
 const ordinal = (n) => `${n}º`;
@@ -75,6 +90,16 @@ const ACOES = [
   { acao: 'encontro_grupo', texto: 'Participar de um encontro em grupo', link: 'produto.html?p=acompanhamento-em-grupo' }
 ];
 
+let IDEAL = 250;
+// Pontos → percentual do ideal (inteiro nos totais; uma casa decimal nos valores pequenos)
+const pct = (pontos) => `${Math.round((Number(pontos) || 0) / IDEAL * 100)}%`;
+const pctFino = (pontos) => {
+  const v = Math.round((Number(pontos) || 0) / IDEAL * 1000) / 10;
+  return `${v.toLocaleString('pt-BR', { maximumFractionDigits: 1 })}%`;
+};
+const painel = document.querySelector('#cartao-pontos');
+const lateral = document.querySelector('#cartao-destaques-mes');
+
 function situacao(d) {
   const ideal = Number(d.ideal) || 250;
   const pc = (Number(d.media) / ideal) * 100;
@@ -85,11 +110,11 @@ function situacao(d) {
 }
 
 function mensagem(d, sit) {
-  const falta = num(d.falta);
-  const base = d.meses_na_media ? 'A média é dos últimos meses fechados, então o que vale é continuar em movimento.' : 'Este é o seu primeiro mês: a média vai se formando mês a mês.';
+  const falta = pct(d.falta);
+  const base = d.meses_na_media ? 'Vale a média dos últimos meses fechados, então o que conta é continuar em movimento.' : 'Este é o seu primeiro mês: a média vai se formando mês a mês.';
   return {
-    abaixo: `Você está a <strong>${falta} pontos</strong> do ideal. Em “Ver como ganhar mais pontos” você vê o que pode explorar. ✨`,
-    perto: `Você está pertinho do ideal: faltam <strong>${falta} pontos</strong>. Mais um passo e você chega lá! ✨`,
+    abaixo: `Faltam <strong>${falta}</strong> para o ideal. Veja aqui embaixo o que você pode explorar. ✨`,
+    perto: `Você está pertinho do ideal: faltam <strong>${falta}</strong>. Mais um passo e você chega lá! ✨`,
     ideal: `Você está no ideal! 🌟 ${base}`,
     acima: `Você está acima do ideal! 🌟 Que bonito ver a sua jornada em movimento. ${base}`
   }[sit];
@@ -98,29 +123,29 @@ function mensagem(d, sit) {
 function htmlSintonia(d) {
   const s = d.sintonia;
   const regra = d.regras?.sintonia;
-  const max = Math.round(100 * (Number(regra?.pontos) || 2));
+  const max = pct(100 * (Number(regra?.pontos) || 2));
   if (!s) {
-    return `<div class="pt-sintonia"><p><strong>Comece pelo Sintonia.</strong> Ele é a base dos seus pontos: o seu Índice de Sintonia vale até ${max} pontos por mês, durante 90 dias.</p>
+    return `<div class="pt-sintonia"><p><strong>Comece pelo Sintonia.</strong> Ele é a base da sua Jornada: o seu Índice de Sintonia conta até ${max} do ideal por mês, durante 90 dias.</p>
       <a class="botao" href="sintonia/">Faça a sua avaliação agora</a></div>`;
   }
   if (!s.valida) {
-    return `<div class="pt-sintonia"><p><strong>Hora de refazer o Sintonia.</strong> A sua última avaliação já passou dos 90 dias. Refaça para ela voltar a contar nos seus pontos (até ${max} por mês) e veja a sua evolução.</p>
+    return `<div class="pt-sintonia"><p><strong>Hora de refazer o Sintonia.</strong> A sua última avaliação já passou dos 90 dias. Refaça para ela voltar a contar na sua Jornada (até ${max} do ideal por mês) e veja a sua evolução.</p>
       <a class="botao" href="sintonia/">Refazer a minha avaliação</a></div>`;
   }
   const dias = Math.ceil((new Date(s.vale_ate) - Date.now()) / 864e5);
-  return `<p class="suave" style="margin:.9rem 0 0">✨ O seu Sintonia (${num(s.indice)}%) vale <strong>${num(s.indice * (Number(regra?.pontos) || 2))} pontos</strong> por mês${dias <= 20 ? `, por mais ${dias} ${dias === 1 ? 'dia' : 'dias'}. <a href="sintonia/">Refazer a avaliação</a>` : '.'}</p>`;
+  return `<p class="suave" style="margin:.9rem 0 0">✨ O seu Sintonia (${num(s.indice)}%) conta <strong>${pct(s.indice * (Number(regra?.pontos) || 2))}</strong> na sua Jornada todo mês${dias <= 20 ? `, por mais ${dias} ${dias === 1 ? 'dia' : 'dias'}. <a href="sintonia/">Refazer a avaliação</a>` : '.'}</p>`;
 }
 
 function htmlMeses(meses) {
   return `<div class="pt-meses">${meses.map((m) => `<div class="pt-mes${m.parcial ? ' pt-parcial' : ''}">
-    <small>${escapar(nomeMes(m.mes))}${m.parcial ? ' · parcial' : ''}</small><b>${num(m.pontos)}</b><small>pontos</small></div>`).join('')}</div>`;
+    <small>${escapar(nomeMes(m.mes))}${m.parcial ? ' · parcial' : ''}</small><b>${pct(m.pontos)}</b><small>do ideal</small></div>`).join('')}</div>`;
 }
 
 function htmlDetalhe(meses) {
   const atual = meses.find((m) => m.parcial);
   if (!atual?.detalhe?.length) return '';
-  return `<details><summary>De onde vieram os pontos de ${escapar(nomeMes(atual.mes))}</summary>
-    <table>${atual.detalhe.map((x) => `<tr><td>${escapar(textoDaAcao(x.acao, x.descricao))}${Number(x.vezes) > 1 ? ` <span class="suave">(${num(x.vezes)}×)</span>` : ''}</td><td>+${num(x.pontos)}</td></tr>`).join('')}</table></details>`;
+  return `<details><summary>De onde veio a sua Jornada de ${escapar(nomeMes(atual.mes))}</summary>
+    <table>${atual.detalhe.map((x) => `<tr><td>${escapar(textoDaAcao(x.acao, x.descricao))}${Number(x.vezes) > 1 ? ` <span class="suave">(${num(x.vezes)}×)</span>` : ''}</td><td>+${pctFino(x.pontos)}</td></tr>`).join('')}</table></details>`;
 }
 
 function textoDaAcao(acao, descricao) {
@@ -140,54 +165,79 @@ function htmlFazer(d) {
     const limite = regra.limite_mes;
     const usado = Number(usos[a.acao]) || 0;
     const restam = a.foto ? (usado ? 0 : null) : limite ? Math.max(0, limite - usado) : null;
-    const extra = a.extra && r[a.extra] ? ` (+${num(r[a.extra].pontos)})` : '';
+    const extra = a.extra && r[a.extra] ? ` (+${pctFino(r[a.extra].pontos)})` : '';
     const cada = a.foto && usado ? 'à mostra · valendo este mês ✓' : limite ? `cada vez, até ${limite} por mês${restam === 0 ? ' · feito este mês ✓' : ` · faltam ${restam}`}` : '';
     const dica = [a.dica, cada].filter(Boolean).join(' · ');
     return `<li class="${restam === 0 ? 'pt-feito' : ''}"><span><a href="${a.link}">${escapar(a.texto)}</a>${dica ? `<small>${escapar(dica)}</small>` : ''}</span>
-      <span class="pt-ganho">+${num(regra.pontos)}${extra}</span></li>`;
+      <span class="pt-ganho">+${pctFino(regra.pontos)}${extra}</span></li>`;
   });
   return `<ul class="pt-fazer">${itens.join('')}</ul>`;
 }
 
-function desenhar(d, top) {
-  const ideal = Number(d.ideal) || 250;
+// Situação na rota: no ideal ou acima = na rota; perto (80% a 99%) = voltando para a rota; abaixo = fora da rota
+const NIVEL = { acima: 'na-rota', ideal: 'na-rota', perto: 'voltando', abaixo: 'fora' };
+const ROTA = { 'na-rota': '★ Na rota', voltando: '↗ Voltando para a rota', fora: '🧭 Fora da rota' };
+
+function indicador(d, sit) {
+  const lugar = document.querySelector('#ma-indicadores');
+  if (!lugar) return;
+  lugar.querySelector('[data-ind="jornada"]')?.remove();
+  lugar.insertAdjacentHTML('beforeend', `<a class="ma-indicador ma-indicador--${NIVEL[sit]}" data-ind="jornada" style="order:2" href="#cartao-pontos" aria-controls="cartao-pontos" aria-expanded="${!painel.hidden}">
+    <small>Jornada</small><b>${pct(d.media)}</b><em>${ROTA[NIVEL[sit]]}</em></a>`);
+  lugar.querySelector('[data-ind="jornada"]').addEventListener('click', (e) => { e.preventDefault(); abrirPainel(painel.hidden); });
+}
+
+function abrirPainel(abrir) {
+  painel.hidden = !abrir;
+  document.querySelector('[data-ind="jornada"]')?.setAttribute('aria-expanded', String(abrir));
+  if (abrir) painel.scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+function desenhar(d, top, premios = []) {
+  IDEAL = Number(d.ideal) || 250;
   const sit = situacao(d);
-  const largura = Math.min(100, (Number(d.media) / ideal) * 100);
-  const posicao = d.participa && d.posicao ? `${ordinal(d.posicao)} lugar${d.participantes ? ` de ${num(d.participantes)}` : ''}` : '';
-  const podio = top.length
-    ? top.map((t) => `${['🥇', '🥈', '🥉'][t.posicao - 1] || ordinal(t.posicao)} ${escapar(t.nome)} <b>${num(t.media)}</b>`).join(' · ')
-    : 'os 3 primeiros aparecem aqui assim que os pontos começarem a contar';
-  // Compacto: só o resumo à vista; o resto fica em "Ver como ganhar mais pontos"
-  cartao.innerHTML = `<div class="pt-cabeca"><h2>⭐ Seus pontos</h2>${posicao ? `<span class="pt-posicao">${posicao}</span>` : ''}</div>
-    ${d.equipe ? '<p class="pt-equipe">Você é da equipe: seus pontos aparecem só para você conferir; não entram no ranking.</p>' : ''}
+  const largura = Math.min(100, (Number(d.media) / IDEAL) * 100);
+  indicador(d, sit);
+
+  painel.innerHTML = `<div class="pt-cabeca"><h2>⭐ Sua Jornada: ${pct(d.media)} do ideal</h2>
+      <button type="button" class="link-ver-todos pt-fechar" aria-label="Fechar a Jornada">Fechar ✕</button></div>
+    ${d.equipe ? '<p class="pt-equipe">Você é da equipe: a sua Jornada aparece só para você conferir; não entra nos destaques.</p>' : ''}
     ${!d.sintonia?.valida ? htmlSintonia(d) : ''}
-    <div class="pt-topo">
-      <div class="pt-numero"><b>${num(d.media)}</b><small>de ${num(ideal)}</small></div>
-      <div class="pt-barra-bloco">
-        <div class="pt-barra" role="progressbar" aria-valuemin="0" aria-valuemax="${ideal}" aria-valuenow="${Math.round(d.media)}" aria-label="Média até o ideal"><span style="width:${largura}%"></span></div>
-        <p class="pt-mensagem">${mensagem(d, sit)}</p>
-      </div>
+    <div class="pt-barra-bloco">
+      <div class="pt-barra" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${Math.round(largura)}" aria-label="Jornada até o ideal"><span class="pt-barra--${NIVEL[sit]}" style="width:${largura}%"></span></div>
+      <div class="pt-barra-legenda"><span>0%</span><span>100% = ideal</span></div>
+      <p class="pt-mensagem"><span class="pt-rota">${ROTA[NIVEL[sit]]}</span><br>${mensagem(d, sit)}</p>
     </div>
-    <p class="pt-podio">🏆 ${podio} · <a href="${PREMIO}">prêmio do mês</a></p>
-    <form class="pt-live" id="pt-form-live"><label for="pt-palavra">Esteve na live?</label>
+    ${htmlMeses(d.meses || [])}
+    ${d.sintonia?.valida ? htmlSintonia(d) : ''}
+    ${htmlDetalhe(d.meses || [])}
+    <h3>✨ O que você pode explorar</h3>${htmlFazer(d)}
+    <p class="suave" style="margin:1rem 0 0;font-size:.84rem">Como funciona: cada coisa que você faz na comunidade soma um pouco na sua Jornada, e 100% é o ideal do mês. O mês fecha e o que vale é a média dos últimos 3 meses: nada acumula para sempre, então o que conta é continuar em movimento. Quando o mês fecha, as 3 maiores médias ganham um prêmio (cada mês tem os seus: veja em Destaques do mês); quem ganhou passa a vez por 3 meses.</p>`;
+  painel.querySelector('.pt-fechar').addEventListener('click', () => { abrirPainel(false); document.querySelector('[data-ind="jornada"]')?.focus(); });
+
+  if (!lateral) return;
+  const medalha = ['🥇', '🥈', '🥉'];
+  const posicao = d.participa && d.posicao ? `Você está em <strong>${ordinal(d.posicao)} lugar</strong>${d.participantes ? ` de ${num(d.participantes)}` : ''}.` : '';
+  lateral.innerHTML = `<h2>🏆 Destaques do mês</h2>
+    ${top.length ? `<ol class="pt-top">${top.map((t) => `<li><span>${medalha[t.posicao - 1] || ordinal(t.posicao)} ${escapar(t.nome)}</span><b>${pct(t.media)}</b></li>`).join('')}</ol>`
+      : '<p class="suave" style="margin:0 0 .5rem;font-size:.88rem">Os 3 primeiros aparecem aqui assim que a Jornada começar a contar.</p>'}
+    ${posicao ? `<p class="pt-voce">${posicao} <a href="#cartao-pontos" data-abrir-jornada>Ver a minha Jornada</a></p>` : ''}
+    <div class="pt-premios"><strong>🎁 Prêmios de ${escapar(nomeMes(mesAtualISO()))}</strong>
+      ${premios.length ? `<ol>${premios.map((p) => `<li>${medalha[p.posicao - 1] || ordinal(p.posicao)} ${p.link ? `<a href="${escapar(p.link)}">${escapar(p.premio)}</a>` : escapar(p.premio)}</li>`).join('')}</ol>`
+        : 'Os 3 primeiros do mês ganham um presente da equipe. ✨'}</div>
+    <form class="pt-live" id="pt-live"><label for="pt-palavra">Esteve na live? Digite a palavra-chave:</label>
       <input id="pt-palavra" maxlength="60" autocomplete="off" placeholder="Palavra-chave da live" required>
       <button class="botao botao-dourado botao-pequeno" type="submit">Registrar presença</button>
-      <p class="aviso" id="pt-aviso-live" role="status" hidden></p></form>
-    <details class="pt-mais"><summary>Ver como ganhar mais pontos</summary>
-      ${htmlMeses(d.meses || [])}
-      ${d.sintonia?.valida ? htmlSintonia(d) : ''}
-      ${htmlDetalhe(d.meses || [])}
-      <h3>✨ O que você pode explorar</h3>${htmlFazer(d)}
-      <p class="suave" style="margin:1rem 0 0;font-size:.84rem">Como funciona: os pontos fecham por mês e o que vale é a média dos últimos 3 meses. Nada acumula para sempre: o mês mais antigo sai da conta, então o que conta é continuar em movimento. Quando o mês fecha, as 3 maiores médias ganham uma <a href="${PREMIO}">Leitura de Runas com a Mara</a>; quem ganhou passa a vez por 3 meses.</p>
-    </details>`;
-
-  cartao.querySelector('#pt-form-live').addEventListener('submit', registrarLive);
+      <p class="aviso" id="pt-aviso-live" role="status" hidden></p></form>`;
+  lateral.querySelector('#pt-live').addEventListener('submit', registrarLive);
+  lateral.querySelector('[data-abrir-jornada]')?.addEventListener('click', (e) => { e.preventDefault(); abrirPainel(true); });
+  lateral.hidden = false;
 }
 
 async function registrarLive(e) {
   e.preventDefault();
-  const campo = cartao.querySelector('#pt-palavra');
-  const aviso = cartao.querySelector('#pt-aviso-live');
+  const campo = lateral.querySelector('#pt-palavra');
+  const aviso = lateral.querySelector('#pt-aviso-live');
   const botao = e.target.querySelector('button');
   botao.disabled = true;
   const mostrar = (texto, tipo) => { aviso.textContent = texto; aviso.className = `aviso aviso-${tipo}`; aviso.hidden = false; };
@@ -196,7 +246,7 @@ async function registrarLive(e) {
     if (error) throw error;
     if (data?.ja_registrada) mostrar(`A sua presença em "${data.titulo}" já estava registrada. ✨`, 'ok');
     else {
-      mostrar(`Presença registrada em "${data.titulo}"! +${num(data.pontos)} pontos. ✨`, 'ok');
+      mostrar(`Presença registrada em "${data.titulo}"! +${pctFino(data.pontos)} na sua Jornada. ✨`, 'ok');
       setTimeout(carregarEDesenhar, 2500);
     }
     campo.value = '';
@@ -206,18 +256,19 @@ async function registrarLive(e) {
 }
 
 async function carregarEDesenhar() {
-  const [{ data, error }, top3] = await Promise.all([
+  const [{ data, error }, top3, premios] = await Promise.all([
     supabase.rpc('meus_pontos'),
-    supabase.rpc('top3_pontos')
+    supabase.rpc('top3_pontos'),
+    premiosDoMes()
   ]);
-  if (error || !data) return false;            // banco sem o SQL 091: o cartão fica escondido
+  if (error || !data) return false;            // banco sem o SQL 091: nada aparece
   if (!data.participa && !data.equipe) return false; // ainda não é membro
-  desenhar(data, top3.data || []);
+  desenhar(data, top3.data || [], premios);
   return true;
 }
 
 async function iniciar() {
-  if (!cartao) return;
+  if (!painel) return;
   // Espera a Minha área terminar de carregar (ela mostra #area quando a pessoa está logada)
   const area = document.querySelector('#area');
   if (area?.hidden) await new Promise((ok) => { const o = new MutationObserver(() => { if (!area.hidden) { o.disconnect(); ok(); } }); o.observe(area, { attributes: true, attributeFilter: ['hidden'] }); });
@@ -225,7 +276,7 @@ async function iniciar() {
   estilo.textContent = css;
   document.head.append(estilo);
   if (!(await carregarEDesenhar().catch(() => false))) return;
-  cartao.hidden = false;
-  if (location.hash === '#cartao-pontos' || location.hash === '#pt-live') cartao.scrollIntoView({ behavior: 'smooth' });
+  if (['#cartao-pontos', '#jornada'].includes(location.hash)) abrirPainel(true);
+  if (location.hash === '#pt-live') lateral?.scrollIntoView({ behavior: 'smooth' });
 }
 iniciar();

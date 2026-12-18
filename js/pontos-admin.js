@@ -24,6 +24,14 @@ async function rpc(nome) {
   return data || [];
 }
 
+// Prêmios de cada mês, um por posição (tabela pontos_premios, supabase/093). Sem a tabela: segue sem a coluna.
+let premios = [];
+async function carregarPremios() {
+  try { const { data, error } = await supabase.from('pontos_premios').select('mes, posicao, premio'); premios = error ? [] : (data || []); }
+  catch { premios = []; }
+}
+const premioDe = (mes, posicao) => premios.find((p) => p.mes === mes && Number(p.posicao) === Number(posicao))?.premio || '';
+
 function desenharGanhadores(lista) {
   if (!lista.length) {
     $('#pt-ganhadores').innerHTML = '<p class="suave">Ainda nenhum mês fechado. Os primeiros ganhadores saem quando dezembro de 2026 fechar (1º de janeiro).</p>';
@@ -31,8 +39,8 @@ function desenharGanhadores(lista) {
   }
   const meses = [...new Set(lista.map((g) => g.mes))];
   $('#pt-ganhadores').innerHTML = meses.map((m) => `<h4 style="margin:.8rem 0 .3rem;text-transform:capitalize">${escapar(mesAno(m))}</h4>`
-    + tabela(['', 'Nome', 'Média', 'Contato'], lista.filter((g) => g.mes === m).map((g) =>
-      `<tr><td>${['🥇', '🥈', '🥉'][g.posicao - 1] || `${g.posicao}º`}</td><td>${escapar(g.nome)}</td><td><strong>${num(g.media)}</strong></td><td>${contato(g)}</td></tr>`))).join('');
+    + tabela(['', 'Nome', 'Média', 'Prêmio', 'Contato'], lista.filter((g) => g.mes === m).map((g) =>
+      `<tr><td>${['🥇', '🥈', '🥉'][g.posicao - 1] || `${g.posicao}º`}</td><td>${escapar(g.nome)}</td><td><strong>${num(g.media)}</strong></td><td>${escapar(premioDe(g.mes, g.posicao)) || '<span class="suave">a definir</span>'}</td><td>${contato(g)}</td></tr>`))).join('');
 }
 
 function desenharRanking(lista) {
@@ -52,7 +60,7 @@ async function iniciar() {
   if (!cartao) return;
   try {
     const [ganhadores, ranking, abaixo] = await Promise.all([
-      rpc('adm_ganhadores_pontos'), rpc('adm_ranking_pontos'), rpc('adm_abaixo_do_ideal')
+      rpc('adm_ganhadores_pontos'), rpc('adm_ranking_pontos'), rpc('adm_abaixo_do_ideal'), carregarPremios()
     ]);
     cartao.hidden = false;
     desenharGanhadores(ganhadores);
