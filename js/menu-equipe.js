@@ -1,6 +1,6 @@
 // Menu do topo para as telas da equipe: Site · Equipe ▾ · Minha área.
 // O "Equipe ▾" só aparece para quem é da equipe e mostra só os grupos que a pessoa pode usar:
-// Mapas e Ferramentas (administração e astrólogas) e Conteúdo (administração e parceiras).
+// Mapas e Ferramentas (administração e astrólogas), Conteúdo (administração e parceiras) e Novidades (toda a equipe e as especialistas).
 // Uso: <script type="module" src="js/menu-equipe.js"></script> numa página com <header class="portal-topo"><nav>…</nav>.
 import { meuCadastro, sessaoAtual, supabase } from './portal.js?v=20261130-filtros';
 
@@ -29,6 +29,7 @@ export function gruposDaEquipe(cliente, temBiblioteca = false, atendeAcompanhame
     cliente?.papel === 'admin' && ['💬 Vendas', [['contatos.html', 'Contatos do dia']]],
     atendeAcompanhamento && ['🗓️ Acompanhamento', [['agenda-especialista.html', 'Minha agenda de acompanhamento']]],
     temPagina && ['✨ Especialista', [['minha-pagina.html', 'Minha página']]],
+    (veMapas || veConteudo || atendeAcompanhamento || temPagina) && ['📣 Novidades', [['novidades-equipe.html', 'O que mudou para a equipe']]],
     (veConteudo || temBiblioteca) && ['🎬 Conteúdo', [...(temBiblioteca ? [['biblioteca.html', 'Biblioteca da Mara']] : []), ...(veConteudo ? [['gravacoes.html', 'Vídeos e textos'], ['filtros.html', 'Textos dos filtros'], ...(cliente?.papel === 'admin' ? [['colunas.html', 'Publicar nas colunas']] : [])] : [])]]
   ].filter(Boolean)
     .map(([titulo, itens]) => [titulo, itens.sort((x, y) => x[1].localeCompare(y[1], 'pt-BR'))])

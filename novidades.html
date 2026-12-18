@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="only light">
+  <meta name="robots" content="noindex">
+  <title>Novidades — Entre Estrelas</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/portal.css?v=20261126-presente-enviado">
+  <link rel="stylesheet" href="css/novidades.css?v=20261218-novidades">
+</head>
+<body>
+  <header class="portal-topo">
+    <a href="index.html" aria-label="Entre Estrelas, início"><img src="fonts/Logo%20Estrelas%20Novo.png" alt="Entre Estrelas"></a>
+    <nav>
+      <a href="index.html">Site</a>
+      <a href="minha-area.html">Minha área</a>
+    </nav>
+  </header>
+
+  <main class="portal-principal">
+    <div class="nov-topo">
+      <h1><span aria-hidden="true">✨</span> Novidades</h1>
+      <p>A evolução da nossa comunidade, mês a mês: o que chegou, o que melhorou e onde encontrar cada coisa.</p>
+      <p><a href="minha-area.html">← Voltar para a Minha área</a></p>
+    </div>
+    <p class="aviso aviso-info" id="carregando" role="status">Carregando as novidades…</p>
+    <div id="novidades"></div>
+    <p class="nov-assina" id="assinatura" hidden>Com carinho,<br><strong>Equipe Entre Estrelas</strong></p>
+  </main>
+
+  <script type="module" src="js/novidades-pagina.js?v=20261218-novidades" data-publico="membros"></script>
+  <script type="module" src="js/menu-equipe.js?v=20261218-novidades"></script>
+</body>
+</html>

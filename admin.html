@@ -169,6 +169,19 @@
         <div id="ac-encontros" style="margin-top:.6rem"></div>
       </section>
 
+      <!-- Novidades do mês por e-mail (js/novidades-admin.js, supabase/106, função email-novidades) -->
+      <section class="cartao" id="cartao-novidades-admin" hidden>
+        <h2>✨ Novidades do mês por e-mail</h2>
+        <p class="suave" style="font-size:.88rem">Junta num e-mail só as novidades publicadas para os membros naquele mês. Recebe quem tem plano ativo e não pediu para sair da lista, uma vez por mês. Para escrever e publicar: <a href="gravacoes.html?aba=novidades">Vídeos e textos → ✨ Novidades</a>.</p>
+        <div id="nv-form" hidden>
+          <label style="max-width:320px">Mês <select id="nv-mes"></select></label>
+          <button type="button" class="botao" id="nv-ver">Enviar as novidades do mês por e-mail</button>
+          <p class="suave" style="font-size:.82rem;margin:.4rem 0 0">Primeiro abre a prévia. Nada é enviado antes de você confirmar.</p>
+        </div>
+        <div id="nv-previa"></div>
+        <p class="aviso" id="nv-aviso" role="status"></p>
+      </section>
+
       <!-- Pontos da comunidade: ranking, ganhadores do mês e quem está abaixo do ideal (js/pontos-admin.js, supabase/091) -->
       <section class="cartao" id="cartao-pontos-admin" hidden>
         <h2>⭐ Pontos da comunidade</h2>
@@ -1210,5 +1223,6 @@ Ele tem os primeiros passos. O link do grupo fica só na Minha área.`)) return 
   <script type="module" src="js/acompanhamento-admin.js?v=20261218-perfil"></script>
   <script type="module" src="js/perfil-admin.js?v=20261218-opcional"></script>
   <script type="module" src="js/pontos-admin.js?v=20261218-premios"></script>
+  <script type="module" src="js/novidades-admin.js?v=20261218-novidades"></script>
 </body>
 </html>

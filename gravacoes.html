@@ -209,12 +209,15 @@
       <ul class="lista-simples" id="lista-series"></ul>
     </section>
 
+    <!-- Novidades: membros ou equipe (js/novidades-escrever.js, supabase/106) -->
+    <section class="cartao" id="aba-novidades" hidden></section>
+
     <section class="cartao" id="aba-avulso" hidden>
       <h2 style="margin-top:0" id="titulo-avulso">➕ Novo vídeo ou texto</h2>
       <form class="f" id="form-pedido">
         <input type="hidden" name="id">
         <label>O que é
-          <select name="tipo" id="campo-tipo"><option value="video">🎬 Vídeo (roteiro → aprovação → gravar e postar)</option><option value="texto">📝 Texto para aprovar (produto, coluna, post…)</option></select></label>
+          <select name="tipo" id="campo-tipo"><option value="video">🎬 Vídeo (roteiro → aprovação → gravar e postar)</option><option value="texto">📝 Texto para aprovar (produto, coluna, post…)</option><option value="novidade">✨ Novidade (para os membros ou para a equipe)</option></select></label>
         <div class="tres" style="padding:.8rem;border-radius:12px;background:#F7F1E4">
           <label>Começar de um roteiro pronto <select id="modelo-pronto"><option value="">Escolha um modelo…</option></select></label>
           <label>Sobre qual live? <small>(para os modelos de live)</small><select id="live-do-pedido"><option value="">Nenhuma</option></select></label>
@@ -281,6 +284,7 @@
     import * as portal from './js/portal.js?v=20261130-prontos';
     import { COLUNAS, FILTROS, FASES, SALA, carregarCeu, conteudoDoDia, roteiroBase, diaISO, filtroEm, aplicarAjustes } from './js/hoje.js?v=20261130-amostra';
     import { desenharMandalaDoDia } from './js/mandala-do-dia.js?v=20261130-planetas';
+    import { montarNovidades } from './js/novidades-escrever.js?v=20261218-novidades';
     import { roteiroAutomatico, MODELOS_AUTO } from './js/roteiros-auto.js?v=20261130-amigo';
 
     const $ = (s) => document.querySelector(s);
@@ -555,7 +559,7 @@
         n(l.gravar) && `<span>🎥 <strong>${n(l.gravar)}</strong> para gravar e postar</span>`,
         n(l.revisar) && `<span>🚀 <strong>${n(l.revisar)}</strong> para aprovar e ir ao ar</span>`
       ].filter(Boolean).join('') || '<span class="suave">Tudo em dia por aqui. 🎉</span>';
-      document.querySelectorAll('#abas [data-aba]').forEach((b) => {
+      document.querySelectorAll('#abas [data-aba]:not([data-aba="novidades"])').forEach((b) => {
         const qtd = { escrever: n(l.escrever), aprovar: n(l.aprovar), prontos: n(l.prontos), gravar: n(l.gravar), revisar: n(l.revisar) }[b.dataset.aba];
         b.querySelector('.n')?.remove();
         if (qtd) b.insertAdjacentHTML('beforeend', `<span class="n">${qtd}</span>`);
@@ -910,7 +914,11 @@ CHAMADA:
       $('#rotulo-roteiro').textContent = texto ? 'Texto' : 'Roteiro';
       $('#rotulo-prazo').textContent = texto ? 'Prazo' : 'Prazo para gravar';
     }
-    formP.tipo.addEventListener('change', mostrarTipo);
+    formP.tipo.addEventListener('change', () => {
+      // Novidade tem a própria aba, com público, data e link
+      if (formP.tipo.value === 'novidade') { formP.tipo.value = 'video'; abrirAba('novidades'); }
+      mostrarTipo();
+    });
     function limparPedido() { formP.reset(); setTimeout(mostrarTipo); formP.id.value = ''; $('#titulo-avulso').textContent = '➕ Vídeo avulso'; mostrarInfoPedido(); avisar($('#aviso-pedido'), ''); }
     $('#limpar').addEventListener('click', limparPedido);
     formP.addEventListener('submit', async (e) => {
@@ -1013,7 +1021,7 @@ CHAMADA:
       const abas = [['escrever', '✍️ Escrever'], ['aprovar', '✅ Aprovar'], ['prontos', '📦 Prontos para publicar'], ['gravar', '🎥 Gravar e postar']];
       if (ehEquipe()) { $('#so-meus-caixa').hidden = false; $('#so-meus').addEventListener('change', desenharEtapas); }
       if (ehAdmin()) abas.push(['series', '🔁 Séries'], ['avulso', '➕ Novo'], ['todos', '📋 Todos']);
-      if (ehEquipe()) abas.push(['biblioteca', '📚 Biblioteca']);
+      if (ehEquipe()) abas.push(['novidades', '✨ Novidades'], ['biblioteca', '📚 Biblioteca']);
       $('#abas').innerHTML = abas.map(([id, t]) => `<button type="button" role="tab" data-aba="${id}">${t}</button>`).join('');
       $('#abas').addEventListener('click', (e) => { const b = e.target.closest('[data-aba]'); if (b) abrirAba(b.dataset.aba); });
       if (ehAdmin()) {
@@ -1021,6 +1029,14 @@ CHAMADA:
         const evs = await portal.admListarEventos?.().catch(() => []) || [];
         lives = evs.filter((e) => e.ativo && new Date(e.inicio) > new Date(Date.now() - 7 * 86400000)).sort((a, b) => new Date(a.inicio) - new Date(b.inicio));
         $('#live-do-pedido').innerHTML = '<option value="">Nenhuma</option>' + lives.map((e) => `<option value="${e.id}">${escapar(new Date(e.inicio).toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit' }))} · ${escapar(e.titulo)}</option>`).join('');
+      }
+      if (ehEquipe()) {
+        const contarRascunhos = (qtd) => {
+          const b = document.querySelector('#abas [data-aba="novidades"]');
+          b.querySelector('.n')?.remove();
+          if (qtd) b.insertAdjacentHTML('beforeend', `<span class="n">${qtd}</span>`);
+        };
+        montarNovidades($('#aba-novidades'), { admin: ehAdmin(), aoMudar: contarRascunhos }).catch((erro) => console.error(erro));
       }
       if (!(await carregar(true))) return;
       if (ehAdmin()) carregarDadosAuto().then((d) => {
@@ -1054,6 +1070,6 @@ CHAMADA:
       }
     }
   </script>
-  <script type="module" src="js/menu-equipe.js?v=20261206-sem-paginas"></script>
+  <script type="module" src="js/menu-equipe.js?v=20261218-novidades"></script>
 </body>
 </html>
