@@ -143,7 +143,7 @@ const ABAS = {
   },
   avulsos: {
     nome: 'Passo a passo',
-    resumo: '<strong>Monte do seu jeito.</strong> Escolha só o que faz sentido agora, de qualquer catálogo, e misture como quiser: uma análise, horas com uma astróloga, uma formação... Você paga por cada passo, na hora que quiser. Os textos, leituras e orientações para a comunidade são da Constelação.'
+    resumo: '<strong>Monte do seu jeito.</strong> Escolha só o que faz sentido agora, de qualquer catálogo, e misture como quiser: uma análise, uma vivência, uma formação... Você paga por cada passo, na hora que quiser. Os textos, leituras e orientações para a comunidade são da Constelação.'
   },
   profissionais: {
     nome: 'Para profissionais',
@@ -259,10 +259,11 @@ function conteudoVivencias() {
 }
 
 // Passo a passo: só o que já está disponível hoje (a votação do que vem é só para quem é da comunidade)
-// (inclui o que já tem preço, como a Árvore de Natal: quem ainda quiser, compra)
+// (inclui o que já tem preço, como a Reflexão de Natal: quem quiser, compra)
+// As Horas de Acompanhamento ficam só na Constelação: aqui a pessoa ainda não tem uma jornada para acompanhar.
 const disponivelHoje = (p) => p.status !== 'em_breve' || Boolean(p.preco_centavos);
 function conteudoAvulsos() {
-  const lista = [...itens, ...acompanhamentos].filter(disponivelHoje).sort(porData);
+  const lista = itens.filter(disponivelHoje).sort(porData);
   return `${lista.length ? `<section class="oferecemos-bloco"><h2 class="editorial-section-title">Disponível agora</h2>
       <div class="ofertas">${lista.map(cartaoAvulso).join('')}</div></section>` : ''}
     <p class="oferecemos-nota trilha-nota">✨ <strong>Em breve, mais passos por aqui.</strong> Conforme cada novo produto for lançado, ele aparece nesta trilha e você monta a sua jornada do seu jeito, escolhendo só o que fizer sentido para você.</p>`;
@@ -299,7 +300,7 @@ function itensDaTrilha(chave) {
     gratuitos: [...gratuitos].sort((a, b) => (a.status === 'em_breve') - (b.status === 'em_breve') || (a.ordem || 0) - (b.ordem || 0)),
     comunidade: [...jornada.filter((p) => !ehVivencia(p)), ...acompanhamentos],
     vivencias: jornada.filter(ehVivencia),
-    avulsos: [...jornada, ...acompanhamentos].filter(disponivelHoje),
+    avulsos: jornada.filter(disponivelHoje),
     profissionais: formacoes
   }[chave] || [];
 }
