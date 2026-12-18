@@ -59,7 +59,7 @@
       if (!configurado) return mostrar('O portal está sendo configurado. Volte em breve.', 'info');
       const p = slug ? await produtoDaPagina(slug) : null;
       if (!p) {
-        chamada.innerHTML = '<h1>Página não encontrada</h1><p class="pagina-produto-slogan">Confira se o link foi copiado inteiro.</p>';
+        chamada.innerHTML = '<h1>Esta página não está mais disponível</h1><p class="pagina-produto-slogan">Pode ser algo que já passou, como uma vivência de época, ou um link copiado pela metade.</p><p><a class="botao" href="index.html#servicos">Ver o que oferecemos agora</a></p>';
         return;
       }
       document.title = `${p.nome} — Entre Estrelas`;

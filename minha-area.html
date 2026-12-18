@@ -1002,16 +1002,22 @@
       };
 
       // ---------------- Meu calendário (4 semanas) e Para se inscrever: lives, encontros e lançamentos dessas semanas
+      const mesmaAtividade = (l, e) => e.item.produto_id === l.item.id && chaveDia(e.data) === chaveDia(l.data);
       desenharCalendario = () => {
         const agora = new Date();
         const hoje = new Date(); hoje.setHours(0, 0, 0, 0);
         const primeiro = new Date(hoje); primeiro.setDate(hoje.getDate() - hoje.getDay());
         const fimJanela = new Date(primeiro); fimJanela.setDate(primeiro.getDate() + 28);
         // O que entra na lista: eventos que ainda não acabaram e lançamentos com data, dentro das 4 semanas
+        const eventos = agenda.filter((e) => fimDe(e) > agora && new Date(e.inicio) < fimJanela).map((e) => ({ tipo: 'evento', item: e, data: new Date(e.inicio) }));
+        const lancamentos = emBreve.filter((p) => p.previsao && !ehVotacao(p)).map((p) => ({ tipo: 'lancamento', item: p, data: new Date(`${p.previsao}T12:00:00`) }))
+          .filter((x) => x.data >= hoje && x.data < fimJanela);
+        // Vivência com encontro na Agenda no mesmo dia (ex.: Noites Santas) é uma coisa só: aparece uma vez, com a hora.
+        // Fica a linha da vivência (é ela que inscreve nos dois); na hora de entrar, fica a do encontro, que tem o botão.
         const lista = [
-          ...agenda.filter((e) => fimDe(e) > agora && new Date(e.inicio) < fimJanela).map((e) => ({ tipo: 'evento', item: e, data: new Date(e.inicio) })),
-          ...emBreve.filter((p) => p.previsao && !ehVotacao(p)).map((p) => ({ tipo: 'lancamento', item: p, data: new Date(`${p.previsao}T12:00:00`) }))
-            .filter((x) => x.data >= hoje && x.data < fimJanela)
+          ...eventos.filter((e) => e.item.link_acesso || !lancamentos.some((l) => mesmaAtividade(l, e))),
+          ...lancamentos.filter((l) => !eventos.some((e) => e.item.link_acesso && mesmaAtividade(l, e)))
+            .map((l) => { const e = eventos.find((x) => mesmaAtividade(l, x)); return e ? { ...l, data: e.data, comHora: true } : l; })
         ].sort((x, y) => x.data - y.data);
         const itens = new Map(); // chave do dia → [{ inscrito }]
         lista.forEach((x) => { const c = chaveDia(x.data); if (!itens.has(c)) itens.set(c, []); itens.get(c).push({ inscrito: x.item.inscrito }); });
@@ -1042,7 +1048,7 @@
           return comHora ? `${dia}, ${d.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })}` : dia;
         };
         const vistos = new Set();
-        document.querySelector('#lista-destaques').innerHTML = lista.map(({ tipo, item, data }) => {
+        document.querySelector('#lista-destaques').innerHTML = lista.map(({ tipo, item, data, comHora }) => {
           const chave = chaveDia(data);
           const id = vistos.has(chave) ? '' : ` id="insc-${chave}"`;
           vistos.add(chave);
@@ -1060,7 +1066,7 @@
           }
           const sub = [rotuloTipo, item.apresentadora ? `com ${item.apresentadora}` : '', item.antecipado ? '⭐ antes para Fundadores' : ''].filter(Boolean).join(' · ');
           return `<article class="insc${item.inscrito ? ' insc--inscrito' : ''}"${id}>
-            <span class="insc-data">${escapar(quandoCurto(data, tipo === 'evento'))}</span>
+            <span class="insc-data">${escapar(quandoCurto(data, comHora || tipo === 'evento'))}</span>
             <span class="insc-titulo">${escapar(item.titulo || item.nome)}<small>${escapar(sub)}</small></span>
             <span class="insc-acao">${acao}</span>
           </article>`;
@@ -1080,6 +1086,11 @@
           } else if (alvo.dataset.cancelarDestaqueLancamento) {
             await cancelarInscricao(cliente.id, alvo.dataset.cancelarDestaqueLancamento);
             emBreve.find((p) => p.id === alvo.dataset.cancelarDestaqueLancamento).inscrito = false;
+            // O encontro da vivência não aparece na lista: sai da inscrição dele também
+            for (const e of agenda.filter((x) => x.produto_id === alvo.dataset.cancelarDestaqueLancamento && x.inscrito)) {
+              await cancelarEvento(cliente.id, e.id);
+              e.inscrito = false;
+            }
             desenharEmBreve();
           } else if (alvo.dataset.destaqueEvento) {
             await inscreverEvento(cliente.id, alvo.dataset.destaqueEvento);
