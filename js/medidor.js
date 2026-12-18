@@ -99,9 +99,9 @@ const FOTO = {
   'em-sintonia': ['sintonia/pessoa-em-paz', 'Pessoa de olhos fechados, com fones de ouvido, em paz'],
   ajustando: ['sintonia/pessoa-ajustando', 'Pessoa com fones de ouvido, ajustando o som com a mão'],
   buscando: ['sintonia/pessoa-buscando', 'Pessoa com fones de ouvido, buscando a estação certa'],
-  'na-rota': ['jornada/na-rota', 'A assistente caminhando segura por um caminho de estrelas'],
-  voltando: ['jornada/voltando-para-a-rota', 'A assistente voltando para o caminho de estrelas'],
-  fora: ['jornada/fora-da-rota', 'A assistente com uma bússola, procurando o caminho']
+  'na-rota': ['jornada/na-rota', 'Carro na estrada, em cima da linha do GPS, indo para a estrela'],
+  voltando: ['jornada/voltando-para-a-rota', 'Carro saindo da estrada de terra e voltando para a linha do GPS'],
+  fora: ['jornada/fora-da-rota', 'Carro parado numa estrada de terra, longe da linha do GPS; a motorista, perdida, olha o mapa']
 };
 export function fotoNivelHTML(nivel) {
   const f = FOTO[nivel];
