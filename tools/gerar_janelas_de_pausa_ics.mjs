@@ -33,7 +33,8 @@ const escaparTexto = (texto) => texto.replace(/\\/g, '\\\\').replace(/;/g, '\\;'
 
 const hoje = new Date();
 let ano = hoje.getUTCFullYear();
-let mes = hoje.getUTCMonth() + 1;
+let mes = hoje.getUTCMonth(); // começa no mês anterior: o calendário da página mostra os últimos dias dele
+if (mes < 1) { mes = 12; ano -= 1; }
 const vistos = new Map();
 for (let i = 0; i < meses; i += 1) {
   const dados = JSON.parse(nucleo.voidMoonApi(ano, mes, 0));
@@ -41,7 +42,80 @@ for (let i = 0; i < meses; i += 1) {
   mes += 1;
   if (mes > 12) { mes = 1; ano += 1; }
 }
-const janelas = [...vistos.values()].sort((a, b) => a.startJd - b.startJd);
+const doNucleo = [...vistos.values()].sort((a, b) => a.startJd - b.startJd);
+
+// O voidMoonApi erra quando a Lua passa de Peixes para Áries (a volta dos 360°): some a pausa
+// de Áries e a seguinte sai com o signo e o horário errados. Onde a sequência de signos pula,
+// a gente refaz aquele trecho com a posição da Lua e dos planetas (computeJsonApi), do mesmo
+// jeito que o núcleo calcula as outras: a pausa começa no último aspecto maior da Lua
+// (0, 60, 90, 120 ou 180 graus com Sol até Plutão) antes de ela mudar de signo.
+const MIN = 1 / 1440;
+const cacheCeu = new Map();
+const ceu = (jd) => {
+  const chave = Math.round(jd * 1440);
+  if (!cacheCeu.has(chave)) {
+    const d = paraData(chave / 1440).toISOString();
+    cacheCeu.set(chave, JSON.parse(nucleo.computeJsonApi('ceu', d.slice(0, 10), d.slice(11, 16), 'Greenwich', false, 51.48, 0, 0)).longitudes);
+  }
+  return cacheCeu.get(chave);
+};
+const norm = (x) => ((x % 360) + 360) % 360;
+const signoDaLua = (jd) => Math.floor(norm(ceu(jd).Moon) / 30);
+const PLANETAS = ['Sun', 'Mercury', 'Venus', 'Mars', 'Jupiter', 'Saturn', 'Uranus', 'Neptune', 'Pluto'];
+const ASPECTOS = [0, 60, 90, 120, 180, 240, 270, 300];
+const distancia = (jd, planeta, aspecto) => { const L = ceu(jd); const d = norm(L.Moon - L[planeta] - aspecto); return d > 180 ? d - 360 : d; };
+const minutoDoMeio = (a, b) => a + Math.max(1, Math.floor((b - a) / MIN / 2 + 1e-6)) * MIN;
+function janelasEntre(inicioJd, fimJd) {
+  const PASSO = 20 * MIN;
+  const ingressos = [];
+  let anterior = signoDaLua(inicioJd);
+  for (let t = inicioJd; t < fimJd; t += PASSO) {
+    const atual = signoDaLua(t + PASSO);
+    if (atual === anterior) continue;
+    let a = t, b = t + PASSO;
+    while (b - a > MIN * 1.5) { const m = minutoDoMeio(a, b); if (signoDaLua(m) === anterior) a = m; else b = m; }
+    ingressos.push({ jd: b, signo: atual });
+    anterior = atual;
+  }
+  const resultado = [];
+  let desde = inicioJd;
+  for (const { jd: entra, signo } of ingressos) {
+    let comeco = desde;
+    for (const planeta of PLANETAS) for (const aspecto of ASPECTOS) {
+      for (let t = entra - PASSO; t >= desde; t -= PASSO) {
+        const fimTrecho = Math.min(t + PASSO, entra);
+        const x = distancia(t, planeta, aspecto), y = distancia(fimTrecho, planeta, aspecto);
+        if (x < 0 && y >= 0 && Math.abs(x) < 20) {
+          let lo = t, hi = fimTrecho;
+          while (hi - lo > MIN * 1.5) { const m = minutoDoMeio(lo, hi); if (distancia(m, planeta, aspecto) < 0) lo = m; else hi = m; }
+          if (hi > comeco) comeco = hi;
+          break;
+        }
+      }
+    }
+    resultado.push({ startJd: comeco, endJd: entra, signIndex: signo });
+    desde = entra;
+  }
+  return resultado;
+}
+
+// Confere cada período do núcleo: no fim dele a Lua tem de mudar de signo, e para o signo que ele diz.
+const confere = (p) => signoDaLua(p.endJd - 3 * MIN) !== p.signIndex && signoDaLua(p.endJd + 3 * MIN) === p.signIndex;
+const bons = doNucleo.filter(confere);
+const janelas = [];
+let refeitos = 0;
+for (const atual of bons) {
+  const anterior = janelas[janelas.length - 1];
+  if (anterior && (anterior.signIndex + 1) % 12 !== atual.signIndex) {
+    // Faltou signo entre os dois: refaz o trecho (sem o período atual, que está certo)
+    janelasEntre(anterior.endJd + MIN, atual.endJd - 5 * MIN).filter((p) => p.endJd < atual.endJd - 5 * MIN).forEach((p) => janelas.push(p));
+    refeitos += 1;
+  }
+  janelas.push(atual);
+}
+console.log(`Períodos do núcleo: ${doNucleo.length}, conferidos: ${bons.length}`);
+const pulos = janelas.filter((p, k) => k && (janelas[k - 1].signIndex + 1) % 12 !== p.signIndex).length;
+console.log(`Janelas: ${janelas.length} (${refeitos} trechos refeitos; sequência de signos com ${pulos} pulo(s))`);
 
 const agora = utc(new Date());
 const descricao = escaparTexto('Momento de pausar: evite começar algo novo ou tomar decisões importantes. '
