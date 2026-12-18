@@ -5,6 +5,15 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="only light">
   <title>Entre Estrelas</title>
+  <script>
+    // Edição que já passou: o link antigo abre a próxima (link antigo → página atual)
+    (function () {
+      var proxima = { 'natal-2026': 'arvore-de-natal-com-raizes' };
+      var q = new URLSearchParams(location.search);
+      var nova = proxima[(q.get('p') || '').trim()];
+      if (nova) { q.set('p', nova); location.replace('produto.html?' + q.toString() + location.hash); }
+    })();
+  </script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
