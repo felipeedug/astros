@@ -81,15 +81,16 @@ const SIGNIFICADO = {
   ajustando: ['de 60% a 89%', 'Você já se conhece em muitas áreas; algumas ainda pedem um ajuste fino. É aí que mora a parte de você que pode se revelar.'],
   buscando: ['abaixo de 60%', 'Tem muito de você esperando para ser descoberto. E esse é o começo mais bonito da jornada.'],
   'na-rota': ['100% ou mais do ideal', 'Você está em movimento na comunidade, no ritmo ideal. Continue assim: a jornada não para.'],
-  voltando: ['de 80% a 99% do ideal', 'Falta pouco: um ou dois passos neste mês e você chega ao ideal.'],
-  fora: ['abaixo de 80% do ideal', 'A jornada é contínua, e sempre dá para retomar. Comece por um dos passos abaixo, no seu ritmo.']
+  voltando: ['de {corte}% a 99% do ideal', 'Você já está em movimento. Cada passo deste mês aproxima você do ideal.'],
+  fora: ['abaixo de {corte}% do ideal', 'A jornada é contínua, e sempre dá para retomar. Comece por um dos passos abaixo, no seu ritmo.']
 };
-export function niveisHTML(tipo, atual) {
+// corte: a partir de quantos % do ideal a pessoa está "Voltando para a rota" (pontos_regras, _perto_percentual)
+export function niveisHTML(tipo, atual, corte = 60) {
   estilo();
   const chaves = tipo === 'sintonia' ? ['em-sintonia', 'ajustando', 'buscando'] : ['na-rota', 'voltando', 'fora'];
   return `<div class="niveis"><h3>O que significa cada nível ${tipo === 'sintonia' ? 'do Sintonia' : 'da Jornada'}</h3><ul>${chaves.map((k) => {
     const n = NIVEIS[k], [faixa, texto] = SIGNIFICADO[k];
-    return `<li${k === atual ? ' class="nivel-atual"' : ''}><strong>${n.icone} ${n.nome}</strong> (${faixa}): ${texto}</li>`;
+    return `<li${k === atual ? ' class="nivel-atual"' : ''}><strong>${n.icone} ${n.nome}</strong> (${faixa.replace('{corte}', corte)}): ${texto}</li>`;
   }).join('')}</ul></div>`;
 }
 

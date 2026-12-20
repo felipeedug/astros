@@ -747,18 +747,29 @@ Ele tem os primeiros passos. O link do grupo fica só na Minha área.`)) return 
       desenharSintonia();
       desenhar(); // atualiza os selos na lista de clientes
     }
+    // Equipe, astrólogas e parceiras têm um índice à parte, para não misturar com o dos membros.
+    // Reconhece pelo e-mail do cadastro ou, se a pessoa usou outro e-mail, pelo nome e sobrenome.
+    const ehDaEquipe = (c) => ['admin', 'astrologa'].includes(c.papel) || Boolean(c.parceiro) || Boolean(c.tipo_parceiro);
+    const semAcento = (t) => String(t || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim().replace(/\s+/g, ' ');
+    function sintoniaDaEquipe(x) {
+      const nome = semAcento(x.nome);
+      return clientes.some((c) => ehDaEquipe(c) && ((c.email || '').toLowerCase() === x.email
+        || (nome.includes(' ') && `${semAcento(c.nome)} `.startsWith(`${nome} `))));
+    }
     function desenharSintonia() {
       const termo = document.querySelector('#sintonia-busca').value.trim().toLowerCase();
       const lista = sintonias.filter((x) => !termo || [x.nome, x.email].some((v) => (v || '').toLowerCase().includes(termo)));
       const emails = new Set(sintonias.map((x) => x.email));
       const comCadastro = [...emails].filter((e) => clientes.some((c) => (c.email || '').toLowerCase() === e)).length;
-      const media = sintonias.length ? Math.round(sintonias.reduce((s, x) => s + x.pontos, 0) / sintonias.length) : 0;
+      const daEquipe = new Set(sintonias.filter(sintoniaDaEquipe));
+      const resumo = (titulo, l) => `<span class="selo${titulo === 'Equipe e parceiras' ? ' selo-cinza' : ''}">${titulo}: <strong>${l.length ? `${Math.round(l.reduce((s, x) => s + (x.pontos / (x.total || 200)) * 100, 0) / l.length)}%` : '—'}</strong> · ${l.length} ${l.length === 1 ? 'avaliação' : 'avaliações'}</span>`;
       const contagem = {}; sintonias.forEach((x) => { const o = x.origem || 'site'; contagem[o] = (contagem[o] || 0) + 1; });
       const origens = Object.entries(contagem).sort((a, b) => b[1] - a[1]);
       const tempo = (s) => (s == null ? '—' : `${Math.floor(s / 60)}min ${String(s % 60).padStart(2, '0')}s`);
       const data = (d) => new Date(d).toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', year: '2-digit', hour: '2-digit', minute: '2-digit' });
       document.querySelector('#lista-sintonia').innerHTML = !sintonias.length ? '<p class="suave">Ninguém fez a avaliação ainda.</p>' : `
-        <p style="margin:.2rem 0 .7rem"><strong>${sintonias.length}</strong> avaliações · <strong>${emails.size}</strong> pessoas · <strong>${comCadastro}</strong> com cadastro no site · índice médio <strong>${Math.round(media / 2)}%</strong></p>
+        <p style="margin:.2rem 0 .7rem"><strong>${sintonias.length}</strong> avaliações · <strong>${emails.size}</strong> pessoas · <strong>${comCadastro}</strong> com cadastro no site</p>
+        <p style="margin:0 0 .7rem">Índice médio: ${resumo('Membros e público', sintonias.filter((x) => !daEquipe.has(x)))} ${resumo('Equipe e parceiras', [...daEquipe])}</p>
         ${origens.length ? `<p style="margin:0 0 .7rem">De onde vieram: ${origens.map(([o, n]) => `<span class="selo selo-cinza">${escapar(o)}: ${n}</span>`).join(' ')}</p>` : ''}
         <div class="tabela-wrap"><table>
           <thead><tr><th>Quando</th><th>Origem</th><th>Pessoa</th><th>Nascimento</th><th>Índice</th><th>Tempo</th><th>Cadastro</th></tr></thead>
@@ -767,7 +778,7 @@ Ele tem os primeiros passos. O link do grupo fica só na Minha área.`)) return 
             return `<tr>
               <td>${data(x.criado_em)}</td>
               <td>${x.origem ? `<span class="selo">${escapar(x.origem)}</span>` : '<span class="suave">site</span>'}</td>
-              <td><strong>${escapar(x.nome)}</strong><br><span class="suave">${escapar(x.email)}</span>${x.aceita_emails ? '<br><span class="selo selo-cinza">aceita e-mails</span>' : ''}</td>
+              <td><strong>${escapar(x.nome)}</strong><br><span class="suave">${escapar(x.email)}</span>${daEquipe.has(x) ? '<br><span class="selo selo-cinza">equipe</span>' : ''}${x.aceita_emails ? '<br><span class="selo selo-cinza">aceita e-mails</span>' : ''}</td>
               <td>${new Date(`${x.nascimento}T12:00`).toLocaleDateString('pt-BR')}${x.hora ? `<br><span class="suave">${escapar(x.hora)}</span>` : ''}</td>
               <td><strong>${Math.round((x.pontos / (x.total || 200)) * 100)}%</strong><br><span class="suave">${x.pontos} pontos</span><br><a href="sintonia/?revisar=${x.id}" target="_blank" rel="noopener">🔎 Rever</a>${x.respostas?._revisado ? ' <span class="suave">(revista)</span>' : ''}</td>
               <td>${tempo(x.segundos)}${x.tempo_esgotado ? '<br><span class="suave">tempo esgotado</span>' : ''}</td>
@@ -779,9 +790,9 @@ Ele tem os primeiros passos. O link do grupo fica só na Minha área.`)) return 
     document.querySelector('#sintonia-busca').addEventListener('input', desenharSintonia);
     document.querySelector('#sintonia-baixar').addEventListener('click', () => {
       const cel = (v) => `"${String(v ?? '').replace(/"/g, '""')}"`;
-      const csv = '\ufeff' + [['Data', 'Nome', 'E-mail', 'Nascimento', 'Hora', 'Índice', 'Tempo (s)', 'Tempo esgotado', 'Aceita e-mails', 'Cadastro no site', 'Origem'].join(';'),
+      const csv = '\ufeff' + [['Data', 'Nome', 'E-mail', 'Nascimento', 'Hora', 'Índice', 'Tempo (s)', 'Tempo esgotado', 'Aceita e-mails', 'Cadastro no site', 'Origem', 'Grupo'].join(';'),
         ...sintonias.map((x) => [new Date(x.criado_em).toLocaleString('pt-BR'), x.nome, x.email, x.nascimento, x.hora || '', x.pontos, x.segundos ?? '', x.tempo_esgotado ? 'sim' : 'não', x.aceita_emails ? 'sim' : 'não',
-          clientes.some((c) => (c.email || '').toLowerCase() === x.email) ? 'sim' : 'não', x.origem || 'site'].map(cel).join(';'))].join('\n');
+          clientes.some((c) => (c.email || '').toLowerCase() === x.email) ? 'sim' : 'não', x.origem || 'site', sintoniaDaEquipe(x) ? 'equipe' : 'membros e público'].map(cel).join(';'))].join('\n');
       const link = document.createElement('a');
       link.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }));
       link.download = 'sintonia-avaliacoes.csv'; link.click();

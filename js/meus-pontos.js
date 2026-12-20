@@ -4,7 +4,7 @@
 // - Destaques do mês (#cartao-destaques-mes): os 3 primeiros, a posição, os prêmios e a palavra-chave da live.
 // Os números vêm das tabelas pontos_regras e pontos_premios.
 import { supabase, escapar } from './portal.js?v=20261130-foto';
-import { mostrarMedidor, niveisHTML, fotoNivelHTML } from './medidor.js?v=20261218-carro';
+import { mostrarMedidor, niveisHTML, fotoNivelHTML } from './medidor.js?v=20261220-regua';
 
 // Prêmios do mês: um por posição, mudam de mês para mês (tabela pontos_premios, supabase/093)
 const mesAtualISO = () => `${new Date().toLocaleDateString('en-CA', { timeZone: 'America/Sao_Paulo' }).slice(0, 7)}-01`;
@@ -23,6 +23,9 @@ const css = `
 #cartao-pontos .pt-barra-bloco { flex: 1 1 280px; }
 #cartao-pontos .pt-barra { position: relative; height: 12px; border-radius: 999px; background: #EEF2F6; overflow: hidden; }
 #cartao-pontos .pt-barra span { position: absolute; inset: 0 auto 0 0; border-radius: 999px; background: #E0A93B; }
+#cartao-pontos .pt-barra i { position: absolute; top: 0; bottom: 0; width: 2px; margin-left: -1px; background: #16304D; opacity: .55; }
+#cartao-pontos .pt-barra-legenda { position: relative; }
+#cartao-pontos .pt-barra-legenda .pt-corte { position: absolute; transform: translateX(-50%); }
 #cartao-pontos .pt-barra .pt-barra--na-rota { background: #E0A93B; }
 #cartao-pontos .pt-barra .pt-barra--voltando { background: #6F8FB3; }
 #cartao-pontos .pt-barra .pt-barra--fora { background: #A9BCD1; }
@@ -101,12 +104,16 @@ const pctFino = (pontos) => {
 const painel = document.querySelector('#cartao-pontos');
 const lateral = document.querySelector('#cartao-destaques-mes');
 
+// Régua da Jornada: abaixo de 60% do ideal (150 de 250) = fora da rota; de 60% a 99% = voltando; 100% ou mais = na rota.
+// O número que vale é o do banco (pontos_regras, _perto_percentual); o 60 daqui é só reserva.
+const corteVoltando = (d) => Number(d.perto_percentual) || 60;
+
 function situacao(d) {
   const ideal = Number(d.ideal) || 250;
   const pc = (Number(d.media) / ideal) * 100;
   if (pc >= (Number(d.acima_percentual) || 120)) return 'acima';
   if (pc >= 100) return 'ideal';
-  if (pc >= (Number(d.perto_percentual) || 80)) return 'perto';
+  if (pc >= corteVoltando(d)) return 'perto';
   return 'abaixo';
 }
 
@@ -115,7 +122,7 @@ function mensagem(d, sit) {
   const base = d.meses_na_media ? 'Vale a média dos últimos meses fechados, então o que conta é continuar em movimento.' : 'Este é o seu primeiro mês: a média vai se formando mês a mês.';
   return {
     abaixo: `Faltam <strong>${falta}</strong> para o ideal. Veja aqui embaixo o que você pode explorar. ✨`,
-    perto: `Você está pertinho do ideal: faltam <strong>${falta}</strong>. Mais um passo e você chega lá! ✨`,
+    perto: `Você está voltando para a rota: faltam <strong>${falta}</strong> para o ideal. Continue em movimento! ✨`,
     ideal: `Você está no ideal! 🌟 ${base}`,
     acima: `Você está acima do ideal! 🌟 Que bonito ver a sua jornada em movimento. ${base}`
   }[sit];
@@ -175,7 +182,7 @@ function htmlFazer(d) {
   return `<ul class="pt-fazer">${itens.join('')}</ul>`;
 }
 
-// Situação na rota: no ideal ou acima = na rota; perto (80% a 99%) = voltando para a rota; abaixo = fora da rota
+// Situação na rota: no ideal ou acima = na rota; perto (60% a 99%) = voltando para a rota; abaixo = fora da rota
 const NIVEL = { acima: 'na-rota', ideal: 'na-rota', perto: 'voltando', abaixo: 'fora' };
 const ROTA = { 'na-rota': '★ Na rota', voltando: '↗ Voltando para a rota', fora: '🧭 Fora da rota' };
 
@@ -197,14 +204,14 @@ function desenhar(d, top, premios = []) {
     ${d.equipe ? '<p class="pt-equipe">Você é da equipe: a sua Jornada aparece só para você conferir; não entra nos destaques.</p>' : ''}
     ${!d.sintonia?.valida ? htmlSintonia(d) : ''}
     <div class="nivel-lado"><div class="pt-barra-bloco">
-      <div class="pt-barra" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${Math.round(largura)}" aria-label="Jornada até o ideal"><span class="pt-barra--${NIVEL[sit]}" style="width:${largura}%"></span></div>
-      <div class="pt-barra-legenda"><span>0%</span><span>100% = ideal</span></div>
+      <div class="pt-barra" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${Math.round(largura)}" aria-label="Jornada até o ideal"><span class="pt-barra--${NIVEL[sit]}" style="width:${largura}%"></span><i style="left:${corteVoltando(d)}%"></i></div>
+      <div class="pt-barra-legenda"><span>0%</span><span class="pt-corte" style="left:${corteVoltando(d)}%" title="Daqui em diante: voltando para a rota">${corteVoltando(d)}%</span><span>100% = ideal</span></div>
       <p class="pt-mensagem"><span class="pt-rota">${ROTA[NIVEL[sit]]}</span><br>${mensagem(d, sit)}</p>
     </div>${painel?.dataset.completo != null ? fotoNivelHTML(NIVEL[sit]) : ''}</div>
     ${htmlMeses(d.meses || [])}
     ${d.sintonia?.valida ? htmlSintonia(d) : ''}
     ${htmlDetalhe(d.meses || [])}
-    ${painel?.dataset.completo != null ? niveisHTML('jornada', NIVEL[sit]) : ''}
+    ${painel?.dataset.completo != null ? niveisHTML('jornada', NIVEL[sit], corteVoltando(d)) : ''}
     <h3>✨ O que você pode explorar</h3>${htmlFazer(d)}
     <p class="suave" style="margin:1rem 0 0;font-size:.84rem">Como funciona: cada coisa que você faz na comunidade soma um pouco na sua Jornada, e 100% é o ideal do mês. O mês fecha e o que vale é a média dos últimos 3 meses: nada acumula para sempre, então o que conta é continuar em movimento. Quando o mês fecha, as 3 maiores médias ganham um prêmio (cada mês tem os seus: veja em Destaques do mês); quem ganhou passa a vez por 3 meses.</p>`;
   if (painel) painel.hidden = false;

@@ -1,7 +1,7 @@
 // Sintonia da pessoa (supabase/072): o índice mais recente e as áreas que ela pode explorar.
 // Usado na Minha área (só o medidor) e na página Minha Jornada (o cartão completo).
 import { supabase, escapar } from './portal.js?v=20261130-foto';
-import { situacaoSintonia, SINTONIA, niveisHTML, fotoNivelHTML } from './medidor.js?v=20261218-carro';
+import { situacaoSintonia, SINTONIA, niveisHTML, fotoNivelHTML } from './medidor.js?v=20261220-regua';
 
 // Devolve { lista, ultima, anterior, pc, dias } ou null (banco sem a função); lista vazia = nunca fez
 export async function minhaSintonia() {
