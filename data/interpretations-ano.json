@@ -19,7 +19,7 @@
   "1": "A gente age de acordo com a forma de ver e viver a vida. Por isso, quando o seu olhar muda, mudam também os seus comportamentos e atitudes. É hora de se colocar no mundo de um jeito novo. Pode dar vontade de cuidar mais do corpo, mudar o visual, o modo de falar ou a forma de reagir. E as pessoas também passam a ver você de outra maneira. Comece por uma atitude que combine com quem você é hoje.",
   "2": "Este momento fala do que tem valor para você. Pode surgir uma nova forma de ganhar dinheiro ou a vontade de investir em algo concreto. Reveja também o valor que você dá a si: é por ele que a vida costuma medir o que entrega. Defina quanto vale o seu tempo e o seu trabalho.",
   "3": "A sua cabeça pede novidade. É um bom período para um curso, uma leitura, uma viagem curta ou uma conversa que você vem adiando. Algumas ideias antigas já não servem para a vida que você quer. Abra espaço para pensar diferente e para dizer o que pensa.",
-  "4": "A sua casa pede movimento, a de fora e a de dentro. Pode ser uma reforma, uma mudança ou um assunto de família que volta para ser resolvido. Olhe para o que você recebeu da sua história e escolha o que quer levar adiante. O resto já cumpriu o papel dele.",
+  "4": "O lugar onde você mora e o que você sente pedem movimento. Pode ser uma reforma, uma mudança ou um assunto de família que volta para ser resolvido. Olhe para o que você recebeu da sua história e escolha o que quer levar adiante. O resto já cumpriu o papel dele.",
   "5": "O seu coração e a sua criatividade se acendem. É tempo de viver o prazer por inteiro: criar, brincar e oferecer ao mundo o que você faz com paixão. Permita-se sentir sem tanta cobrança. Pode vir também um novo afeto ou um tempo mais próximo com os filhos.",
   "6": "Surge a oportunidade de mudar a sua rotina ou o trabalho que sustenta você. Muitas vezes a mudança acontece dentro do próprio trabalho: outra função, outro horário, outra equipe. Aproveite para cuidar do corpo e rever hábitos. Pequenos ajustes, feitos todos os dias, mudam muita coisa.",
   "7": "É tempo de começar uma relação nova com você. Antes de cooperar com o outro, coopere com você: saiba o que deseja, o que oferece e o que não aceita mais. Muito do que você busca no outro já existe em você. A partir daí, uma relação ou uma parceria pode começar ou ganhar vida nova.",
@@ -94,6 +94,56 @@
     "ajuda": "Procure os pequenos vazamentos, no bolso e na energia. E cuide de não dar o que faz falta a você."
    }
   },
+  "6": {
+   "1": {
+    "caminho": "Essa mudança começa pela sua atitude. Diga o que você quer fazer diferente, sem esperar que alguém perceba.",
+    "ajuda": "Escolha um hábito e comece por ele, do seu jeito."
+   },
+   "2": {
+    "caminho": "Essa mudança pode mexer com o que você ganha. Veja quais tarefas trazem retorno e quais só tomam o seu tempo.",
+    "ajuda": "Dê valor às suas horas. Trabalho bem feito merece um preço justo."
+   },
+   "3": {
+    "caminho": "Essa mudança pode vir de um curso, de uma conversa ou de uma tarefa nova que você aprende.",
+    "ajuda": "Pergunte, leia e troque ideias com quem já faz."
+   },
+   "4": {
+    "caminho": "Essa mudança pode passar pela sua casa: trabalhar mais perto dela, reorganizar o espaço ou dividir melhor as tarefas da família.",
+    "ajuda": "Tenha um canto tranquilo em casa. Quem descansa bem trabalha melhor."
+   },
+   "5": {
+    "caminho": "Essa mudança pode vir de um talento seu. Leve mais criatividade e prazer para o que você faz todos os dias.",
+    "ajuda": "Reserve tempo para se divertir. A alegria também dá fôlego para trabalhar."
+   },
+   "6": {
+    "caminho": "O próprio dia a dia é o ponto de partida. Organize horários, tarefas e descanso, e mude uma coisa de cada vez.",
+    "ajuda": "Cuide do corpo como parte do trabalho: sono, comida e movimento."
+   },
+   "7": {
+    "caminho": "Essa mudança pode vir de uma parceria ou de um bom acordo. Combine quem faz o quê, para o peso não ficar só com você.",
+    "ajuda": "Peça ajuda e ofereça a sua. Cooperar deixa o dia mais leve."
+   },
+   "8": {
+    "caminho": "Essa mudança pode pedir que algo termine: uma função, um hábito ou um jeito de trabalhar que já não serve.",
+    "ajuda": "Solte uma tarefa que não faz mais sentido. O espaço que sobra é seu."
+   },
+   "9": {
+    "caminho": "Essa mudança pode vir de um estudo, de uma viagem ou de um trabalho mais ligado ao que você acredita. Uma formação pode abrir a porta para outra função.",
+    "ajuda": "Acredite que dá para mudar. Ter um motivo maior ajuda a atravessar os dias cansativos."
+   },
+   "10": {
+    "caminho": "Essa mudança pode levar a um passo maior na carreira. Faça bem o que está na sua mão e mostre os resultados.",
+    "ajuda": "Tenha uma meta de trabalho e deixe que ela organize o seu dia."
+   },
+   "11": {
+    "caminho": "Essa mudança pode vir de um grupo, de um amigo ou de um projeto em equipe.",
+    "ajuda": "Fique perto de quem quer crescer com você."
+   },
+   "12": {
+    "caminho": "Antes de mudar por fora, escute o que cansa você por dentro. Um trabalho mais reservado ou uma pausa maior pode fazer bem.",
+    "ajuda": "Faça pausas de verdade. O silêncio mostra o que precisa mudar."
+   }
+  },
   "7": {
    "1": {
     "caminho": "A mudança começa em você. Quando você se mostra como é, sem se diminuir para agradar, as suas relações mudam de qualidade, nas parcerias e no amor. Se já tem alguém, o seu novo jeito de agir pode pedir novos combinados.",
@@ -154,7 +204,7 @@
     "ajuda": "Saiba quanto vale o seu trabalho antes de negociar. Ponha no papel o que você entrega e o que precisa receber."
    },
    "3": {
-    "caminho": "Pode vir por uma conversa, uma indicação, uma mensagem ou um curso. Escrever, ensinar, vender ou atender podem ganhar mais espaço no que você faz.",
+    "caminho": "A oportunidade pode vir por uma conversa, uma indicação, uma mensagem ou um curso. Escrever, ensinar, vender ou atender podem ganhar mais espaço no que você faz.",
     "ajuda": "Não deixe de aprender. Um conhecimento novo pode ser o que falta para você aproveitar essa oportunidade."
    },
    "4": {
@@ -178,7 +228,7 @@
     "ajuda": "Solte o medo de mudar. Você já se refez outras vezes e sabe recomeçar."
    },
    "9": {
-    "caminho": "Pode vir de longe: outra cidade, outro país, uma formação, um concurso ou o mundo do ensino. Também pode ser um trabalho mais ligado ao que você acredita.",
+    "caminho": "A oportunidade pode vir de longe: outra cidade, outro país, uma formação, um concurso ou o mundo do ensino. Também pode ser um trabalho mais ligado ao que você acredita.",
     "ajuda": "Acredite em você. Um estudo mais profundo ou uma boa orientação pode dar a confiança que falta."
    },
    "10": {
@@ -440,7 +490,7 @@
   "Jupiter:1": "Você cresce. A confiança aumenta e as pessoas notam mais a sua presença. O corpo também pode entrar nesse exagero: o peso pode subir ou descer mais do que o costume. Busque a medida na comida, no exercício e nas promessas, e procure orientação profissional se isso acontecer depressa.",
   "Jupiter:2": "O seu senso de valor se amplia. Podem surgir novas formas de ganhar, e também de gastar. Aproveite para crescer com um plano, guardando uma parte.",
   "Jupiter:3": "A sua mente se abre. Cursos, conversas e pequenas viagens trazem ideias maiores. Escolha o que estudar a fundo, para não ficar só na superfície.",
-  "Jupiter:4": "O seu espaço se amplia, por fora e por dentro. A casa pode ficar maior, mais cheia ou mais alegre. Cuide da sua base, porque é dela que o resto cresce.",
+  "Jupiter:4": "A sua vida em casa se amplia, e o que você sente também. A casa pode ficar maior, mais cheia ou mais alegre. Cuide da sua base, porque é dela que o resto cresce.",
   "Jupiter:5": "A sua alegria de viver aumenta. O que você cria ganha espaço, e os afetos e os filhos também. Divirta-se, lembrando que nem todo entusiasmo precisa virar compromisso.",
   "Jupiter:6": "O trabalho do dia a dia cresce. Podem vir mais tarefas e mais oportunidades. Aceite o que cabe na sua rotina e respeite o ritmo do seu corpo.",
   "Jupiter:7": "A sua autoestima cresce, e as suas relações crescem junto. Uma parceria pode abrir portas, no amor ou nos negócios. Aproxime-se de quem cresce com você e combine bem o que cabe a cada um.",
@@ -722,16 +772,16 @@
   "12": "você pode sentir mais cansaço, tristeza ou vontade de se isolar, e buscar alívio em hábitos que desgastam aos poucos. Descanse, reduza o ritmo e fale com alguém de confiança. Se isso durar ou pesar demais, procure um profissional. Pedir ajuda é cuidado, não fraqueza."
  },
  "deOnde": {
-  "Sun": "Pode envolver um chefe, uma autoridade ou o seu orgulho.",
-  "Moon": "Pode envolver a família, uma mulher próxima ou algo que você sente e não diz.",
-  "Mercury": "Pode nascer de uma conversa, de um papel ou de uma informação que não era bem verdade.",
-  "Venus": "Pode envolver um afeto, um gasto ou a sensação de valer menos do que você vale.",
-  "Mars": "Pode vir de uma briga, da pressa ou da competição.",
-  "Jupiter": "Pode vir do exagero: prometer, gastar ou confiar demais.",
-  "Saturn": "Pode vir de uma cobrança, de um atraso, do pessimismo ou de uma culpa que você carrega.",
-  "Uranus": "Pode vir de repente, por um imprevisto ou pela vontade de romper.",
-  "Neptune": "Pode vir de uma ilusão ou de algo que não foi dito com clareza.",
-  "Pluto": "Pode vir de um jogo de poder, do controle ou de algo que estava escondido."
+  "Sun": "Isso pode envolver um chefe, uma autoridade ou o seu orgulho.",
+  "Moon": "Isso pode envolver a família, uma mulher próxima ou algo que você sente e não diz.",
+  "Mercury": "Isso pode nascer de uma conversa, de um papel ou de uma informação que não era bem verdade.",
+  "Venus": "Isso pode envolver um afeto, um gasto ou a sensação de valer menos do que você vale.",
+  "Mars": "Isso pode vir de uma briga, da pressa ou da competição.",
+  "Jupiter": "Isso pode vir do exagero: prometer, gastar ou confiar demais.",
+  "Saturn": "Isso pode vir de uma cobrança, de um atraso, do pessimismo ou de uma culpa que você carrega.",
+  "Uranus": "Isso pode vir de repente, por um imprevisto ou pela vontade de romper.",
+  "Neptune": "Isso pode vir de uma ilusão ou de algo que não foi dito com clareza.",
+  "Pluto": "Isso pode vir de um jogo de poder, do controle ou de algo que estava escondido."
  },
  "sombras": {
   "0": "a pressa está decidindo por você. Espere um dia antes de responder.",

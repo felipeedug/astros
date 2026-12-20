@@ -1,5 +1,5 @@
 // Mapa do Ano: transforma o cálculo (mapa-do-ano-calculo.js) em leitura. Sem tela: devolve capítulos,
-// cada um com blocos { titulo, sub, datas, paragrafos }. Nada de signo, planeta, casa ou aspecto aqui.
+// cada um com blocos { casa, titulo, sub, datas, paragrafos }. Nada de signo, planeta, casa ou aspecto aqui.
 // textos = data/interpretations-ano.json · resumos = summaries.houseSigns de data/interpretations.json
 // chaves = data/sun-ascendant-interpretations.json (a chave de cada Sol com ascendente)
 // nomesDaVida = mapLifeAreas (app.js), para ligar cada área ao Mapa da Vida.
@@ -53,7 +53,7 @@ export function montarLeitura(r, { textos, resumos, nomesDaVida, chaves }) {
   // Relacionamento, trabalho e dinheiro
   const principais = r.principais.map((lida) => {
     const bloco = {
-      titulo: area(lida.casa), sub: vida(lida.casa),
+      casa: lida.casa, titulo: area(lida.casa), sub: vida(lida.casa),
       paragrafos: limpos([
         `**Você é assim:** ${minuscula(metades(lida.signo, lida.casa).voce)}`,
         lida.casa === 7 ? textos.relacaoE : null,
@@ -88,7 +88,7 @@ export function montarLeitura(r, { textos, resumos, nomesDaVida, chaves }) {
 
   // Movimentos maiores: entradas em casa e os aspectos que ficam exatos no ano
   const entradas = r.entradas.map((e) => ({
-    titulo: area(e.casa), sub: vida(e.casa),
+    casa: e.casa, titulo: area(e.casa), sub: vida(e.casa),
     datas: e.ate && e.ate < r.fim ? periodo(e.desde, e.ate) : `a partir de ${dataPorExtenso(e.desde)}`,
     paragrafos: limpos([
       e.planeta === 'Jupiter' ? null : umaVez(textos.fases[e.fase]),
@@ -114,17 +114,27 @@ export function montarLeitura(r, { textos, resumos, nomesDaVida, chaves }) {
   });
 
   // Os períodos do ano (Marte)
-  const jaLidas = new Set(r.principais.map((p) => p.casa));
-  const releituras = [
-    'Releia o que falamos desta área no começo da sua leitura: é neste período que aquilo ganha força.',
-    'Esta área também está no começo da sua leitura. Volte lá agora: é a hora de colocar aquele conselho em prática.',
-    'Você já leu sobre esta área lá no início. Estes são os meses para viver o que está escrito ali.'
-  ];
+  const jaLidas = new Map(r.principais.map((p) => [p.casa, p]));
   let crescimentos = 0;
   const periodos = r.marte.map((t) => {
     const paragrafos = limpos([textos.marte[t.casa], jaTemAlguem(t.casa)]);
     if (jaLidas.has(t.casa)) {
-      paragrafos.push(releituras.shift());
+      // Já foi lida no começo: repete aqui, para ninguém precisar voltar (pedido do Felipe)
+      const lida = jaLidas.get(t.casa);
+      paragrafos.push(
+        `**Você é assim:** ${minuscula(metades(lida.signo, lida.casa).voce)}`,
+        `**Como vimos no começo:** ${minuscula(textos.principais[lida.casa][lida.caminho].caminho)}`,
+        `**O que ajuda:** ${minuscula(textos.principais[lida.casa][lida.ajuda].ajuda)}`
+      );
+      if (lida.confirmacao.tom === 'mal') paragrafos.push(umaVez('**Atenção:** esta área pede mais cuidado neste ano, e este é o período em que ela mais se movimenta. Vá com calma e cuide dos combinados.')
+        ?? '**Atenção:** aqui também vale um cuidado maior. Não decida no calor da hora.');
+    } else if (t.casa === 6) {
+      // Rotina e trabalho do dia a dia: conselhos próprios, para conversar com a abertura
+      paragrafos.push(
+        `**Você é assim:** ${minuscula(metades(t.signo, t.casa).voce)}`,
+        `**Como crescer aqui:** ${minuscula(textos.principais[6][t.caminho].caminho)}`,
+        `**O que ajuda:** ${minuscula(textos.principais[6][t.ajuda].ajuda)}`
+      );
     } else {
       // O da casa 1 já abriu a leitura
       if (t.casa !== 1) paragrafos.push(`**Você é assim:** ${minuscula(metades(t.signo, t.casa).voce)}`);
@@ -147,7 +157,7 @@ export function montarLeitura(r, { textos, resumos, nomesDaVida, chaves }) {
     if (t.volta) paragrafos.push(`**${t.volta.desde ? `De ${periodo(t.volta.desde, t.volta.ate)}` : `Até ${dataPorExtenso(t.volta.ate)}`}**, ${minuscula(textos.volta[t.casa])}`);
     paragrafos.push(...alerta(t));
     return {
-      titulo: area(t.casa), sub: vida(t.casa),
+      casa: t.casa, titulo: area(t.casa), sub: vida(t.casa),
       datas: t.entrada ? periodo(t.entrada, t.saida) : `do seu aniversário até ${dataPorExtenso(t.saida)}`, paragrafos
     };
   });
@@ -160,7 +170,6 @@ export function montarLeitura(r, { textos, resumos, nomesDaVida, chaves }) {
   // O último período passa do aniversário: uma revisão que só começa depois dele é do ano que vem
   const volta = r.marte.find((t) => t.volta && (t.volta.desde ?? r.inicio) < r.fim)?.volta;
   const recolher = r.marte.find((t) => t.casa === 12);
-  const atencao = r.marte.filter((t) => t.confirmacao.tom === 'mal');
   const depois = volta && volta.ate < r.fim ? volta.ate : null;
   const energia = textos.energia[r.energia.doAno];
   // Que tipo de ano é: repetir o ascendente de nascimento é recomeçar; Áries é um novo início; Peixes fecha um ciclo
@@ -190,7 +199,7 @@ export function montarLeitura(r, { textos, resumos, nomesDaVida, chaves }) {
     volta ? `**Para rever e descansar:** ${volta.desde ? periodo(Math.max(volta.desde, r.inicio), Math.min(volta.ate, r.fim)) : `até ${dataPorExtenso(volta.ate)}`}.`
       : recolher?.entrada ? `**Para descansar e voltar para si:** ${periodo(recolher.entrada, recolher.saida)}.`
         : `**Para descansar:** o último mês antes do seu próximo aniversário.`,
-    atencao.length && `**Para ter mais atenção:** ${juntar([...new Set(atencao.map((t) => minuscula(area(t.casa))))], '; ', '; ')}.`
+    tensas.size && `**Para ter mais atenção:** ${juntar([...tensas].sort((a, b) => a - b).map((casa) => minuscula(area(casa))), '; ', '; ')}.`
   ]);
 
   // No máximo quatro sinais: os de planeta na casa dizem mais do que os de signo e o da 12, que é geral
