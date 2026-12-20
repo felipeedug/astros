@@ -1,0 +1,158 @@
+// Mapa do Ano: mostra a leitura na tela e prepara o PDF. Usada por js/mapa-conta.js.
+import { montarMapaDoAno } from './mapa-do-ano-calculo.js?v=20261220j';
+import { montarLeitura } from './mapa-do-ano-leitura.js?v=20261220j';
+import { criarCeu } from './mapa-do-ano-ceu.js?v=20261220j';
+
+const escapar = (t) => String(t).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const comNegrito = (t) => escapar(t).replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
+const buscar = async (arquivo) => {
+  const resposta = await fetch(arquivo);
+  if (!resposta.ok) throw new Error('Não conseguimos carregar os textos da leitura.');
+  return resposta.json();
+};
+
+export async function lerMapaDoAno({ vida, periodo, local, nomesDaVida }) {
+  const [textos, interpretacoes, chaves] = await Promise.all([buscar('data/interpretations-ano.json?v=20261220j'), buscar('data/interpretations.json'), buscar('data/sun-ascendant-interpretations.json')]);
+  const ceu = criarCeu(window.astroWasm);
+  // Meio-dia universal do aniversário: o retorno do Sol cai a menos de 3 dias daí
+  const perto = (data) => Date.parse(`${data.replace(/-02-29$/, '-02-28')}T12:00:00Z`);
+  const inicio = ceu.retornoDoSol(vida.longitudes.Sun, perto(periodo.inicio));
+  const fim = ceu.retornoDoSol(vida.longitudes.Sun, perto(periodo.fim));
+  const ano = ceu.mapaEm(inicio, Number(local.latitude), Number(local.longitude));
+  const resultado = montarMapaDoAno({ vida, ano, inicio, fim, idade: periodo.idade, posicaoEm: ceu.posicaoEm });
+  return { ano, resultado, capitulos: montarLeitura(resultado, { textos, resumos: interpretacoes.summaries.houseSigns, nomesDaVida, chaves }) };
+}
+
+const paragrafo = (p) => `<p${p.startsWith('**Atenção:**') ? ' class="ano-atencao"' : p.startsWith('**Nota:**') ? ' class="ano-ligacao"' : ''}>${comNegrito(p)}</p>`;
+// "Você é assim" vira uma anotação à esquerda, e o ano fica à direita (ideia do Felipe)
+const VOCE = '**Você é assim:** ';
+function lado(paragrafos) {
+  const nota = paragrafos.find((p) => p.startsWith(VOCE));
+  const ano = paragrafos.filter((p) => p !== nota).map(paragrafo).join('');
+  if (!nota) return ano;
+  const voce = nota.slice(VOCE.length);
+  return `<div class="ano-lados">
+    <aside class="ano-voce"><p class="ano-lado-rotulo">Como você é</p><p>${comNegrito(voce.charAt(0).toUpperCase() + voce.slice(1))}</p></aside>
+    <div class="ano-agora"><p class="ano-lado-rotulo">Como você está</p>${ano}</div>
+  </div>`;
+}
+
+const bloco = (b) => `<article class="interpretation-card ano-bloco">
+  ${b.titulo ? `<h4>${escapar(b.titulo)}</h4>` : ''}
+  ${b.sub ? `<p class="ano-ligacao">${escapar(b.sub)}</p>` : ''}
+  ${b.datas ? `<p class="ano-datas">${escapar(b.datas.charAt(0).toUpperCase() + b.datas.slice(1))}</p>` : ''}
+  ${lado(b.paragrafos)}
+</article>`;
+
+// A roda das 12 áreas (ideia das apresentações do Felipe): acende o que o ano vai mexer.
+// A área 1 fica à esquerda e a conta desce, como na mandala.
+export function rodaEmSVG({ chave, caminho, areas }) {
+  // A chave em linhas curtas, para caber no meio
+  const linhas = chave.split(' ').reduce((l, p) => { if (l.length && `${l[l.length - 1]} ${p}`.length <= 13) l[l.length - 1] += ` ${p}`; else l.push(p); return l; }, []);
+  const ponto = (casa, raio) => {
+    const angulo = Math.PI + (casa - 1) * (Math.PI / 6);
+    return [210 + raio * Math.cos(angulo), 210 - raio * Math.sin(angulo)].map((n) => n.toFixed(1));
+  };
+  // O caminho do ano, por trás das áreas: da primeira à última, sem dar mais de uma volta
+  const passos = Math.min(caminho.length - 1, 11);
+  const ultimaCasa = ((caminho[0] - 1 + passos) % 12) + 1;
+  const arco = passos ? `<path class="ano-roda-caminho" d="M ${ponto(caminho[0], 164).join(' ')} A 164 164 0 ${passos > 6 ? 1 : 0} 0 ${ponto(ultimaCasa, 164).join(' ')}"/>` : '';
+  const bolas = areas.map((a) => {
+    const [x, y] = ponto(a.casa, 164);
+    const classes = ['ano-roda-area', a.destaque && 'e-destaque', a.quando && 'no-caminho', a.atencao && 'pede-atencao'].filter(Boolean).join(' ');
+    return `<g class="${classes}"><circle cx="${x}" cy="${y}" r="38"/>${a.atencao ? `<circle class="ano-roda-anel" cx="${x}" cy="${y}" r="42"/>` : ''}
+      <text class="ano-roda-nome" x="${x}" y="${a.quando ? y - 1 : Number(y) + 5}">${escapar(a.curto)}</text>${a.quando ? `<text class="ano-roda-mes" x="${x}" y="${Number(y) + 15}">${escapar(a.quando)}</text>` : ''}</g>`;
+  }).join('');
+  const nomes = (teste) => areas.filter(teste).map((a) => a.nome).join('; ') || 'nenhuma';
+  return `<figure class="ano-roda">
+    <svg viewBox="0 0 420 420" role="img" aria-label="${escapar(`As 12 áreas da sua vida neste ano. Chave do ano: ${chave}. Em destaque: ${nomes((a) => a.destaque)}. Pedem atenção: ${nomes((a) => a.atencao)}.`)}">
+      <circle class="ano-roda-trilho" cx="210" cy="210" r="164"/>${arco}${bolas}
+      <text class="ano-roda-rotulo" x="210" y="${204 - linhas.length * 14}">A CHAVE DO SEU ANO</text>
+      ${linhas.map((v, i) => `<text class="ano-roda-verbo" x="210" y="${233 - linhas.length * 14 + i * 28}">${escapar(v)}</text>`).join('')}
+    </svg>
+    <figcaption><span class="ano-legenda ano-legenda--destaque">Áreas em destaque</span><span class="ano-legenda ano-legenda--caminho">No caminho do ano, com o mês em que começa</span>${areas.some((a) => a.atencao) ? '<span class="ano-legenda ano-legenda--atencao">Pedem mais atenção</span>' : ''}</figcaption>
+  </figure>`;
+}
+
+export function leituraEmHTML(capitulos, nome) {
+  const lista = capitulos.map((c) => `<li><a href="#ano-${c.id}" data-capitulo="${c.id}">${escapar(c.titulo)}</a></li>`).join('');
+  return `<h2 class="interpretation-main-title">MAPA DO ANO${nome ? ` | ${escapar(nome.toUpperCase())}` : ''}</h2>
+    <nav class="interpretation-bookend ano-indice" aria-label="Capítulos da leitura"><ol>${lista}</ol></nav>
+    ${capitulos.map((c, i) => `<section class="interpretation-topic ano-capitulo ano-capitulo--${c.id}" id="ano-${c.id}" aria-labelledby="ano-titulo-${c.id}">
+      <h3 class="interpretation-subtitle" id="ano-titulo-${c.id}">${i + 1}. ${escapar(c.titulo)}</h3>
+      ${c.datas ? `<p class="ano-periodo">${escapar(c.datas)}</p>` : ''}
+      ${c.roda ? rodaEmSVG(c.roda) : ''}${c.blocos.map(bloco).join('')}
+    </section>`).join('')}
+    <section class="interpretation-topic ano-capitulo ano-capitulo--mandala">
+      <h3 class="interpretation-subtitle">A sua mandala do ano</h3>
+      <article class="interpretation-card ano-bloco"><p>Por dentro, o desenho do seu ano. Por fora, o desenho do seu nascimento.</p><div data-ano-mandala></div></article>
+    </section>
+    <div class="ano-acoes">
+      <button type="button" class="print-button" data-ano-pdf>Imprimir / salvar PDF</button>
+    </div>`;
+}
+
+// Junta as duas camadas do desenho (o ano por dentro, o nascimento por fora) numa imagem só
+function mandala() {
+  const camadas = ['#chart', '#solar-overlay-chart'].map((s) => document.querySelector(s));
+  const tela = document.createElement('canvas');
+  tela.width = camadas[0].width;
+  tela.height = camadas[0].height;
+  const pincel = tela.getContext('2d');
+  camadas.forEach((camada) => pincel.drawImage(camada, 0, 0, tela.width, tela.height));
+  const imagem = new Image();
+  imagem.alt = 'Mandala do ano, com o mapa do ano por dentro e o mapa de nascimento por fora';
+  imagem.src = tela.toDataURL('image/png');
+  return imagem;
+}
+
+async function imprimir(nome) {
+  await document.fonts.ready;
+  const titulo = document.title;
+  document.title = `${(nome || 'visitante').replace(/[<>:"/\\|?*]/g, '').trim()} - Mapa do Ano`;
+  document.body.classList.add('map-life-print');
+  window.addEventListener('afterprint', () => {
+    document.title = titulo;
+    document.body.classList.remove('map-life-print');
+  }, { once: true });
+  window.print();
+}
+
+export async function mostrarMapaDoAno({ mapa, nome, periodo, local, aoTrocarCidade }) {
+  if (!document.querySelector('link[data-mapa-do-ano]')) {
+    const folha = document.createElement('link');
+    folha.rel = 'stylesheet';
+    folha.href = 'css/mapa-do-ano.css?v=20261220j';
+    folha.dataset.mapaDoAno = '';
+    document.head.append(folha);
+    await new Promise((pronto) => { folha.onload = pronto; folha.onerror = pronto; });
+  }
+  const leitura = await lerMapaDoAno({ vida: mapa.natalChart(), periodo, local, nomesDaVida: mapa.areas });
+  // Desenha os dois mapas, para a mandala do fim da leitura
+  await mapa.renderYear(periodo.ano, local);
+  const painel = document.querySelector('#interpretation-panel');
+  const conteudo = document.querySelector('#interpretation-content');
+  conteudo.innerHTML = leituraEmHTML(leitura.capitulos, nome);
+  const imagem = mandala();
+  conteudo.querySelector('[data-ano-mandala]').append(imagem);
+  await imagem.decode().catch(() => {});
+  painel.hidden = false;
+  document.body.classList.add('so-interpretacao', 'leitura-do-ano');
+  conteudo.querySelector('[data-ano-pdf]').addEventListener('click', () => imprimir(nome));
+  // O endereço da página usa # para trocar de tela: aqui só rola até o capítulo
+  conteudo.querySelectorAll('[data-capitulo]').forEach((link) => link.addEventListener('click', (evento) => {
+    evento.preventDefault();
+    evento.stopPropagation();
+    document.getElementById(`ano-${link.dataset.capitulo}`).scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }));
+  if (aoTrocarCidade) {
+    const trocar = document.createElement('button');
+    trocar.type = 'button';
+    trocar.className = 'ano-trocar';
+    trocar.textContent = `Aniversário em ${local.cidade}. Trocar a cidade`;
+    trocar.addEventListener('click', aoTrocarCidade);
+    conteudo.querySelector('.ano-acoes').append(trocar);
+  }
+  window.scrollTo({ top: 0 });
+  return leitura;
+}

@@ -1,0 +1,900 @@
+{
+ "version": 1,
+ "source": "conteudo/produtos/mapa-do-ano (gerado por tools/gerar_textos_do_ano.mjs)",
+ "areas": {
+  "1": "Corpo, comportamentos e atitudes",
+  "2": "Valores e dinheiro",
+  "3": "Aprendizados, forma de pensar e viagens curtas",
+  "4": "Casa, família e emocional",
+  "5": "Afetos, criatividade e filhos",
+  "6": "Rotina, saúde e trabalho do dia a dia",
+  "7": "Relacionamentos, parcerias e autoestima",
+  "8": "Crises, sexualidade e renascimentos",
+  "9": "Fé, estudos e viagens longas",
+  "10": "Carreira e realizações",
+  "11": "Amizades, grupos e nível de consciência",
+  "12": "Interior e autoconhecimento"
+ },
+ "marte": {
+  "1": "A gente age de acordo com a forma de ver e viver a vida. Por isso, quando o seu olhar muda, mudam também os seus comportamentos e atitudes. É hora de se colocar no mundo de um jeito novo. Pode dar vontade de cuidar mais do corpo, mudar o visual, o modo de falar ou a forma de reagir. E as pessoas também passam a ver você de outra maneira. Comece por uma atitude que combine com quem você é hoje.",
+  "2": "Este momento fala do que tem valor para você. Pode surgir uma nova forma de ganhar dinheiro ou a vontade de investir em algo concreto. Reveja também o valor que você dá a si: é por ele que a vida costuma medir o que entrega. Defina quanto vale o seu tempo e o seu trabalho.",
+  "3": "A sua cabeça pede novidade. É um bom período para um curso, uma leitura, uma viagem curta ou uma conversa que você vem adiando. Algumas ideias antigas já não servem para a vida que você quer. Abra espaço para pensar diferente e para dizer o que pensa.",
+  "4": "A sua casa pede movimento, a de fora e a de dentro. Pode ser uma reforma, uma mudança ou um assunto de família que volta para ser resolvido. Olhe para o que você recebeu da sua história e escolha o que quer levar adiante. O resto já cumpriu o papel dele.",
+  "5": "O seu coração e a sua criatividade se acendem. É tempo de viver o prazer por inteiro: criar, brincar e oferecer ao mundo o que você faz com paixão. Permita-se sentir sem tanta cobrança. Pode vir também um novo afeto ou um tempo mais próximo com os filhos.",
+  "6": "Surge a oportunidade de mudar a sua rotina ou o trabalho que sustenta você. Muitas vezes a mudança acontece dentro do próprio trabalho: outra função, outro horário, outra equipe. Aproveite para cuidar do corpo e rever hábitos. Pequenos ajustes, feitos todos os dias, mudam muita coisa.",
+  "7": "É tempo de começar uma relação nova com você. Antes de cooperar com o outro, coopere com você: saiba o que deseja, o que oferece e o que não aceita mais. Muito do que você busca no outro já existe em você. A partir daí, uma relação ou uma parceria pode começar ou ganhar vida nova.",
+  "8": "É tempo de encarar o que você vinha deixando para depois. Pode ser uma crise, um tabu, um medo antigo, um assunto de dinheiro dividido com alguém ou a forma como você vive o prazer. Mexer nisso pode incomodar, mas também liberta. O que já não faz sentido pode ir embora.",
+  "9": "A vida convida você a olhar mais longe. Pode ser uma viagem, uma formação, uma filosofia ou um jeito novo de viver a espiritualidade. Busque uma fé que fortaleça você, e não uma que traga culpa. Acreditar em si também faz parte desse caminho.",
+  "10": "Uma porta pode se abrir no seu trabalho, dentro ou fora do lugar onde você está. É um momento de mudança de rumo, de buscar algo que combine mais com o que você quer realizar. Se um trabalho se encerrar, repare se ele ainda fazia sentido. E prepare-se para reconhecer a oportunidade quando ela chegar.",
+  "11": "O seu nível de consciência está mudando, e as suas metas de vida mudam junto. É hora de estabelecer os seus objetivos: escreva o que você quer e quais projetos levam até lá. Colocar em prática vem depois. Talvez você já não se identifique com alguns lugares e grupos, e tudo bem. Para chegar ao novo, é preciso soltar o antigo, e outras pessoas podem chegar nesse caminho.",
+  "12": "É hora de voltar para si. Algo aí dentro pede a sua atenção, e fugir disso cansa mais do que olhar. Busque se conhecer melhor, descanse e anote os seus sonhos. Se você ainda não faz terapia, este pode ser um bom momento para começar."
+ },
+ "volta": {
+  "1": "A vida volta e pergunta: você já mudou mesmo ou só mudou por fora? Reveja as atitudes que você prometeu deixar e as que ainda aparecem no automático. Há tempo para ajustar a forma como você se apresenta ao mundo.",
+  "2": "A vida volta e pergunta: você já está cobrando o que vale? Reveja preços, gastos, acordos e aquilo de que você abriu mão sem perceber. O que ficou mal combinado pode ser combinado de novo.",
+  "3": "A vida volta e pergunta: você já disse tudo o que precisava dizer? Retome o curso que parou, a conversa que ficou pela metade e a ideia que você guardou. Escute de novo, porque agora você pode entender diferente.",
+  "4": "A vida volta e pergunta: o que ainda está aberto dentro de casa ou dentro de você? Um assunto de família pode pedir uma segunda conversa. Uma obra ou uma mudança pode pedir outro plano. Resolva com calma o que da primeira vez foi resolvido com pressa.",
+  "5": "A vida volta e pergunta: você está mesmo vivendo o que gosta? Um afeto, um projeto criativo ou um talento esquecido pode pedir outra chance. Reveja o que esfriou e descubra se faltou vontade ou se faltou tempo.",
+  "6": "A vida volta e pergunta: você já criou todas as formas de trabalho que podem sustentar você? Reveja a rotina, as tarefas e as atividades que começou há pouco. Veja quais trazem retorno de verdade e quais só ocupam o seu tempo.",
+  "7": "A vida volta e pergunta: você está cooperando com você ou só com os outros? Reveja o que tem aceitado e os combinados que já não servem. Alguém pode voltar para uma conversa, ou uma parceria pode pedir novos termos. Antes de retomar, lembre-se do motivo da pausa.",
+  "8": "A vida volta e pergunta: você já soltou mesmo o que disse que soltou? Um medo, uma mágoa ou um assunto de dinheiro dividido pode reaparecer para ser encerrado. Olhar de novo não é andar para trás: é terminar o que ficou no meio.",
+  "9": "A vida volta e pergunta: aquilo em que você acredita ainda faz sentido? Reveja planos de viagem, estudos e metas distantes. Talvez o destino continue o mesmo e só o caminho precise mudar.",
+  "10": "A vida volta e pergunta: é esse mesmo o lugar que você quer ocupar? Uma proposta antiga pode voltar, ou um projeto pode pedir correção. Revise a direção antes de acelerar e termine bem o que leva o seu nome.",
+  "11": "A vida volta e pergunta: os seus planos ainda combinam com quem você é hoje? Um projeto antigo pode reaparecer, e amigos também. Veja o que acompanha a pessoa que você se tornou e o que pertence a uma fase que já terminou.",
+  "12": "A vida volta e pergunta: do que você ainda está fugindo? Um sentimento antigo pode pedir atenção mais uma vez. Dê a ele tempo, silêncio e, se puder, o apoio da terapia. O que é olhado com carinho costuma perder o peso."
+ },
+ "principais": {
+  "2": {
+   "1": {
+    "caminho": "O dinheiro responde à sua atitude. Cobrar o preço certo, oferecer o seu trabalho e se apresentar melhor pode mudar o que você recebe.",
+    "ajuda": "Tome a iniciativa. Ninguém conhece o seu valor melhor do que você."
+   },
+   "2": {
+    "caminho": "O dinheiro fica no centro. Reveja o que entra, o que sai e o que realmente importa. Pode ser a hora de comprar algo concreto ou de definir um novo preço para o que você faz.",
+    "ajuda": "Organize as contas. Enxergar o tamanho das coisas já diminui o medo."
+   },
+   "3": {
+    "caminho": "Pode entrar dinheiro por aulas, vendas, textos, atendimento ou por uma conversa. Um curso também pode aumentar o que você ganha.",
+    "ajuda": "Aprenda sobre dinheiro. O que você entende deixa de assustar."
+   },
+   "4": {
+    "caminho": "O dinheiro pode ir para a casa ou vir dela: um imóvel, uma reforma, um negócio de família. Repare também no que você aprendeu em casa sobre ter e gastar.",
+    "ajuda": "Separe emoção de compra. Às vezes, o que falta não se resolve gastando."
+   },
+   "5": {
+    "caminho": "Um talento seu pode virar renda. Os gastos com lazer e com os filhos também podem subir.",
+    "ajuda": "Ganhe com o que você gosta de criar e separe uma parte para o prazer, sem culpa e com limite."
+   },
+   "6": {
+    "caminho": "O dinheiro vem do trabalho diário: mais horas, outra função, um serviço a mais. Cuide do corpo, para o ganho não virar cansaço.",
+    "ajuda": "Crie um hábito simples, como anotar os gastos. É na rotina que o dinheiro começa a sobrar."
+   },
+   "7": {
+    "caminho": "O valor que você se dá aparece nos acordos que você faz. Uma sociedade, um cliente ou a pessoa com quem você vive pode mudar a sua vida financeira. Combinem quem paga o quê, antes de misturar as contas.",
+    "ajuda": "Negocie. Um bom acordo respeita os dois lados, inclusive o seu."
+   },
+   "8": {
+    "caminho": "Entra em cena o dinheiro dividido ou que vem de outras pessoas: uma dívida, um empréstimo, um seguro, uma pensão, uma herança, um acerto. Resolva o que está pendente e pense bem antes de assumir uma dívida nova.",
+    "ajuda": "Olhe para o que você evita. Uma dívida encarada é menor do que uma dívida escondida."
+   },
+   "9": {
+    "caminho": "Um estudo, uma viagem ou alguém de longe pode ampliar o que você ganha. Pode ser também um bom investimento em formação.",
+    "ajuda": "Confie que dá para crescer e faça um plano. Fé e planejamento andam juntos."
+   },
+   "10": {
+    "caminho": "O que você ganha está ligado ao passo que dá na carreira. Uma promoção, outro cargo ou mais responsabilidade pode trazer um valor maior.",
+    "ajuda": "Tenha uma meta de dinheiro com data e valor. Ela ajuda você a dizer sim e a dizer não."
+   },
+   "11": {
+    "caminho": "O que você se permite receber faz diferença. Um projeto seu pode trazer dinheiro, e amigos, grupos ou clientes novos podem ajudar.",
+    "ajuda": "Abra-se para receber. Aceite ajuda, indicação e reconhecimento sem achar que está devendo."
+   },
+   "12": {
+    "caminho": "Há algo escondido na sua relação com o dinheiro: um gasto que você não vê, um medo antigo, uma culpa por querer mais. Trazer isso à luz muda o que você faz com o que ganha.",
+    "ajuda": "Procure os pequenos vazamentos, no bolso e na energia. E cuide de não dar o que faz falta a você."
+   }
+  },
+  "7": {
+   "1": {
+    "caminho": "A mudança começa em você. Quando você se mostra como é, sem se diminuir para agradar, as suas relações mudam de qualidade, nas parcerias e no amor. Se já tem alguém, o seu novo jeito de agir pode pedir novos combinados.",
+    "ajuda": "Dê o primeiro passo. Esperar que o outro adivinhe o que você quer só adia a conversa."
+   },
+   "2": {
+    "caminho": "O assunto é o valor que você se dá. Repare onde você entrega mais do que recebe, no amor ou numa parceria de trabalho. Pode surgir uma sociedade ou um negócio com alguém: deixe o dinheiro combinado antes de começar.",
+    "ajuda": "Lembre-se do seu valor. Quando você sabe o que merece, escolhe melhor quem caminha ao seu lado."
+   },
+   "3": {
+    "caminho": "Comece ouvindo o que você diz a si: é com essa voz que você também fala com os outros. Uma conversa guardada pode precisar acontecer. Uma parceria ou um amor pode nascer de uma troca de ideias, de um curso ou de alguém que mora perto.",
+    "ajuda": "Diga o que sente, com leveza. E escute com a mesma atenção que você gostaria de receber."
+   },
+   "4": {
+    "caminho": "O que você viveu em casa aparece no seu jeito de se relacionar. Repare se você cuida de todos e se deixa por último. Alguém do passado pode voltar, e um combinado de família pode precisar mudar. Escolha com o coração de hoje, sem repetir o que viu.",
+    "ajuda": "Cuide primeiro do que você sente. Com o coração acolhido, você não procura no outro o colo que pode dar a si."
+   },
+   "5": {
+    "caminho": "O seu jeito de se relacionar pede mais prazer e leveza, a começar pelo tempo que você passa com você. Uma parceria também pode ser leve, com alguém que cria junto com você. Se você quer um amor, um encontro leve pode crescer. Se já tem alguém, é hora de namorar de novo.",
+    "ajuda": "Leve alegria para os seus encontros. Saia, brinque, crie algo com alguém: é no prazer de estar junto que as relações crescem."
+   },
+   "6": {
+    "caminho": "O cuidado que você tem com você muda o que aceita dos outros. Olhe para o dia a dia: quem divide as tarefas com você e quem só deixa o peso? Uma boa parceria pode surgir no trabalho ou na rotina, com alguém que você já vê e ainda não tinha reparado.",
+    "ajuda": "Abra espaço na agenda, primeiro para você. Toda relação também precisa de tempo, de descanso e de pequenos cuidados diários."
+   },
+   "7": {
+    "caminho": "A sua autoestima fica no centro. Antes de cooperar com o outro, veja se você está cooperando com você ou se deixando de lado para ajudar. Uma sociedade pode surgir, um compromisso pode ficar mais sério, ou uma relação que já não anda pode pedir uma decisão.",
+    "ajuda": "Coopere com você antes de cooperar com o outro. Saiba o que você quer e o que você não aceita mais."
+   },
+   "8": {
+    "caminho": "O seu jeito de se relacionar passa por uma transformação, e ela começa na confiança que você tem em você. Uma sociedade ou um amor pode pedir verdade, e um rompimento pode abrir espaço para recomeçar. Cuide do dinheiro dividido e do que ficou sem dizer. Se houver segredo, controle ou medo, procure ajuda e não passe por isso em silêncio.",
+    "ajuda": "Fale do que é difícil. O que se consegue dizer um ao outro deixa de mandar na relação."
+   },
+   "9": {
+    "caminho": "A sua visão sobre as relações se amplia, e acreditar em você é o primeiro passo. Pode surgir uma parceria ou um amor vindo de longe, de um curso ou da sua espiritualidade. Fique perto de quem respeita aquilo em que você acredita.",
+    "ajuda": "Acredite que dá para viver algo bom. Se uma história antiga tirou a sua confiança, ela não precisa decidir a próxima."
+   },
+   "10": {
+    "caminho": "Quanto mais você se realiza, mais inteira fica a sua forma de se relacionar. Uma sociedade ou uma parceria pode ajudar a sua carreira a crescer. Combine bem o que cabe a cada um, para você não carregar o trabalho dos dois. Em casa, deixe claro o que é prioridade.",
+    "ajuda": "Tenha as suas próprias metas. Quando você se realiza, chega às relações com mais firmeza e cobra menos do outro."
+   },
+   "11": {
+    "caminho": "Você está mudando, e as suas relações mudam junto. Uma sociedade ou um amor pode nascer de um grupo ou de um projeto novo. Com quem fica, converse sobre o futuro: vocês ainda querem as mesmas coisas?",
+    "ajuda": "Solte o que ficou pequeno. Para viver relações diferentes, é preciso deixar para trás o jeito antigo de se relacionar."
+   },
+   "12": {
+    "caminho": "Antes de olhar para o outro, volte para si. Repare no que se repete nas suas relações e de onde isso vem. Uma história pode precisar terminar dentro de você, seja de amor ou de trabalho. Cuidado para não idealizar ninguém: você vê a pessoa como ela é?",
+    "ajuda": "Busque se conhecer melhor. A terapia pode ser uma boa companhia nesse caminho. Quando você entende o que sente, escolhe com mais liberdade."
+   }
+  },
+  "10": {
+   "1": {
+    "caminho": "A oportunidade chega quando você se apresenta. Mostre o que sabe fazer, peça a conversa, candidate-se. Pode ser a hora de ter algo com o seu nome ou de ocupar um lugar de liderança.",
+    "ajuda": "Confie na sua iniciativa. Se você não disser que quer crescer, talvez ninguém perceba."
+   },
+   "2": {
+    "caminho": "A mudança passa pelo dinheiro. Pode ser um aumento, uma proposta melhor ou a percepção de que o que você recebe já não paga o que você entrega.",
+    "ajuda": "Saiba quanto vale o seu trabalho antes de negociar. Ponha no papel o que você entrega e o que precisa receber."
+   },
+   "3": {
+    "caminho": "Pode vir por uma conversa, uma indicação, uma mensagem ou um curso. Escrever, ensinar, vender ou atender podem ganhar mais espaço no que você faz.",
+    "ajuda": "Não deixe de aprender. Um conhecimento novo pode ser o que falta para você aproveitar essa oportunidade."
+   },
+   "4": {
+    "caminho": "Pode surgir um trabalho feito em casa, um negócio de família ou uma proposta que mexa com o lugar onde você mora. Repare também se você escolhe a sua carreira por você ou para atender a família.",
+    "ajuda": "Cuide da sua base. Com a casa e o coração em ordem, você decide com mais calma."
+   },
+   "5": {
+    "caminho": "O caminho é fazer do seu jeito. Um projeto criativo, um talento que estava guardado ou algo que você ama pode virar trabalho.",
+    "ajuda": "Coloque prazer no que faz. Quando você se diverte criando, as pessoas notam o seu trabalho."
+   },
+   "6": {
+    "caminho": "A mudança pode acontecer onde você já está: outra função, outro horário, outra equipe. Uma rotina bem organizada leva você até as suas metas.",
+    "ajuda": "Capriche no dia a dia e respeite o seu limite. Crescer não precisa custar a sua saúde."
+   },
+   "7": {
+    "caminho": "O seu trabalho cresce quando você sabe cooperar. Um sócio, um cliente ou a pessoa que está ao seu lado pode abrir uma porta, e um contrato pode mudar o seu rumo. Leia tudo antes de assinar.",
+    "ajuda": "Não carregue sem ajuda o que pode dividir com alguém. Combine com clareza o que cabe a cada um."
+   },
+   "8": {
+    "caminho": "Algo precisa terminar para o novo começar. Pode ser uma reestruturação na empresa, o fim de um ciclo ou um trabalho que lida com crise, cuidado ou dinheiro de outras pessoas. Guarde uma reserva e não se prenda ao que já acabou.",
+    "ajuda": "Solte o medo de mudar. Você já se refez outras vezes e sabe recomeçar."
+   },
+   "9": {
+    "caminho": "Pode vir de longe: outra cidade, outro país, uma formação, um concurso ou o mundo do ensino. Também pode ser um trabalho mais ligado ao que você acredita.",
+    "ajuda": "Acredite em você. Um estudo mais profundo ou uma boa orientação pode dar a confiança que falta."
+   },
+   "10": {
+    "caminho": "A sua carreira fica no centro. Pode vir uma promoção, uma mudança de rumo ou um convite com mais responsabilidade. As pessoas vão reparar mais no que você faz: cuide do seu nome.",
+    "ajuda": "Defina uma meta clara. Quando você sabe aonde quer chegar, reconhece a porta certa."
+   },
+   "11": {
+    "caminho": "Os seus objetivos estão mudando. Talvez você já não se identifique com o ambiente em que trabalha, e isso mostra que você cresceu. A oportunidade pode vir de um projeto seu, de um grupo ou de um amigo.",
+    "ajuda": "Conte os seus planos para as pessoas certas. Uma boa rede abre portas que o currículo não abre."
+   },
+   "12": {
+    "caminho": "Antes de mudar, escute-se. Pode ser um trabalho de bastidor, um projeto feito em silêncio ou algo ligado ao cuidado com as pessoas. Se você anda sem energia, a primeira mudança pode ser descansar.",
+    "ajuda": "Pergunte-se o que você quer de verdade, longe da opinião dos outros. A terapia ou um tempo de recolhimento pode trazer essa resposta."
+   }
+  }
+ },
+ "idade": {
+  "1": "de começar de novo. Um ciclo inteiro se abre, com novos comportamentos, novas atitudes e até um novo cuidado com a sua aparência.",
+  "2": "de rever os seus valores. Veja se aquilo que você recebe está de acordo com o valor que você se dá.",
+  "3": "de aprender e de trocar. Estude, pergunte, converse: uma ideia nova pode mudar o seu jeito de pensar.",
+  "4": "de cuidar das suas raízes. Olhe para a sua casa, para a sua história e para o que você sente de verdade.",
+  "5": "de viver com mais alegria. Crie, brinque e reserve tempo para o que dá prazer a você.",
+  "6": "de organizar a vida. Reveja os seus hábitos e as suas prioridades e cuide melhor do seu corpo.",
+  "7": "de fazer as pazes com a sua autoestima. Coopere com você, e os seus compromissos com o outro também ganham equilíbrio.",
+  "8": "de deixar ir. O que já terminou pede um fim de verdade, para você poder renascer mais leve.",
+  "9": "de olhar mais longe. Estudos, viagens e espiritualidade podem dar um novo sentido à sua vida.",
+  "10": "de realizar. Pergunte-se como você quer que as pessoas reconheçam o seu trabalho e cuide do seu nome.",
+  "11": "de rever as suas metas de vida. O seu nível de consciência muda, e os grupos à sua volta podem mudar também.",
+  "12": "de olhar para dentro e concluir. Um ciclo inteiro se fecha: descanse, perdoe e prepare o terreno para recomeçar.",
+  "reforco": "Essa também é a área do tema forte do seu ano, então preste ainda mais atenção nela."
+ },
+ "motivacao": {
+  "1": "em você. Neste ano, você é a sua própria autoridade: tome a frente das suas escolhas e mostre-se como é.",
+  "2": "no que você constrói e no valor que se dá. Decida com firmeza sobre o seu dinheiro, sem medir quem você é pelo que possui.",
+  "3": "nas suas ideias. Fale, escreva e ensine com segurança, e deixe espaço para a ideia do outro também.",
+  "4": "dentro de casa. Pode caber a você dar a direção na família. Faça isso com calma: cuidar da sua base também é uma conquista.",
+  "5": "no que você cria. Mostre os seus projetos, divirta-se e tenha orgulho de quem cresce perto de você.",
+  "6": "no trabalho de cada dia. A sua autoridade se constrói na prática, uma tarefa por vez: faça a sua parte e peça o reconhecimento que merece.",
+  "7": "nas suas parcerias. O desafio é dividir o comando: ouça o outro sem abrir mão da sua própria autoridade.",
+  "8": "na hora de atravessar o que é difícil. Você pode precisar assumir o comando numa crise ou num assunto de dinheiro dividido. Confie na sua força e peça ajuda quando precisar.",
+  "9": "quando você olha mais longe: uma outra cultura, um estudo, uma boa mentoria. Compartilhe o que acredita, sem achar que o seu jeito é o único.",
+  "10": "no seu trabalho. A vida pode exigir mais autoridade de você, e ela começa por dentro: quem tem comando sobre si comanda melhor os outros.",
+  "11": "nos seus planos e nos grupos. Podem chamar você para liderar um projeto. Aproveite, e guarde tempo para os poucos que conhecem você de verdade.",
+  "12": "no silêncio, longe dos olhares. Só cuide para não se colocar em segundo lugar: o que você faz nos bastidores também é seu.",
+  "junto": "O que ajuda essa energia está no mesmo lugar, então comece por aí."
+ },
+ "saude": {
+  "plutao": {
+   "1": "o seu corpo pede uma transformação. Repare se ele está precisando de algo que você não está dando. Quando a gente adia uma mudança, ela pode chegar de um jeito que a gente não escolheria. Por isso, escolha você: comece por um check-up e mude um hábito de cada vez.",
+   "6": "a sua rotina pede uma transformação. Repare se ela está pesada demais e se as suas prioridades ainda são suas. Quando a gente não para, às vezes é o corpo que obriga a parar. Mude antes disso: alivie o que der e marque um check-up."
+  },
+  "ignorados": "o seu corpo pode já estar dando sinais, e você pode estar deixando para depois. O que se cuida cedo costuma ser mais simples. O que se ignora pode virar algo com que a gente precisa aprender a conviver. Olhe para isso agora: marque uma consulta e conte tudo o que vem sentindo.",
+  "firme": "Não espere passar sem cuidado, nem se acostume com o incômodo.",
+  "alerta": "o seu corpo pede mais cuidado neste ano. Marque uma consulta e coloque os exames em dia, principalmente se faz tempo que você não vai ao médico.",
+  "conte": "Se algo aí incomoda, conte na consulta, mesmo que pareça pequeno.",
+  "antigo": "pode haver algo que você vem adiando ou tratou pela metade. Retome o acompanhamento.",
+  "naoEspere": "se notar um caroço, um sangramento, uma dor que não passa ou perda de peso sem motivo, procure um médico logo.",
+  "nota": "esta leitura não diz se você tem ou não uma doença. Quem pode dizer isso é um profissional de saúde.",
+  "partes": {
+   "0": "a cabeça, principalmente dores que se repetem",
+   "1": "a garganta, o pescoço, o nariz e os ouvidos",
+   "2": "a respiração, os braços e o sistema nervoso",
+   "3": "o estômago, a digestão e as mamas",
+   "4": "o coração, a coluna e a visão",
+   "5": "os intestinos e as tensões musculares",
+   "6": "os rins e a região lombar",
+   "7": "a saúde íntima e a bexiga",
+   "8": "o fígado, os quadris e as coxas",
+   "9": "os ossos, os joelhos, a pele e os dentes",
+   "10": "a circulação, os tornozelos e os exames de sangue",
+   "11": "os pés, as mãos e os inchaços"
+  }
+ },
+ "relacaoE": "Relação, aqui, é toda troca de confiança: a sua com você, um amor ou uma sociedade, mesmo sem papel, como a de quem mora junto ou trabalha junto há anos.",
+ "cresce": {
+  "1": {
+   "cresce": "da sua forma de agir e de se mostrar",
+   "ajuda": "agir do seu jeito"
+  },
+  "2": {
+   "cresce": "do valor que você se dá e do que você constrói",
+   "ajuda": "reconhecer o seu valor"
+  },
+  "3": {
+   "cresce": "do que você aprende e das conversas que tem",
+   "ajuda": "aprender e conversar"
+  },
+  "4": {
+   "cresce": "da sua casa e das suas raízes",
+   "ajuda": "cuidar da sua base"
+  },
+  "5": {
+   "cresce": "da alegria, dos afetos e do que você cria",
+   "ajuda": "ter liberdade para amar e criar"
+  },
+  "6": {
+   "cresce": "da rotina e do cuidado com você",
+   "ajuda": "cuidar do corpo e da rotina"
+  },
+  "7": {
+   "cresce": "da autoestima e das boas parcerias",
+   "ajuda": "cooperar com você e escolher boas parcerias"
+  },
+  "8": {
+   "cresce": "do que você tem coragem de transformar",
+   "ajuda": "ter coragem de encerrar ciclos"
+  },
+  "9": {
+   "cresce": "da fé, dos estudos e das viagens",
+   "ajuda": "ter fé e olhar mais longe"
+  },
+  "10": {
+   "cresce": "da carreira e das realizações",
+   "ajuda": "levar a sério as suas realizações"
+  },
+  "11": {
+   "cresce": "das amizades e das suas metas de vida",
+   "ajuda": "estar com quem cresce com você"
+  },
+  "12": {
+   "cresce": "do que você descobre dentro de si",
+   "ajuda": "olhar para dentro"
+  },
+  "inicios": [
+   "Neste ano, a sua expansão e o seu crescimento vêm",
+   "O que faz você crescer aqui vem",
+   "A sua força para avançar vem"
+  ],
+  "porque": "Quando essa parte da sua vida vai bem, ela puxa esta área junto.",
+  "trabalho": "Busque no trabalho a sua realização e não perca a oportunidade de crescer."
+ },
+ "dinheiro": {
+  "registrado": {
+   "bem": "O seu salário tem um bom ano pela frente. O seu trabalho pode ser mais reconhecido, e esse é um momento favorável para pedir aumento, negociar ou receber uma proposta melhor. Se entrar um valor maior, separe uma parte antes de gastar.",
+   "mal": "O seu salário pede atenção. Você pode sentir que o seu trabalho vale mais do que recebe, ou essa renda pode diminuir. Não espere apertar: faça uma reserva, reveja os gastos fixos e pense em outras formas de ganhar dinheiro. Uma nova oportunidade pode surgir de onde você não espera.",
+   "misto": "O seu salário pode crescer, mas não sem esforço. Há reconhecimento à vista e também algo a resolver: um valor defasado, um combinado que ninguém cumpriu. Negocie com calma e por escrito.",
+   "nenhum": "O seu salário tende a seguir no ritmo em que já está. Se você quer que ele mude, a iniciativa precisa ser sua.",
+   "malComTrabalho": "O seu trabalho e o seu salário pedem cuidado ao mesmo tempo. Existe a possibilidade de você perder essa renda ou de precisar trocá-la por outra. Comece já: monte uma reserva, converse com pessoas da sua área e procure outras portas. Quem se prepara escolhe melhor."
+  },
+  "naoRegistrado": {
+   "bem": "O dinheiro que entra por fora do salário tende a circular bem. Trabalhos avulsos, vendas e serviços por conta própria podem crescer. Divulgue o que você faz e responda rápido a quem procura você.",
+   "mal": "O dinheiro dos trabalhos avulsos pode falhar ou atrasar. Se você trabalha por conta própria, não dependa de um cliente só. Combine valores e prazos por escrito, anote tudo o que entra e sai e cuide para que as contas do seu negócio estejam em ordem.",
+   "misto": "Podem aparecer trabalhos extras, mas com ruído: um combinado confuso, um pagamento que demora. Aceite, desde que tudo esteja claro antes de começar.",
+   "nenhum": "Os ganhos avulsos não devem mudar muito por conta própria. Se quiser essa renda a mais, escolha um serviço que você faz bem e ofereça."
+  },
+  "investimento": {
+   "bem": "O que você guardou ou aplicou tende a render melhor, e este é um bom ano para planejar o longo prazo. Crescer também pede limite: entenda bem onde está colocando o seu dinheiro.",
+   "mal": "Cuidado com o exagero e com promessas de ganho fácil. Neste ano, o que você investe pode render menos do que espera. Não aplique o que pode fazer falta e, antes de decidir, converse com um profissional de finanças.",
+   "misto": "Há espaço para crescer, com prudência. Dê um passo de cada vez e não coloque tudo no mesmo lugar.",
+   "nenhum": "Um ano sem grandes sobressaltos para o que você guardou. Se ainda não tem o hábito de guardar, comece com pouco e com constância."
+  }
+ },
+ "energia": {
+  "0": {
+   "verbo": "ser",
+   "ano": "a vida pede iniciativa. Você pode sentir mais pressa, mais coragem e menos paciência para esperar pelos outros. É um bom ano para dar o primeiro passo no que é só seu.",
+   "cuide": "não confundir coragem com impulso. Respire antes de responder e termine o que começar."
+  },
+  "1": {
+   "verbo": "ter",
+   "ano": "a vida pede calma e base firme. Você pode sentir mais necessidade de segurança, de conforto e de ver resultado concreto. É um bom ano para construir devagar e cuidar do que já tem.",
+   "cuide": "não se agarrar ao que já acabou só porque é conhecido. Segurança também é saber que você consegue recomeçar."
+  },
+  "2": {
+   "verbo": "pensar",
+   "ano": "a vida pede movimento e conversa. Você pode sentir mais curiosidade, conhecer gente diferente e ter muitas ideias ao mesmo tempo. É um bom ano para aprender, escrever, ensinar e perguntar.",
+   "cuide": "não se espalhar demais. Escolha duas ou três ideias e leve essas até o fim."
+  },
+  "3": {
+   "verbo": "sentir",
+   "ano": "a vida pede cuidado e acolhimento. Você pode ficar mais sensível, mais perto da família e das lembranças. É um bom ano para cuidar da casa, das suas raízes e do que você sente.",
+   "cuide": "não cuidar de todo mundo e se deixar por último. Diga o que sente, em vez de esperar que adivinhem."
+  },
+  "4": {
+   "verbo": "querer",
+   "ano": "a vida pede que você apareça. Você pode sentir mais vontade de criar, de liderar e de ter reconhecimento pelo que faz. É um bom ano para mostrar os seus talentos e assumir o que quer.",
+   "cuide": "não depender do aplauso para acreditar em você. Brilhe e abra espaço para os outros brilharem também."
+  },
+  "5": {
+   "verbo": "analisar",
+   "ano": "a vida pede organização. Você pode notar mais os detalhes, querer pôr ordem na rotina e separar o que serve do que já não serve. É um bom ano para melhorar hábitos e aperfeiçoar o que você faz.",
+   "cuide": "não se cobrar perfeição. Feito com carinho já é muito, e descansar também faz parte do método."
+  },
+  "6": {
+   "verbo": "harmonizar",
+   "ano": "a vida pede equilíbrio e boas trocas. Você pode dar mais atenção às relações, às parcerias e à beleza das coisas. É um bom ano para conversar, fazer acordos e aprender a dividir.",
+   "cuide": "não dizer \"sim\" só para evitar conflito. Um \"não\" dito com gentileza também protege uma relação."
+  },
+  "7": {
+   "verbo": "transformar",
+   "ano": "a vida pede profundidade. Você pode sentir tudo com mais intensidade e perder o interesse pelo que é raso. É um bom ano para encerrar o que já não faz sentido e renascer com mais verdade.",
+   "cuide": "não guardar mágoa nem tentar controlar tudo. O que você solta devolve força a você."
+  },
+  "8": {
+   "verbo": "compreender",
+   "ano": "a vida pede horizonte. Você pode sentir mais entusiasmo, vontade de viajar, de estudar e de rever aquilo em que acredita. É um bom ano para ampliar metas e confiar mais na vida.",
+   "cuide": "não prometer mais do que cabe no seu tempo. Escolha uma direção e siga com alegria."
+  },
+  "9": {
+   "verbo": "ambicionar",
+   "ano": "a vida pede maturidade. Você pode sentir mais responsabilidade e vontade de construir algo que dure. É um bom ano para ambicionar mais, planejar e assumir o seu lugar.",
+   "cuide": "não carregar tudo sem ajuda. Reserve um espaço para a leveza, porque o caminho também é para ser vivido."
+  },
+  "10": {
+   "verbo": "saber",
+   "ano": "a vida pede conexão e um novo nível de consciência. Você pode confiar mais na sua intuição, pensar fora do padrão e se aproximar de pessoas que ampliam a sua visão. É um bom ano para participar de algo maior que você.",
+   "cuide": "não romper só por romper, nem se isolar. Pergunte-se o que você quer colocar no lugar do que está deixando."
+  },
+  "11": {
+   "verbo": "acreditar",
+   "ano": "a vida pede sensibilidade e confiança. Você pode ficar com a percepção mais aberta e precisar de mais tempo em silêncio. É um bom ano para a arte, a espiritualidade e para acreditar mais em você.",
+   "cuide": "não absorver o que é dos outros nem fugir do que precisa ser resolvido. Ajude sem se abandonar."
+  }
+ },
+ "energiaIgual": "a energia do ano é a mesma com que você nasceu. É um ano para se reconhecer: o que é natural em você ganha força, as qualidades e também os exageros.",
+ "tipoDeAno": {
+  "recomeco": "Este é um ano para recomeçar, com a bagagem que você já tem. Não é começar do zero: tudo o que você aprendeu até aqui vai junto.",
+  "inicio": "Este ano marca um novo início na sua vida. Pode ser algo que você nunca viveu, então dê o primeiro passo mesmo sem saber tudo.",
+  "fim": "Este é um ano de encerrar um ciclo. Conclua o que está aberto, agradeça e deixe ir, para chegar leve ao que vem depois."
+ },
+ "anoPorDentro": "este ano pode mexer com você por dentro. Pode haver perdas, cansaço ou uma fase difícil de explicar, até para você. Não se cobre entender tudo na hora. Cuide do corpo, proteja o seu descanso e não passe por isso sem companhia: a terapia e uma boa conversa ajudam a dar nome ao que você sente.",
+ "cuidado": {
+  "nova": "Leve esse cuidado a sério neste ano, porque essa energia ainda é nova para você.",
+  "conhecida": "Leve esse cuidado a sério neste ano, mesmo que você já conheça bem essa energia."
+ },
+ "objetivo": {
+  "1": "O seu objetivo neste ano é você. As suas atitudes pedem autonomia: decidir por si, cuidar da sua imagem e se apresentar ao mundo como você é hoje. Pergunte-se com frequência: \"isto é o que eu quero ou o que esperam de mim?\"",
+  "2": "O seu objetivo neste ano é reconhecer o seu valor. As suas atitudes pedem firmeza com o dinheiro, com o tempo e com o que você aceita receber. Defina uma meta concreta e não faça desconto de si.",
+  "3": "O seu objetivo neste ano é pensar com clareza e dizer o que quer. As suas atitudes pedem lucidez: estudar, perguntar, ouvir e falar sem rodeios. Muita coisa se resolve com uma conversa bem feita.",
+  "4": "O seu objetivo neste ano é ter chão firme por dentro. As suas atitudes pedem um olhar para a família, para a casa e para o que você sente. Antes de decidir lá fora, veja se o seu coração tem onde descansar.",
+  "5": "O seu objetivo neste ano é viver com mais prazer. As suas atitudes pedem espontaneidade: criar, amar, brincar e mostrar o que você faz bem. Reserve na semana um tempo para o que alegra você.",
+  "6": "O seu objetivo neste ano é cuidar do dia a dia. As suas atitudes pedem constância: uma rotina que caiba na sua vida, tarefas em ordem e respeito ao corpo. Mude um hábito de cada vez e dê tempo para ele se firmar.",
+  "7": "O seu objetivo neste ano é cooperar com você para cooperar melhor com o outro. As suas atitudes pedem autoestima e troca: ouvir, negociar e construir junto, sem se perder de si. Repare no que o outro desperta em você, porque ali há um espelho.",
+  "8": "O seu objetivo neste ano é se transformar. As suas atitudes pedem coragem para mexer no que estava guardado e encerrar o que já terminou. Você não precisa passar por isso sem apoio: buscar ajuda também é força.",
+  "9": "O seu objetivo neste ano é ampliar o seu mundo. As suas atitudes pedem confiança: uma formação, uma viagem, uma filosofia que dê sentido ao que você faz. Reveja as crenças que diminuem você e fique com as que fortalecem.",
+  "10": "O seu objetivo neste ano é realizar. As suas atitudes aparecem mais, e as pessoas vão notar o que você faz. Escolha por qual trabalho quer ser reconhecido e dê um passo por mês nessa direção.",
+  "11": "O seu objetivo neste ano é estabelecer as suas metas de vida. As suas atitudes pedem um novo nível de consciência: saber o que você quer, e por quê, antes de sair fazendo. Aproxime-se de quem incentiva você e solte, com respeito, o que ficou pequeno.",
+  "12": "O seu objetivo neste ano é voltar para si. As suas atitudes pedem recolhimento, silêncio e autoconhecimento. Você pode fazer menos coisas e compreender muito mais. Terapia, escrita e descanso são bons companheiros neste caminho."
+ },
+ "fases": {
+  "chegando": "Um movimento de fundo está se aproximando, e talvez você já perceba os primeiros sinais.",
+  "entrando": "Um movimento de fundo começa neste ano e vai acompanhar você por um bom tempo."
+ },
+ "filtros": {
+  "0": "Tudo isso chega com força e de uma vez, e você vai sentir.",
+  "1": "Tudo isso chega aos poucos, de um jeito prático, em coisas que você pode ver e tocar.",
+  "2": "Tudo isso chega pelas ideias, pelas conversas e pelo que você aprende.",
+  "3": "Tudo isso chega pelas emoções, pela família e pelas lembranças.",
+  "4": "Tudo isso chega com força e calor, e mexe com a sua vontade de brilhar.",
+  "5": "Tudo isso chega de um jeito prático, nos detalhes do dia a dia.",
+  "6": "Tudo isso chega pelas trocas e pelas pessoas com quem você se relaciona.",
+  "7": "Tudo isso chega pelas emoções mais fundas, aquelas que nem sempre você mostra.",
+  "8": "Tudo isso chega com força e entusiasmo, e faz você querer ir mais longe.",
+  "9": "Tudo isso chega com estrutura, passo a passo, e pede o tempo de amadurecer.",
+  "10": "Tudo isso chega pelas ideias, pelos grupos e pelas conexões que você faz.",
+  "11": "Tudo isso chega de mansinho, pela sensibilidade e pelo que toca você por dentro."
+ },
+ "entradas": {
+  "Jupiter:1": "Você cresce. A confiança aumenta e as pessoas notam mais a sua presença. O corpo também pode entrar nesse exagero: o peso pode subir ou descer mais do que o costume. Busque a medida na comida, no exercício e nas promessas, e procure orientação profissional se isso acontecer depressa.",
+  "Jupiter:2": "O seu senso de valor se amplia. Podem surgir novas formas de ganhar, e também de gastar. Aproveite para crescer com um plano, guardando uma parte.",
+  "Jupiter:3": "A sua mente se abre. Cursos, conversas e pequenas viagens trazem ideias maiores. Escolha o que estudar a fundo, para não ficar só na superfície.",
+  "Jupiter:4": "O seu espaço se amplia, por fora e por dentro. A casa pode ficar maior, mais cheia ou mais alegre. Cuide da sua base, porque é dela que o resto cresce.",
+  "Jupiter:5": "A sua alegria de viver aumenta. O que você cria ganha espaço, e os afetos e os filhos também. Divirta-se, lembrando que nem todo entusiasmo precisa virar compromisso.",
+  "Jupiter:6": "O trabalho do dia a dia cresce. Podem vir mais tarefas e mais oportunidades. Aceite o que cabe na sua rotina e respeite o ritmo do seu corpo.",
+  "Jupiter:7": "A sua autoestima cresce, e as suas relações crescem junto. Uma parceria pode abrir portas, no amor ou nos negócios. Aproxime-se de quem cresce com você e combine bem o que cabe a cada um.",
+  "Jupiter:8": "A sua força para atravessar fases difíceis aumenta. Um apoio pode chegar, e um assunto difícil pode ficar mais leve. Aproveite para resolver o que está dividido com outras pessoas.",
+  "Jupiter:9": "O seu horizonte se alarga. Viagens, estudos e novas crenças chamam você. A sua intuição também fica mais aguçada. Vá, e leve junto um plano simples para que o sonho saia do papel.",
+  "Jupiter:10": "O seu trabalho ganha alcance. Podem vir reconhecimento, convites e responsabilidades maiores. Mostre o que você faz e escolha o crescimento que combina com a vida que quer.",
+  "Jupiter:11": "As suas metas crescem, e o seu nível de consciência também. Novos projetos chegam, e novas pessoas podem vir com eles. Participe do que amplia a sua consciência e deixe passar o que só enche a agenda.",
+  "Jupiter:12": "O seu mundo interior se expande. Você pode perceber o que não se vê, como uma voz que sopra um caminho. O silêncio, a espiritualidade e a terapia podem render muito. Reserve tempo para isso, mesmo que por fora pareça que nada acontece.",
+  "Saturn:1": "A vida pede que você estruture quem é. Pode parecer que tudo pesa mais, e a cobrança interna pode aumentar. Assuma o que é seu, com respeito aos seus limites e sem se culpar pelo resto.",
+  "Saturn:2": "O dinheiro pede estrutura. Pode ser preciso gastar menos e definir prioridades. Pense em algo concreto, que você possa tocar, como uma casa, um terreno ou um bem que dure. Faça um plano simples e lembre-se de que o seu valor não é medido pelo saldo.",
+  "Saturn:3": "O seu pensamento pede profundidade. Estudar com método e falar com mais cuidado rende frutos que duram. Se a autocrítica crescer, lembre-se de que aprender leva tempo.",
+  "Saturn:4": "A sua base pede estrutura. Podem vir responsabilidades com a casa ou com a família. Coloque limites com carinho e solte a culpa pelo que não dependia de você.",
+  "Saturn:5": "O seu prazer pede compromisso. Um talento pode pedir disciplina, e um afeto pode ficar mais sério. Não espere merecer a alegria para só então vivê-la.",
+  "Saturn:6": "A rotina pede ordem. Hábitos, horários e tarefas precisam de um formato que se sustente. Cuide do corpo com constância e aprenda a dividir o peso.",
+  "Saturn:7": "O seu jeito de se relacionar pede maturidade, e isso começa no compromisso com você. O que é firme pode ficar mais sólido, e o que não tem base pode mostrar isso. Faça acordos claros e não carregue a relação pelos dois.",
+  "Saturn:8": "Chegou a hora de organizar o que você evitava. Dívidas, acordos e medos antigos pedem uma solução séria. Dê um passo de cada vez e aceite ajuda.",
+  "Saturn:9": "As suas crenças pedem base. Uma fé que traz culpa pode dar lugar a outra, mais sua. Uma formação longa pode valer o esforço.",
+  "Saturn:10": "A sua carreira pede estrutura. Podem vir mais responsabilidade e a cobrança por resultado. Construa com paciência, porque o que se faz bem agora costuma durar.",
+  "Saturn:11": "Os seus planos pedem compromisso. Escolha uma meta de vida e estabeleça prazo e forma para ela. Pode ser que fiquem menos amigos, e mais verdadeiros.",
+  "Saturn:12": "O seu interior pede organização. Culpas e cansaços antigos podem aparecer para serem compreendidos. Descanse sem se justificar e procure apoio, se sentir que está pesado.",
+  "Uranus:1": "Você se atualiza. O jeito antigo de ser pode ficar apertado, e a vontade de se renovar vem forte. Experimente o novo aos poucos, para descobrir o que é seu e o que é só pressa.",
+  "Uranus:2": "A sua relação com o dinheiro se atualiza. A renda pode vir de um jeito diferente ou oscilar no caminho. Guarde uma reserva e abra espaço para formas novas de ganhar.",
+  "Uranus:3": "A sua forma de pensar se atualiza. Ideias inesperadas e novas ferramentas mudam o modo como você aprende e se comunica. Anote o que surge e teste antes de descartar.",
+  "Uranus:4": "A sua base se atualiza. Pode vir uma reforma, uma mudança de casa ou um novo jeito de viver em família. Se o chão parecer se mexer, mantenha alguns hábitos que tragam calma.",
+  "Uranus:5": "O seu jeito de amar e de criar se atualiza. Você pode descobrir um talento que não conhecia ou viver um afeto fora do comum. Viva com liberdade e fale com clareza sobre o que espera.",
+  "Uranus:6": "A sua rotina se atualiza. Horários, ferramentas e funções podem mudar de repente. Aprenda o novo jeito de trabalhar e ofereça ao corpo pausas de verdade.",
+  "Uranus:7": "O seu jeito de se relacionar se atualiza. Você pode precisar de mais liberdade para ser quem é. Alguém diferente pode chegar, ou uma relação pode pedir outro formato: converse antes que a distância fale por você.",
+  "Uranus:8": "O que estava parado se atualiza. Um tabu pode cair, e uma novidade pode vir sem muito aviso. Cuide dos assuntos de dinheiro dividido e deixe ir o que já perdeu o sentido.",
+  "Uranus:9": "As suas crenças se atualizam. Uma viagem, um estudo ou uma filosofia pode virar a sua visão de mundo. Questione com curiosidade e guarde o que continua verdadeiro.",
+  "Uranus:10": "A sua carreira se atualiza. O rumo pode mudar de repente, por sua escolha ou não. Mantenha os seus contatos e conhecimentos em dia, para que a novidade encontre você com preparo.",
+  "Uranus:11": "O seu nível de consciência se atualiza. Os seus objetivos podem mudar, e grupos antigos podem ficar pequenos. Siga em frente com gratidão pelo que cada fase ensinou.",
+  "Uranus:12": "O seu interior se atualiza. Sonhos, percepções e lembranças podem surgir de repente e explicar muita coisa. Anote, observe e converse com alguém de confiança.",
+  "Neptune:1": "A vida toca a sua forma de ser. Você pode ficar mais sensível e com menos certeza de quem era. Acredite em você e proteja a sua energia, dizendo \"não\" quando precisar.",
+  "Neptune:2": "O que tem valor para você fica mais sutil. O dinheiro pode perder a nitidez, e os números pedem atenção. Confie na vida, mas anote tudo o que gasta e confira os contratos.",
+  "Neptune:3": "A sua percepção fica mais fina. Arte, música e espiritualidade ensinam tanto quanto os livros. Para evitar mal-entendidos, confirme por escrito o que for importante.",
+  "Neptune:4": "A sua história pede compaixão. Lembranças e sentimentos de família podem vir à tona. Acolha o que sente e perdoe no seu tempo, sem carregar o que é dos outros.",
+  "Neptune:5": "O amor e a arte tocam você mais fundo. É um tempo de inspiração para criar e para se encantar com a vida. Se houver romance, olhe também para a pessoa real, além da que você imagina.",
+  "Neptune:6": "O dia a dia pede sentido. Tarefas sem propósito podem cansar mais. Escute os sinais do corpo, peça orientação a quem entende e faça pequenas pausas de silêncio.",
+  "Neptune:7": "O seu coração se abre nas relações. Pode nascer uma ligação profunda, ou a vontade de salvar alguém. Entregue-se com os olhos abertos e acredite no outro sem deixar de acreditar em você.",
+  "Neptune:8": "A vida convida você a transcender um medo antigo. A sensibilidade aumenta, e o que estava escondido pode aparecer em sonhos. Confie no processo e leia com atenção o que for assinar.",
+  "Neptune:9": "A sua fé se aprofunda. Uma percepção fina, quase um sopro no ouvido, pode dar um norte à sua vida. Acredite, e desconfie de quem promete todas as respostas.",
+  "Neptune:10": "O seu trabalho pede propósito. O rumo pode ficar menos nítido por um tempo, até que apareça o que faz sentido. Siga a inspiração e mantenha um pé no concreto.",
+  "Neptune:11": "Os seus ideais ganham força. Você pode querer um projeto ligado à arte, ao cuidado ou à espiritualidade. Sonhe alto, escreva a sua meta e, se for em grupo, repare se todos contribuem.",
+  "Neptune:12": "O seu mundo interior se abre. A percepção vai além do comum, como se algo soprasse no seu ouvido. Medite, descanse e busque apoio, para que sensibilidade não vire isolamento.",
+  "Pluto:1": "A vida transforma quem você é. O que você já é vira outra coisa: uma fraqueza pode se tornar força, e uma dor, sabedoria. Não tente controlar tudo: use essa força para se refazer.",
+  "Pluto:2": "A sua relação com o dinheiro se transforma. O que você já tem ou já sabe pode virar outra fonte de valor. Reveja o que você teme perder e o que isso conta sobre o seu valor.",
+  "Pluto:3": "A sua forma de pensar se transforma. Uma ideia que parecia fixa pode virar outra, mais profunda. Use as palavras com cuidado, porque elas ganham muita força agora.",
+  "Pluto:4": "A sua raiz se transforma. Segredos, padrões ou assuntos de família podem vir à luz. Olhe para isso com apoio, porque a mesma história pode virar um novo alicerce.",
+  "Pluto:5": "O seu jeito de amar e de criar se transforma. Os sentimentos ficam intensos e pedem verdade. Ame sem tentar possuir e coloque essa força no que você cria.",
+  "Pluto:6": "A sua rotina se transforma. O trabalho que você já faz pode virar outro, e um hábito antigo pode ganhar nova função. Vá à raiz, com paciência e com orientação para cuidar do corpo.",
+  "Pluto:7": "O seu jeito de se relacionar se transforma. Você pode descobrir uma força que costumava entregar ao outro. Uma parceria pode renascer com mais verdade ou mostrar que já cumpriu o seu papel. Observe os jogos de poder e deixe os combinados importantes por escrito.",
+  "Pluto:8": "A vida pede uma transformação profunda. Algo se encerra para que a sua força volte. Você não precisa atravessar isso sem companhia: terapia e boas conversas ajudam muito.",
+  "Pluto:9": "As suas crenças se transformam. Uma certeza antiga pode virar uma fé mais sua, nascida do que você viveu. Permita-se não ter resposta por um tempo.",
+  "Pluto:10": "O seu lugar no mundo se transforma. O que você construiu até aqui pode virar outra coisa: um cargo, um projeto ou uma ambição ganha outro sentido, ou se encerra para renascer de outra forma. Use a sua influência com ética e planeje a passagem.",
+  "Pluto:11": "Os seus objetivos se transformam. Um plano antigo pode virar outro, e uma amizade pode se aprofundar ou se encerrar. Deixe ir a forma que já não serve e guarde a essência.",
+  "Pluto:12": "O seu interior se transforma em silêncio. O que estava guardado há muito tempo pede para ser visto e libertado. Busque um espaço seguro, como a terapia, e respeite o seu ritmo."
+ },
+ "aspectos": {
+  "Jupiter:Sun": {
+   "abertura": "Neste momento, a vida expande quem você é.",
+   "encontro": "Portanto, acredite no seu potencial e cresça com otimismo e fé.",
+   "facil": "Portanto, use seu poder com ética e otimismo, crescendo e ajudando quem está por perto.",
+   "tenso": "Portanto, desenvolva paciência e autodisciplina, olhando para dentro com a mesma atenção que olha para fora."
+  },
+  "Jupiter:Moon": {
+   "abertura": "Neste momento, a vida expande as suas emoções.",
+   "encontro": "Portanto, sinta a generosidade e acolha com otimismo.",
+   "facil": "Portanto, acolha com otimismo e confie na vida, cultivando valores elevados.",
+   "tenso": "Portanto, busque o equilíbrio emocional e evite os excessos, especialmente no ambiente familiar."
+  },
+  "Jupiter:Mercury": {
+   "abertura": "Neste momento, a vida expande a sua forma de pensar e de se comunicar.",
+   "encontro": "Portanto, pense grande e compartilhe seu otimismo.",
+   "facil": "Portanto, explore ideias novas com integridade, ampliando seus conhecimentos.",
+   "tenso": "Portanto, busque mais objetividade e não divulgue informações nas horas ou para as pessoas erradas."
+  },
+  "Jupiter:Venus": {
+   "abertura": "Neste momento, a vida expande a sua forma de amar.",
+   "encontro": "Portanto, ame com generosidade e celebre a vida.",
+   "facil": "Portanto, ame com generosidade e celebre a vida com elegância.",
+   "tenso": "Portanto, não distancie o amor da ética e evite a vaidade e a hipocrisia emocional."
+  },
+  "Jupiter:Mars": {
+   "abertura": "Neste momento, a vida expande a sua forma de agir.",
+   "encontro": "Portanto, lidere com coragem e conquiste com otimismo.",
+   "facil": "Portanto, aja com coragem e otimismo, liderando com força e fé.",
+   "tenso": "Portanto, controle a impaciência e a extravagância das ações, agindo com sabedoria e sem risco desnecessário."
+  },
+  "Saturn:Sun": {
+   "abertura": "Neste momento, a vida estrutura quem você é.",
+   "encontro": "Portanto, construa seu caminho com responsabilidade e maturidade.",
+   "facil": "Portanto, conquiste seu espaço com esforço e organização, assumindo responsabilidades com maturidade.",
+   "tenso": "Portanto, encare as frustrações com maturidade e não deixe o medo das responsabilidades paralisar você."
+  },
+  "Saturn:Moon": {
+   "abertura": "Neste momento, a vida estrutura as suas emoções.",
+   "encontro": "Portanto, sinta com maturidade e estruture os seus sentimentos, sem reprimir.",
+   "facil": "Portanto, dê segurança aos seus sentimentos com responsabilidade, sem abrir mão da ternura.",
+   "tenso": "Portanto, ressignifique os vínculos do passado que limitaram suas emoções e aprenda a lidar com as frustrações."
+  },
+  "Saturn:Mercury": {
+   "abertura": "Neste momento, a vida estrutura a sua forma de pensar e de se comunicar.",
+   "encontro": "Portanto, organize seus pensamentos e comunique-se com maturidade.",
+   "facil": "Portanto, organize seus pensamentos com disciplina e responsabilidade, agindo com sensatez.",
+   "tenso": "Portanto, não remoa pensamentos negativos e aprenda a confiar na sua própria lucidez."
+  },
+  "Saturn:Venus": {
+   "abertura": "Neste momento, a vida estrutura a sua forma de amar.",
+   "encontro": "Portanto, ame com maturidade e segurança.",
+   "facil": "Portanto, ame com maturidade e fidelidade, priorizando o que é prático e seguro.",
+   "tenso": "Portanto, não viva os afetos na defensiva, por medo de rejeição: abra-se para amar e receber amor."
+  },
+  "Saturn:Mars": {
+   "abertura": "Neste momento, a vida estrutura a sua forma de agir.",
+   "encontro": "Portanto, aja com prudência e construa com resiliência.",
+   "facil": "Portanto, aja com paciência e sangue-frio, calculando bem os passos.",
+   "tenso": "Portanto, equilibre energia e apatia, fadiga e entusiasmo, com paciência e persistência."
+  },
+  "Uranus:Sun": {
+   "abertura": "Neste momento, a vida atualiza quem você é.",
+   "encontro": "Portanto, renove-se e liberte-se de padrões, brilhando do seu jeito.",
+   "facil": "Portanto, experimente e lidere com originalidade, adaptando-se às novidades com entusiasmo.",
+   "tenso": "Portanto, afirme-se sem romper por impulso. Busque a sua independência com consciência e tenha mais atenção ao dirigir e ao se movimentar."
+  },
+  "Uranus:Moon": {
+   "abertura": "Neste momento, a vida atualiza as suas emoções.",
+   "encontro": "Portanto, sinta do seu jeito e liberte-se do que deixa você instável.",
+   "facil": "Portanto, renove-se por dentro, acolhendo as novidades com naturalidade e liberdade.",
+   "tenso": "Portanto, cuide dos excessos emocionais e evite rupturas no calor da hora, principalmente com as mulheres da sua vida."
+  },
+  "Uranus:Mercury": {
+   "abertura": "Neste momento, a vida atualiza a sua forma de pensar e de se comunicar.",
+   "encontro": "Portanto, pense de um jeito novo e experimente ideias diferentes.",
+   "facil": "Portanto, pense com originalidade e busque novas formas de aprender e ensinar.",
+   "tenso": "Portanto, não troque de direção rápido demais e tenha paciência para aprender, pois os estudos abrem oportunidades."
+  },
+  "Uranus:Venus": {
+   "abertura": "Neste momento, a vida atualiza a sua forma de amar.",
+   "encontro": "Portanto, permita-se viver o amor de um jeito diferente.",
+   "facil": "Portanto, expresse seus afetos com originalidade, aceitando os desejos diferentes.",
+   "tenso": "Portanto, não confunda amor com amizade e cuide para não machucar o outro nem se cansar do que conquistou."
+  },
+  "Uranus:Mars": {
+   "abertura": "Neste momento, a vida atualiza a sua forma de agir.",
+   "encontro": "Portanto, aja com coragem e originalidade, sem se arriscar à toa.",
+   "facil": "Portanto, aja com originalidade e independência, buscando novas experiências.",
+   "tenso": "Portanto, planeje mais as suas ações e tenha atenção com a pressa e a irritação, inclusive ao dirigir e ao se movimentar."
+  },
+  "Neptune:Sun": {
+   "abertura": "Neste momento, a vida toca quem você é.",
+   "encontro": "Portanto, sonhe e inspire, mantendo os pés no chão.",
+   "facil": "Portanto, confie nos seus sonhos e na sua percepção, trazendo essa sensibilidade para a vida prática.",
+   "tenso": "Portanto, mantenha os pés no chão para que seus sonhos não se tornem fugas da realidade."
+  },
+  "Neptune:Moon": {
+   "abertura": "Neste momento, a vida toca as suas emoções.",
+   "encontro": "Portanto, confie no que percebe e inspire-se, mantendo os pés no chão.",
+   "facil": "Portanto, confie na sua percepção e na sua sensibilidade, mantendo os pés no chão.",
+   "tenso": "Portanto, respeite a sua sensibilidade e busque ajuda se a vontade for fugir da realidade."
+  },
+  "Neptune:Mercury": {
+   "abertura": "Neste momento, a vida toca a sua forma de pensar e de se comunicar.",
+   "encontro": "Portanto, imagine e crie, mas mantenha os pés no chão.",
+   "facil": "Portanto, use a sua imaginação e a sua percepção para criar.",
+   "tenso": "Portanto, busque clareza e tenha honestidade com você, mantendo os pés no chão."
+  },
+  "Neptune:Venus": {
+   "abertura": "Neste momento, a vida toca a sua forma de amar.",
+   "encontro": "Portanto, ame com devoção e encanto, sem perder de vista quem o outro é.",
+   "facil": "Portanto, doe-se com compaixão e mantenha o sentido prático, sem confundir ilusão com sonho.",
+   "tenso": "Portanto, aprenda a ver o outro como ele é, sem idealizações, e não se deixe iludir."
+  },
+  "Neptune:Mars": {
+   "abertura": "Neste momento, a vida toca a sua forma de agir.",
+   "encontro": "Portanto, aja com fé, mas mantenha os desejos bem definidos.",
+   "facil": "Portanto, lute pelos seus sonhos com fé, percebendo o que está ao seu redor.",
+   "tenso": "Portanto, busque mais realismo e lucidez, para evitar dependências e decepções."
+  },
+  "Pluto:Sun": {
+   "abertura": "Neste momento, a vida transforma quem você é.",
+   "encontro": "Portanto, regenere-se e lidere com poder pessoal e ética.",
+   "facil": "Portanto, use sua força de vontade para se regenerar e recomeçar sempre que precisar.",
+   "tenso": "Portanto, solte o controle e use a sua intensidade para se curar e se refazer."
+  },
+  "Pluto:Moon": {
+   "abertura": "Neste momento, a vida transforma as suas emoções.",
+   "encontro": "Portanto, sinta profundamente e regenere as suas emoções.",
+   "facil": "Portanto, regenere seus sentimentos com força de vontade, redirecionando-se quando necessário.",
+   "tenso": "Portanto, olhe com carinho para a dor de rejeição que pode aparecer. A terapia é uma boa companhia para isso."
+  },
+  "Pluto:Mercury": {
+   "abertura": "Neste momento, a vida transforma a sua forma de pensar e de se comunicar.",
+   "encontro": "Portanto, pesquise a fundo e use a força das suas palavras com ética.",
+   "facil": "Portanto, use sua força de vontade para compreender o que está oculto, concluindo suas ideias.",
+   "tenso": "Portanto, use a força da sua mente para curar, e não para ferir, sem impor as suas ideias."
+  },
+  "Pluto:Venus": {
+   "abertura": "Neste momento, a vida transforma a sua forma de amar.",
+   "encontro": "Portanto, entregue-se ao que sente de verdade, com consciência.",
+   "facil": "Portanto, entregue-se às emoções profundas com consciência e aproveite o talento que surge daí.",
+   "tenso": "Portanto, use a sua intensidade para curar e não deixe que o dinheiro atrapalhe o amor."
+  },
+  "Pluto:Mars": {
+   "abertura": "Neste momento, a vida transforma a sua forma de agir.",
+   "encontro": "Portanto, use seu poder com ética e regenere-se.",
+   "facil": "Portanto, use sua energia de forma positiva, lutando pelo que é correto com força renovada.",
+   "tenso": "Portanto, use sua força de vontade em direção construtiva e transforme a intensidade em poder de regeneração."
+  }
+ },
+ "valores": {
+  "estrutura": [
+   "Esse encontro dá estrutura e firmeza.",
+   "Aos poucos, isso ganha base.",
+   "É um tempo de firmar o que importa.",
+   "O que você constrói agora tende a durar.",
+   "Com paciência, as peças se encaixam."
+  ],
+  "limita": [
+   "Esse encontro pode limitar ou pesar.",
+   "Pode parecer que algo segura você.",
+   "Talvez seja preciso ir mais devagar.",
+   "O ritmo pode ficar mais lento do que você gostaria.",
+   "Pode pedir mais paciência do que de costume."
+  ],
+  "harmoniza": [
+   "Isso vem com harmonia e equilíbrio.",
+   "As coisas tendem a se acertar com leveza.",
+   "Há um bom equilíbrio para aproveitar.",
+   "O clima fica mais gentil e favorece os acordos.",
+   "Tudo isso encontra um ritmo mais suave."
+  ],
+  "expande": [
+   "Isso cresce com facilidade e faz você acreditar mais.",
+   "Há espaço para crescer, e a confiança vem junto.",
+   "O caminho se abre com naturalidade.",
+   "A vida dá passagem, e você se anima a ir mais longe.",
+   "As portas tendem a se abrir com mais facilidade."
+  ],
+  "empurra": [
+   "Isso pode empurrar você com força e provocar atritos.",
+   "A pressa e a irritação podem aparecer.",
+   "Pode haver um empurrão que você não esperava.",
+   "O clima pode ficar mais tenso e pedir respostas rápidas.",
+   "Algo pode cutucar você até que haja uma atitude."
+  ],
+  "limita-e-atinge": [
+   "Isso pode limitar de um lado e atingir do outro, e trazer culpa ou irritação.",
+   "Pode haver peso e confronto ao mesmo tempo.",
+   "Você pode sentir o limite e a pressão juntos.",
+   "Pode haver um puxão de cada lado.",
+   "A cobrança e a irritação podem chegar juntas."
+  ]
+ },
+ "exageros": {
+  "Sun": "O seu brilho está forte. Cuidado para não querer ser o centro de tudo: ouvir também é uma forma de liderar.",
+  "Moon": "A sua sensibilidade está forte. Cuidado para não se magoar além da conta nem cuidar tanto dos outros que falte para você.",
+  "Mercury": "A sua mente está acelerada. Cuidado para não pensar, falar ou analisar além da conta. Faça uma pausa e escolha uma coisa por vez.",
+  "Venus": "O seu desejo de conforto e harmonia está forte. Cuidado para não gastar demais nem ceder demais só para agradar.",
+  "Jupiter": "O crescimento está forte. Cuidado para não exagerar na confiança, nas promessas ou nos gastos. Crescer também pede medida.",
+  "Saturn": "A estrutura vem, e vem firme. Cuidado para não se cobrar além da conta nem carregar culpa que não é sua. Disciplina também inclui descanso.",
+  "Uranus": "A renovação está forte. Cuidado para não romper com tudo de uma vez. Atualizar é também guardar o que funciona.",
+  "Neptune": "A sensibilidade e a fé estão fortes. Cuidado para não se iludir nem se sacrificar além da conta. Acredite, com os pés no chão.",
+  "Pluto": "A transformação está no ponto mais forte. Cuidado para não querer controlar tudo nem levar cada coisa ao limite. Deixe que parte disso aconteça no tempo dela.",
+  "Mars": "Cuidado para não exagerar. A vontade de mudar pode vir tão forte que você passe do ponto: falar além da conta, responder com agressividade ou decidir com pressa. Antes de agir, respire, espere um pouco e pergunte-se se amanhã você faria igual. A força é boa, e quem escolhe a direção é você.",
+  "MarsDuplo": "Cuidado redobrado para não exagerar. Você pode agir com mais impulso do que costuma, querer mudar tudo de uma vez e só depois perceber que passou do ponto. Gaste essa energia com movimento, deixe as conversas difíceis para um momento mais calmo e não tome grandes decisões no meio da irritação."
+ },
+ "alertas": {
+  "1": "a sua forma de agir pode encontrar resistência, e você pode sentir irritação ou cansaço de si. Escolha as batalhas que valem a pena e observe como as suas atitudes chegam aos outros. Se algo em você já pede outro jeito, comece pelo que é pequeno.",
+  "2": "o dinheiro pode ficar mais apertado, ou um gasto pode chegar sem aviso. Monte uma reserva, adie compras grandes e leia bem antes de assumir dívidas. Se a renda oscilar, isso não diminui o seu valor: é hora de rever preços e caminhos.",
+  "3": "pode haver mal-entendidos, discussões ou informação trocada. Confirme datas e combinados por escrito e não responda de cabeça quente. Nos deslocamentos, saia com calma e com tempo de sobra.",
+  "4": "pode haver tensão em família ou um gasto inesperado com a casa. Converse antes que o assunto cresça e faça a manutenção que vem adiando. Se uma dor antiga voltar, você não precisa cuidar dela sem companhia.",
+  "5": "a sua alegria pode oscilar, com vontade de desistir do que você cria ou de buscar prazer sem medida. Um afeto também pode trazer ciúme ou decepção, e os filhos podem pedir mais de você. Diga o que espera, não decida no calor da hora e não pare na primeira crítica.",
+  "6": "a rotina pode pesar, e o corpo pode pedir descanso. Pode haver atrito com colegas ou excesso de tarefas. Reduza o que der, marque aquela consulta de rotina que está adiando e combine limites no trabalho.",
+  "7": "a sua autoestima pode balançar, e você pode aceitar menos do que merece. Uma relação ou uma sociedade também pode entrar em crise. Se você quer continuar, converse cedo e refaça os combinados. Se já não quer, planeje a saída com respeito. Nos negócios, às vezes uma parceria funciona melhor do que uma sociedade no papel. Leia com cuidado tudo o que for assinar.",
+  "8": "um assunto de dinheiro dividido, uma dívida ou um encerramento pode pesar mais. Organize documentos, evite novos compromissos financeiros e procure orientação. Para o que mexer por dentro, a terapia é uma boa companhia.",
+  "9": "um plano de viagem ou de estudo pode atrasar, e uma crença pode ser posta à prova. Tenha um plano B, confira documentos e prazos e evite discussões para provar quem tem razão. Dúvida também faz parte da fé.",
+  "10": "o seu trabalho pode passar por instabilidade, e um desligamento é possível. Se você quer ficar, mostre resultados e converse sobre o que esperam de você. Se já não quer, prepare-se antes de sair: atualize o currículo, fale com os seus contatos e faça uma reserva.",
+  "11": "os seus planos podem travar ou mudar de rumo, e você pode se sentir fora de lugar num grupo. Também pode haver conflito ou a decepção com uma amizade. Fale diretamente com a pessoa. Se o grupo já não combina com você, saia em paz e refaça os seus objetivos.",
+  "12": "você pode sentir mais cansaço, tristeza ou vontade de se isolar, e buscar alívio em hábitos que desgastam aos poucos. Descanse, reduza o ritmo e fale com alguém de confiança. Se isso durar ou pesar demais, procure um profissional. Pedir ajuda é cuidado, não fraqueza."
+ },
+ "deOnde": {
+  "Sun": "Pode envolver um chefe, uma autoridade ou o seu orgulho.",
+  "Moon": "Pode envolver a família, uma mulher próxima ou algo que você sente e não diz.",
+  "Mercury": "Pode nascer de uma conversa, de um papel ou de uma informação que não era bem verdade.",
+  "Venus": "Pode envolver um afeto, um gasto ou a sensação de valer menos do que você vale.",
+  "Mars": "Pode vir de uma briga, da pressa ou da competição.",
+  "Jupiter": "Pode vir do exagero: prometer, gastar ou confiar demais.",
+  "Saturn": "Pode vir de uma cobrança, de um atraso, do pessimismo ou de uma culpa que você carrega.",
+  "Uranus": "Pode vir de repente, por um imprevisto ou pela vontade de romper.",
+  "Neptune": "Pode vir de uma ilusão ou de algo que não foi dito com clareza.",
+  "Pluto": "Pode vir de um jogo de poder, do controle ou de algo que estava escondido."
+ },
+ "sombras": {
+  "0": "a pressa está decidindo por você. Espere um dia antes de responder.",
+  "1": "você está segurando algo só porque é conhecido. Soltar um pouco também traz segurança.",
+  "2": "você está fazendo coisas demais ao mesmo tempo. Termine uma antes de abrir outra.",
+  "3": "uma mágoa antiga está falando mais alto do que o presente. Diga o que sentiu.",
+  "4": "o orgulho está impedindo você de ouvir um conselho. Pedir ajuda não diminui ninguém.",
+  "5": "você está se prendendo a um detalhe ou se cobrando perfeição. Olhe o conjunto.",
+  "6": "você está adiando uma decisão para não desagradar. Um \"não\" honesto resolve mais.",
+  "7": "você está guardando ressentimento ou desconfiança. Converse antes que isso cresça.",
+  "8": "você está prometendo mais do que consegue cumprir. Reduza e cumpra.",
+  "9": "a dureza com você está grande demais ou se você anda recusando ajuda. Receber não é ficar devendo.",
+  "10": "você está se afastando das pessoas ou dizendo \"não\" só para ser diferente. Aproxime-se de alguém.",
+  "11": "você está fugindo do assunto ou vendo só o que gostaria de ver. Encare um ponto de cada vez."
+ },
+ "saidas": {
+  "1": "A saída é uma atitude nova. Acredite mais em você e faça diferente, mesmo que seja em algo pequeno.",
+  "2": "A saída é lembrar do seu valor. Organize o que você tem e pare de aceitar menos do que merece.",
+  "3": "A saída é a conversa. Pergunte, aprenda e procure outro jeito de pensar sobre isso.",
+  "4": "A saída é voltar para a sua base. Busque quem acolhe você e cuide do que sente antes de resolver o resto.",
+  "5": "A saída é o prazer. Crie, brinque e volte ao que faz o seu coração bater mais forte.",
+  "6": "A saída é a rotina. Escolha um hábito simples, cuide do corpo e resolva uma coisa por dia.",
+  "7": "A saída é cooperar com você. Reconheça o seu valor, refaça os combinados e procure uma boa parceria, sem carregar isso em silêncio.",
+  "8": "A saída é encarar o que está sendo evitado. Solte o que já acabou e abra espaço para recomeçar.",
+  "9": "A saída é olhar mais longe. Um estudo, uma viagem ou uma fé que fortaleça você muda o tamanho do problema.",
+  "10": "A saída é assumir o comando. Defina uma meta clara de trabalho e dê o primeiro passo com responsabilidade.",
+  "11": "A saída é voltar às suas metas. Pergunte-se o que você quer para a sua vida e aproxime-se de quem ajuda você a crescer.",
+  "12": "A saída é o silêncio. Recolha-se um pouco, escute a sua intuição e deixe a resposta chegar.",
+  "propria": "A saída está aqui mesmo, sem a ajuda de outra área. Encare o assunto de frente e experimente novas atitudes, um passo por vez."
+ },
+ "temas": {
+  "1": "Muita coisa vai girar em torno de você: do seu corpo, da sua aparência, da forma como você vê e vive a vida e de como as pessoas veem você.",
+  "2": "Estabeleça o seu próprio valor. Quem dá o preço do seu trabalho é você, e o dinheiro que chega tem a ver com o valor que você se dá. Quando você se valoriza, fica mais fácil o outro respeitar.",
+  "3": "Conversas, estudos e viagens curtas vão mexer com o seu ano, às vezes até por causa do trabalho. Cada ida e volta ensina alguma coisa. O que você diz, e o que deixa de dizer, faz diferença.",
+  "4": "A casa onde você mora e a sua família vão chamar você mais de uma vez. A sua raiz emocional também: sentimentos profundos, que você já conhece, podem vir à tona e pedir cuidado.",
+  "5": "A alegria de viver vai movimentar o seu ano: o que você cria, o amor que você dá e o que traz prazer. Preste atenção no que faz você se sentir com vida.",
+  "6": "O dia a dia vai ser o palco do ano: a rotina, o corpo e o trabalho. Reveja as suas verdades e as suas prioridades. O que é importante de verdade aparece na sua rotina, e o que não cabe nela talvez não seja prioridade.",
+  "7": "A sua autoestima e o seu jeito de se relacionar vão movimentar o ano. O que você procura no outro mostra o que já pode encontrar em você. Isso vale para o amor e também para os negócios: uma sociedade também é um relacionamento.",
+  "8": "O ano mexe no que é mais profundo. Um assunto guardado pode vir à tona e pedir um fim ou um recomeço.",
+  "9": "Aquilo em que você acredita vai ser colocado à prova. Estudos e viagens ganham força, e da sua fé pode nascer uma meta nova.",
+  "10": "A sua vida profissional vai estar no centro, e o seu lugar no mundo também. O que você faz aparece. Pense em como você quer que as pessoas vejam você e faça escolhas que combinem com isso.",
+  "11": "As suas metas de vida vão movimentar o ano. É tempo de estabelecer o que você quer, com mais consciência. Repare também em quem caminha junto e no afeto que você recebe. Às vezes ele chega e você não reconhece, ou sente que ficou devendo. Aceite: receber também é uma forma de amar.",
+  "12": "Muita coisa acontece por dentro, mesmo quando ninguém vê. Lembranças muito antigas podem voltar, como acontece numa sessão de terapia. Mais do que descanso, é uma pausa para olhar para você.",
+  "maisForte": "E isso toca em algo muito seu, então você deve sentir com mais força.",
+  "jaTemAlguem": "Alguém pode chamar a sua atenção, ou a sua relação pode pedir mais romance. Sentir não obriga você a viver essa história: use isso para perceber o que está faltando."
+ },
+ "sinais": {
+  "Lua": {
+   "1": "você tende a cuidar de todo mundo, e neste ano quem mais precisa desse cuidado é você. Pare na metade do dia e tenha um momento só seu. Se der sono, tire um cochilo de meia hora e depois continue.",
+   "2": "o dinheiro pode vir da família ou ir para ela. Você pode estar no papel de mãe, pagando contas que não são suas. Ajude se quiser, mas aprenda a lidar com isso: combine até onde vai.",
+   "3": "neste ano, você aprende mais vivendo do que lendo: experimente, toque, faça. Nas conversas, acolha sem passar a mão na cabeça e diga o que precisa ser dito. Irmãos e vizinhos podem procurar você mais.",
+   "4": "seja a sua própria mãe. Você tende a acolher demais a família, a ceder além da conta e a se deixar por último. Cuide de você com o mesmo carinho e deixe que cuidem de você também.",
+   "5": "o assunto filhos pode vir à tona, mesmo que você já tenha, não possa ou achasse que isso estava resolvido. É a vontade de criar e de cuidar de alguém. Sentir isso é legítimo, e você não precisa se culpar nem fingir que não sente: o que fazer com esse sentimento, quem escolhe é você. No amor, repare se você não está no papel de mãe de quem ama. Alguém do passado pode reaparecer.",
+   "6": "você pode estar no papel de mãe no trabalho do dia a dia: passando a mão na cabeça, fazendo pelos outros e aguentando além da conta. Se você chefia, veja se não faz isso com a sua equipe. E cuide de você: faça uma pausa no meio da rotina, com um cochilo se o corpo pedir, e só depois continue.",
+   "7": "você pode estar no papel de mãe na relação: perdoando tudo, deixando passar e aguentando além da conta. Acolha, mas diga o que incomoda, porque o outro também precisa crescer. Se você está sem ninguém, alguém do passado pode reaparecer.",
+   "8": "algo do passado que doía pode voltar à tona, agora para ser curado. Acolha sem pressa. Na intimidade, você pode precisar de mais carinho e de mais toque: comece pelo que dá prazer a você, e depois pense no prazer do outro.",
+   "9": "você pede experiências novas, dessas que a gente vive com o corpo inteiro. É bem provável uma viagem para longe de onde você mora, talvez para o exterior: deixe um espaço na agenda e no bolso para ela.",
+   "10": "você pode estar no papel de mãe na sua carreira, deixando passar o que precisava ser corrigido. Antes de cuidar de todos, veja se o seu sono, a sua comida e o seu descanso estão em dia. Quem está bem cuida melhor e também sabe ser firme.",
+   "11": "você pode estar no papel de mãe dos amigos, correndo para socorrer e desculpando tudo. Antes, pergunte: já cuidei de mim hoje? Quando você está bem, o cuidado transborda e não pesa. Um amigo do passado pode reaparecer.",
+   "12": "você sente mais do que mostra, e lembranças antigas podem voltar. Escolha um lugar para doar esse cuidado, como um trabalho social. Sem isso, ele se espalha pela vida de todo mundo que você conhece, e você se cansa."
+  },
+  "Saturno na 2": "**O seu dinheiro pede algo concreto:** em vez de deixar tudo só em números na tela, pense em algo que você possa tocar, como uma casa, um terreno ou um bem que dure. Vá com calma e converse com quem entende antes de decidir.",
+  "Capricórnio na 2": "**O seu dinheiro pede algo concreto:** pode ser um bom ano para planejar um bem que dure, como uma casa ou um terreno. Faça as contas com calma.",
+  "Júpiter na 1": "**O seu corpo também cresce ou muda:** o peso pode subir ou descer mais do que o costume. Busque a medida na comida e no movimento, e procure orientação profissional se isso acontecer depressa.",
+  "Júpiter ou Netuno na 9 ou na 12": "**A sua intuição fala mais alto:** você pode perceber coisas que não se veem, como uma voz que sopra um caminho. Escute, anote e depois confira com calma antes de decidir.",
+  "E no nascimento também": "Você tem essa sensibilidade desde sempre, e neste ano ela fica ainda mais clara.",
+  "Mercúrio na 4": "**Mudança de casa:** é bem provável que esse assunto apareça neste ano. Prepare-se com tempo, para escolher sem pressa.",
+  "Gêmeos na 4": "**Mudança de casa:** pode ser que a vontade de mudar de endereço apareça. Pesquise com calma, mesmo que ainda seja só uma ideia.",
+  "Urano na 4": "**Reforma em casa:** é bem provável que a sua casa peça uma atualização, e isso pode virar até uma mudança. Guarde uma folga no orçamento para imprevistos.",
+  "Aquário na 4": "**Reforma em casa:** pode ser que algum canto da casa peça uma atualização. Comece pelo que mais incomoda.",
+  "Câncer na 2": "**Dinheiro e família:** os dois assuntos podem se misturar, com dinheiro que vem da família ou vai para ela. Combine valores e limites, para o carinho não virar conta.",
+  "Vênus na 11": "**Amizade que muda de lugar:** um amigo pode se apaixonar por você, ou você por alguém do seu grupo. Vá com calma e converse com clareza, para cuidar também da amizade.",
+  "Planeta na 12": "**Doar faz bem a você:** escolha uma causa, um trabalho social ou uma caridade para este ano. O que você faz por quem precisa costuma voltar de outro jeito, desde que você também faça por você.",
+  "Mercúrio na 2": "**Mais de uma entrada de dinheiro:** é bem provável que surja outra forma de ganhar, ligada a falar, escrever, vender ou ensinar. Escolha as melhores, para não se espalhar demais.",
+  "Mercúrio na 10": "**Duas frentes no trabalho:** você pode ter dois trabalhos, duas funções ou gente demais pedindo coisas ao mesmo tempo. Defina o que vem primeiro e combine prazos que cabem no seu dia.",
+  "Júpiter na 10": "**Uma porta no trabalho:** é bem provável que apareça uma chance de crescer, talvez antes de você achar que está na hora. Aceite o que combina com você e vá se preparando no caminho.",
+  "Marte na 1": "**Menos pressa:** a sua energia sobe, e a impaciência também. Faça uma coisa de cada vez, principalmente ao dirigir, no esporte e com o que corta ou queima.",
+  "Marte na 9 tenso": "**Viagem longa pede preparo:** se puder escolher, deixe a viagem para uma fase mais calma. Se for viajar, cuide do seguro e dos documentos e evite andar por lugares que você não conhece bem.",
+  "Marte na 11": "**Franqueza com os amigos:** você pode falar mais direto do que percebe, e amizades podem começar e terminar depressa. Diga a verdade com cuidado e não decida nada com raiva."
+ },
+ "proposito": {
+  "0": "abrir um caminho que seja só seu. Comece aquilo que você vem adiando por falta de coragem.",
+  "1": "construir algo que dure. Escolha o que tem valor de verdade para você e cuide disso com calma.",
+  "2": "aprender e trocar mais. Um curso, um livro ou uma boa conversa pode mudar a sua visão de futuro.",
+  "3": "cuidar de quem você ama sem se esquecer de você. Faça da sua história uma força para ir mais longe.",
+  "4": "brilhar do seu jeito. Mostre o que você cria e deixe que isso inspire outras pessoas.",
+  "5": "organizar a vida de acordo com o lugar aonde você quer chegar. Os pequenos passos de cada dia levam até lá.",
+  "6": "buscar mais equilíbrio. Procure uma vida mais bonita e mais justa, em boa companhia.",
+  "7": "se transformar por inteiro. Deixe para trás uma crença antiga e descubra a força que existe depois dela.",
+  "8": "ir além do que você conhece. Estabeleça uma meta grande, dessas que dão sentido à vida.",
+  "9": "subir um degrau com maturidade. Defina onde quer estar daqui a alguns anos e comece a construir agora.",
+  "10": "viver com mais liberdade. Pense diferente, junte-se a outras pessoas e participe de algo maior.",
+  "11": "confiar mais na vida. Dê espaço para a fé, para a arte ou para ajudar alguém.",
+  "Sun": "Coloque a sua marca nisso: é algo que pode fazer você brilhar.",
+  "Moon": "Siga o que toca o seu coração, porque é dali que vem a direção.",
+  "Mercury": "Comece estudando, escrevendo ou ensinando o que você já aprendeu.",
+  "Venus": "Vá por aquilo que você ama e acha bonito, e o caminho fica mais leve.",
+  "Mars": "Não espere o momento perfeito: dê o primeiro passo com coragem.",
+  "Jupiter": "Pode sonhar maior do que de costume, porque a sua fé está em alta.",
+  "Saturn": "Vá com calma e constância: esse propósito se constrói com o tempo.",
+  "Uranus": "Permita-se um caminho diferente do que todos esperam de você.",
+  "Neptune": "Escute a sua voz interior e deixe a inspiração mostrar o rumo.",
+  "Pluto": "Isso pode mudar você por inteiro, então deixe ir quem você já não é.",
+  "extra": "Isso é o extra do seu ano. Se as contas estiverem pesando, cuide delas primeiro, sem culpa: o propósito espera por você."
+ },
+ "porta": "Se este ponto mexeu com você, converse com uma especialista do Entre Estrelas. Vocês podem olhar com calma o que este momento pede.",
+ "anoAnterior": {
+  "planetas": {
+   "Sun": {
+    "licao": "você pode ter deixado de brilhar e de se colocar como queria.",
+    "agora": "Neste ano, lembre-se de quem você é e ocupe o seu lugar."
+   },
+   "Moon": {
+    "licao": "você pode ter deixado de cuidar das suas emoções e do que acolhe você.",
+    "agora": "Neste ano, escute o que sente antes de cuidar de todo mundo."
+   },
+   "Mercury": {
+    "licao": "você pode ter deixado de dizer, de perguntar ou de aprender algo importante.",
+    "agora": "Neste ano, retome a conversa ou o estudo que ficou parado."
+   },
+   "Venus": {
+    "licao": "você pode ter deixado de se dar valor, de receber afeto e de viver o que dá prazer.",
+    "agora": "Neste ano, trate-se com o mesmo carinho que oferece aos outros."
+   },
+   "Mars": {
+    "licao": "você pode ter deixado de agir, de se defender ou de começar o que queria.",
+    "agora": "Neste ano, dê o primeiro passo, mesmo que seja pequeno."
+   },
+   "Jupiter": {
+    "licao": "você pode ter deixado de crescer e de acreditar que era possível ir além.",
+    "agora": "Neste ano, amplie a meta e confie mais no caminho."
+   },
+   "Saturn": {
+    "licao": "você poderia ter se estruturado melhor.",
+    "agora": "Neste ano, coloque ordem no que sustenta você, um passo por vez e sem culpa."
+   },
+   "Uranus": {
+    "licao": "você pode ter deixado de se atualizar e ficado num jeito antigo de fazer as coisas.",
+    "agora": "Neste ano, abra espaço para o novo e para ser diferente."
+   },
+   "Neptune": {
+    "licao": "você pode ter deixado de trabalhar a sua espiritualidade e a sua conexão com o invisível.",
+    "agora": "Neste ano, acredite mais em você e reserve um tempo para o silêncio."
+   },
+   "Pluto": {
+    "licao": "você pode ter deixado de transformar algo que já pedia outra forma.",
+    "agora": "Neste ano, olhe para isso com coragem e deixe que vire outra coisa."
+   }
+  },
+  "signos": {
+   "0": "nas suas iniciativas e no que é só seu",
+   "1": "nas suas finanças, na sua vida pessoal e nos seus valores",
+   "2": "nas conversas, nos estudos e nas ideias",
+   "3": "na família, na casa e nas suas emoções",
+   "4": "na sua criatividade e no seu jeito de se mostrar",
+   "5": "na rotina, nos hábitos e nos detalhes do dia a dia",
+   "6": "nas relações e nos acordos",
+   "7": "na sua intimidade e no que precisava se encerrar",
+   "8": "nas suas metas, nos estudos e naquilo em que você acredita",
+   "9": "no trabalho e nas responsabilidades",
+   "10": "nos grupos, nas amizades e nos planos",
+   "11": "na sua sensibilidade e na sua vida interior"
+  }
+ },
+ "fechamento": "Este mapa não decide por você. Ele mostra os convites do seu ano, e quem escolhe é você. Volte a esta leitura quando um período novo começar e anote o que aconteceu: no próximo aniversário, você vai ver quanto caminhou."
+}

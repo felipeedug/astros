@@ -1996,6 +1996,18 @@ window.entreEstrelasMapa = {
     if (fillHint) fillHint.hidden = locked;
   },
   render: () => renderMap(),
+  // Mapa do Ano (js/mapa-do-ano-tela.js): o mapa de nascimento já gerado, os nomes das áreas e a
+  // mandala do ano por cima da de nascimento (vai no PDF).
+  natalChart: () => currentChart,
+  areas: mapLifeAreas,
+  async renderYear(ano, local) {
+    await waitForPdfFonts();
+    await this.selectPlace('solar', local);
+    document.querySelector('#map-type').value = 'solar';
+    document.querySelector('#solar-year').value = ano;
+    await renderSolarExperience();
+    return currentSolarChart;
+  },
   // Abre a interpretação já pronta (sem o cliente precisar clicar).
   async showInterpretation() {
     await interpretationReady;

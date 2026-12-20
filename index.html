@@ -818,7 +818,7 @@
 <script type="module" src="js/em-destaque.js?v=20261206-mapa-ano"></script>
 <script type="module" src="js/compra-direta.js?v=20261125-telefone"></script>
 <script type="module" src="js/quem-somos.js?v=20261218"></script>
-<script src="app.js?v=20261220-bussolas"></script>
+<script src="app.js?v=20261220-mapa-do-ano"></script>
   <script type="module">
     import('./js/saved-map-picker.js').then(({ attachSavedMapPicker }) => {
       const root = document.querySelector('[data-saved-map-picker]');
@@ -829,7 +829,7 @@
       }));
     }).catch((error) => console.warn('Seletor de mapas cadastrados indisponível.', error));
     const parametrosConta = new URLSearchParams(window.location.search);
-    if (['meu-mapa', 'cliente', 'ferramenta', 'acesso-mapas'].some((p) => parametrosConta.has(p))) import('./js/mapa-conta.js?v=20261210-um-passo');
+    if (['meu-mapa', 'cliente', 'ferramenta', 'acesso-mapas'].some((p) => parametrosConta.has(p))) import('./js/mapa-conta.js?v=20261220-mapa-do-ano');
   </script>
   <script type="module">
     window.astroWasmLoading = true;

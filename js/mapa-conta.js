@@ -6,12 +6,15 @@
 //                                 escondidos; o PDF continua com a mandala).
 //                                 Se ainda não tem dados, preenche uma única vez.
 //   index.html?meu-mapa=1&modo=ano#mapa → cliente logado, Mapa do Ano: confirma a cidade
-//                                 onde passou o último aniversário (vem a de nascimento).
-//                                 A leitura do ano entra quando os textos estiverem prontos.
+//                                 onde passou o último aniversário (vem a de nascimento)
+//                                 e abre a leitura (js/mapa-do-ano-tela.js). Até o lançamento,
+//                                 só a equipe vê a leitura (LEITURA_DO_ANO_NO_AR).
 //   Sem dados salvos, o cliente vê uma tela própria (data, hora com "não sei" e cidade) e,
 //   ao salvar, a leitura abre sozinha. Quem não sabe a hora recebe a versão enxuta.
 //   index.html?cliente=<id>#mapa → admin: abre/cadastra/corrige os dados de um cliente
 //                                 (tela completa, como hoje).
+//   index.html?cliente=<id>&modo=ano#mapa → admin: lê o Mapa do Ano de um cliente (botão
+//                                 no Painel). A cidade escolhida aqui não é gravada no cadastro.
 import {
   configurado, sessaoAtual, meuCadastro, mapaProprio, salvarMapaProprio, admBuscarCliente, escapar, meusProdutos,
   localDoAniversario, salvarLocalDoAniversario
@@ -22,7 +25,8 @@ const modoProprio = parametros.has('meu-mapa');
 const clienteAlvoId = parametros.get('cliente');
 const modoFerramenta = parametros.has('ferramenta');      // ferramentas gratuitas: basta ter cadastro
 const modoAdmin = parametros.has('acesso-mapas');         // tela completa antiga: só administradores
-const modoAno = modoProprio && parametros.get('modo') === 'ano'; // cliente: Mapa do Ano
+const modoAno = (modoProprio || Boolean(clienteAlvoId)) && parametros.get('modo') === 'ano'; // Mapa do Ano
+const linkVoltar = clienteAlvoId ? '<a href="admin.html">← Voltar ao Painel</a>' : '<a href="minha-area.html">← Voltar à minha área</a>';
 const mapa = window.entreEstrelasMapa;
 
 // Quem pode ver o quê: o Mapa da Vida completo só com o produto liberado (compra, presente
@@ -127,7 +131,7 @@ function abrirTela(html) {
   devolverSeletores();
   document.body.classList.add('cliente-etapa');
   tela.hidden = false;
-  tela.innerHTML = `<div class="tela-cliente-cartao">${html}<a class="tela-cliente-voltar" href="minha-area.html">← Voltar à minha área</a></div>`;
+  tela.innerHTML = `<div class="tela-cliente-cartao">${html}${linkVoltar.replace('<a ', '<a class="tela-cliente-voltar" ')}</div>`;
   window.scrollTo({ top: 0 });
   return tela;
 }
@@ -254,20 +258,20 @@ function anoPessoal(dataNascimento) {
   const diaMes = dataNascimento.slice(5);
   const hoje = hojeISO();
   const ano = hoje.slice(5) >= diaMes ? Number(hoje.slice(0, 4)) : Number(hoje.slice(0, 4)) - 1;
-  return { ano, inicio: `${ano}-${diaMes}`, fim: `${ano + 1}-${diaMes}` };
+  return { ano, idade: ano - Number(dataNascimento.slice(0, 4)), inicio: `${ano}-${diaMes}`, fim: `${ano + 1}-${diaMes}` };
 }
 
 function pedirLocalDoAniversario(eu, salvo, periodo, atual) {
   return new Promise((resolve) => {
     const t = abrirTela(`
       <p class="tela-cliente-olho">Mapa do Ano · ${dataBR(periodo.inicio)} a ${dataBR(periodo.fim)}</p>
-      <h1>Onde você estava no seu aniversário?</h1>
-      <p class="tela-cliente-intro">O seu ano pessoal começou no aniversário de <strong>${dataBR(periodo.inicio)}</strong>. A cidade onde você estava nesse dia muda bastante a leitura do seu ano, por isso é importante confirmar.</p>
+      <h1>${clienteAlvoId ? `Onde ${escapar(eu.nome || 'a pessoa')} estava no aniversário?` : 'Onde você estava no seu aniversário?'}</h1>
+      <p class="tela-cliente-intro">${clienteAlvoId ? 'O ano pessoal' : 'O seu ano pessoal'} começou no aniversário de <strong>${dataBR(periodo.inicio)}</strong>. A cidade ${clienteAlvoId ? 'desse dia' : 'onde você estava nesse dia'} muda bastante a leitura, por isso é importante confirmar.</p>
       <form class="tela-cliente-form" novalidate>
         <div class="tela-cliente-campo tela-cliente-local">
-          <span class="tela-cliente-rotulo">Cidade onde você passou o aniversário de ${dataBR(periodo.inicio)}</span>
+          <span class="tela-cliente-rotulo">${clienteAlvoId ? 'Cidade do' : 'Cidade onde você passou o'} aniversário de ${dataBR(periodo.inicio)}</span>
           <div data-lugar-seletor></div>
-          <small>${atual ? 'Esta é a cidade que você informou.' : 'Deixamos a cidade onde você nasceu.'} Se nesse dia você estava em outro lugar, mesmo viajando, troque aqui.</small>
+          <small>${clienteAlvoId ? 'Se nesse dia a pessoa estava em outro lugar, mesmo viajando, troque aqui. A cidade não é gravada no cadastro dela.' : `${atual ? 'Esta é a cidade que você informou.' : 'Deixamos a cidade onde você nasceu.'} Se nesse dia você estava em outro lugar, mesmo viajando, troque aqui.`}</small>
         </div>
         <p class="tela-cliente-erro" role="alert" hidden></p>
         <button class="tela-cliente-botao" type="submit">Confirmar cidade</button>
@@ -294,7 +298,7 @@ function pedirLocalDoAniversario(eu, salvo, periodo, atual) {
       botao.disabled = true;
       botao.textContent = 'Salvando…';
       try {
-        resolve(await salvarLocalDoAniversario(eu.id, periodo.ano, lugar));
+        resolve(clienteAlvoId ? lugar : await salvarLocalDoAniversario(eu.id, periodo.ano, lugar));
       } catch (e) {
         erro.textContent = `Não foi possível salvar: ${e.message}`;
         erro.hidden = false;
@@ -303,6 +307,36 @@ function pedirLocalDoAniversario(eu, salvo, periodo, atual) {
       }
     });
   });
+}
+
+// Trocar para true no lançamento (Fundadores em 30/12/2026), depois da aprovação da Mara.
+const LEITURA_DO_ANO_NO_AR = false;
+
+async function abrirLeituraDoAno(eu, salvo, periodo, local) {
+  telaCarregando('Preparando o seu Mapa do Ano…');
+  if (window.astroWasmLoading) {
+    await new Promise((resolve) => {
+      window.addEventListener('astro-wasm-ready', resolve, { once: true });
+      setTimeout(resolve, 20000);
+    });
+  }
+  if (!window.astroWasm) throw new Error('O cálculo não carregou. Atualize a página para tentar de novo.');
+  if (!(await preencherEGerar(salvo, true))) throw new Error('Não encontramos a sua cidade de nascimento no catálogo.');
+  const { mostrarMapaDoAno } = await import('./mapa-do-ano-tela.js?v=20261220j');
+  await mostrarMapaDoAno({
+    mapa, nome: salvo.nome || eu.nome, periodo, local,
+    aoTrocarCidade: async () => {
+      document.body.classList.remove('so-interpretacao', 'leitura-do-ano');
+      const novo = await pedirLocalDoAniversario(eu, salvo, periodo, local);
+      await abrirLeituraDoAno(eu, salvo, periodo, novo).catch((erro) => {
+        abrirTela(`<h1>Algo deu errado</h1><p class="tela-cliente-intro">${escapar(erro.message)}</p><p class="tela-cliente-intro">A sua cidade foi salva. Atualize a página para abrir a leitura.</p>`);
+      });
+    }
+  });
+  fecharTela();
+  painelGrafico.prepend(faixa);
+  avisar(linkVoltar);
+  window.scrollTo({ top: 0 });
 }
 
 async function abrirMapaDoAno(eu, salvo) {
@@ -317,7 +351,8 @@ async function abrirMapaDoAno(eu, salvo) {
   telaCarregando('Preparando o seu Mapa do Ano…');
   let local = await localDoAniversario(eu.id, periodo.ano).catch(() => null);
   if (!local) local = await pedirLocalDoAniversario(eu, salvo, periodo, null);
-  // A leitura do ano ainda está sendo finalizada: por enquanto, confirma que está tudo pronto.
+  if (LEITURA_DO_ANO_NO_AR || ['admin', 'astrologa'].includes(eu.papel)) return abrirLeituraDoAno(eu, salvo, periodo, local);
+  // Antes do lançamento, confirma que está tudo pronto.
   const mostrarPronto = () => {
     const t = abrirTela(`<p class="tela-cliente-olho">Mapa do Ano · ${dataBR(periodo.inicio)} a ${dataBR(periodo.fim)}</p>
       <h1>Tudo pronto para o seu Mapa do Ano</h1>
@@ -377,6 +412,10 @@ async function iniciar() {
     if (!cliente) return avisar('Cliente não encontrado.');
     const quem = escapar(cliente.nome || cliente.email);
     const salvo = await mapaProprio(cliente.id);
+    if (modoAno) {
+      if (!salvo) return avisar(`<strong>${quem} ainda não tem os dados de nascimento.</strong> <a href="index.html?cliente=${encodeURIComponent(cliente.id)}#mapa">Cadastrar</a>`);
+      return abrirMapaDoAno({ ...cliente, papel: eu.papel }, salvo);
+    }
     if (salvo) {
       await preencherEGerar(salvo, false);
       avisar(`<strong>Mapa de ${quem}.</strong> Para corrigir os dados, altere e clique em "Gerar meu mapa": o cadastro será atualizado.`);
@@ -403,7 +442,7 @@ async function iniciar() {
 if (modoProprio || clienteAlvoId || modoFerramenta || modoAdmin) {
   await mapa.ready();
   iniciar().catch((erro) => {
-    if (modoProprio && !clienteAlvoId) abrirTela(`<h1>Algo deu errado</h1><p class="tela-cliente-intro">${escapar(erro.message)}</p><p class="tela-cliente-intro">Tente de novo em instantes. Se continuar, fale com a gente pelo WhatsApp.</p>`);
+    if (modoAno || (modoProprio && !clienteAlvoId)) abrirTela(`<h1>Algo deu errado</h1><p class="tela-cliente-intro">${escapar(erro.message)}</p><p class="tela-cliente-intro">Tente de novo em instantes. Se continuar, fale com a gente pelo WhatsApp.</p>`);
     else avisar(`Algo deu errado: ${escapar(erro.message)}`);
   });
 }
