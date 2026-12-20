@@ -4,7 +4,7 @@
 // - Destaques do mês (#cartao-destaques-mes): os 3 primeiros, a posição, os prêmios e a palavra-chave da live.
 // Os números vêm das tabelas pontos_regras e pontos_premios.
 import { supabase, escapar } from './portal.js?v=20261130-foto';
-import { mostrarMedidor, niveisHTML, fotoNivelHTML } from './medidor.js?v=20261220-bussolas';
+import { mostrarMedidor, niveisHTML, fotoNivelHTML, NA_ROTA } from './medidor.js?v=20261220-rota90';
 
 // Prêmios do mês: um por posição, mudam de mês para mês (tabela pontos_premios, supabase/093)
 const mesAtualISO = () => `${new Date().toLocaleDateString('en-CA', { timeZone: 'America/Sao_Paulo' }).slice(0, 7)}-01`;
@@ -109,7 +109,7 @@ const pctFino = (pontos) => `${(Math.round((Number(pontos) || 0) * 1000 / IDEAL)
 const painel = document.querySelector('#cartao-pontos');
 const lateral = document.querySelector('#cartao-destaques-mes');
 
-// Régua da Jornada: abaixo de 50% do ideal (125 de 250) = fora da rota; de 50% a 99% = voltando; 100% ou mais = na rota.
+// Régua da Jornada: abaixo de 50% do ideal (125 de 250) = fora da rota; de 50% a 89% = voltando; 90% ou mais (225) = na rota (NA_ROTA, em medidor.js).
 // O número que vale é o do banco (pontos_regras, _perto_percentual); o 50 daqui é só reserva.
 const corteVoltando = (d) => Number(d.perto_percentual) || 50;
 
@@ -118,6 +118,7 @@ function situacao(d) {
   const pc = Number(d.media) * 100 / ideal;
   if (pc >= (Number(d.acima_percentual) || 120)) return 'acima';
   if (pc >= 100) return 'ideal';
+  if (pc >= NA_ROTA) return 'quase';
   if (pc >= corteVoltando(d)) return 'perto';
   return 'abaixo';
 }
@@ -129,6 +130,7 @@ function mensagem(d, sit) {
   return {
     abaixo: `${faltam.replace('f', 'F')} <strong>${falta}</strong> para o ideal. Veja aqui embaixo o que você pode explorar. ✨`,
     perto: `Você está voltando para a rota: ${faltam} <strong>${falta}</strong> para o ideal. Continue em movimento! ✨`,
+    quase: `Você está na rota! 🌟 ${faltam.replace('f', 'F')} <strong>${falta}</strong> para o ideal. ${base}`,
     ideal: `Você está no ideal! 🌟 ${base}`,
     acima: `Você está acima do ideal! 🌟 Que bonito ver a sua jornada em movimento. ${base}`
   }[sit];
@@ -191,8 +193,8 @@ function htmlFazer(d) {
   return `<ul class="pt-fazer">${itens.join('')}</ul>`;
 }
 
-// Situação na rota: no ideal ou acima = na rota; perto (50% a 99%) = voltando para a rota; abaixo = fora da rota
-const NIVEL = { acima: 'na-rota', ideal: 'na-rota', perto: 'voltando', abaixo: 'fora' };
+// Situação na rota: 90% do ideal ou mais = na rota; perto (50% a 89%) = voltando para a rota; abaixo = fora da rota
+const NIVEL = { acima: 'na-rota', ideal: 'na-rota', quase: 'na-rota', perto: 'voltando', abaixo: 'fora' };
 const ROTA = { 'na-rota': '★ Na rota', voltando: '↗ Voltando para a rota', fora: '🧭 Fora da rota' };
 
 // Medidor da Jornada na faixa azul: leva para a página Minha Jornada
@@ -213,7 +215,7 @@ function desenhar(d, top, premios = []) {
     ${d.equipe ? '<p class="pt-equipe">Você é da equipe: a sua Jornada aparece só para você conferir; não entra nos destaques.</p>' : ''}
     ${!d.sintonia?.valida ? htmlSintonia(d) : ''}
     <div class="nivel-lado"><div class="pt-barra-bloco">
-      <div class="pt-barra" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${Math.round(largura)}" aria-label="Jornada até o ideal"><span class="pt-barra--${NIVEL[sit]}" style="width:${largura}%"></span><i style="left:${corteVoltando(d)}%"></i></div>
+      <div class="pt-barra" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${Math.round(largura)}" aria-label="Jornada até o ideal"><span class="pt-barra--${NIVEL[sit]}" style="width:${largura}%"></span><i style="left:${corteVoltando(d)}%"></i><i style="left:${NA_ROTA}%" title="Daqui em diante: na rota"></i></div>
       <div class="pt-barra-legenda"><span>0</span><span class="pt-corte" style="left:${corteVoltando(d)}%" title="Daqui em diante: voltando para a rota">${num(IDEAL * corteVoltando(d) / 100)}</span><span>${num(IDEAL)} = ideal</span></div>
       <p class="pt-mensagem"><span class="pt-rota">${ROTA[NIVEL[sit]]}</span><br>${mensagem(d, sit)}</p>
     </div>${painel?.dataset.completo != null ? fotoNivelHTML(NIVEL[sit]) : ''}</div>

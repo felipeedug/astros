@@ -3,6 +3,7 @@
 // • Ranking de agora (média dos últimos 3 meses fechados)
 // • Quem está abaixo do ideal (inclui quem não fez o Sintonia nos últimos 90 dias)
 import { supabase, escapar } from './portal.js?v=20261130-foto';
+import { NA_ROTA } from './medidor.js?v=20261220-rota90';
 
 const cartao = document.querySelector('#cartao-pontos-admin');
 const $ = (s) => cartao.querySelector(s);
@@ -47,7 +48,7 @@ function desenharGanhadores(lista) {
 // 50 = _perto_percentual da tabela pontos_regras: se mudar lá, mudar aqui também.
 const PERTO = 50;
 const idealDe = (lista) => { const p = lista.find((x) => Number(x.falta) > 0); return p ? Math.round(Number(p.media) + Number(p.falta)) : 250; };
-const nivelDe = (pc) => (pc >= 100 ? 'Na rota' : pc >= PERTO ? 'Voltando para a rota' : 'Fora da rota');
+const nivelDe = (pc) => (pc >= NA_ROTA ? 'Na rota' : pc >= PERTO ? 'Voltando para a rota' : 'Fora da rota');
 let rankingAtual = [];
 
 function desenharRanking(lista) {

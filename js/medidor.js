@@ -75,13 +75,17 @@ export function medidorHTML({ id, rotulo, pc, situacao, href, dica = '', ordem =
   </a>`;
 }
 
+// "Na rota" começa em 90% do ideal (225 de 250): dá uma folga, e o Sintonia sozinho (até 200) não chega lá.
+// É o único lugar desta régua: Minha área, Minha Jornada e Painel leem daqui.
+export const NA_ROTA = 90;
+
 // O que significa cada nível, do mais alto ao mais baixo, com o da pessoa marcado
 const SIGNIFICADO = {
   'em-sintonia': ['90% ou mais', 'Você se reconhece no jeito como age no dia a dia. Agora é aprofundar e brilhar ainda mais.'],
   ajustando: ['de 60% a 89%', 'Você já se conhece em muitas áreas; algumas ainda pedem um ajuste fino. É aí que mora a parte de você que pode se revelar.'],
   buscando: ['abaixo de 60%', 'Tem muito de você esperando para ser descoberto. E esse é o começo mais bonito da jornada.'],
-  'na-rota': ['100% ou mais do ideal', 'você está em movimento na comunidade, no ritmo ideal. Continue assim: a jornada não para.'],
-  voltando: ['de {corte}% a 99% do ideal', 'falta pouco: um ou dois passos neste mês e você chega ao ideal.'],
+  'na-rota': ['{rota}% ou mais do ideal', 'você está em movimento na comunidade, no ritmo certo. Continue assim: a jornada não para.'],
+  voltando: ['de {corte}% a {antes}% do ideal', 'você já está se movimentando. Cada passo deste mês aproxima você da rota.'],
   fora: ['abaixo de {corte}% do ideal', 'a jornada é contínua, e sempre dá para retomar. Comece por um dos passos abaixo, no seu ritmo. Ficar fora da rota por muito tempo não é sobre pontos: é sobre o risco de seguir num caminho que não é o seu e só perceber depois.']
 };
 // corte: a partir de quantos % do ideal a pessoa está "Voltando para a rota" (pontos_regras, _perto_percentual)
@@ -90,7 +94,7 @@ export function niveisHTML(tipo, atual, corte = 50) {
   const chaves = tipo === 'sintonia' ? ['em-sintonia', 'ajustando', 'buscando'] : ['na-rota', 'voltando', 'fora'];
   return `<div class="niveis"><h3>O que significa cada nível ${tipo === 'sintonia' ? 'do Sintonia' : 'da Jornada'}</h3><ul>${chaves.map((k) => {
     const n = NIVEIS[k], [faixa, texto] = SIGNIFICADO[k];
-    return `<li${k === atual ? ' class="nivel-atual"' : ''}><strong>${n.icone} ${n.nome}</strong> (${faixa.replace('{corte}', corte)}): ${texto}</li>`;
+    return `<li${k === atual ? ' class="nivel-atual"' : ''}><strong>${n.icone} ${n.nome}</strong> (${faixa.replace('{corte}', corte).replace('{rota}', NA_ROTA).replace('{antes}', NA_ROTA - 1)}): ${texto}</li>`;
   }).join('')}</ul></div>`;
 }
 
