@@ -511,10 +511,42 @@
  },
  "novoTempo": {
   "quadro": "Um ciclo de cerca de 2 anos começa aqui. Repare em como você está vivendo e sentindo.",
+  "quadroComRevisao": "Um ciclo de cerca de 2 anos começa aqui. Até lá, reveja o que não pode faltar.",
   "abertura": "Um novo tempo vai se iniciar na sua vida, um ciclo de cerca de 2 anos. A forma como você está vivendo e sentindo quando ele começa vai definir se esse tempo vai ser bom ou ruim. Por isso, é importante ter atenção.",
-  "jaComecou": "Um novo tempo começou pouco antes do seu aniversário, um ciclo de cerca de 2 anos, e ele se firma neste ano. A forma como você está vivendo e sentindo agora vai definir se esse tempo vai ser bom ou ruim. Por isso, é importante ter atenção.",
+  "comRevisao": "Um novo tempo vai se iniciar na sua vida, um ciclo de cerca de 2 anos. Ele dá o primeiro sinal por volta de {primeira}, volta para uma revisão e só começa de verdade por volta de {inicio}.",
+  "revisaoJaComecada": "Um novo tempo vai se iniciar na sua vida, um ciclo de cerca de 2 anos. Ele deu o primeiro sinal antes do seu aniversário, voltou para uma revisão e só começa de verdade por volta de {inicio}.",
+  "depoisDoAno": ", depois do seu próximo aniversário",
   "prepare": "nas semanas antes da data, resolva o que está pesando e cuide do que você sente. No dia em que o novo tempo chegar, comece com a atitude que você quer levar adiante.",
-  "etapas": "esse começo vem em etapas. A primeira data abre o novo tempo, e as seguintes ajudam a firmar o que você começou."
+  "rever": "até lá, você colhe o que iniciou, e pode ser que algo ainda não esteja bom. Então volte e olhe de novo: o que eu esqueci? O que não pode faltar?",
+  "quandoComecar": "é importante que você esteja bem. A forma como você está vivendo e sentindo nesse momento vai definir se esse tempo vai ser bom ou ruim.",
+  "onde": {
+   "1": "Repare nas suas atitudes e em como você cuida do seu corpo.",
+   "2": "Repare no seu dinheiro e no valor que você se dá.",
+   "3": "Repare no que você aprende e no que deixa de dizer.",
+   "4": "Repare na sua casa e nas suas emoções.",
+   "5": "Repare nos seus afetos e no que você cria.",
+   "6": "Repare no seu dia a dia e no trabalho que sustenta você.",
+   "7": "Repare na sua autoestima e nas suas relações.",
+   "8": "Repare no que você ainda não encerrou.",
+   "9": "Repare na sua fé, nos seus estudos e nas suas metas distantes.",
+   "10": "Repare na sua carreira e no que você quer realizar.",
+   "11": "Repare nas suas metas de vida e nas suas amizades.",
+   "12": "Repare no que você sente e guarda só para si."
+  },
+  "como": {
+   "0": "Talvez tenha faltado coragem de ser você, sem esperar a aprovação dos outros.",
+   "1": "Talvez tenha faltado segurança, ou você esteja segurando o que já não serve.",
+   "2": "Talvez você tenha começado muita coisa ao mesmo tempo, e falte escolher.",
+   "3": "Talvez o que você sente não tenha sido ouvido, nem por você.",
+   "4": "Talvez o seu prazer não tenha sido prioridade de verdade.",
+   "5": "Talvez falte separar o que faz sentido do que só ocupa o seu tempo.",
+   "6": "Talvez você tenha cuidado mais de agradar do que do seu equilíbrio.",
+   "7": "Talvez falte transformar de verdade o que você só deixou de lado.",
+   "8": "Talvez falte um sentido maior, ou você tenha prometido mais do que podia.",
+   "9": "Talvez falte estrutura, com um passo de cada vez e um prazo possível.",
+   "10": "Talvez tenha faltado liberdade para fazer do seu jeito.",
+   "11": "Talvez tenha faltado acreditar mais em você e na sua intuição."
+  }
  },
  "fases": {
   "chegando": "Um movimento de fundo está se aproximando, e talvez você já perceba os primeiros sinais.",
@@ -887,7 +919,7 @@
    "7": "você pode estar no papel de mãe na relação: perdoando tudo, deixando passar e aguentando além da conta. Acolha, mas diga o que incomoda, porque o outro também precisa crescer. Se você está sem ninguém, alguém do passado pode reaparecer.",
    "8": "algo do passado que doía pode voltar à tona, agora para ser curado. Acolha sem pressa. Na intimidade, você pode precisar de mais carinho e de mais toque: comece pelo que dá prazer a você, e depois pense no prazer do outro.",
    "9": "você pede experiências novas, dessas que a gente vive com o corpo inteiro. É bem provável uma viagem para longe de onde você mora, talvez para o exterior: deixe um espaço na agenda e no bolso para ela.",
-   "10": "você pode estar no papel de mãe na sua carreira, deixando passar o que precisava ser corrigido. Antes de cuidar de todos, veja se o seu sono, a sua comida e o seu descanso estão em dia. Quem está bem cuida melhor e também sabe ser firme.",
+   "10": "você pode estar no papel de mãe no seu trabalho, deixando passar o que precisava ser corrigido. Antes de cuidar de todos, veja se o seu sono, a sua comida e o seu descanso estão em dia. Quem está bem cuida melhor e também sabe ser firme.",
    "11": "você pode estar no papel de mãe dos amigos, correndo para socorrer e desculpando tudo. Antes, pergunte: já cuidei de mim hoje? Quando você está bem, o cuidado transborda e não pesa. Um amigo do passado pode reaparecer.",
    "12": "você sente mais do que mostra, e lembranças antigas podem voltar. Escolha um lugar para doar esse cuidado, como um trabalho social. Sem isso, ele se espalha pela vida de todo mundo que você conhece, e você se cansa."
   },

@@ -5,7 +5,7 @@
 // chaves = data/sun-ascendant-interpretations.json (a chave de cada Sol com ascendente)
 // nomesDaVida = mapLifeAreas (app.js), para ligar cada área ao Mapa da Vida.
 
-import { REGENTES } from './mapa-do-ano-calculo.js?v=20261221h';
+import { REGENTES } from './mapa-do-ano-calculo.js?v=20261221j';
 
 const maiuscula = (t) => t.charAt(0).toUpperCase() + t.slice(1);
 const minuscula = (t) => t.charAt(0).toLowerCase() + t.slice(1);
@@ -257,8 +257,8 @@ export function montarLeitura(r, { textos, resumos, nomesDaVida, chaves }) {
       texto: `Volte ao que ficou pela metade, antes de seguir em frente. Assunto: ${minuscula(area(revisar.casa))}.`, fonte: [[...T(P('Mars'), R), ...N(C(revisar.casa))]] },
     recolher && { acao: 'Descansar', desde: recolher.entrada ?? r.inicio, quando: recolher.entrada ? periodo(recolher.entrada, recolher.saida) : `do seu aniversário até ${dataPorExtenso(recolher.saida)}`,
       texto: 'Diminua o ritmo e reserve um tempo só para você.', fonte: [passaPor(recolher)] },
-    r.novoTempo && { acao: 'Novo tempo', desde: r.novoTempo.exatos[0], quando: `por volta de ${juntar(r.novoTempo.exatos.map(dataPorExtenso))}`,
-      texto: textos.novoTempo.quadro, fonte: [marteComMarte] }
+    r.novoTempo && { acao: 'Novo tempo', desde: r.novoTempo.inicio, quando: `por volta de ${dataPorExtenso(r.novoTempo.inicio)}`,
+      texto: textos.novoTempo[r.novoTempo.revisao ? 'quadroComRevisao' : 'quadro'], fonte: [marteComMarte] }
   ]).sort((a, b) => a.desde - b.desde);
 
   // O mesmo quadro volta onde está a explicação, para a pessoa ligar uma coisa à outra (pedido do Felipe)
@@ -266,11 +266,14 @@ export function montarLeitura(r, { textos, resumos, nomesDaVida, chaves }) {
   if (comecar) periodos[r.marte.indexOf(comecar)].quadro = momento('Começar');
   if (recolher) periodos[r.marte.indexOf(recolher)].quadro = momento('Descansar');
   if (firme) encontros.find((e) => e.aspecto === firme).quadro = momento('Decidir');
-  const novoTempo = r.novoTempo ? [{ quadro: momento('Novo tempo'), datas: momento('Novo tempo').quando, paragrafos: limpos([
-    com(textos.novoTempo[r.novoTempo.jaComecou ? 'jaComecou' : 'abertura'], marteComMarte),
-    r.novoTempo.jaComecou ? null : `**Prepare-se:** ${textos.novoTempo.prepare}`,
-    r.novoTempo.exatos.length > 1 && !r.novoTempo.jaComecou ? `**Mais de uma data:** ${textos.novoTempo.etapas}` : null
-  ]) }] : [];
+  const novoTempo = r.novoTempo ? [{ quadro: momento('Novo tempo'), datas: momento('Novo tempo').quando, paragrafos: r.novoTempo.revisao ? [
+    com(textos.novoTempo[r.novoTempo.primeira < r.inicio ? 'revisaoJaComecada' : 'comRevisao'].replace('{primeira}', dataPorExtenso(r.novoTempo.primeira))
+      .replace('{inicio}', `${dataPorExtenso(r.novoTempo.inicio)}${r.novoTempo.inicio >= r.fim ? textos.novoTempo.depoisDoAno : ''}`), marteComMarte),
+    com(`**Tempo de rever:** ${textos.novoTempo.rever} ${textos.novoTempo.onde[r.norteDoNovoTempo.casa]} ${textos.novoTempo.como[r.norteDoNovoTempo.signo]}`,
+      N(P('Mars'), S(r.norteDoNovoTempo.signoDeNascimento), C(r.norteDoNovoTempo.casa)),
+      r.norteDoNovoTempo.signo !== r.norteDoNovoTempo.signoDeNascimento && T(P('Mars'), R, S(r.norteDoNovoTempo.signo))),
+    `**Quando ele começar:** ${textos.novoTempo.quandoComecar}`
+  ] : [com(textos.novoTempo.abertura, marteComMarte), `**Prepare-se:** ${textos.novoTempo.prepare}`] }] : [];
 
   // No máximo quatro sinais: os de planeta na casa dizem mais do que os de signo e o da 12, que é geral
   const geral = (s) => Number(/^(Câncer|Gêmeos|Aquário|Capricórnio|Planeta)/.test(s));

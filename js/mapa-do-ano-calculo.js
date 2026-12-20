@@ -248,13 +248,13 @@ export function aspectosDeTransito(planeta, posicaoEm, vida, inicio, fim, passo 
 }
 
 // Marte em cima do Marte de nascimento: começa um novo tempo, de cerca de 2 anos (regra do Felipe).
-// Com Marte retrógrado, o mesmo encontro pode ter até três datas, em menos de 6 meses: é um começo só.
-// Devolve as datas que caem no ano, ou null. jaComecou: a primeira foi antes do aniversário.
+// Com Marte retrógrado, o encontro pode ter três datas, em menos de 6 meses. O novo tempo só começa na última,
+// quando Marte vai embora de vez: da primeira até ela, é tempo de rever. Devolve null se nenhuma cai no ano.
 export function novoTempoDeMarte(marteEm, natal, inicio, fim, passo = 86400000) {
   const folga = 200 * 86400000;
   const grau = (ms) => mod360(marteEm(ms) - natal + 180) - 180;
   const grupos = [];
-  for (let antes = inicio - folga; antes < fim; antes += passo) {
+  for (let antes = inicio - folga; antes < fim + folga; antes += passo) {
     const [a, b] = [grau(antes), grau(antes + passo)];
     if ((a >= 0) === (b >= 0) || Math.abs(a) > ORBE) continue;
     let baixo = antes;
@@ -268,7 +268,7 @@ export function novoTempoDeMarte(marteEm, natal, inicio, fim, passo = 86400000) 
   }
   const noAno = (ms) => ms >= inicio && ms < fim;
   const grupo = grupos.find((g) => g.some(noAno));
-  return grupo ? { exatos: grupo.filter(noAno), jaComecou: grupo[0] < inicio } : null;
+  return grupo ? { primeira: grupo[0], inicio: grupo[grupo.length - 1], revisao: grupo.length > 1 } : null;
 }
 
 // Sinais do Felipe: combinações que deixam a leitura dizer algo concreto (bloco 15). Tudo no mapa do ano.
@@ -414,6 +414,9 @@ export function montarMapaDoAno({ vida, ano, inicio, fim, idade, posicaoEm }) {
     principais: [7, 10, 2].map(casaNoAno),   // relacionamento, trabalho e dinheiro entram sempre
     areas, angulares, marte, entradas, aspectosDoAno,
     novoTempo: novoTempoDeMarte(marteEm, vida.longitudes.Mars, inicio, fim),
+    // O norte do tempo de rever: a área e o signo do Marte de nascimento. No primeiro grau de um signo,
+    // vale o signo de trás, que é para onde Marte volta na revisão
+    norteDoNovoTempo: { casa: casaDoPlaneta(vida.longitudes.Mars, vida.houses), signo: signoDe(mod360(vida.longitudes.Mars - 1)), signoDeNascimento: signoDe(vida.longitudes.Mars) },
     dinheiro: {
       registrado: estadoDoPlaneta('Venus', vida, ano),
       naoRegistrado: estadoDoPlaneta('Mercury', vida, ano),

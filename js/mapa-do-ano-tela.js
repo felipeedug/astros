@@ -1,8 +1,8 @@
 // Mapa do Ano: mostra a leitura na tela e prepara o PDF. Usada por js/mapa-conta.js.
-import { montarMapaDoAno, mod360, PLANETAS } from './mapa-do-ano-calculo.js?v=20261221h';
-import { montarLeitura } from './mapa-do-ano-leitura.js?v=20261221h';
-import { criarCeu } from './mapa-do-ano-ceu.js?v=20261221h';
-import { criarNotacoes, tabelasEmHTML } from './mapa-do-ano-tabelas.js?v=20261221h';
+import { montarMapaDoAno, mod360, PLANETAS } from './mapa-do-ano-calculo.js?v=20261221j';
+import { montarLeitura } from './mapa-do-ano-leitura.js?v=20261221j';
+import { criarCeu } from './mapa-do-ano-ceu.js?v=20261221j';
+import { criarNotacoes, tabelasEmHTML } from './mapa-do-ano-tabelas.js?v=20261221j';
 
 const escapar = (t) => String(t).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const comNegrito = (t) => escapar(t).replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
@@ -13,7 +13,7 @@ const buscar = async (arquivo) => {
 };
 
 export async function lerMapaDoAno({ vida, periodo, local, nomesDaVida }) {
-  const [textos, interpretacoes, chaves] = await Promise.all([buscar('data/interpretations-ano.json?v=20261221h'), buscar('data/interpretations.json?v=20261221h'), buscar('data/sun-ascendant-interpretations.json')]);
+  const [textos, interpretacoes, chaves] = await Promise.all([buscar('data/interpretations-ano.json?v=20261221j'), buscar('data/interpretations.json?v=20261221j'), buscar('data/sun-ascendant-interpretations.json')]);
   const ceu = criarCeu(window.astroWasm);
   // Meio-dia universal do aniversário: o retorno do Sol cai a menos de 3 dias daí
   const perto = (data) => Date.parse(`${data.replace(/-02-29$/, '-02-28')}T12:00:00Z`);
@@ -175,7 +175,7 @@ export async function mostrarMapaDoAno({ mapa, nome, periodo, local, anos = [], 
   if (!document.querySelector('link[data-mapa-do-ano]')) {
     const folha = document.createElement('link');
     folha.rel = 'stylesheet';
-    folha.href = 'css/mapa-do-ano.css?v=20261221h';
+    folha.href = 'css/mapa-do-ano.css?v=20261221j';
     folha.dataset.mapaDoAno = '';
     document.head.append(folha);
     await new Promise((pronto) => { folha.onload = pronto; folha.onerror = pronto; });
