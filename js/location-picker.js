@@ -54,8 +54,15 @@
       ? cityRecords.filter((record) => record[1] === regionSelect.value)
       : [];
 
+    // O nome digitado, sem o "(estado)" do fim (há cidades com parênteses no próprio nome)
+    const typedCity = () => {
+      const name = cityInput.value.split(' · ')[0].trim();
+      const suffix = ` (${regionSelect.value})`;
+      return regionSelect.value && name.endsWith(suffix) ? name.slice(0, -suffix.length) : name;
+    };
+
     const labelForRecord = (record) => {
-      const baseLabel = currentCountry.regions.length > 1 ? `${record[0]} — ${record[1]}` : record[0];
+      const baseLabel = currentCountry.regions.length > 1 ? `${record[0]} (${record[1]})` : record[0];
       const duplicateKey = `${normalizePlace(record[0])}|${record[1]}`;
       return duplicateCounts.get(duplicateKey) > 1 ? `${baseLabel} · ${Number(record[2]).toFixed(3)}, ${Number(record[3]).toFixed(3)}` : baseLabel;
     };
@@ -114,7 +121,7 @@
         const key = `${normalizePlace(record[0])}|${record[1]}`;
         duplicateCounts.set(key, (duplicateCounts.get(key) || 0) + 1);
       });
-      const query = normalizePlace(preferredCity || cityInput.value.split(/[—·]/)[0]);
+      const query = normalizePlace(preferredCity || typedCity());
       suggestionMatches = query ? records.filter((record) => normalizePlace(record[0]).includes(query)) : records;
       const exactPreferred = preferredCity ? records.find((record) => normalizePlace(record[0]) === normalizePlace(preferredCity)) : null;
       if (exactPreferred) suggestionMatches = [exactPreferred, ...suggestionMatches.filter((record) => record !== exactPreferred)];
@@ -185,7 +192,7 @@
     cityInput.addEventListener('focus', () => { if (!chosenRecord) refreshSuggestions(); });
     cityInput.addEventListener('change', () => {
       if (chosenRecord && cityInput.value === chosenLabel) return;
-      const query = normalizePlace(cityInput.value.split(/[—·]/)[0]);
+      const query = normalizePlace(typedCity());
       const exact = regionRecords().find((record) => normalizePlace(record[0]) === query);
       if (exact) chooseCity(exact);
       else refreshSuggestions();
@@ -199,7 +206,7 @@
         event.preventDefault();
         setActiveSuggestion(Math.max(activeSuggestionIndex - 1, 0));
       } else if (event.key === 'Enter' && !suggestions.hidden) {
-        const query = normalizePlace(cityInput.value.split(/[—·]/)[0]);
+        const query = normalizePlace(typedCity());
         const record = suggestionMatches.find((item) => normalizePlace(item[0]) === query)
           || (activeSuggestionIndex >= 0 ? suggestionMatches[activeSuggestionIndex] : null);
         if (record) { event.preventDefault(); chooseCity(record); }

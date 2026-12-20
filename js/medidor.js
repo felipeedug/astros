@@ -62,7 +62,7 @@ export function medidorHTML({ id, rotulo, pc, situacao, href, dica = '', ordem =
   const f = pc == null ? 0 : Math.max(0, Math.min(1, pc / 100));
   const [x, y] = ponto(f);
   const arco = f > 0 ? `<path d="M10 60 A50 50 0 0 1 ${x} ${y}" fill="none" stroke="${rota?.cor || '#A9C6E8'}" stroke-width="10" stroke-linecap="round"/>` : '';
-  const valor = pc == null ? '—' : `${Math.round(pc)}%`;
+  const valor = pc == null ? '-' : `${Math.round(pc)}%`;
   return `<a class="medidor" data-ind="${id}" href="${href}" style="order:${ordem}" aria-label="${rotulo}: ${valor}${rota ? `, ${rota.nome}` : ''}. Ver detalhes">
     <svg viewBox="0 0 120 66" aria-hidden="true">
       <path d="M10 60 A50 50 0 0 1 110 60" fill="none" stroke="rgba(255,255,255,.18)" stroke-width="10" stroke-linecap="round"/>
@@ -80,9 +80,9 @@ const SIGNIFICADO = {
   'em-sintonia': ['90% ou mais', 'Você se reconhece no jeito como age no dia a dia. Agora é aprofundar e brilhar ainda mais.'],
   ajustando: ['de 60% a 89%', 'Você já se conhece em muitas áreas; algumas ainda pedem um ajuste fino. É aí que mora a parte de você que pode se revelar.'],
   buscando: ['abaixo de 60%', 'Tem muito de você esperando para ser descoberto. E esse é o começo mais bonito da jornada.'],
-  'na-rota': ['100% ou mais do ideal', 'Você está em movimento na comunidade, no ritmo ideal. Continue assim: a jornada não para.'],
-  voltando: ['de {corte}% a 99% do ideal', 'Você já está em movimento. Cada passo deste mês aproxima você do ideal.'],
-  fora: ['abaixo de {corte}% do ideal', 'A jornada é contínua, e sempre dá para retomar. Comece por um dos passos abaixo, no seu ritmo.']
+  'na-rota': ['100% ou mais do ideal', 'você está em movimento na comunidade, no ritmo ideal. Continue assim: a jornada não para.'],
+  voltando: ['de {corte}% a 99% do ideal', 'falta pouco: um ou dois passos neste mês e você chega ao ideal.'],
+  fora: ['abaixo de {corte}% do ideal', 'a jornada é contínua, e sempre dá para retomar. Comece por um dos passos abaixo, no seu ritmo. Ficar fora da rota por muito tempo não é sobre pontos: é sobre o risco de seguir num caminho que não é o seu e só perceber depois.']
 };
 // corte: a partir de quantos % do ideal a pessoa está "Voltando para a rota" (pontos_regras, _perto_percentual)
 export function niveisHTML(tipo, atual, corte = 50) {

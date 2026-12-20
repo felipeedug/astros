@@ -437,6 +437,8 @@ label { display:block; margin-top:20px; color:var(--muted); font-size:10px; font
 .help-perspective-close { margin-top:24px; color:var(--editorial-ink); }
 .help-closing { margin:32px 0; color:var(--editorial-accent); font:700 20px/1.6 var(--fonte-titulo); }
 .editorial-cards { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:0 28px; }
+.bussolas-titulo { margin:0 0 18px; color:var(--editorial-ink); font:700 clamp(1.6rem,3.4vw,2.1rem)/1.25 var(--fonte-titulo); }
+.bussolas-subtitulo { margin:30px 0 12px; color:var(--editorial-ink); font:700 1.35rem/1.35 var(--fonte-titulo); }
 .editorial-card { padding:20px 0; border-top:1px solid var(--editorial-divider); }
 .editorial-card h3,.participation-list h3,.support-rewards h3 { margin:0 0 8px; color:var(--editorial-ink); font:700 19px/1.4 var(--fonte-titulo); }
 .editorial-card p,.participation-list p,.support-rewards p { margin:0; font-size:16px; }

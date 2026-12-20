@@ -301,7 +301,7 @@
     </section>
   </main>
 
-  <script src="../js/location-picker.js?v=20261211-sintonia"></script>
+  <script src="../js/location-picker.js?v=20261220-bussolas"></script>
   <script type="module">
     import { supabase, configurado, meuCadastro, mapaProprio } from '../js/portal.js';
     import { hasHistoricalBrazilianDst } from '../js/daylight-saving.mjs';
@@ -731,7 +731,7 @@
     // ===== Revisão (só a equipe): sintonia/?revisar=ID mostra as respostas da pessoa e recalcula com a regra de hoje =====
     // Ninguém perde pontos: em cada situação vale o maior entre a nota antiga e a nova.
     const NOMES_SIGNOS = ['Áries', 'Touro', 'Gêmeos', 'Câncer', 'Leão', 'Virgem', 'Libra', 'Escorpião', 'Sagitário', 'Capricórnio', 'Aquário', 'Peixes'];
-    const nomeAlt = (z) => (z === undefined || z === null ? '—' : z >= SOMBRA ? `sombra de ${NOMES_SIGNOS[z - SOMBRA]}` : NOMES_SIGNOS[z]);
+    const nomeAlt = (z) => (z === undefined || z === null ? '-' : z >= SOMBRA ? `sombra de ${NOMES_SIGNOS[z - SOMBRA]}` : NOMES_SIGNOS[z]);
     async function lugarGuardado(texto) {
       const partes = String(texto || '').split(', ');
       if (partes.length < 3) return null;
@@ -758,7 +758,7 @@
         banco = await bancoPromessa;
         const info = a.respostas?._v || {};
         const lugar = await lugarGuardado(info.lugar).catch(() => null);
-        if (!lugar) throw new Error(`Não achei a cidade “${info.lugar || '—'}” para refazer o mapa desta pessoa.`);
+        if (!lugar) throw new Error(`Não achei a cidade “${info.lugar || '-'}” para refazer o mapa desta pessoa.`);
         const mapa = await mapaDaPessoa(String(a.nascimento).slice(0, 10), a.hora || '', lugar);
         const total = a.total || 200;
         const linhas = banco.perguntas.map((q) => {

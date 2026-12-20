@@ -4,7 +4,7 @@
 // - Destaques do mês (#cartao-destaques-mes): os 3 primeiros, a posição, os prêmios e a palavra-chave da live.
 // Os números vêm das tabelas pontos_regras e pontos_premios.
 import { supabase, escapar } from './portal.js?v=20261130-foto';
-import { mostrarMedidor, niveisHTML, fotoNivelHTML } from './medidor.js?v=20261220-regua50';
+import { mostrarMedidor, niveisHTML, fotoNivelHTML } from './medidor.js?v=20261220-bussolas';
 
 // Prêmios do mês: um por posição, mudam de mês para mês (tabela pontos_premios, supabase/093)
 const mesAtualISO = () => `${new Date().toLocaleDateString('en-CA', { timeZone: 'America/Sao_Paulo' }).slice(0, 7)}-01`;

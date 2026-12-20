@@ -458,7 +458,7 @@
         const ini = inicioDoDia(dia), fim = new Date(ini.getTime() + 86400000);
         return ceu.mudancas.filter((m) => m.pausa < fim && m.entra > ini).map((m) => ({ m, ini, fim }));
       };
-      const trecho = ({ m, ini, fim }) => `${m.pausa < ini ? '00:00' : hora(m.pausa)}–${m.entra >= fim ? '24:00' : hora(m.entra)}`;
+      const trecho = ({ m, ini, fim }) => `${m.pausa < ini ? '00:00' : hora(m.pausa)} às ${m.entra >= fim ? '24:00' : hora(m.entra)}`;
       $('#semana').innerHTML = Array.from({ length: 7 }, (_, i) => {
         const dia = new Date(inicioDoDia(agora).getTime() + i * 86400000 + 3600000);
         const ps = pausasDoDia(dia);

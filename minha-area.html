@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="only light">
-  <title>Minha área — Entre Estrelas</title>
+  <title>Entre Estrelas: Minha área</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
@@ -476,8 +476,8 @@
       acessarRegistrando, meusAcessos, pedidosDeVideo, minhaFoto, prepararFoto, enviarMinhaFoto, salvarAutorizacaoFoto, removerMinhaFoto, videosPublicados, supabase
     } from './js/portal.js?v=20261130-foto';
     import { mostrarAcaoDoDia } from './js/acao-do-dia.js?v=20261206-compacto';
-    import { mostrarMedidor, situacaoSintonia } from './js/medidor.js?v=20261220-regua50';
-    import { minhaSintonia } from './js/sintonia-cartao.js?v=20261220-regua50';
+    import { mostrarMedidor, situacaoSintonia } from './js/medidor.js?v=20261220-bussolas';
+    import { minhaSintonia } from './js/sintonia-cartao.js?v=20261220-bussolas';
 
     // Ilustração da oferta no lugar do ícone, quando houver
     const miniatura = (slug) => (imagemProduto(slug)
@@ -727,7 +727,7 @@
       const nascimentoConteudo = document.querySelector('#nascimento-conteudo');
       if (nascimento) {
         const data = new Date(`${nascimento.data_nascimento}T00:00:00`).toLocaleDateString('pt-BR');
-        const local = `${escapar(nascimento.cidade)}${nascimento.regiao ? ` — ${escapar(nascimento.regiao)}` : ''}, ${escapar(nascimento.pais)}`;
+        const local = `${escapar(nascimento.cidade)}${nascimento.regiao ? ` (${escapar(nascimento.regiao)})` : ''}, ${escapar(nascimento.pais)}`;
         nascimentoConteudo.innerHTML = `
           <span class="nascimento-rotulo">Seus dados de nascimento</span>
           <span class="nascimento-dados">
@@ -1040,7 +1040,7 @@
           if (doDia.length) classes.push('mini-dia--evento');
           if (doDia.some((x) => x.inscrito)) classes.push('mini-dia--inscrito');
           const rotulo = d.toLocaleDateString('pt-BR', { weekday: 'long', day: 'numeric', month: 'long' })
-            + (doDia.length ? ` — ${doDia.length} ${doDia.length === 1 ? 'atividade' : 'atividades'}` : '');
+            + (doDia.length ? `: ${doDia.length} ${doDia.length === 1 ? 'atividade' : 'atividades'}` : '');
           return `<button type="button" class="${classes.join(' ')}" ${doDia.length ? `data-ir="#insc-${chave}"` : 'disabled'} aria-label="${escapar(rotulo)}"><span>${d.getDate()}</span></button>`;
         });
         document.querySelector('#mini-calendario').innerHTML =
@@ -1544,7 +1544,7 @@
   </script>
   <script type="module" src="js/suporte.js?v=20261130-duvida"></script>
   <script type="module" src="js/minhas-horas.js?v=20261217"></script>
-  <script type="module" src="js/meus-pontos.js?v=20261220-valores"></script>
+  <script type="module" src="js/meus-pontos.js?v=20261220-bussolas"></script>
   <script type="module" src="js/novidades-cartao.js?v=20261218-novidades"></script>
 </body>
 </html>

@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="only light">
-  <title>Contatos do dia — Área da equipe — Entre Estrelas</title>
+  <title>Entre Estrelas: Contatos do dia (Área da equipe)</title>
   <meta name="robots" content="noindex">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -388,7 +388,7 @@
         <td><strong>${escapar(c.nome)}</strong><br><span class="ct-sub">${escapar(numeroZap(c.whatsapp) ? zapBonito(c.whatsapp) : c.email || 'sem número')}</span></td>
         <td>${c.tipo === 'membro' ? 'Membro' : c.tipo === 'lead' ? 'Sintonia' : 'Indicado'}</td>
         <td><select data-status>${Object.entries(STATUS).map(([k, v]) => `<option value="${k}"${k === c.status ? ' selected' : ''}>${v}</option>`).join('')}</select></td>
-        <td class="ct-sub">${c.ultimo_contato ? new Date(c.ultimo_contato).toLocaleDateString('pt-BR') + ` (${c.tentativas}x)` : '—'}</td>
+        <td class="ct-sub">${c.ultimo_contato ? new Date(c.ultimo_contato).toLocaleDateString('pt-BR') + ` (${c.tentativas}x)` : '-'}</td>
         <td style="white-space:nowrap">${c.tipo !== 'lead' ? '<button type="button" class="botao botao-leve botao-pequeno ct-editar" data-respostas title="Mensagens prontas para cada resposta">💬 Respostas</button> ' : ''}<button type="button" class="botao botao-leve botao-pequeno ct-editar" data-editar title="Corrigir nome, WhatsApp e observação">✏️ Corrigir</button></td></tr>`).join('')
         || '<tr><td colspan="5" class="ct-sub">Nada encontrado.</td></tr>';
     }

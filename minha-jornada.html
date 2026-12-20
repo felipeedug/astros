@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="only light">
   <meta name="robots" content="noindex">
-  <title>Minha Jornada — Entre Estrelas</title>
+  <title>Entre Estrelas: Minha Jornada</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
@@ -71,8 +71,8 @@
 
   <script type="module">
     import { configurado, sessaoAtual } from './js/portal.js?v=20261130-foto';
-    import { minhaSintonia, desenharSintonia } from './js/sintonia-cartao.js?v=20261220-regua50';
-    import { mostrarMedidor, situacaoSintonia } from './js/medidor.js?v=20261220-regua50';
+    import { minhaSintonia, desenharSintonia } from './js/sintonia-cartao.js?v=20261220-bussolas';
+    import { mostrarMedidor, situacaoSintonia } from './js/medidor.js?v=20261220-bussolas';
 
     async function iniciar() {
       const carregando = document.querySelector('#carregando');
@@ -91,6 +91,6 @@
     }
     iniciar().catch((e) => { const c = document.querySelector('#carregando'); c.textContent = e.message; c.className = 'aviso aviso-erro'; });
   </script>
-  <script type="module" src="js/meus-pontos.js?v=20261220-valores"></script>
+  <script type="module" src="js/meus-pontos.js?v=20261220-bussolas"></script>
 </body>
 </html>

@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="only light">
-  <title>Vídeos — Entre Estrelas</title>
+  <title>Entre Estrelas: Vídeos</title>
   <meta name="robots" content="noindex">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -679,7 +679,7 @@
     $('#serie-nova').addEventListener('click', limparSerie);
     const FREQ = { lua: 'quando o filtro muda', diaria: 'todo dia', alternada: 'dia sim, dia não', semanal: 'semanal', dias: 'dias escolhidos' };
     function desenharSeries() {
-      const nome = (id) => nomePessoa(pessoas.find((p) => p.id === id)) || '—';
+      const nome = (id) => nomePessoa(pessoas.find((p) => p.id === id)) || '-';
       $('#lista-series').innerHTML = series?.length ? series.map((s) => `<li><span><strong>${escapar(s.nome)}</strong>${s.ativo ? '' : ' <span class="suave">(pausada)</span>'}<br>
           <span class="suave" style="font-size:.84rem">${s.modelo ? `${escapar(MODELOS_AUTO[s.modelo])} · ` : ''}${escapar(FREQ[s.frequencia])}${s.dias_semana?.length ? ` (${s.dias_semana.map((d) => DIAS[d]).join(', ')})` : ''}${s.coluna ? ` · ${escapar(nomeColuna(s.coluna))}` : ''}
           · escreve: ${escapar(s.roteirista_id ? nome(s.roteirista_id) : 'equipe')} · aprova o roteiro: ${escapar(s.aprovador_roteiro_id ? nome(s.aprovador_roteiro_id) : 'sem aprovação')} · grava: ${escapar(s.gravador_id ? nome(s.gravador_id) : 'equipe')}</span></span>

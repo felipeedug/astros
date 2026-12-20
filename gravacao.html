@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="only light">
-  <title>Gravação — Entre Estrelas</title>
+  <title>Entre Estrelas: Gravação</title>
   <meta name="robots" content="noindex">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -105,7 +105,7 @@
       document.querySelector('.gravacao-video').hidden = true;
       document.querySelector('.gravacao-corpo').hidden = true;
     } else {
-      document.title = `${g.titulo} — Entre Estrelas`;
+      document.title = `Entre Estrelas: ${g.titulo}`;
       $('#gravacao-tipo').textContent = `Gravação · ${new Date(`${g.data}T12:00:00`).toLocaleDateString('pt-BR', { day: 'numeric', month: 'long', year: 'numeric' })}`;
       $('#gravacao-titulo').textContent = g.titulo;
       $('#gravacao-com').textContent = g.com ? `com ${g.com}` : '';

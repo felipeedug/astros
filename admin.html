@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="only light">
   <meta name="robots" content="noindex">
-  <title>Painel — Entre Estrelas</title>
+  <title>Entre Estrelas: Painel</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
@@ -476,9 +476,9 @@ Ele tem os primeiros passos. O link do grupo fica só na Minha área.`)) return 
         const proprio = c.mapas_nascimento.find((m) => m.proprio);
         const temNascimento = Boolean(proprio);
         return `<tr data-cliente-email="${escapar(c.email)}">
-          <td><strong>${escapar(c.nome || proprio?.nome || '—')}</strong><br><span class="suave">${escapar(c.email)}</span>${c.whatsapp ? `<br><span class="suave">${escapar(c.whatsapp)}</span>` : ''}${c.papel !== 'cliente' ? `<br><span class="selo selo-cinza">${escapar(c.papel)}</span>` : ''}${alertasIndicacoes.filter((a) => a.cliente_id === c.id).map((a) => `<br><span class="selo selo-cinza" title="Muitas indicações no mês ou repetidas: conferir em Indicações">🚩 ${textoAlerta(a)}</span>`).join('')}${c.parceiro ? ` <span class="selo">${c.tipo_parceiro === 'canal' ? 'canal' : 'parceira(o)'}</span>` : ''}${ultimaSintonia(c.email) ? `<br><span class="selo" title="Índice de Sintonia da última avaliação">✨ Sintonia ${Math.round(ultimaSintonia(c.email).pontos / 2)}%</span>` : ''}${c.indicado_por ? `<br><span class="suave" style="font-size:.8rem">↳ indicado(a) por <strong>${escapar(nomeDe(c.indicado_por))}</strong></span>` : ''}</td>
+          <td><strong>${escapar(c.nome || proprio?.nome || '-')}</strong><br><span class="suave">${escapar(c.email)}</span>${c.whatsapp ? `<br><span class="suave">${escapar(c.whatsapp)}</span>` : ''}${c.papel !== 'cliente' ? `<br><span class="selo selo-cinza">${escapar(c.papel)}</span>` : ''}${alertasIndicacoes.filter((a) => a.cliente_id === c.id).map((a) => `<br><span class="selo selo-cinza" title="Muitas indicações no mês ou repetidas: conferir em Indicações">🚩 ${textoAlerta(a)}</span>`).join('')}${c.parceiro ? ` <span class="selo">${c.tipo_parceiro === 'canal' ? 'canal' : 'parceira(o)'}</span>` : ''}${ultimaSintonia(c.email) ? `<br><span class="selo" title="Índice de Sintonia da última avaliação">✨ Sintonia ${Math.round(ultimaSintonia(c.email).pontos / 2)}%</span>` : ''}${c.indicado_por ? `<br><span class="suave" style="font-size:.8rem">↳ indicado(a) por <strong>${escapar(nomeDe(c.indicado_por))}</strong></span>` : ''}</td>
           <td>${fundador ? seloFundador('pequeno') : ''}${fundador && fundador.origem && fundador.origem !== 'pagamento' && rotuloMotivo(fundador.origem) ? `<br><span class="suave" style="font-size:.78rem">${escapar(rotuloMotivo(fundador.origem))}</span>` : ''}${outrosPlanos.map((p) => `<span class="selo selo-cinza">${escapar(p)}</span>`).join(' ')}</td>
-          <td>${compras || '<span class="suave">—</span>'}</td>
+          <td>${compras || '<span class="suave">-</span>'}</td>
           <td>${temNascimento ? '✅' : '<span class="suave">falta</span>'}</td>
           <td>${c.user_id ? '✅' : '<span class="suave">ainda não</span>'}</td>
           <td><div class="acoes">
@@ -499,7 +499,7 @@ Ele tem os primeiros passos. O link do grupo fica só na Minha área.`)) return 
     let meuId = null;
     const nomeDe = (id) => {
       const c = clientes.find((x) => x.id === id);
-      return c ? (c.nome || c.mapas_nascimento.find((m) => m.proprio)?.nome || c.email) : '—';
+      return c ? (c.nome || c.mapas_nascimento.find((m) => m.proprio)?.nome || c.email) : '-';
     };
     const reaisAdm = (c) => (c / 100).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
     // Valores, taxas e repasses vêm prontos do banco (supabase/061 e 062): uma regra só, a mesma da página da parceira.
@@ -512,7 +512,7 @@ Ele tem os primeiros passos. O link do grupo fica só na Minha área.`)) return 
     };
     function preencherParceiros() {
       const parceiros = clientes.filter((c) => c.parceiro).sort((a, b) => nomeDe(a.id).localeCompare(nomeDe(b.id)));
-      const opcoes = '<option value="">— ninguém / não sei —</option>'
+      const opcoes = '<option value="">(ninguém / não sei)</option>'
         + parceiros.map((p) => `<option value="${p.id}">${escapar(nomeDe(p.id))}${p.tipo_parceiro === 'canal' ? ' (canal)' : ''}</option>`).join('');
       document.querySelectorAll('select[data-parceiros]').forEach((s) => { const v = s.value; s.innerHTML = opcoes; s.value = v; });
     }
@@ -601,7 +601,7 @@ Ele tem os primeiros passos. O link do grupo fica só na Minha área.`)) return 
         const x = p.totais;
         return `<tr>
           <td><strong>${escapar(p.nome)}</strong>${p.marcada_parceira === false ? '<br><span class="suave" style="font-size:.75rem">não está marcada como parceira</span>' : ''}</td>
-          <td>${textoMeta(x) || '—'}</td>
+          <td>${textoMeta(x) || '-'}</td>
           <td>${x.pessoas}</td><td>${x.fundadores}</td>
           <td>${reais(Number(x.valor_fundador) + Number(x.valor_outras))}</td>
           <td>${reais(x.devido)}</td><td>${reais(x.pago)}</td>
@@ -611,8 +611,8 @@ Ele tem os primeiros passos. O link do grupo fica só na Minha área.`)) return 
       const tabela = `<div class="tabela-wrap"><table class="pc-tabela">
         <thead><tr><th>Parceira(o)</th><th>Meta</th><th>Indicações</th><th>Fundadores</th><th>Entrou</th><th>Repasse</th><th>Pago</th><th>Falta</th></tr></thead>
         <tbody>${central.parceiras.map(linha).join('')}
-          <tr class="pc-linha-sem"><td>Sem indicação (chegou sozinho)</td><td>—</td><td>${sem.pessoas}</td><td>${sem.fundadores}</td>
-            <td>${reais(Number(sem.valor_fundador) + Number(sem.valor_outras))}</td><td>—</td><td>—</td><td>—</td></tr>
+          <tr class="pc-linha-sem"><td>Sem indicação (chegou sozinho)</td><td>-</td><td>${sem.pessoas}</td><td>${sem.fundadores}</td>
+            <td>${reais(Number(sem.valor_fundador) + Number(sem.valor_outras))}</td><td>-</td><td>-</td><td>-</td></tr>
           <tr class="pc-linha-total"><td>Total da parceria</td><td></td><td>${soma('pessoas')}</td><td>${soma('fundadores')}</td>
             <td>${reais(soma('valor_fundador') + soma('valor_outras'))}</td><td>${reais(soma('devido'))}</td><td>${reais(soma('pago'))}</td>
             <td>${reais(central.parceiras.reduce((s, p) => s + Math.max(0, Number(p.totais.falta)), 0))}</td></tr>
@@ -646,7 +646,7 @@ Ele tem os primeiros passos. O link do grupo fica só na Minha área.`)) return 
            <p class="suave" style="font-size:.82rem;margin:0 0 .5rem">Links para medir de onde as pessoas vêm. Não são pessoas e não recebem repasse.</p>
            <div class="tabela-wrap"><table class="pc-tabela"><thead><tr><th>Canal</th><th>Pessoas</th><th>Viraram Fundador</th><th>Link</th></tr></thead><tbody>
            ${central.canais.map((c) => `<tr><td><strong>${escapar(c.nome)}</strong></td><td>${c.pessoas}</td><td>${c.fundadores}${c.fundadores_pagos !== c.fundadores ? ` <span class="suave">(${c.fundadores_pagos} pagos)</span>` : ''}</td>
-             <td>${c.codigo ? `<button class="botao botao-leve botao-pequeno" data-copiar-link="${escapar(linkDeIndicacao(c.codigo))}">Copiar link</button>` : '—'}</td></tr>`).join('')}
+             <td>${c.codigo ? `<button class="botao botao-leve botao-pequeno" data-copiar-link="${escapar(linkDeIndicacao(c.codigo))}">Copiar link</button>` : '-'}</td></tr>`).join('')}
            </tbody></table></div>` : '';
 
       lista.innerHTML = `<p class="suave" style="font-size:.85rem;margin:.4rem 0 0">Regra de repasse: ${escapar(textoDasRegras(central.regras))}.</p>`
@@ -746,7 +746,7 @@ Ele tem os primeiros passos. O link do grupo fica só na Minha área.`)) return 
           <thead><tr><th>Pessoa</th><th>Indicado por</th><th>Status</th><th>Observação</th><th></th></tr></thead>
           <tbody>${lista.map((c) => `<tr>
             <td><strong>${escapar(c.nome)}</strong><br><span class="suave">${escapar(zapBonito(c.whatsapp) || c.email || 'sem número')}</span></td>
-            <td>${c.tipo === 'lead' ? '<span class="selo selo-cinza">Fez o Sintonia</span>' : escapar(nomeCliente(c.indicado_por) || '—')}</td>
+            <td>${c.tipo === 'lead' ? '<span class="selo selo-cinza">Fez o Sintonia</span>' : escapar(nomeCliente(c.indicado_por) || '-')}</td>
             <td>${escapar(STATUS_CONTATO[c.status] || c.status)}</td>
             <td class="suave">${escapar(c.notas || '')}</td>
             <td><a class="botao botao-leve botao-pequeno" href="contatos.html?editar=${encodeURIComponent(c.id)}">✏️ Corrigir</a></td>
@@ -777,10 +777,10 @@ Ele tem os primeiros passos. O link do grupo fica só na Minha área.`)) return 
       const emails = new Set(sintonias.map((x) => x.email));
       const comCadastro = [...emails].filter((e) => clientes.some((c) => (c.email || '').toLowerCase() === e)).length;
       const daEquipe = new Set(sintonias.filter(sintoniaDaEquipe));
-      const resumo = (titulo, l) => `<span class="selo${titulo === 'Equipe e parceiras' ? ' selo-cinza' : ''}">${titulo}: <strong>${l.length ? `${Math.round(l.reduce((s, x) => s + (x.pontos / (x.total || 200)) * 100, 0) / l.length)}%` : '—'}</strong> · ${l.length} ${l.length === 1 ? 'avaliação' : 'avaliações'}</span>`;
+      const resumo = (titulo, l) => `<span class="selo${titulo === 'Equipe e parceiras' ? ' selo-cinza' : ''}">${titulo}: <strong>${l.length ? `${Math.round(l.reduce((s, x) => s + (x.pontos / (x.total || 200)) * 100, 0) / l.length)}%` : '-'}</strong> · ${l.length} ${l.length === 1 ? 'avaliação' : 'avaliações'}</span>`;
       const contagem = {}; sintonias.forEach((x) => { const o = x.origem || 'site'; contagem[o] = (contagem[o] || 0) + 1; });
       const origens = Object.entries(contagem).sort((a, b) => b[1] - a[1]);
-      const tempo = (s) => (s == null ? '—' : `${Math.floor(s / 60)}min ${String(s % 60).padStart(2, '0')}s`);
+      const tempo = (s) => (s == null ? '-' : `${Math.floor(s / 60)}min ${String(s % 60).padStart(2, '0')}s`);
       const data = (d) => new Date(d).toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', year: '2-digit', hour: '2-digit', minute: '2-digit' });
       document.querySelector('#lista-sintonia').innerHTML = !sintonias.length ? '<p class="suave">Ninguém fez a avaliação ainda.</p>' : `
         <p style="margin:.2rem 0 .7rem"><strong>${sintonias.length}</strong> avaliações · <strong>${emails.size}</strong> pessoas · <strong>${comCadastro}</strong> com cadastro no site</p>
@@ -889,7 +889,7 @@ Ele tem os primeiros passos. O link do grupo fica só na Minha área.`)) return 
               <button class="botao botao-leve botao-pequeno" data-baixar-evento="${e.id}">Baixar planilha (CSV)</button>
             </div>
             <div class="tabela-wrap"><table><thead><tr><th>Nome</th><th>E-mail</th><th>WhatsApp</th></tr></thead><tbody>
-            ${inscritos.map((i) => `<tr><td>${escapar(i.clientes?.nome || '—')}</td><td>${escapar(i.clientes?.email || '')}</td><td>${escapar(i.clientes?.whatsapp || '')}</td></tr>`).join('')}
+            ${inscritos.map((i) => `<tr><td>${escapar(i.clientes?.nome || '-')}</td><td>${escapar(i.clientes?.email || '')}</td><td>${escapar(i.clientes?.whatsapp || '')}</td></tr>`).join('')}
             </tbody></table></div>` : '<p class="suave">Ninguém inscrito ainda.</p>'}
         </details>`;
       }).join('') || '<p class="suave">Nenhum evento nos últimos 30 dias ou nos próximos.</p>';
@@ -1048,7 +1048,7 @@ Ele tem os primeiros passos. O link do grupo fica só na Minha área.`)) return 
               <button class="botao botao-leve botao-pequeno" data-baixar="${l.id}">Baixar planilha (CSV)</button>
             </div>
             <div class="tabela-wrap"><table><thead><tr><th>Nome</th><th>E-mail</th><th>WhatsApp</th><th>Inscrição</th></tr></thead><tbody>
-            ${inscritos.map((i) => `<tr><td>${escapar(i.clientes?.nome || '—')}</td><td>${escapar(i.clientes?.email || '')}</td><td>${escapar(i.clientes?.whatsapp || '')}</td><td>${new Date(i.criado_em).toLocaleString('pt-BR')}</td></tr>`).join('')}
+            ${inscritos.map((i) => `<tr><td>${escapar(i.clientes?.nome || '-')}</td><td>${escapar(i.clientes?.email || '')}</td><td>${escapar(i.clientes?.whatsapp || '')}</td><td>${new Date(i.criado_em).toLocaleString('pt-BR')}</td></tr>`).join('')}
             </tbody></table></div>` : '<p class="suave">Ninguém inscrito ainda.</p>'}
         </details>`;
       }).join('');
