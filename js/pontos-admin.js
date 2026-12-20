@@ -43,11 +43,42 @@ function desenharGanhadores(lista) {
       `<tr><td>${['🥇', '🥈', '🥉'][g.posicao - 1] || `${g.posicao}º`}</td><td>${escapar(g.nome)}</td><td><strong>${num(g.media)}</strong></td><td>${escapar(premioDe(g.mes, g.posicao)) || '<span class="suave">a definir</span>'}</td><td>${contato(g)}</td></tr>`))).join('');
 }
 
+// Jornada em %: média ÷ ideal, igual à Minha área. O ideal vem do próprio ranking (média + o que falta).
+// 60 = _perto_percentual da tabela pontos_regras: se mudar lá, mudar aqui também.
+const PERTO = 60;
+const idealDe = (lista) => { const p = lista.find((x) => Number(x.falta) > 0); return p ? Math.round(Number(p.media) + Number(p.falta)) : 250; };
+const nivelDe = (pc) => (pc >= 100 ? 'Na rota' : pc >= PERTO ? 'Voltando para a rota' : 'Fora da rota');
+let rankingAtual = [];
+
 function desenharRanking(lista) {
+  rankingAtual = lista;
+  $('#pt-baixar').hidden = !lista.length;
   if (!lista.length) { $('#pt-ranking').innerHTML = '<p class="suave">Nenhum membro participando ainda.</p>'; return; }
-  $('#pt-ranking').innerHTML = tabela(['#', 'Nome', 'Média', 'Mês atual (parcial)', 'Sintonia', 'Falta para o ideal'], lista.map((p) =>
-    `<tr><td>${p.posicao}º</td><td>${escapar(p.nome)}</td><td><strong>${num(p.media)}</strong></td><td>${num(p.mes_atual)}</td><td>${sintonia(p)}</td><td>${Number(p.falta) > 0 ? num(p.falta) : '✓ no ideal'}</td></tr>`));
+  const ideal = idealDe(lista), pc = (p) => (Number(p.media) / ideal) * 100;
+  const media = lista.reduce((s, p) => s + Number(p.media), 0) / lista.length;
+  const quantos = (nivel) => lista.filter((p) => nivelDe(pc(p)) === nivel).length;
+  $('#pt-ranking').innerHTML = `<p style="margin:.2rem 0 .4rem">Jornada média: <strong>${Math.round((media / ideal) * 100)}% do ideal</strong> · ${num(media)} de ${num(ideal)} pontos · ${lista.length} ${lista.length === 1 ? 'membro' : 'membros'}</p>
+    <p class="suave" style="margin:0 0 .7rem;font-size:.88rem">★ Na rota: <strong>${quantos('Na rota')}</strong> · ↗ Voltando para a rota: <strong>${quantos('Voltando para a rota')}</strong> · 🧭 Fora da rota: <strong>${quantos('Fora da rota')}</strong></p>`
+    + tabela(['#', 'Nome', 'Jornada', 'Média', 'Mês atual (parcial)', 'Sintonia', 'Falta para o ideal'], lista.map((p) =>
+    `<tr><td>${p.posicao}º</td><td>${escapar(p.nome)}</td><td><strong>${Math.round(pc(p))}%</strong><br><span class="suave">${nivelDe(pc(p))}</span></td><td>${num(p.media)}</td><td>${num(p.mes_atual)}</td><td>${sintonia(p)}</td><td>${Number(p.falta) > 0 ? num(p.falta) : '✓ no ideal'}</td></tr>`));
 }
+
+// Planilha do ranking (abre no Excel: ponto e vírgula e acentos certos)
+function planilhaRanking(lista) {
+  const ideal = idealDe(lista);
+  // Nome ou telefone que comece com = + - @ viraria fórmula no Excel: o apóstrofo evita
+  const cel = (v) => `"${String(v ?? '').replace(/^(?=[=+\-@])/, "'").replace(/"/g, '""')}"`;
+  const pcDe = (p) => (Number(p.media) / ideal) * 100;
+  return '\ufeff' + [['Posição', 'Nome', 'E-mail', 'WhatsApp', 'Jornada (%)', 'Nível', 'Média (pontos)', 'Mês atual, parcial (pontos)', 'Falta para o ideal (pontos)', 'Sintonia (%)', 'Sintonia feito em', 'Sintonia vale'],
+    ...lista.map((p) => [p.posicao, p.nome, p.email, p.whatsapp, Math.round(pcDe(p)), nivelDe(pcDe(p)), Math.round(p.media), Math.round(p.mes_atual), Math.round(p.falta),
+      p.sintonia_indice == null ? '' : Math.round(p.sintonia_indice), p.sintonia_em ? new Date(p.sintonia_em).toLocaleDateString('pt-BR') : '',
+      p.sintonia_indice == null ? 'não fez' : p.sintonia_valida ? 'sim' : 'vencido'])].map((l) => l.map(cel).join(';')).join('\n');
+}
+cartao?.querySelector('#pt-baixar')?.addEventListener('click', () => {
+  const link = document.createElement('a');
+  link.href = URL.createObjectURL(new Blob([planilhaRanking(rankingAtual)], { type: 'text/csv;charset=utf-8' }));
+  link.download = `jornada-${new Date().toLocaleDateString('sv-SE')}.csv`; link.click();
+});
 
 function desenharAbaixo(lista) {
   if (!lista.length) { $('#pt-abaixo').innerHTML = '<p class="suave">Todo mundo está no ideal. 🌟</p>'; return; }

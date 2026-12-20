@@ -209,7 +209,10 @@
         <h3>🏆 Ganhadores do mês</h3>
         <p class="suave" style="font-size:.85rem">Quando o mês fecha, as 3 maiores médias. Quem ganhou nos 3 meses anteriores passa a vez. Os prêmios de cada mês (um por posição) ficam na tabela <code>pontos_premios</code> do Supabase (Table Editor): cadastre os do próximo mês antes de ele começar.</p>
         <div id="pt-ganhadores"><p class="suave">Carregando…</p></div>
-        <h3>Ranking de agora</h3>
+        <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:.5rem">
+          <h3>Ranking de agora (Jornada)</h3>
+          <button class="botao botao-leve botao-pequeno" type="button" id="pt-baixar" hidden>⬇️ Baixar planilha</button>
+        </div>
         <div id="pt-ranking"><p class="suave">Carregando…</p></div>
         <h3>Abaixo do ideal</h3>
         <p class="suave" style="font-size:.85rem">Inclui quem ainda não fez o Sintonia (ou fez há mais de 90 dias). Para chamar 1 a 1, use a aba "⭐ Abaixo do ideal" em <a href="contatos.html">Contatos do dia</a>.</p>
@@ -1281,7 +1284,7 @@ Ele tem os primeiros passos. O link do grupo fica só na Minha área.`)) return 
   </script>
   <script type="module" src="js/acompanhamento-admin.js?v=20261218-perfil"></script>
   <script type="module" src="js/perfil-admin.js?v=20261218-opcional"></script>
-  <script type="module" src="js/pontos-admin.js?v=20261218-premios"></script>
+  <script type="module" src="js/pontos-admin.js?v=20261220-planilha"></script>
   <script type="module" src="js/novidades-admin.js?v=20261218-fundadores"></script>
 </body>
 </html>

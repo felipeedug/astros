@@ -95,11 +95,11 @@ const ACOES = [
 ];
 
 let IDEAL = 250;
-// Pontos → percentual do ideal (inteiro nos totais; uma casa decimal nos valores pequenos)
+// O que a pessoa faz aparece em PONTOS (é o que a gente divulga); o percentual do ideal fica só no medidor, no título, nos níveis e nos destaques
 const pct = (pontos) => `${Math.round((Number(pontos) || 0) / IDEAL * 100)}%`;
-const pctFino = (pontos) => {
-  const v = Math.round((Number(pontos) || 0) / IDEAL * 1000) / 10;
-  return `${v.toLocaleString('pt-BR', { maximumFractionDigits: 1 })}%`;
+const pts = (pontos) => {
+  const v = Math.round((Number(pontos) || 0) * 10) / 10;
+  return `${v.toLocaleString('pt-BR', { maximumFractionDigits: 1 })} ${Math.abs(v) === 1 ? 'ponto' : 'pontos'}`;
 };
 const painel = document.querySelector('#cartao-pontos');
 const lateral = document.querySelector('#cartao-destaques-mes');
@@ -118,11 +118,12 @@ function situacao(d) {
 }
 
 function mensagem(d, sit) {
-  const falta = pct(d.falta);
+  const falta = pts(Math.ceil(Number(d.falta) || 0));
+  const faltam = Math.ceil(Number(d.falta) || 0) === 1 ? 'falta' : 'faltam';
   const base = d.meses_na_media ? 'Vale a média dos últimos meses fechados, então o que conta é continuar em movimento.' : 'Este é o seu primeiro mês: a média vai se formando mês a mês.';
   return {
-    abaixo: `Faltam <strong>${falta}</strong> para o ideal. Veja aqui embaixo o que você pode explorar. ✨`,
-    perto: `Você está voltando para a rota: faltam <strong>${falta}</strong> para o ideal. Continue em movimento! ✨`,
+    abaixo: `${faltam.replace('f', 'F')} <strong>${falta}</strong> para o ideal. Veja aqui embaixo o que você pode explorar. ✨`,
+    perto: `Você está voltando para a rota: ${faltam} <strong>${falta}</strong> para o ideal. Continue em movimento! ✨`,
     ideal: `Você está no ideal! 🌟 ${base}`,
     acima: `Você está acima do ideal! 🌟 Que bonito ver a sua jornada em movimento. ${base}`
   }[sit];
@@ -131,29 +132,29 @@ function mensagem(d, sit) {
 function htmlSintonia(d) {
   const s = d.sintonia;
   const regra = d.regras?.sintonia;
-  const max = pct(100 * (Number(regra?.pontos) || 2));
+  const max = pts(100 * (Number(regra?.pontos) || 2));
   if (!s) {
-    return `<div class="pt-sintonia"><p><strong>Comece pelo Sintonia.</strong> Ele é a base da sua Jornada: o seu Índice de Sintonia conta até ${max} do ideal por mês, durante 90 dias.</p>
+    return `<div class="pt-sintonia"><p><strong>Comece pelo Sintonia.</strong> Ele é a base da sua Jornada: o seu Índice de Sintonia conta até ${max} por mês, durante 90 dias.</p>
       <a class="botao" href="sintonia/">Faça a sua avaliação agora</a></div>`;
   }
   if (!s.valida) {
-    return `<div class="pt-sintonia"><p><strong>Hora de refazer o Sintonia.</strong> A sua última avaliação já passou dos 90 dias. Refaça para ela voltar a contar na sua Jornada (até ${max} do ideal por mês) e veja a sua evolução.</p>
+    return `<div class="pt-sintonia"><p><strong>Hora de refazer o Sintonia.</strong> A sua última avaliação já passou dos 90 dias. Refaça para ela voltar a contar na sua Jornada (até ${max} por mês) e veja a sua evolução.</p>
       <a class="botao" href="sintonia/">Refazer a minha avaliação</a></div>`;
   }
   const dias = Math.ceil((new Date(s.vale_ate) - Date.now()) / 864e5);
-  return `<p class="suave" style="margin:.9rem 0 0">✨ O seu Sintonia (${num(s.indice)}%) conta <strong>${pct(s.indice * (Number(regra?.pontos) || 2))}</strong> na sua Jornada todo mês${dias <= 20 ? `, por mais ${dias} ${dias === 1 ? 'dia' : 'dias'}. <a href="sintonia/">Refazer a avaliação</a>` : '.'}</p>`;
+  return `<p class="suave" style="margin:.9rem 0 0">✨ O seu Sintonia (${num(s.indice)}%) conta <strong>${pts(s.indice * (Number(regra?.pontos) || 2))}</strong> na sua Jornada todo mês${dias <= 20 ? `, por mais ${dias} ${dias === 1 ? 'dia' : 'dias'}. <a href="sintonia/">Refazer a avaliação</a>` : '.'}</p>`;
 }
 
 function htmlMeses(meses) {
   return `<div class="pt-meses">${meses.map((m) => `<div class="pt-mes${m.parcial ? ' pt-parcial' : ''}">
-    <small>${escapar(nomeMes(m.mes))}${m.parcial ? ' · parcial' : ''}</small><b>${pct(m.pontos)}</b><small>do ideal</small></div>`).join('')}</div>`;
+    <small>${escapar(nomeMes(m.mes))}${m.parcial ? ' · parcial' : ''}</small><b>${num(m.pontos)}</b><small>${Math.round(m.pontos) === 1 ? 'ponto' : 'pontos'}</small></div>`).join('')}</div>`;
 }
 
 function htmlDetalhe(meses) {
   const atual = meses.find((m) => m.parcial);
   if (!atual?.detalhe?.length) return '';
   return `<details><summary>De onde veio a sua Jornada de ${escapar(nomeMes(atual.mes))}</summary>
-    <table>${atual.detalhe.map((x) => `<tr><td>${escapar(textoDaAcao(x.acao, x.descricao))}${Number(x.vezes) > 1 ? ` <span class="suave">(${num(x.vezes)}×)</span>` : ''}</td><td>+${pctFino(x.pontos)}</td></tr>`).join('')}</table></details>`;
+    <table>${atual.detalhe.map((x) => `<tr><td>${escapar(textoDaAcao(x.acao, x.descricao))}${Number(x.vezes) > 1 ? ` <span class="suave">(${num(x.vezes)}×)</span>` : ''}</td><td>+${pts(x.pontos)}</td></tr>`).join('')}</table></details>`;
 }
 
 function textoDaAcao(acao, descricao) {
@@ -173,11 +174,11 @@ function htmlFazer(d) {
     const limite = regra.limite_mes;
     const usado = Number(usos[a.acao]) || 0;
     const restam = a.foto ? (usado ? 0 : null) : limite ? Math.max(0, limite - usado) : null;
-    const extra = a.extra && r[a.extra] ? ` (+${pctFino(r[a.extra].pontos)})` : '';
+    const extra = a.extra && r[a.extra] ? ` (+${num(r[a.extra].pontos)})` : '';
     const cada = a.foto && usado ? 'à mostra · valendo este mês ✓' : limite ? `cada vez, até ${limite} por mês${restam === 0 ? ' · feito este mês ✓' : ` · faltam ${restam}`}` : '';
     const dica = [a.dica, cada].filter(Boolean).join(' · ');
     return `<li class="${restam === 0 ? 'pt-feito' : ''}"><span><a href="${a.link}">${escapar(a.texto)}</a>${dica ? `<small>${escapar(dica)}</small>` : ''}</span>
-      <span class="pt-ganho">+${pctFino(regra.pontos)}${extra}</span></li>`;
+      <span class="pt-ganho">+${pts(regra.pontos)}${extra}</span></li>`;
   });
   return `<ul class="pt-fazer">${itens.join('')}</ul>`;
 }
@@ -200,12 +201,12 @@ function desenhar(d, top, premios = []) {
   const largura = Math.min(100, (Number(d.media) / IDEAL) * 100);
   indicador(d, sit);
 
-  if (painel) painel.innerHTML = `<div class="pt-cabeca"><h2>⭐ Sua Jornada: ${pct(d.media)} do ideal</h2></div>
+  if (painel) painel.innerHTML = `<div class="pt-cabeca"><h2>⭐ Sua Jornada: ${pts(Math.round(d.media))} <small class="suave" style="font:600 .9rem Montserrat,sans-serif;white-space:nowrap">${pct(d.media)} do ideal</small></h2></div>
     ${d.equipe ? '<p class="pt-equipe">Você é da equipe: a sua Jornada aparece só para você conferir; não entra nos destaques.</p>' : ''}
     ${!d.sintonia?.valida ? htmlSintonia(d) : ''}
     <div class="nivel-lado"><div class="pt-barra-bloco">
       <div class="pt-barra" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${Math.round(largura)}" aria-label="Jornada até o ideal"><span class="pt-barra--${NIVEL[sit]}" style="width:${largura}%"></span><i style="left:${corteVoltando(d)}%"></i></div>
-      <div class="pt-barra-legenda"><span>0%</span><span class="pt-corte" style="left:${corteVoltando(d)}%" title="Daqui em diante: voltando para a rota">${corteVoltando(d)}%</span><span>100% = ideal</span></div>
+      <div class="pt-barra-legenda"><span>0</span><span class="pt-corte" style="left:${corteVoltando(d)}%" title="Daqui em diante: voltando para a rota">${num(IDEAL * corteVoltando(d) / 100)}</span><span>${num(IDEAL)} = ideal</span></div>
       <p class="pt-mensagem"><span class="pt-rota">${ROTA[NIVEL[sit]]}</span><br>${mensagem(d, sit)}</p>
     </div>${painel?.dataset.completo != null ? fotoNivelHTML(NIVEL[sit]) : ''}</div>
     ${htmlMeses(d.meses || [])}
@@ -213,7 +214,7 @@ function desenhar(d, top, premios = []) {
     ${htmlDetalhe(d.meses || [])}
     ${painel?.dataset.completo != null ? niveisHTML('jornada', NIVEL[sit], corteVoltando(d)) : ''}
     <h3>✨ O que você pode explorar</h3>${htmlFazer(d)}
-    <p class="suave" style="margin:1rem 0 0;font-size:.84rem">Como funciona: cada coisa que você faz na comunidade soma um pouco na sua Jornada, e 100% é o ideal do mês. O mês fecha e o que vale é a média dos últimos 3 meses: nada acumula para sempre, então o que conta é continuar em movimento. Quando o mês fecha, as 3 maiores médias ganham um prêmio (cada mês tem os seus: veja em Destaques do mês); quem ganhou passa a vez por 3 meses.</p>`;
+    <p class="suave" style="margin:1rem 0 0;font-size:.84rem">Como funciona: cada coisa que você faz na comunidade soma pontos na sua Jornada, e ${num(IDEAL)} pontos é o ideal do mês. O mês fecha e o que vale é a média dos últimos 3 meses: nada acumula para sempre, então o que conta é continuar em movimento. Quando o mês fecha, as 3 maiores médias ganham um prêmio (cada mês tem os seus: veja em Destaques do mês); quem ganhou passa a vez por 3 meses.</p>`;
   if (painel) painel.hidden = false;
 
   if (!lateral) return;
@@ -246,7 +247,7 @@ async function registrarLive(e) {
     if (error) throw error;
     if (data?.ja_registrada) mostrar(`A sua presença em "${data.titulo}" já estava registrada. ✨`, 'ok');
     else {
-      mostrar(`Presença registrada em "${data.titulo}"! +${pctFino(data.pontos)} na sua Jornada. ✨`, 'ok');
+      mostrar(`Presença registrada em "${data.titulo}"! +${pts(data.pontos)} na sua Jornada. ✨`, 'ok');
       setTimeout(carregarEDesenhar, 2500);
     }
     campo.value = '';
