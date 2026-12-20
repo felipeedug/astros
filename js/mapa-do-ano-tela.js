@@ -1,8 +1,8 @@
 // Mapa do Ano: mostra a leitura na tela e prepara o PDF. Usada por js/mapa-conta.js.
-import { montarMapaDoAno, mod360, PLANETAS } from './mapa-do-ano-calculo.js?v=20261221j';
-import { montarLeitura } from './mapa-do-ano-leitura.js?v=20261221j';
-import { criarCeu } from './mapa-do-ano-ceu.js?v=20261221j';
-import { criarNotacoes, tabelasEmHTML } from './mapa-do-ano-tabelas.js?v=20261221j';
+import { montarMapaDoAno, divisasDoHorario, mod360, PLANETAS } from './mapa-do-ano-calculo.js?v=20261221k';
+import { montarLeitura } from './mapa-do-ano-leitura.js?v=20261221k';
+import { criarCeu } from './mapa-do-ano-ceu.js?v=20261221k';
+import { criarNotacoes, tabelasEmHTML, NOMES } from './mapa-do-ano-tabelas.js?v=20261221k';
 
 const escapar = (t) => String(t).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const comNegrito = (t) => escapar(t).replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
@@ -12,8 +12,8 @@ const buscar = async (arquivo) => {
   return resposta.json();
 };
 
-export async function lerMapaDoAno({ vida, periodo, local, nomesDaVida }) {
-  const [textos, interpretacoes, chaves] = await Promise.all([buscar('data/interpretations-ano.json?v=20261221j'), buscar('data/interpretations.json?v=20261221j'), buscar('data/sun-ascendant-interpretations.json')]);
+export async function lerMapaDoAno({ vida, periodo, local, nomesDaVida, nascimento }) {
+  const [textos, interpretacoes, chaves] = await Promise.all([buscar('data/interpretations-ano.json?v=20261221k'), buscar('data/interpretations.json?v=20261221k'), buscar('data/sun-ascendant-interpretations.json')]);
   const ceu = criarCeu(window.astroWasm);
   // Meio-dia universal do aniversário: o retorno do Sol cai a menos de 3 dias daí
   const perto = (data) => Date.parse(`${data.replace(/-02-29$/, '-02-28')}T12:00:00Z`);
@@ -23,7 +23,12 @@ export async function lerMapaDoAno({ vida, periodo, local, nomesDaVida }) {
   const resultado = montarMapaDoAno({ vida, ano, inicio, fim, idade: periodo.idade, posicaoEm: ceu.posicaoEm });
   // Quem está retrógrado no mapa do ano: compara meio dia antes e meio dia depois
   const recua = (ms) => PLANETAS.filter((p) => mod360(ceu.posicaoEm(ms + 43200000, p) - ceu.posicaoEm(ms - 43200000, p) + 180) - 180 < 0);
-  return { ano, resultado, recuamNoAno: recua(inicio), capitulos: montarLeitura(resultado, { textos, resumos: interpretacoes.summaries.houseSigns, nomesDaVida, chaves }) };
+  // Só para a equipe: o que muda se a hora de nascimento estiver arredondada
+  const naHora = (instante, lugar) => (minutos) => ceu.mapaEm(instante + minutos * 60000, Number(lugar.latitude), Number(lugar.longitude));
+  const divisas = nascimento && divisasDoHorario({
+    vida, ano, vidaEm: naHora(ceu.retornoDoSol(vida.longitudes.Sun, perto(nascimento.data_nascimento)), nascimento), anoEm: naHora(inicio, local)
+  });
+  return { ano, resultado, divisas, recuamNoAno: recua(inicio), capitulos: montarLeitura(resultado, { textos, resumos: interpretacoes.summaries.houseSigns, nomesDaVida, chaves }) };
 }
 
 // No resumo, cada linha leva a cor da roda
@@ -168,20 +173,31 @@ async function imprimir(nome, ano) {
   window.print();
 }
 
+// O aviso da hora de nascimento: só a equipe vê, e ele não sai no PDF
+const DE_QUAL = { N: 'de nascimento', A: 'do ano' };
+export function avisoDaHora({ ascendentes, planetas }, { nomesDosSignos }) {
+  if (!ascendentes.length && !planetas.length) return '';
+  const linhas = [
+    ...ascendentes.map((a) => `<strong>O ascendente ${DE_QUAL[a.mapa]} está na divisa:</strong> é ${nomesDosSignos[a.signo]}, mas vira ${nomesDosSignos[a.outro]} se a hora de nascimento for ${Math.abs(a.minutos)} ${Math.abs(a.minutos) === 1 ? 'minuto' : 'minutos'} mais ${a.minutos < 0 ? 'cedo' : 'tarde'}.`),
+    ...planetas.map((p) => `<strong>${NOMES[p.planeta]} ${DE_QUAL[p.mapa]} está a até 1 grau da divisa:</strong> a leitura usa a casa ${p.casa}. Olhe também a casa ${p.outra}.`)
+  ];
+  return `<aside class="ano-aviso-equipe" aria-label="Aviso para a equipe"><p><strong>Só a equipe vê: confira a hora de nascimento</strong></p><ul>${linhas.map((l) => `<li>${l}</li>`).join('')}</ul><p>Este aviso não aparece para o cliente nem no PDF.</p></aside>`;
+}
+
 // As opções do seletor de ano: [{ ano, nota }]
 const opcoesDeAno = (anos, escolhido) => anos.map(({ ano, nota }) => `<option value="${ano}"${ano === escolhido ? ' selected' : ''}>${ano} a ${ano + 1}${nota ? ` (${nota})` : ''}</option>`).join('');
 
-export async function mostrarMapaDoAno({ mapa, nome, periodo, local, anos = [], aoTrocarCidade, aoTrocarAno }) {
+export async function mostrarMapaDoAno({ mapa, nome, periodo, local, anos = [], nascimento = null, aoTrocarCidade, aoTrocarAno }) {
   if (!document.querySelector('link[data-mapa-do-ano]')) {
     const folha = document.createElement('link');
     folha.rel = 'stylesheet';
-    folha.href = 'css/mapa-do-ano.css?v=20261221j';
+    folha.href = 'css/mapa-do-ano.css?v=20261221k';
     folha.dataset.mapaDoAno = '';
     document.head.append(folha);
     await new Promise((pronto) => { folha.onload = pronto; folha.onerror = pronto; });
   }
   const vida = mapa.natalChart();
-  const leitura = await lerMapaDoAno({ vida, periodo, local, nomesDaVida: mapa.areas });
+  const leitura = await lerMapaDoAno({ vida, periodo, local, nomesDaVida: mapa.areas, nascimento });
   // Desenha os dois mapas, para a mandala do fim da leitura
   await mapa.renderYear(periodo.ano, local, { instante: leitura.resultado.inicio, ...leitura.ano });
   const painel = document.querySelector('#interpretation-panel');
@@ -192,6 +208,7 @@ export async function mostrarMapaDoAno({ mapa, nome, periodo, local, anos = [], 
     notacao: criarNotacoes(mapa.simbolos, leitura.resultado.posicoes).emHTML,
     tabelas: tabelasEmHTML({ vida, ano: leitura.ano, recuam: { N: mapa.retrogrados(), A: leitura.recuamNoAno } }, mapa.simbolos, leitura.resultado.posicoes)
   });
+  if (leitura.divisas) conteudo.querySelector('.ano-acoes--topo').insertAdjacentHTML('afterend', avisoDaHora(leitura.divisas, mapa.simbolos));
   const imagem = mandala();
   conteudo.querySelector('[data-ano-mandala]').append(imagem);
   await imagem.decode().catch(() => {});

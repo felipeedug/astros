@@ -45,6 +45,24 @@ export function casaDoPlaneta(longitude, cuspides) {
   return logo ? logo.casa : casaDe(longitude, cuspides);
 }
 
+// O que muda se a hora de nascimento estiver um pouco errada (aviso só para a equipe, pedido do Felipe).
+// 4 minutos valem cerca de 1 grau, e as famílias arredondam a hora. O mapa do ano anda junto com o de nascimento.
+// vidaEm e anoEm refazem cada mapa com alguns minutos de diferença.
+export function divisasDoHorario({ vidaEm, anoEm, vida, ano, minutos = 15 }) {
+  const ascendentes = [['N', vidaEm, vida], ['A', anoEm, ano]].flatMap(([mapa, em, base]) => {
+    const signo = signoDe(base.houses[0]);
+    for (let m = 1; m <= minutos; m += 1) {
+      const trocas = [-m, m].map((quando) => ({ mapa, signo, minutos: quando, outro: signoDe(em(quando).houses[0]) })).filter((t) => t.outro !== signo);
+      if (trocas.length) return trocas.slice(0, 1);
+    }
+    return [];
+  });
+  // Planeta a até 1 grau da divisa de uma casa: a leitura usa a casa que começa ali, e vale olhar a de trás
+  const planetas = [['N', vida], ['A', ano]].flatMap(([mapa, base]) => PLANETAS.flatMap((planeta) => base.houses.flatMap((cuspide, i) => (
+    separacao(base.longitudes[planeta], cuspide) <= 1 ? [{ mapa, planeta, casa: i + 1, outra: i || 12 }] : []))));
+  return { ascendentes, planetas };
+}
+
 // Casa onde cai um signo: a que abre nele. Se ele está interceptado, a que o contém.
 // Se duas casas abrem no mesmo signo, vale a primeira.
 export function casaDoSigno(signo, cuspides) {

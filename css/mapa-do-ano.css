@@ -134,7 +134,14 @@ div.ano-momento { margin:14px 0 16px; }
 .ano-legenda-signos .ano-aspecto { width:11px; height:11px; }
 @media screen and (max-width:700px) { .ano-tabelas-par { grid-template-columns:minmax(0,1fr); } .ano-tabela th,.ano-tabela td { padding:5px 2px; font-size:11.5px; } }
 
+/* Aviso da hora de nascimento: só a equipe vê, e nunca sai no PDF */
+.ano-aviso-equipe { margin:0 0 16px; padding:14px 18px; border:2px dashed #C9A227; border-radius:10px; background:#FFF6DC; }
+.main-content .ano-aviso-equipe p, .main-content .ano-aviso-equipe li { margin:0; color:#1B3A5C; font:500 14px/1.55 Montserrat,sans-serif; }
+.ano-aviso-equipe ul { margin:8px 0; padding-left:20px; }
+.main-content .ano-aviso-equipe li + li { margin-top:6px; }
+
 @media print {
+  .ano-aviso-equipe { display:none !important; }
   /* Só a leitura vai no PDF: nada das tabelas técnicas da ferramenta */
   body.leitura-do-ano #mapa .chart-panel > :not(.interpretation-panel) { display:none !important; }
   /* Primeira página: a abertura. A segunda é a capa, e o resumo começa na terceira */

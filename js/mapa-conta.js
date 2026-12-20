@@ -320,7 +320,8 @@ function pedirLocalDoAniversario(eu, salvo, periodo, atual) {
     const f = t.querySelector('form');
     const erro = t.querySelector('.tela-cliente-erro');
     f.elements.ano?.addEventListener('change', async (evento) => {
-      f.querySelectorAll('select, input, button').forEach((campo) => { campo.disabled = true; });
+      // inert, e não disabled: o seletor de cidade é reaproveitado na tela seguinte e voltaria travado
+      f.inert = true;
       const outro = anoPessoal(salvo.data_nascimento, Number(evento.target.value));
       resolve(pedirLocalDoAniversario(eu, salvo, outro, await localDoAniversario(eu.id, outro.ano).catch(() => null)));
     });
@@ -361,7 +362,7 @@ async function abrirLeituraDoAno(eu, salvo, periodo, local) {
   }
   if (!window.astroWasm) throw new Error('O cálculo não carregou. Atualize a página para tentar de novo.');
   if (!(await preencherEGerar(salvo, true))) throw new Error('Não encontramos a sua cidade de nascimento no catálogo.');
-  const { mostrarMapaDoAno } = await import('./mapa-do-ano-tela.js?v=20261221j');
+  const { mostrarMapaDoAno } = await import('./mapa-do-ano-tela.js?v=20261221k');
   // Outra cidade ou outro ano: sai da leitura, pergunta o que faltar e abre de novo
   const reabrir = async (escolher) => {
     try {
@@ -374,6 +375,7 @@ async function abrirLeituraDoAno(eu, salvo, periodo, local) {
   };
   await mostrarMapaDoAno({
     mapa, nome: salvo.nome || eu.nome, periodo, local, anos: anosPossiveis(eu, salvo.data_nascimento),
+    nascimento: ehEquipe(eu) ? { data_nascimento: salvo.data_nascimento, ...mapa.readPlace('birth') } : null, // liga o aviso da hora, que só a equipe vê
     aoTrocarCidade: () => reabrir(() => pedirLocalDoAniversario(eu, salvo, periodo, local)),
     aoTrocarAno: (ano) => reabrir(async () => {
       const outro = anoPessoal(salvo.data_nascimento, ano);

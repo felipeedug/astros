@@ -1,11 +1,11 @@
 // Mapa do Ano: as notações no fim de cada análise e a folha de tabelas do fim (pedido do Felipe, como no
 // Mapa da Vida). É a única parte da leitura que fala em planeta, casa e signo: serve a quem estuda.
 // desenho = mapa.simbolos (app.js): as letras da fonte Astrovida, as cores e os nomes.
-import { PLANETAS, aspectoEntre, aspectosCruzados, casaDoPlaneta, signoDe, mod360 } from './mapa-do-ano-calculo.js?v=20261221j';
+import { PLANETAS, aspectoEntre, aspectosCruzados, casaDoPlaneta, signoDe, mod360 } from './mapa-do-ano-calculo.js?v=20261221k';
 
 const ROMANOS = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X', 'XI', 'XII'];
 const MAPAS = { N: 'Mapa da Vida', A: 'Mapa do Ano', T: 'Trânsito' };
-const NOMES = { Sun: 'Sol', Moon: 'Lua', Mercury: 'Mercúrio', Venus: 'Vênus', Mars: 'Marte', Jupiter: 'Júpiter', Saturn: 'Saturno', Uranus: 'Urano', Neptune: 'Netuno', Pluto: 'Plutão', Ascendant: 'Ascendente', Midheaven: 'Meio do Céu', NorthNode: 'Cabeça do Dragão', SouthNode: 'Cauda do Dragão' };
+export const NOMES = { Sun: 'Sol', Moon: 'Lua', Mercury: 'Mercúrio', Venus: 'Vênus', Mars: 'Marte', Jupiter: 'Júpiter', Saturn: 'Saturno', Uranus: 'Urano', Neptune: 'Netuno', Pluto: 'Plutão', Ascendant: 'Ascendente', Midheaven: 'Meio do Céu', NorthNode: 'Cabeça do Dragão', SouthNode: 'Cauda do Dragão' };
 const ASPECTOS = { conjuncao: ['conjunction', 'Conjunção'], sextil: ['sextile', 'Sextil'], quadratura: ['square', 'Quadratura'], trigono: ['trine', 'Trígono'], oposicao: ['opposition', 'Oposição'] };
 // Desenhados à mão, para saírem nítidos em qualquer tamanho e no PDF
 const RISCOS = {
