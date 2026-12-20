@@ -37,6 +37,14 @@ export function casaDe(longitude, cuspides) {
   return 1;
 }
 
+// Casa de um PLANETA: até 5° antes de uma casa, ele já é lido na seguinte, igual ao Mapa da Vida
+// (houseAtLongitude, em app.js; confirmado pelo Felipe em 20/12/2026). As datas dos trânsitos seguem a
+// abertura exata (casaDe), porque lá o que conta é o dia em que o planeta entra.
+export function casaDoPlaneta(longitude, cuspides) {
+  const logo = cuspides.map((c, i) => ({ casa: i + 1, falta: mod360(c - longitude) })).filter((c) => c.falta <= ORBE).sort((a, b) => a.falta - b.falta)[0];
+  return logo ? logo.casa : casaDe(longitude, cuspides);
+}
+
 // Casa onde cai um signo: a que abre nele. Se ele está interceptado, a que o contém.
 // Se duas casas abrem no mesmo signo, vale a primeira.
 export function casaDoSigno(signo, cuspides) {
@@ -59,6 +67,11 @@ export function aspectosCruzados(longitudeDoAno, nascimento) {
     });
   });
   return lista;
+}
+
+// Os aspectos dentro de um mesmo mapa ou entre dois, para as tabelas do fim (a mesma orbe da leitura)
+export function aspectoEntre(a, b) {
+  return ASPECTOS.find(({ angulo }) => Math.abs(separacao(a, b) - angulo) <= ORBE)?.tipo ?? null;
 }
 
 // 'bem', 'mal', 'misto' ou 'nenhum'. A conjunção não decide sozinha: segue os outros aspectos.
@@ -90,7 +103,7 @@ export function temaForteDe(vida, ano) {
     const pessoais = aspectosCruzados(ano.longitudes[planeta], vida.longitudes)
       // O Sol do ano está sempre em cima do Sol de nascimento: isso não é um encontro
       .filter((a) => a.tipo === 'conjuncao' && PESSOAIS.includes(a.com) && !(planeta === 'Sun' && a.com === 'Sun')).map((a) => a.com);
-    return { planeta, aspectos: orbes.length, pessoais, media: orbes.reduce((s, o) => s + o, 0) / (orbes.length || 1), casa: casaDe(ano.longitudes[planeta], ano.houses) };
+    return { planeta, aspectos: orbes.length, pessoais, media: orbes.reduce((s, o) => s + o, 0) / (orbes.length || 1), casa: casaDoPlaneta(ano.longitudes[planeta], ano.houses) };
   });
   return lista.sort((a, b) => b.aspectos - a.aspectos || b.pessoais.length - a.pessoais.length || a.media - b.media)[0];
 }
@@ -98,18 +111,18 @@ export function temaForteDe(vida, ano) {
 function estadoDoPlaneta(planeta, vida, ano) {
   const aspectos = aspectosCruzados(ano.longitudes[planeta], vida.longitudes);
   const signo = signoDe(ano.longitudes[planeta]);
-  const casa = casaDe(ano.longitudes[planeta], ano.houses);
+  const casa = casaDoPlaneta(ano.longitudes[planeta], ano.houses);
   return { planeta, signo, casa, exagero: exageroDe(planeta, signo, casa), aspectos, tom: tomDosAspectos(aspectos) };
 }
 
 // A mesma casa no mapa do ano: planetas dentro dela ou, se vazia, o regente.
 export function estadoDaCasaNoAno(casa, vida, ano) {
-  const dentro = PLANETAS.filter((p) => casaDe(ano.longitudes[p], ano.houses) === casa);
+  const dentro = PLANETAS.filter((p) => casaDoPlaneta(ano.longitudes[p], ano.houses) === casa);
   const regente = REGENTES[signoDe(ano.houses[casa - 1])];
   const planetas = (dentro.length ? dentro : [regente]).map((p) => estadoDoPlaneta(p, vida, ano));
   return {
     casa, vazia: !dentro.length, planetas,
-    casaDoRegente: casaDe(ano.longitudes[regente], ano.houses),
+    casaDoRegente: casaDoPlaneta(ano.longitudes[regente], ano.houses),
     tom: tomDosAspectos(planetas.flatMap((p) => p.aspectos))
   };
 }
@@ -238,7 +251,7 @@ export function aspectosDeTransito(planeta, posicaoEm, vida, inicio, fim, passo 
 // O planeta na casa fala mais forte do que o signo que abre a casa, então os dois não aparecem juntos.
 // Se o mesmo planeta já entra nessa área pelo céu, o texto da entrada conta a história, e o sinal sai.
 export function sinaisDoAno(vida, ano, entradas = []) {
-  const na = (planeta, casa, mapa = ano) => casaDe(mapa.longitudes[planeta], mapa.houses) === casa;
+  const na = (planeta, casa, mapa = ano) => casaDoPlaneta(mapa.longitudes[planeta], mapa.houses) === casa;
   const jaEntra = (planeta, casa) => entradas.some((e) => e.planeta === planeta && e.casa === casa);
   const abre = (casa) => signoDe(ano.houses[casa - 1]);
   const lista = [];
@@ -259,7 +272,7 @@ export function sinaisDoAno(vida, ano, entradas = []) {
   if (na('Mars', 11)) lista.push('Marte na 11');
   // Com a Lua na 12, o texto dela já fala de doar
   if (!na('Moon', 12) && PLANETAS.some((p) => na(p, 12))) lista.push('Planeta na 12');
-  return { lua: casaDe(ano.longitudes.Moon, ano.houses), lista, vozDeNascimento: vozes(vida).length > 0 };
+  return { lua: casaDoPlaneta(ano.longitudes.Moon, ano.houses), lista, vozDeNascimento: vozes(vida).length > 0 };
 }
 
 // Profecção: cada ano de vida trabalha uma casa. Ao nascer é a 1, e aos 12 anos recomeça.
@@ -270,17 +283,26 @@ export const casaDaIdade = (idade) => (idade % 12) + 1;
 export function saudeDoAno(vida, ano, entradas = []) {
   const tenso = (planeta) => estadoDoPlaneta(planeta, vida, ano).tom === 'mal';
   const parte = signoDe(ano.houses[5]);
-  const naSeis = PLANETAS.filter((p) => casaDe(ano.longitudes[p], ano.houses) === 6);
-  const ignorados = casaDe(ano.longitudes[REGENTES[parte]], ano.houses) === 12;
-  const alerta = ignorados || [...naSeis, REGENTES[parte]].some(tenso);
-  const ondePlutao = [casaDe(ano.longitudes.Pluto, ano.houses), ...entradas.filter((e) => e.planeta === 'Pluto').map((e) => e.casa)];
+  const naSeis = PLANETAS.filter((p) => casaDoPlaneta(ano.longitudes[p], ano.houses) === 6);
+  const ignorados = casaDoPlaneta(ano.longitudes[REGENTES[parte]], ano.houses) === 12;
+  const tensos = [...new Set([...naSeis, REGENTES[parte]])].filter(tenso);
+  const alerta = ignorados || tensos.length > 0;
+  const ondePlutao = [casaDoPlaneta(ano.longitudes.Pluto, ano.houses), ...entradas.filter((e) => e.planeta === 'Pluto').map((e) => e.casa)];
   const plutao = tenso('Pluto') ? ondePlutao.find((casa) => casa === 1 || casa === 6) ?? null : null;
   if (!alerta && !plutao) return null;
   return {
-    plutao, parte: alerta ? parte : null, ignorados, firme: ignorados && tenso(REGENTES[parte]),
+    plutao, tensos, parte: alerta ? parte : null, ignorados, firme: ignorados && tenso(REGENTES[parte]),
     antigo: !ignorados && estadoDaCasaNoAno(12, vida, ano).tom === 'mal'   // o texto dos sinais ignorados já diz isso
   };
 }
+
+// Onde está cada planeta: o signo, a casa e o signo que abre cada casa. Serve às notações da leitura.
+const posicoesDe = (mapa) => ({
+  signos: Object.fromEntries([...PLANETAS.map((p) => [p, signoDe(mapa.longitudes[p])]), ['Ascendant', signoDe(mapa.houses[0])], ['Midheaven', signoDe(mapa.houses[9])],
+    ...PONTOS_CALCULADOS.filter((p) => Number.isFinite(mapa.longitudes[p])).map((p) => [p, signoDe(mapa.longitudes[p])])]),
+  casas: Object.fromEntries(PLANETAS.map((p) => [p, casaDoPlaneta(mapa.longitudes[p], mapa.houses)])),
+  abre: mapa.houses.map(signoDe)
+});
 
 export function montarMapaDoAno({ vida, ano, inicio, fim, idade, posicaoEm }) {
   const marteEm = (ms) => posicaoEm(ms, 'Mars');
@@ -290,11 +312,11 @@ export function montarMapaDoAno({ vida, ano, inicio, fim, idade, posicaoEm }) {
   const casaNoAno = (casa) => {
     const signo = signoDe(vida.houses[casa - 1]);
     const regente = REGENTES[signo];
-    const ajuda = casaDe(ano.longitudes[regente], ano.houses);
+    const ajuda = casaDoPlaneta(ano.longitudes[regente], ano.houses);
     return {
       casa, signo, regente, caminho: casaDoSigno(signo, ano.houses),
       // A ajuda muda a cada ano; a saída é sempre do mapa de nascimento
-      areaDeSaida: saidaDaCasa(casa, casaDe(vida.longitudes[regente], vida.houses)), ajuda, signoDaAjuda: signoDe(ano.houses[ajuda - 1]), confirmacao: estadoDaCasaNoAno(casa, vida, ano)
+      areaDeSaida: saidaDaCasa(casa, casaDoPlaneta(vida.longitudes[regente], vida.houses)), ajuda, signoDaAjuda: signoDe(ano.houses[ajuda - 1]), confirmacao: estadoDaCasaNoAno(casa, vida, ano)
     };
   };
   const marte = trechosDeMarte.map((trecho) => {
@@ -330,7 +352,7 @@ export function montarMapaDoAno({ vida, ano, inicio, fim, idade, posicaoEm }) {
   // casa 10. O mais perto do ascendente é o que a pessoa mais deixou de trabalhar. Sem nenhum
   // nesse trecho, a lista fica vazia e a leitura pula o capítulo.
   const doAscendente = PLANETAS.map((planeta) => ({
-    planeta, signo: signoDe(vida.longitudes[planeta]), distancia: mod360(ano.houses[0] - vida.longitudes[planeta])
+    planeta, signo: signoDe(vida.longitudes[planeta]), casaNoAno: casaDe(vida.longitudes[planeta], ano.houses), distancia: mod360(ano.houses[0] - vida.longitudes[planeta])
   })).sort((a, b) => a.distancia - b.distancia);
   const noQuadrante = doAscendente.filter((p) => p.distancia <= mod360(ano.houses[0] - ano.houses[9]));
   const licaoDeCasa = noQuadrante.slice(0, 2);
@@ -342,15 +364,15 @@ export function montarMapaDoAno({ vida, ano, inicio, fim, idade, posicaoEm }) {
 
   const areas = Array.from({ length: 12 }, (_, i) => {
     const casa = i + 1;
-    const planetas = PLANETAS.filter((p) => casaDe(ano.longitudes[p], vida.houses) === casa);
+    const planetas = PLANETAS.filter((p) => casaDoPlaneta(ano.longitudes[p], vida.houses) === casa);
     return { casa, planetas, peso: planetas.reduce((soma, p) => soma + 1 + aspectosCruzados(ano.longitudes[p], vida.longitudes).length, 0) };
   }).filter((a) => a.planetas.length).sort((a, b) => b.peso - a.peso || a.casa - b.casa);
 
   return {
-    inicio, fim,
+    inicio, fim, posicoes: { N: posicoesDe(vida), A: posicoesDe(ano) },
     energia: { doAno: signoDe(ano.houses[0]), deNascimento: signoDe(vida.houses[0]), doSol: signoDe(vida.longitudes.Sun),
       // O Sol e o regente do ascendente do ano complementam a energia, pela casa do ano em que estão
-      casaDoSol: casaDe(ano.longitudes.Sun, ano.houses), casaDoRegente: casaDe(ano.longitudes[REGENTES[signoDe(ano.houses[0])]], ano.houses),
+      casaDoSol: casaDoPlaneta(ano.longitudes.Sun, ano.houses), casaDoRegente: casaDoPlaneta(ano.longitudes[REGENTES[signoDe(ano.houses[0])]], ano.houses),
       // Planeta tenso na casa 1 do ano, ou o regente do ascendente tenso: o lado difícil do signo pesa mais
       tensa: estadoDaCasaNoAno(1, vida, ano).tom === 'mal' || estadoDoPlaneta(REGENTES[signoDe(ano.houses[0])], vida, ano).tom === 'mal' },
     objetivos: ano.houses.map((cuspide, i) => ({ casaDoAno: i + 1, casaDeNascimento: casaDe(cuspide, vida.houses) })),
@@ -362,8 +384,8 @@ export function montarMapaDoAno({ vida, ano, inicio, fim, idade, posicaoEm }) {
     // Casa 9 do ano: o signo dá o propósito, e os planetas que estão nela (até dois) dão o tempero
     proposito: {
       signo: signoDe(ano.houses[8]),
-      planetas: PLANETAS.filter((p) => casaDe(ano.longitudes[p], ano.houses) === 9)
-        .sort((a, b) => mod360(ano.longitudes[a] - ano.houses[8]) - mod360(ano.longitudes[b] - ano.houses[8])).slice(0, 2)
+      planetas: PLANETAS.filter((p) => casaDoPlaneta(ano.longitudes[p], ano.houses) === 9)
+        .sort((a, b) => mod360(ano.longitudes[a] - ano.houses[8] + ORBE) - mod360(ano.longitudes[b] - ano.houses[8] + ORBE)).slice(0, 2)
     },
     principais: [7, 10, 2].map(casaNoAno),   // relacionamento, trabalho e dinheiro entram sempre
     areas, angulares, marte, entradas, aspectosDoAno,

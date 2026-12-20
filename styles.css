@@ -651,6 +651,11 @@ label { display:block; margin-top:20px; color:var(--muted); font-size:10px; font
   body.so-interpretacao #mapa .interpret-button { display:none !important; }
   body.so-interpretacao #mapa .chart-panel { max-width:1100px; margin:0 auto; }
   body.so-interpretacao #mapa .result-actions { display:flex; justify-content:flex-end; margin:0 0 16px; }
+  /* Botão do PDF: o mesmo no Mapa da Vida e no Mapa do Ano */
+  body.so-interpretacao #mapa .print-button { display:inline-flex; width:auto; align-items:center; justify-content:center; gap:10px; min-height:52px; margin:0; padding:14px 28px; border:0; border-radius:999px; background:#1B3A5C; color:#FFFFFF; font:700 17px/1.2 var(--fonte-corpo); letter-spacing:0; text-transform:none; cursor:pointer; }
+  body.so-interpretacao #mapa .print-button:hover { background:#24496F; color:#FFFFFF; }
+  body.so-interpretacao #mapa .print-button:focus-visible { outline:3px solid #F0C75E; outline-offset:3px; }
+  body.so-interpretacao #mapa .print-button span { color:#F0C75E; font-size:20px; }
 }
 /* O aviso da área de clientes ("Voltar à minha área" etc.) é só para a tela, nunca no PDF. */
 @media print {
@@ -1007,7 +1012,7 @@ body.cliente-etapa #mapa > :not(.tela-cliente) { display:none !important; }
 /* Leitura sem a hora: aviso e dados do topo */
 .sem-hora-aviso .sem-hora-dados { font-weight:600; }
 .tela-cliente label.tela-cliente-naosei { text-transform:none; letter-spacing:0; font-size:15px; }
-.tela-cliente-rotulo { color:#F0C75E !important; font-size:15px !important; }
+.tela-cliente-rotulo { color:#F0C75E !important; font-size:15px !important; text-transform:none; letter-spacing:0; }
 
 /* ===== Trilhas do "O que oferecemos" (cores ligadas aos elementos) =====
    Comece agora = goiaba · Constelação = azul-água · Vivências = amarelo-sol · Passo a passo = bege-areia · Profissionais = roxo.

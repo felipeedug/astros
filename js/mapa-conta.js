@@ -253,25 +253,59 @@ async function abrirLeituraDaVida(salvo) {
   await mostrarSoInterpretacao();
 }
 
-// Mapa do Ano: o ano pessoal vai do último aniversário até o próximo.
-function anoPessoal(dataNascimento) {
-  const diaMes = dataNascimento.slice(5);
+// Mapa do Ano: o ano pessoal vai de um aniversário ao outro. Sem escolha, é o que está correndo hoje.
+function anoAtual(dataNascimento) {
   const hoje = hojeISO();
-  const ano = hoje.slice(5) >= diaMes ? Number(hoje.slice(0, 4)) : Number(hoje.slice(0, 4)) - 1;
+  return Number(hoje.slice(0, 4)) - (hoje.slice(5) >= dataNascimento.slice(5) ? 0 : 1);
+}
+function anoPessoal(dataNascimento, ano = anoAtual(dataNascimento)) {
+  const diaMes = dataNascimento.slice(5);
   return { ano, idade: ano - Number(dataNascimento.slice(0, 4)), inicio: `${ano}-${diaMes}`, fim: `${ano + 1}-${diaMes}` };
 }
 
+// Quantos anos dá para escolher, além do atual. A equipe vê a vida toda, para estudo.
+const ANOS_DO_CLIENTE = { antes: 3, depois: 1 };
+const ANOS_DA_EQUIPE = { antes: 120, depois: 5 };
+const podeLerOAno = (eu) => LEITURA_DO_ANO_NO_AR || ehEquipe(eu);
+const ehEquipe = (eu) => ['admin', 'astrologa'].includes(eu.papel);
+function anosPossiveis(eu, dataNascimento) {
+  if (!podeLerOAno(eu)) return [];
+  const atual = anoAtual(dataNascimento);
+  const { antes, depois } = ehEquipe(eu) ? ANOS_DA_EQUIPE : ANOS_DO_CLIENTE;
+  const primeiro = Math.max(Number(dataNascimento.slice(0, 4)) + 1, atual - antes);
+  const anos = [];
+  for (let ano = atual + depois; ano >= primeiro; ano -= 1) anos.push({ ano, nota: { [atual]: 'ano atual', [atual + 1]: 'próximo' }[ano] });
+  return anos;
+}
+
+// Resolve com { periodo, local }: nesta tela a pessoa também pode trocar o ano.
 function pedirLocalDoAniversario(eu, salvo, periodo, atual) {
+  const anos = anosPossiveis(eu, salvo.data_nascimento);
+  const deOutro = Boolean(clienteAlvoId);
+  const futuro = periodo.inicio > hojeISO();
+  const pergunta = deOutro
+    ? `Onde ${escapar(eu.nome || 'a pessoa')} ${futuro ? 'vai estar' : 'estava'} no aniversário?`
+    : futuro ? 'Onde você vai estar no seu aniversário?' : 'Onde você estava no seu aniversário?';
+  const explica = futuro
+    ? `Esse ano pessoal começa no aniversário de <strong>${dataBR(periodo.inicio)}</strong>. A cidade desse dia muda bastante a leitura. Se ainda não há planos, escolha a cidade onde ${deOutro ? 'a pessoa mora' : 'você mora'}: dá para trocar depois.`
+    : `${deOutro ? 'O ano pessoal' : 'O seu ano pessoal'} começou no aniversário de <strong>${dataBR(periodo.inicio)}</strong>. A cidade ${deOutro ? 'desse dia' : 'onde você estava nesse dia'} muda bastante a leitura, por isso é importante confirmar.`;
+  const ajuda = [
+    deOutro ? '' : atual ? 'Esta é a cidade que você informou.' : 'Deixamos a cidade onde você nasceu.',
+    futuro ? '' : deOutro ? 'Se nesse dia a pessoa estava em outro lugar, mesmo viajando, troque aqui.' : 'Se nesse dia você estava em outro lugar, mesmo viajando, troque aqui.',
+    deOutro ? 'A cidade não é gravada no cadastro da pessoa.' : ''
+  ].filter(Boolean).join(' ');
   return new Promise((resolve) => {
     const t = abrirTela(`
       <p class="tela-cliente-olho">Mapa do Ano · ${dataBR(periodo.inicio)} a ${dataBR(periodo.fim)}</p>
-      <h1>${clienteAlvoId ? `Onde ${escapar(eu.nome || 'a pessoa')} estava no aniversário?` : 'Onde você estava no seu aniversário?'}</h1>
-      <p class="tela-cliente-intro">${clienteAlvoId ? 'O ano pessoal' : 'O seu ano pessoal'} começou no aniversário de <strong>${dataBR(periodo.inicio)}</strong>. A cidade ${clienteAlvoId ? 'desse dia' : 'onde você estava nesse dia'} muda bastante a leitura, por isso é importante confirmar.</p>
+      <h1>${pergunta}</h1>
+      <p class="tela-cliente-intro">${explica}</p>
       <form class="tela-cliente-form" novalidate>
+        ${anos.length > 1 ? `<label class="tela-cliente-campo"><span class="tela-cliente-rotulo">Qual ano você quer ver?</span>
+          <select name="ano">${anos.map(({ ano, nota }) => `<option value="${ano}"${ano === periodo.ano ? ' selected' : ''}>${ano} a ${ano + 1}${nota ? ` (${nota})` : ''}</option>`).join('')}</select></label>` : ''}
         <div class="tela-cliente-campo tela-cliente-local">
-          <span class="tela-cliente-rotulo">${clienteAlvoId ? 'Cidade do' : 'Cidade onde você passou o'} aniversário de ${dataBR(periodo.inicio)}</span>
+          <span class="tela-cliente-rotulo">${deOutro || futuro ? 'Cidade do' : 'Cidade onde você passou o'} aniversário de ${dataBR(periodo.inicio)}</span>
           <div data-lugar-seletor></div>
-          <small>${clienteAlvoId ? 'Se nesse dia a pessoa estava em outro lugar, mesmo viajando, troque aqui. A cidade não é gravada no cadastro dela.' : `${atual ? 'Esta é a cidade que você informou.' : 'Deixamos a cidade onde você nasceu.'} Se nesse dia você estava em outro lugar, mesmo viajando, troque aqui.`}</small>
+          <small>${ajuda}</small>
         </div>
         <p class="tela-cliente-erro" role="alert" hidden></p>
         <button class="tela-cliente-botao" type="submit">Confirmar cidade</button>
@@ -285,6 +319,11 @@ function pedirLocalDoAniversario(eu, salvo, periodo, atual) {
     mapa.selectPlace('solar', atual || salvo).catch(() => {});
     const f = t.querySelector('form');
     const erro = t.querySelector('.tela-cliente-erro');
+    f.elements.ano?.addEventListener('change', async (evento) => {
+      f.querySelectorAll('select, input, button').forEach((campo) => { campo.disabled = true; });
+      const outro = anoPessoal(salvo.data_nascimento, Number(evento.target.value));
+      resolve(pedirLocalDoAniversario(eu, salvo, outro, await localDoAniversario(eu.id, outro.ano).catch(() => null)));
+    });
     f.addEventListener('submit', async (evento) => {
       evento.preventDefault();
       erro.hidden = true;
@@ -298,7 +337,7 @@ function pedirLocalDoAniversario(eu, salvo, periodo, atual) {
       botao.disabled = true;
       botao.textContent = 'Salvando…';
       try {
-        resolve(clienteAlvoId ? lugar : await salvarLocalDoAniversario(eu.id, periodo.ano, lugar));
+        resolve({ periodo, local: clienteAlvoId ? lugar : await salvarLocalDoAniversario(eu.id, periodo.ano, lugar) });
       } catch (e) {
         erro.textContent = `Não foi possível salvar: ${e.message}`;
         erro.hidden = false;
@@ -322,16 +361,26 @@ async function abrirLeituraDoAno(eu, salvo, periodo, local) {
   }
   if (!window.astroWasm) throw new Error('O cálculo não carregou. Atualize a página para tentar de novo.');
   if (!(await preencherEGerar(salvo, true))) throw new Error('Não encontramos a sua cidade de nascimento no catálogo.');
-  const { mostrarMapaDoAno } = await import('./mapa-do-ano-tela.js?v=20261221a');
-  await mostrarMapaDoAno({
-    mapa, nome: salvo.nome || eu.nome, periodo, local,
-    aoTrocarCidade: async () => {
+  const { mostrarMapaDoAno } = await import('./mapa-do-ano-tela.js?v=20261221d');
+  // Outra cidade ou outro ano: sai da leitura, pergunta o que faltar e abre de novo
+  const reabrir = async (escolher) => {
+    try {
       document.body.classList.remove('so-interpretacao', 'leitura-do-ano');
-      const novo = await pedirLocalDoAniversario(eu, salvo, periodo, local);
-      await abrirLeituraDoAno(eu, salvo, periodo, novo).catch((erro) => {
-        abrirTela(`<h1>Algo deu errado</h1><p class="tela-cliente-intro">${escapar(erro.message)}</p><p class="tela-cliente-intro">A sua cidade foi salva. Atualize a página para abrir a leitura.</p>`);
-      });
+      const novo = await escolher();
+      await abrirLeituraDoAno(eu, salvo, novo.periodo, novo.local);
+    } catch (erro) {
+      abrirTela(`<h1>Algo deu errado</h1><p class="tela-cliente-intro">${escapar(erro.message)}</p><p class="tela-cliente-intro">Atualize a página para abrir a leitura.</p>`);
     }
+  };
+  await mostrarMapaDoAno({
+    mapa, nome: salvo.nome || eu.nome, periodo, local, anos: anosPossiveis(eu, salvo.data_nascimento),
+    aoTrocarCidade: () => reabrir(() => pedirLocalDoAniversario(eu, salvo, periodo, local)),
+    aoTrocarAno: (ano) => reabrir(async () => {
+      const outro = anoPessoal(salvo.data_nascimento, ano);
+      telaCarregando('Abrindo o outro ano…');
+      const guardado = await localDoAniversario(eu.id, ano).catch(() => null);
+      return guardado ? { periodo: outro, local: guardado } : pedirLocalDoAniversario(eu, salvo, outro, null);
+    })
   });
   fecharTela();
   painelGrafico.prepend(faixa);
@@ -347,11 +396,11 @@ async function abrirMapaDoAno(eu, salvo) {
       ${avisoEstudoHora.replace('<p><strong>Sem a hora, a leitura fica mais curta.</strong> Dá para mostrar o que te motiva e como você sente, pensa e ama, mas ficam de fora as partes que dependem da hora exata, como as áreas da vida e o jeito como você se apresenta ao mundo.</p>', '')}`);
     return;
   }
-  const periodo = anoPessoal(salvo.data_nascimento);
+  let periodo = anoPessoal(salvo.data_nascimento);
   telaCarregando('Preparando o seu Mapa do Ano…');
   let local = await localDoAniversario(eu.id, periodo.ano).catch(() => null);
-  if (!local) local = await pedirLocalDoAniversario(eu, salvo, periodo, null);
-  if (LEITURA_DO_ANO_NO_AR || ['admin', 'astrologa'].includes(eu.papel)) return abrirLeituraDoAno(eu, salvo, periodo, local);
+  if (!local) ({ periodo, local } = await pedirLocalDoAniversario(eu, salvo, periodo, null));
+  if (podeLerOAno(eu)) return abrirLeituraDoAno(eu, salvo, periodo, local);
   // Antes do lançamento, confirma que está tudo pronto.
   const mostrarPronto = () => {
     const t = abrirTela(`<p class="tela-cliente-olho">Mapa do Ano · ${dataBR(periodo.inicio)} a ${dataBR(periodo.fim)}</p>
@@ -360,7 +409,7 @@ async function abrirMapaDoAno(eu, salvo) {
       <p class="tela-cliente-intro">A leitura do seu Mapa do Ano está nos últimos ajustes e chega aqui no lançamento, no fim de dezembro. Seus dados já estão guardados: quando ela for liberada, é só voltar e abrir.</p>
       <button class="tela-cliente-botao tela-cliente-botao--leve" type="button" data-trocar>Trocar a cidade do aniversário</button>`);
     t.querySelector('[data-trocar]').addEventListener('click', async () => {
-      local = await pedirLocalDoAniversario(eu, salvo, periodo, local);
+      ({ local } = await pedirLocalDoAniversario(eu, salvo, periodo, local));
       mostrarPronto();
     });
   };

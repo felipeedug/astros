@@ -1,8 +1,11 @@
 // Mapa do Ano: transforma o cálculo (mapa-do-ano-calculo.js) em leitura. Sem tela: devolve capítulos,
-// cada um com blocos { casa, titulo, sub, datas, paragrafos }. Nada de signo, planeta, casa ou aspecto aqui.
+// cada um com blocos { casa, titulo, sub, datas, paragrafos, fontes }. Nada de signo, planeta, casa ou aspecto
+// nos parágrafos: de onde veio cada um fica em `fontes` (mesma ordem), que a tela mostra em símbolos, bem pequeno.
 // textos = data/interpretations-ano.json · resumos = summaries.houseSigns de data/interpretations.json
 // chaves = data/sun-ascendant-interpretations.json (a chave de cada Sol com ascendente)
 // nomesDaVida = mapLifeAreas (app.js), para ligar cada área ao Mapa da Vida.
+
+import { REGENTES } from './mapa-do-ano-calculo.js?v=20261221d';
 
 const maiuscula = (t) => t.charAt(0).toUpperCase() + t.slice(1);
 const minuscula = (t) => t.charAt(0).toLowerCase() + t.slice(1);
@@ -17,7 +20,27 @@ const AREAS_CURTAS = ['Atitudes', 'Dinheiro', 'Aprender', 'Família', 'Afetos', 
 const mesCurto = new Intl.DateTimeFormat('pt-BR', { month: 'short', timeZone: 'America/Sao_Paulo' });
 const mesEAno = (ms) => `${mesCurto.format(new Date(ms)).replace('.', '')}/${dataPorExtenso(ms).slice(-2)}`;
 const juntar = (lista, entre = ', ', ultimo = ' e ') => (lista.length < 2 ? lista.join('') : `${lista.slice(0, -1).join(entre)}${ultimo}${lista[lista.length - 1]}`);
+const SIGNO_DO_SINAL = { Gêmeos: 2, Câncer: 3, Capricórnio: 9, Aquário: 10 };
+const PLANETA_DO_SINAL = { Saturno: 'Saturn', Mercúrio: 'Mercury', Urano: 'Uranus', Júpiter: 'Jupiter', Vênus: 'Venus', Marte: 'Mars' };
 const paraFora = { conjuncao: 'encontro', sextil: 'facil', trigono: 'facil', quadratura: 'tenso', oposicao: 'tenso' };
+
+// As notações (pedido do Felipe: como no Mapa da Vida). Cada fonte é uma lista de passos, e cada passo, uma
+// lista de peças. A letra diz o mapa: N = nascimento, A = ano, T = trânsito (o céu ao longo do ano).
+const P = (planeta, signo) => ({ planeta, signo });
+const C = (casa) => ({ casa });
+const S = (signo) => ({ signo });
+const X = (aspecto) => ({ aspecto });
+const R = { volta: true };
+const N = (...pecas) => [{ mapa: 'N' }, ...pecas];
+const A = (...pecas) => [{ mapa: 'A' }, ...pecas];
+const T = (...pecas) => [{ mapa: 'T' }, ...pecas];
+const com = (texto, ...passos) => (texto ? { texto, fonte: passos.filter(Boolean) } : null);
+const TENSOS = ['quadratura', 'oposicao'];
+const FACEIS = ['sextil', 'trigono'];
+// Os aspectos que pesaram, do mais exato ao mais largo (no máximo três, para caber)
+const porAspecto = (estado, tipos) => [...estado.aspectos].filter((a) => tipos.includes(a.tipo)).sort((a, b) => a.orbe - b.orbe).slice(0, 3)
+  .map((a) => [...A(P(estado.planeta), X(a.tipo)), ...N(P(a.com))]);
+const pesaram = { bem: FACEIS, mal: TENSOS, misto: [...FACEIS, ...TENSOS], nenhum: [] };
 
 export function montarLeitura(r, { textos, resumos, nomesDaVida, chaves }) {
   const usados = new Set();
@@ -28,6 +51,12 @@ export function montarLeitura(r, { textos, resumos, nomesDaVida, chaves }) {
     return { voce: `${primeira}.`, conselho: segunda };
   };
   const area = (casa) => textos.areas[casa];
+  const { N: natal, A: doAno } = r.posicoes;
+  // As três leituras de uma área: como a pessoa é, para onde o ano leva e o que ajuda
+  const eAssim = (t) => com(`**Você é assim:** ${minuscula(metades(t.signo, t.casa).voce)}`, N(C(t.casa), S(t.signo)));
+  const leva = (t) => A(S(t.signo), C(t.caminho));
+  const ajudado = (t) => A(P(t.regente), C(t.ajuda));
+  const ascDoAno = A(P('Ascendant'), S(r.energia.doAno));
   const limpos = (lista) => lista.filter(Boolean);
   const vida = (casa) => `No seu Mapa da Vida: ${nomesDaVida[casa]}`;
   let portaAberta = false;
@@ -41,12 +70,15 @@ export function montarLeitura(r, { textos, resumos, nomesDaVida, chaves }) {
     const sombra = culpado && umaVez(`Repare se ${textos.sombras[culpado.signo]}`);
     const porta = portaAberta ? '' : ` ${textos.porta}`;
     portaAberta = true;
+    const regente = REGENTES[lida.signo];
     // A saída: só nas áreas tensas, e cada conselho uma vez
     const saida = lida.areaDeSaida === lida.casa ? textos.saidas.propria : textos.saidas[lida.areaDeSaida];
     const conselho = umaVez(saida) ?? umaVez(`A saída também passa por ${minuscula(area(lida.areaDeSaida))}.`);
     return limpos([
-      `**Atenção:** ${aviso}${origem ? ` ${origem}` : ''}${sombra ? ` ${sombra}` : ''}${porta}`,
-      conselho && `**Se esta área travar:** ${minuscula(conselho)}`
+      com(`**Atenção:** ${aviso}${origem ? ` ${origem}` : ''}${sombra ? ` ${sombra}` : ''}${porta}`,
+        ...(culpado ? [A(P(culpado.planeta), S(culpado.signo), C(culpado.casa)), ...porAspecto(culpado, TENSOS)]
+          : lida.confirmacao.planetas.flatMap((p) => porAspecto(p, TENSOS)).slice(0, 3))),
+      conselho && com(`**Se esta área travar:** ${minuscula(conselho)}`, N(P(regente), C(natal.casas[regente])))
     ]);
   };
 
@@ -55,20 +87,21 @@ export function montarLeitura(r, { textos, resumos, nomesDaVida, chaves }) {
     const bloco = {
       casa: lida.casa, titulo: area(lida.casa), sub: vida(lida.casa),
       paragrafos: limpos([
-        `**Você é assim:** ${minuscula(metades(lida.signo, lida.casa).voce)}`,
+        eAssim(lida),
         lida.casa === 7 ? textos.relacaoE : null,
-        `**Neste ano:** ${minuscula(textos.principais[lida.casa][lida.caminho].caminho)}`,
-        `**O que ajuda:** ${minuscula(textos.principais[lida.casa][lida.ajuda].ajuda)}`,
+        com(`**Neste ano:** ${minuscula(textos.principais[lida.casa][lida.caminho].caminho)}`, leva(lida)),
+        com(`**O que ajuda:** ${minuscula(textos.principais[lida.casa][lida.ajuda].ajuda)}`, ajudado(lida)),
         ...alerta(lida)
       ])
     };
     if (lida.casa === 2) {
       const d = r.dinheiro;
       const registrado = d.registrado.tom === 'mal' && d.trabalhoComprometido ? 'malComTrabalho' : d.registrado.tom;
+      const conta = (e) => [A(P(e.planeta), S(e.signo), C(e.casa)), ...porAspecto(e, pesaram[e.tom])];
       bloco.paragrafos.push(
-        `**Dinheiro registrado:** ${textos.dinheiro.registrado[registrado]}`,
-        `**Dinheiro não registrado:** ${textos.dinheiro.naoRegistrado[d.naoRegistrado.tom]}`,
-        `**Dinheiro de investimento:** ${textos.dinheiro.investimento[d.investimento.tom]}`,
+        com(`**Dinheiro registrado:** ${textos.dinheiro.registrado[registrado]}`, ...conta(d.registrado)),
+        com(`**Dinheiro não registrado:** ${textos.dinheiro.naoRegistrado[d.naoRegistrado.tom]}`, ...conta(d.naoRegistrado)),
+        com(`**Dinheiro de investimento:** ${textos.dinheiro.investimento[d.investimento.tom]}`, ...conta(d.investimento)),
         '**Nota:** registrado é todo dinheiro oficial. Aposentadoria, pensão, serviço com nota fiscal e fundo de garantia também contam. Ficou com dúvida? Fale com a gente.'
       );
     }
@@ -82,7 +115,8 @@ export function montarLeitura(r, { textos, resumos, nomesDaVida, chaves }) {
   };
   const tema = r.temaForte;
   const temaForte = limpos([
-    `**O tema forte do seu ano é ${minuscula(area(tema.casa))}.** ${textos.temas[tema.casa]}${tema.pessoais.length ? ` ${textos.temas.maisForte}` : ''}`,
+    com(`**O tema forte do seu ano é ${minuscula(area(tema.casa))}.** ${textos.temas[tema.casa]}${tema.pessoais.length ? ` ${textos.temas.maisForte}` : ''}`,
+      A(P(tema.planeta), C(tema.casa)), ...tema.pessoais.map((p) => [...A(P(tema.planeta), X('conjuncao')), ...N(P(p))])),
     jaTemAlguem(tema.casa)
   ]);
 
@@ -92,7 +126,7 @@ export function montarLeitura(r, { textos, resumos, nomesDaVida, chaves }) {
     datas: e.ate && e.ate < r.fim ? periodo(e.desde, e.ate) : `a partir de ${dataPorExtenso(e.desde)}`,
     paragrafos: limpos([
       e.planeta === 'Jupiter' ? null : umaVez(textos.fases[e.fase]),
-      `${textos.entradas[`${e.planeta}:${e.casa}`]} ${umaVez(textos.filtros[e.signo]) ?? ''}`.trim(),
+      com(`${textos.entradas[`${e.planeta}:${e.casa}`]} ${umaVez(textos.filtros[e.signo]) ?? ''}`.trim(), [...T(P(e.planeta, e.signo), S(e.signo)), ...N(C(e.casa))]),
       jaTemAlguem(e.casa),
       e.exagero ? umaVez(textos.exageros[e.planeta]) : null
     ])
@@ -107,7 +141,7 @@ export function montarLeitura(r, { textos, resumos, nomesDaVida, chaves }) {
     return {
       titulo: i ? null : 'Datas para acompanhar', datas: `por volta de ${juntar(a.exatos.map(dataPorExtenso))}`,
       paragrafos: limpos([
-        `${base.abertura} ${variacoes[n % variacoes.length]} ${base[conselho]}`,
+        com(`${base.abertura} ${variacoes[n % variacoes.length]} ${base[conselho]}`, [...T(P(a.planeta), X(a.tipo)), ...N(P(a.com))]),
         a.exatos.length > 1 ? umaVez('A primeira data mostra o assunto, a volta pede revisão, e a última ajuda a concluir.') : null
       ])
     };
@@ -117,44 +151,45 @@ export function montarLeitura(r, { textos, resumos, nomesDaVida, chaves }) {
   const jaLidas = new Map(r.principais.map((p) => [p.casa, p]));
   let crescimentos = 0;
   const periodos = r.marte.map((t) => {
-    const paragrafos = limpos([textos.marte[t.casa], jaTemAlguem(t.casa)]);
+    const paragrafos = limpos([com(textos.marte[t.casa], [...T(P('Mars')), ...N(C(t.casa))]), jaTemAlguem(t.casa)]);
     if (jaLidas.has(t.casa)) {
       // Já foi lida no começo: repete aqui, para ninguém precisar voltar (pedido do Felipe)
       const lida = jaLidas.get(t.casa);
       paragrafos.push(
-        `**Você é assim:** ${minuscula(metades(lida.signo, lida.casa).voce)}`,
-        `**Como vimos no começo:** ${minuscula(textos.principais[lida.casa][lida.caminho].caminho)}`,
-        `**O que ajuda:** ${minuscula(textos.principais[lida.casa][lida.ajuda].ajuda)}`
+        eAssim(lida),
+        com(`**Como vimos no começo:** ${minuscula(textos.principais[lida.casa][lida.caminho].caminho)}`, leva(lida)),
+        com(`**O que ajuda:** ${minuscula(textos.principais[lida.casa][lida.ajuda].ajuda)}`, ajudado(lida))
       );
-      if (lida.confirmacao.tom === 'mal') paragrafos.push(umaVez('**Atenção:** esta área pede mais cuidado neste ano, e este é o período em que ela mais se movimenta. Vá com calma e cuide dos combinados.')
-        ?? '**Atenção:** aqui também vale um cuidado maior. Não decida no calor da hora.');
+      if (lida.confirmacao.tom === 'mal') paragrafos.push(com(umaVez('**Atenção:** esta área pede mais cuidado neste ano, e este é o período em que ela mais se movimenta. Vá com calma e cuide dos combinados.')
+        ?? '**Atenção:** aqui também vale um cuidado maior. Não decida no calor da hora.',
+      ...lida.confirmacao.planetas.flatMap((p) => porAspecto(p, TENSOS)).slice(0, 3)));
     } else if (t.casa === 6) {
       // Rotina e trabalho do dia a dia: conselhos próprios, para conversar com a abertura
       paragrafos.push(
-        `**Você é assim:** ${minuscula(metades(t.signo, t.casa).voce)}`,
-        `**Como crescer aqui:** ${minuscula(textos.principais[6][t.caminho].caminho)}`,
-        `**O que ajuda:** ${minuscula(textos.principais[6][t.ajuda].ajuda)}`
+        eAssim(t),
+        com(`**Como crescer aqui:** ${minuscula(textos.principais[6][t.caminho].caminho)}`, leva(t)),
+        com(`**O que ajuda:** ${minuscula(textos.principais[6][t.ajuda].ajuda)}`, ajudado(t))
       );
     } else {
       // O da casa 1 já abriu a leitura
-      if (t.casa !== 1) paragrafos.push(`**Você é assim:** ${minuscula(metades(t.signo, t.casa).voce)}`);
+      if (t.casa !== 1) paragrafos.push(eAssim(t));
       const caminho = umaVez(metades(t.signo, t.caminho).conselho);
       const ajuda = umaVez(metades(t.signoDaAjuda, t.ajuda).conselho);
       if (caminho) {
         const inicio = textos.cresce.inicios[crescimentos++ % textos.cresce.inicios.length];
         const trabalho = t.caminho === 10 ? umaVez(textos.cresce.trabalho) : null;
-        paragrafos.push(`**${inicio} ${textos.cresce[t.caminho].cresce}:** ${caminho}${trabalho ? ` ${trabalho}` : ''}`);
+        paragrafos.push(com(`**${inicio} ${textos.cresce[t.caminho].cresce}:** ${caminho}${trabalho ? ` ${trabalho}` : ''}`, leva(t)));
       }
       if (ajuda) {
         const porque = umaVez(textos.cresce.porque);
-        paragrafos.push(`**O que ajuda você é ${textos.cresce[t.ajuda].ajuda}:** ${ajuda}${porque ? ` ${porque}` : ''}`);
+        paragrafos.push(com(`**O que ajuda você é ${textos.cresce[t.ajuda].ajuda}:** ${ajuda}${porque ? ` ${porque}` : ''}`, A(P(t.regente), S(t.signoDaAjuda), C(t.ajuda))));
       }
     }
     if (t.exagero) {
-      paragrafos.push(umaVez(textos.exageros[t.exagero === 2 ? 'MarsDuplo' : 'Mars'])
-        ?? 'Aqui também vale o cuidado com o exagero: respire antes de agir.');
+      paragrafos.push(com(umaVez(textos.exageros[t.exagero === 2 ? 'MarsDuplo' : 'Mars'])
+        ?? 'Aqui também vale o cuidado com o exagero: respire antes de agir.', [...T(P('Mars')), ...N(C(t.casa), S(t.signo))]));
     }
-    if (t.volta) paragrafos.push(`**${t.volta.desde ? `De ${periodo(t.volta.desde, t.volta.ate)}` : `Até ${dataPorExtenso(t.volta.ate)}`}**, ${minuscula(textos.volta[t.casa])}`);
+    if (t.volta) paragrafos.push(com(`**${t.volta.desde ? `De ${periodo(t.volta.desde, t.volta.ate)}` : `Até ${dataPorExtenso(t.volta.ate)}`}**, ${minuscula(textos.volta[t.casa])}`, [...T(P('Mars'), R), ...N(C(t.casa))]));
     paragrafos.push(...alerta(t));
     return {
       casa: t.casa, titulo: area(t.casa), sub: vida(t.casa),
@@ -193,11 +228,11 @@ export function montarLeitura(r, { textos, resumos, nomesDaVida, chaves }) {
     })
   };
   const momentos = limpos([
-    comecar && `**Para começar:** ${periodo(comecar.entrada, comecar.saida)}, em ${minuscula(area(comecar.casa))}.`,
-    firme ? `**Para decidir:** por volta de ${dataPorExtenso(firme.exatos[0])}, quando as coisas tendem a fluir melhor.`
+    comecar && com(`**Para começar:** ${periodo(comecar.entrada, comecar.saida)}, em ${minuscula(area(comecar.casa))}.`, [...T(P('Mars')), ...N(C(comecar.casa))]),
+    firme ? com(`**Para decidir:** por volta de ${dataPorExtenso(firme.exatos[0])}, quando as coisas tendem a fluir melhor.`, [...T(P(firme.planeta), X(firme.tipo)), ...N(P(firme.com))])
       : `**Para decidir:** ${depois ? `depois de ${dataPorExtenso(depois)}, quando a fase de revisão termina` : 'sem pressa, depois de dormir sobre o assunto'}.`,
-    volta ? `**Para rever e descansar:** ${volta.desde ? periodo(Math.max(volta.desde, r.inicio), Math.min(volta.ate, r.fim)) : `até ${dataPorExtenso(volta.ate)}`}.`
-      : recolher?.entrada ? `**Para descansar e voltar para si:** ${periodo(recolher.entrada, recolher.saida)}.`
+    volta ? com(`**Para rever e descansar:** ${volta.desde ? periodo(Math.max(volta.desde, r.inicio), Math.min(volta.ate, r.fim)) : `até ${dataPorExtenso(volta.ate)}`}.`, T(P('Mars'), R))
+      : recolher?.entrada ? com(`**Para descansar e voltar para si:** ${periodo(recolher.entrada, recolher.saida)}.`, [...T(P('Mars')), ...N(C(12))])
         : `**Para descansar:** o último mês antes do seu próximo aniversário.`,
     tensas.size && `**Para ter mais atenção:** ${juntar([...tensas].sort((a, b) => a - b).map((casa) => minuscula(area(casa))), '; ', '; ')}.`
   ]);
@@ -206,54 +241,73 @@ export function montarLeitura(r, { textos, resumos, nomesDaVida, chaves }) {
   const geral = (s) => Number(/^(Câncer|Gêmeos|Aquário|Capricórnio|Planeta)/.test(s));
   const sinais = [...r.sinais.lista].sort((a, b) => geral(a) - geral(b)).slice(0, 4);
 
-  return [
+  const objetivoDe = [...A(P('Ascendant')), ...N(C(r.objetivos[0].casaDeNascimento))];
+  // Os planetas do ano que caem numa área de nascimento
+  const peso = (casa) => { const a = r.areas.find((x) => x.casa === casa); return a && [...A(...a.planetas.map((p) => P(p))), ...N(C(casa))]; };
+  // Cada sinal já diz de onde veio: "Saturno na 2", "Câncer na 2"
+  const fonteDoSinal = (s) => {
+    const na = (planetas, casas) => planetas.filter((p) => casas.includes(doAno.casas[p])).map((p) => A(P(p), C(doAno.casas[p])));
+    if (s.startsWith('Júpiter ou')) return na(['Jupiter', 'Neptune'], [9, 12]);
+    if (s.startsWith('Planeta')) return na(Object.keys(doAno.casas), [12]);
+    const [, nome, casa] = s.match(/^(\S+) na (\d+)/);
+    return SIGNO_DO_SINAL[nome] === undefined ? na([PLANETA_DO_SINAL[nome]], [Number(casa)]) : [A(S(SIGNO_DO_SINAL[nome]), C(Number(casa)))];
+  };
+  const regenteDoAno = REGENTES[r.energia.doAno];
+  const regenteDaSaude = REGENTES[doAno.abre[5]];
+
+  const capitulos = [
     { id: 'resumo', titulo: 'O seu ano em resumo', datas: periodo(r.inicio, r.fim), roda, blocos: [{ paragrafos: [
-      `A chave do seu ano é **${chave}**. ${objetivo.split('. ')[0].replace(/\.?$/, '.')}`,
-      ...(tipoDeAno ? [`**${tipoDeAno.split('. ')[0]}.** ${tipoDeAno.split('. ').slice(1).join('. ')}`] : []),
+      com(`**${objetivo.split('. ')[0].replace(/\.?$/, '.')}**`, objetivoDe),
+      ...(tipoDeAno ? [com(`**${tipoDeAno.split('. ')[0]}.** ${tipoDeAno.split('. ').slice(1).join('. ')}`, ascDoAno, mesmaEnergia && N(P('Ascendant'), S(r.energia.deNascimento)))] : []),
       ...temaForte,
-      `**Também se movimentam:** ${juntar(destaques.slice(1).map((casa) => minuscula(area(casa))), '; ', '; ')}.`,
+      com(`**Também se movimentam:** ${juntar(destaques.slice(1).map((casa) => minuscula(area(casa))), '; ', '; ')}.`, ...destaques.slice(1).map(peso)),
       ...momentos
     ] }] },
-    ...(r.anoAnterior.length ? [{ id: 'ano-anterior', titulo: 'O que ficou do ano anterior', blocos: [{ paragrafos: r.anoAnterior.map(({ planeta, signo }, i) => {
+    ...(r.anoAnterior.length ? [{ id: 'ano-anterior', titulo: 'O que ficou do ano anterior', blocos: [{ paragrafos: r.anoAnterior.map(({ planeta, signo, casaNoAno }, i) => {
       const { licao, agora } = textos.anoAnterior.planetas[planeta];
       const onde = `Isso pode aparecer ${textos.anoAnterior.signos[signo]}.`;
-      return i ? `**Uma coisinha a mais:** ${licao} ${agora.replace('Neste ano, ', 'Agora, ')}`
-        : `**A sua lição de casa:** no ano que passou, ${licao} ${onde} ${agora}`;
+      return com(i ? `**Uma coisinha a mais:** ${licao} ${agora.replace('Neste ano, ', 'Agora, ')}`
+        : `**A sua lição de casa:** no ano que passou, ${licao} ${onde} ${agora}`, [...N(P(planeta), S(signo)), ...A(C(casaNoAno))]);
     }) }] }] : []),
     { id: 'energia', titulo: 'A energia do seu ano', blocos: [{ paragrafos: limpos([
-      `**Você é assim:** ${minuscula(metades(r.energia.deNascimento, 1).voce)}`,
+      com(`**Você é assim:** ${minuscula(metades(r.energia.deNascimento, 1).voce)}`, N(P('Ascendant'), S(r.energia.deNascimento))),
       mesmaEnergia ? maiuscula(textos.energiaIgual) : null,
-      `**A chave do seu ano é ${chave}.** Guarde essa frase e volte a ela quando ficar em dúvida.`,
-      `**O verbo do seu ano é ${energia.verbo}.** Neste ano, ${energia.ano}`,
-      `**Cuide de** ${energia.cuide}${r.energia.tensa ? ` ${textos.cuidado[mesmaEnergia ? 'conhecida' : 'nova']}` : ''}`,
-      `**A sua motivação aparece** ${textos.motivacao[r.energia.casaDoSol]}${r.energia.casaDoRegente === r.energia.casaDoSol && r.energia.casaDoRegente !== 12 ? ` ${textos.motivacao.junto}` : ''}`,
+      com(`**A chave do seu ano é ${chave}.** Guarde essa frase e volte a ela quando ficar em dúvida.`, N(P('Sun'), S(r.energia.doSol)), ascDoAno),
+      com(`**O verbo do seu ano é ${energia.verbo}.** Neste ano, ${energia.ano}`, ascDoAno),
+      com(`**Cuide de** ${energia.cuide}${r.energia.tensa ? ` ${textos.cuidado[mesmaEnergia ? 'conhecida' : 'nova']}` : ''}`, ascDoAno),
+      com(`**A sua motivação aparece** ${textos.motivacao[r.energia.casaDoSol]}${r.energia.casaDoRegente === r.energia.casaDoSol && r.energia.casaDoRegente !== 12 ? ` ${textos.motivacao.junto}` : ''}`, A(P('Sun'), C(r.energia.casaDoSol)),
+        r.energia.casaDoRegente === r.energia.casaDoSol && r.energia.casaDoRegente !== 12 && regenteDoAno !== 'Sun' && A(P(regenteDoAno), C(r.energia.casaDoRegente))),
       // Regente do ascendente do ano na 12: ano de perdas e de coisas difíceis de entender. Vira alerta
-      r.energia.casaDoRegente === 12 ? `**Atenção:** ${textos.anoPorDentro}` : r.energia.casaDoRegente === r.energia.casaDoSol ? null : `**O que ajuda essa energia** é ${textos.cresce[r.energia.casaDoRegente].ajuda}.`,
-      objetivo,
-      r.casaDaIdade ? `**A sua idade também conta:** esta é uma fase ${textos.idade[r.casaDaIdade]}${r.casaDaIdade === tema.casa ? ` ${textos.idade.reforco}` : ''}` : null
+      r.energia.casaDoRegente === 12 ? com(`**Atenção:** ${textos.anoPorDentro}`, A(P(regenteDoAno), C(12))) : r.energia.casaDoRegente === r.energia.casaDoSol ? null : com(`**O que ajuda essa energia** é ${textos.cresce[r.energia.casaDoRegente].ajuda}.`, A(P(regenteDoAno), C(r.energia.casaDoRegente))),
+      com(objetivo, objetivoDe),
+      r.casaDaIdade ? com(`**A sua idade também conta:** esta é uma fase ${textos.idade[r.casaDaIdade]}${r.casaDaIdade === tema.casa ? ` ${textos.idade.reforco}` : ''}`, N(C(r.casaDaIdade))) : null
     ]) }] },
     { id: 'principais', titulo: 'Relacionamento, trabalho e dinheiro', blocos: principais },
     // Só quando há sinal: se está tudo bem, a leitura não fala de saúde
     ...(r.saude ? [{ id: 'saude', titulo: 'O cuidado com a sua saúde', blocos: [{ paragrafos: limpos([
-      r.saude.ignorados ? `**Atenção:** ${textos.saude.ignorados}${r.saude.firme ? ` ${textos.saude.firme}` : ''}` : null,
-      r.saude.plutao ? `**Atenção:** ${textos.saude.plutao[r.saude.plutao]}` : null,
-      r.saude.ignorados || r.saude.plutao ? null : `**Atenção:** ${textos.saude.alerta}`,
-      r.saude.parte === null ? null : `**Olhe com mais carinho para** ${textos.saude.partes[r.saude.parte]}. ${textos.saude.conte}`,
-      r.saude.antigo ? `**Não deixe para depois:** ${textos.saude.antigo}` : null,
+      r.saude.ignorados ? com(`**Atenção:** ${textos.saude.ignorados}${r.saude.firme ? ` ${textos.saude.firme}` : ''}`, A(C(6), S(doAno.abre[5])), A(P(regenteDaSaude), C(12))) : null,
+      r.saude.plutao ? com(`**Atenção:** ${textos.saude.plutao[r.saude.plutao]}`, doAno.casas.Pluto === r.saude.plutao ? A(P('Pluto'), C(r.saude.plutao)) : [...T(P('Pluto')), ...N(C(r.saude.plutao))]) : null,
+      r.saude.ignorados || r.saude.plutao ? null : com(`**Atenção:** ${textos.saude.alerta}`, ...r.saude.tensos.map((p) => A(P(p), C(doAno.casas[p])))),
+      r.saude.parte === null ? null : com(`**Olhe com mais carinho para** ${textos.saude.partes[r.saude.parte]}. ${textos.saude.conte}`, A(C(6), S(r.saude.parte))),
+      r.saude.antigo ? com(`**Não deixe para depois:** ${textos.saude.antigo}`, A(C(12), S(doAno.abre[11]))) : null,
       `**Não espere:** ${textos.saude.naoEspere}`,
       `**Nota:** ${textos.saude.nota}`
     ]) }] }] : []),
     { id: 'sinais', titulo: 'Os sinais do seu ano', blocos: [{ paragrafos: [
-      ...sinais.map((s) => `${textos.sinais[s]}${s.startsWith('Júpiter ou') && r.sinais.vozDeNascimento ? ` ${textos.sinais['E no nascimento também']}` : ''}`),
-      `**O seu lado que cuida:** ${textos.sinais.Lua[r.sinais.lua]}`
+      ...sinais.map((s) => com(`${textos.sinais[s]}${s.startsWith('Júpiter ou') && r.sinais.vozDeNascimento ? ` ${textos.sinais['E no nascimento também']}` : ''}`, ...fonteDoSinal(s))),
+      com(`**O seu lado que cuida:** ${textos.sinais.Lua[r.sinais.lua]}`, A(P('Moon'), C(r.sinais.lua)))
     ] }] },
     ...(entradas.length || encontros.length ? [{ id: 'movimentos', titulo: 'Os movimentos maiores', blocos: [...entradas, ...encontros] }] : []),
     { id: 'periodos', titulo: 'Os períodos do seu ano', blocos: periodos },
     { id: 'fechamento', titulo: 'Para levar com você', blocos: [{ paragrafos: [
-      `**O propósito do seu ano:** para além do que acontecer, este é um ano para ${[r.proposito.signo, ...r.proposito.planetas].map((k) => textos.proposito[k]).join(' ')}`,
+      com(`**O propósito do seu ano:** para além do que acontecer, este é um ano para ${[r.proposito.signo, ...r.proposito.planetas].map((k) => textos.proposito[k]).join(' ')}`, A(C(9), S(r.proposito.signo), ...r.proposito.planetas.map((p) => P(p)))),
       textos.proposito.extra,
       textos.fechamento, 'Com carinho, Equipe Entre Estrelas'] }] }
   ];
+  // Separa o texto da notação: os parágrafos seguem limpos
+  return capitulos.map((c) => ({ ...c, blocos: c.blocos.map((b) => ({
+    ...b, paragrafos: b.paragrafos.map((p) => p.texto ?? p), fontes: b.paragrafos.map((p) => p.fonte ?? [])
+  })) }));
 }
 
 export function leituraEmTexto(capitulos) {

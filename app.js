@@ -1999,13 +1999,33 @@ window.entreEstrelasMapa = {
   // Mapa do Ano (js/mapa-do-ano-tela.js): o mapa de nascimento já gerado, os nomes das áreas e a
   // mandala do ano por cima da de nascimento (vai no PDF).
   natalChart: () => currentChart,
+  retrogrados: () => [...currentRetrogradePlanets],
+  // As letras, cores e nomes dos símbolos, para as notações e as tabelas do Mapa do Ano
+  simbolos: {
+    signos: signGlyphs, nomesDosSignos: signNames, planetas: objectGlyphs, rotulos: objectLabels,
+    coresDosAspectos: aspectColors, cor: (signo) => signColors[signElements[signo]]
+  },
   areas: mapLifeAreas,
-  async renderYear(ano, local) {
+  // exato = { instante, longitudes, houses }: o cálculo da leitura, para o desenho, a hora e as tabelas
+  // mostrarem o mesmo minuto
+  async renderYear(ano, local, exato) {
     await waitForPdfFonts();
     await this.selectPlace('solar', local);
     document.querySelector('#map-type').value = 'solar';
     document.querySelector('#solar-year').value = ano;
     await renderSolarExperience();
+    if (exato) {
+      const lugar = currentSolarChart.returnPlace;
+      const naHora = (verao) => new Date(Math.round(exato.instante / 60000) * 60000 + effectiveZone(lugar, verao) * 3600000).toISOString();
+      const verao = await hasHistoricalBrazilianDst(lugar, naHora(false).slice(0, 10));
+      const quando = naHora(verao);
+      Object.assign(currentSolarChart, {
+        longitudes: { ...withLunarNodes(exato.longitudes), Midheaven: exato.houses[9] }, houses: exato.houses,
+        rising: exato.houses[0], midheaven: exato.houses[9], returnDate: quando.slice(0, 10), returnTime: quando.slice(11, 16)
+      });
+      await renderChartMetadata();
+      renderSolarLayers();
+    }
     return currentSolarChart;
   },
   // Abre a interpretação já pronta (sem o cliente precisar clicar).
