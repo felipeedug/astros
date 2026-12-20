@@ -247,6 +247,30 @@ export function aspectosDeTransito(planeta, posicaoEm, vida, inicio, fim, passo 
   }));
 }
 
+// Marte em cima do Marte de nascimento: começa um novo tempo, de cerca de 2 anos (regra do Felipe).
+// Com Marte retrógrado, o mesmo encontro pode ter até três datas, em menos de 6 meses: é um começo só.
+// Devolve as datas que caem no ano, ou null. jaComecou: a primeira foi antes do aniversário.
+export function novoTempoDeMarte(marteEm, natal, inicio, fim, passo = 86400000) {
+  const folga = 200 * 86400000;
+  const grau = (ms) => mod360(marteEm(ms) - natal + 180) - 180;
+  const grupos = [];
+  for (let antes = inicio - folga; antes < fim; antes += passo) {
+    const [a, b] = [grau(antes), grau(antes + passo)];
+    if ((a >= 0) === (b >= 0) || Math.abs(a) > ORBE) continue;
+    let baixo = antes;
+    let alto = antes + passo;
+    while (alto - baixo > 60000) {
+      const meio = (baixo + alto) / 2;
+      if ((grau(meio) >= 0) === (a >= 0)) baixo = meio; else alto = meio;
+    }
+    const ultimo = grupos[grupos.length - 1];
+    if (ultimo && alto - ultimo[ultimo.length - 1] < folga) ultimo.push(alto); else grupos.push([alto]);
+  }
+  const noAno = (ms) => ms >= inicio && ms < fim;
+  const grupo = grupos.find((g) => g.some(noAno));
+  return grupo ? { exatos: grupo.filter(noAno), jaComecou: grupo[0] < inicio } : null;
+}
+
 // Sinais do Felipe: combinações que deixam a leitura dizer algo concreto (bloco 15). Tudo no mapa do ano.
 // O planeta na casa fala mais forte do que o signo que abre a casa, então os dois não aparecem juntos.
 // Se o mesmo planeta já entra nessa área pelo céu, o texto da entrada conta a história, e o sinal sai.
@@ -389,6 +413,7 @@ export function montarMapaDoAno({ vida, ano, inicio, fim, idade, posicaoEm }) {
     },
     principais: [7, 10, 2].map(casaNoAno),   // relacionamento, trabalho e dinheiro entram sempre
     areas, angulares, marte, entradas, aspectosDoAno,
+    novoTempo: novoTempoDeMarte(marteEm, vida.longitudes.Mars, inicio, fim),
     dinheiro: {
       registrado: estadoDoPlaneta('Venus', vida, ano),
       naoRegistrado: estadoDoPlaneta('Mercury', vida, ano),

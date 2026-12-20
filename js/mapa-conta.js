@@ -361,7 +361,7 @@ async function abrirLeituraDoAno(eu, salvo, periodo, local) {
   }
   if (!window.astroWasm) throw new Error('O cálculo não carregou. Atualize a página para tentar de novo.');
   if (!(await preencherEGerar(salvo, true))) throw new Error('Não encontramos a sua cidade de nascimento no catálogo.');
-  const { mostrarMapaDoAno } = await import('./mapa-do-ano-tela.js?v=20261221d');
+  const { mostrarMapaDoAno } = await import('./mapa-do-ano-tela.js?v=20261221h');
   // Outra cidade ou outro ano: sai da leitura, pergunta o que faltar e abre de novo
   const reabrir = async (escolher) => {
     try {

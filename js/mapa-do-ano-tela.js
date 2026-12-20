@@ -1,8 +1,8 @@
 // Mapa do Ano: mostra a leitura na tela e prepara o PDF. Usada por js/mapa-conta.js.
-import { montarMapaDoAno, mod360, PLANETAS } from './mapa-do-ano-calculo.js?v=20261221d';
-import { montarLeitura } from './mapa-do-ano-leitura.js?v=20261221d';
-import { criarCeu } from './mapa-do-ano-ceu.js?v=20261221d';
-import { criarNotacoes, tabelasEmHTML } from './mapa-do-ano-tabelas.js?v=20261221d';
+import { montarMapaDoAno, mod360, PLANETAS } from './mapa-do-ano-calculo.js?v=20261221h';
+import { montarLeitura } from './mapa-do-ano-leitura.js?v=20261221h';
+import { criarCeu } from './mapa-do-ano-ceu.js?v=20261221h';
+import { criarNotacoes, tabelasEmHTML } from './mapa-do-ano-tabelas.js?v=20261221h';
 
 const escapar = (t) => String(t).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const comNegrito = (t) => escapar(t).replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
@@ -13,7 +13,7 @@ const buscar = async (arquivo) => {
 };
 
 export async function lerMapaDoAno({ vida, periodo, local, nomesDaVida }) {
-  const [textos, interpretacoes, chaves] = await Promise.all([buscar('data/interpretations-ano.json?v=20261221d'), buscar('data/interpretations.json?v=20261221d'), buscar('data/sun-ascendant-interpretations.json')]);
+  const [textos, interpretacoes, chaves] = await Promise.all([buscar('data/interpretations-ano.json?v=20261221h'), buscar('data/interpretations.json?v=20261221h'), buscar('data/sun-ascendant-interpretations.json')]);
   const ceu = criarCeu(window.astroWasm);
   // Meio-dia universal do aniversário: o retorno do Sol cai a menos de 3 dias daí
   const perto = (data) => Date.parse(`${data.replace(/-02-29$/, '-02-28')}T12:00:00Z`);
@@ -38,9 +38,9 @@ const classeDo = (p) => {
 const paragrafo = (p, fonte = '') => { const classe = classeDo(p); return `<p${classe ? ` class="${classe}"` : ''}>${comNegrito(p)}${fonte}</p>`; };
 // "Você é assim" vira uma anotação à esquerda, e o ano fica à direita (ideia do Felipe)
 const VOCE = '**Você é assim:** ';
-function lado(paragrafos, fontes) {
+function lado(paragrafos, fontes, lembretes) {
   const nota = paragrafos.find((p) => p.startsWith(VOCE));
-  const ano = paragrafos.map((p, i) => (p === nota ? '' : paragrafo(p, fontes[i]))).join('');
+  const ano = paragrafos.map((p, i) => (p === nota ? '' : lembretes[i] + paragrafo(p, fontes[i]))).join('');
   if (!nota) return ano;
   const voce = nota.slice(VOCE.length);
   return `<div class="ano-lados">
@@ -58,24 +58,27 @@ const bola = (a, x, y) => {
 const etiquetas = (a) => [a.destaque && ['destaque', 'Área em destaque'], a.quando && ['caminho', 'No caminho do ano'], a.atencao && ['atencao', 'Pede mais atenção']]
   .filter(Boolean).map(([tipo, texto]) => `<span class="ano-legenda ano-legenda--${tipo}">${texto}</span>`).join('');
 
+// Os momentos do ano em quadros: a ação, a data e uma linha de explicação
+const quadro = (m, notacao, tag = 'div') => `<${tag} class="ano-momento"><strong>${escapar(m.acao)}</strong><span class="ano-momento-data">${escapar(m.quando.charAt(0).toUpperCase() + m.quando.slice(1))}</span><span>${escapar(m.texto)}${notacao(m.fonte)}</span></${tag}>`;
+const COLUNAS = { 1: 'sao-um', 3: 'sao-tres', 5: 'sao-cinco' };
+const momentosEmHTML = (momentos, notacao) => `<div class="ano-momentos"><p class="ano-momentos-titulo">As datas do seu ano</p><ul class="${COLUNAS[momentos.length] ?? ''}">${momentos.map((m) => quadro(m, notacao, 'li')).join('')}</ul></div>`;
+
 function bloco(b, areas, notacao) {
   const a = b.casa && areas.find((x) => x.casa === b.casa);
   const marcas = a ? etiquetas(a) : '';
   const titulo = `${b.titulo ? `<h4>${escapar(b.titulo)}</h4>` : ''}${b.sub ? `<p class="ano-ligacao">${escapar(b.sub)}</p>` : ''}${marcas ? `<div class="ano-etiquetas">${marcas}</div>` : ''}`;
   // No PDF, só os quadros longos podem continuar na página seguinte
-  const longo = b.paragrafos.join('').length > 600;
+  const longo = b.paragrafos.join('').length > 600 || Boolean(b.momentos);
   return `<article class="interpretation-card ano-bloco${longo ? ' ano-bloco--longo' : ''}">
   ${a ? `<header class="ano-cabeca"><svg class="ano-bola" viewBox="0 0 88 88" aria-hidden="true">${bola(a, 44, 44)}</svg><div>${titulo}</div></header>` : titulo}
-  ${b.datas ? `<p class="ano-datas">${escapar(b.datas.charAt(0).toUpperCase() + b.datas.slice(1))}</p>` : ''}
-  ${lado(b.paragrafos, b.fontes.map(notacao))}
+  ${b.quadro ? quadro(b.quadro, notacao) : ''}${b.datas && b.datas !== b.quadro?.quando ? `<p class="ano-datas">${escapar(b.datas.charAt(0).toUpperCase() + b.datas.slice(1))}</p>` : ''}
+  ${lado(b.paragrafos, b.fontes.map(notacao), b.lembretes.map((m) => (m ? quadro(m, notacao) : '')))}${b.momentos?.length ? momentosEmHTML(b.momentos, notacao) : ''}
 </article>`;
 }
 
 // A roda das 12 áreas (ideia das apresentações do Felipe): acende o que o ano vai mexer.
 // A área 1 fica à esquerda e a conta desce, como na mandala.
-export function rodaEmSVG({ chave, caminho, areas }) {
-  // A chave em linhas curtas, para caber no meio
-  const linhas = chave.split(' ').reduce((l, p) => { if (l.length && `${l[l.length - 1]} ${p}`.length <= 13) l[l.length - 1] += ` ${p}`; else l.push(p); return l; }, []);
+export function rodaEmSVG({ caminho, areas }, anos) {
   const ponto = (casa, raio) => {
     const angulo = Math.PI + (casa - 1) * (Math.PI / 6);
     return [210 + raio * Math.cos(angulo), 210 - raio * Math.sin(angulo)].map((n) => n.toFixed(1));
@@ -87,10 +90,10 @@ export function rodaEmSVG({ chave, caminho, areas }) {
   const bolas = areas.map((a) => bola(a, ...ponto(a.casa, 164))).join('');
   const nomes = (teste) => areas.filter(teste).map((a) => a.nome).join('; ') || 'nenhuma';
   return `<figure class="ano-roda">
-    <svg viewBox="0 0 420 420" role="img" aria-label="${escapar(`As 12 áreas da sua vida neste ano. Chave do ano: ${chave}. Em destaque: ${nomes((a) => a.destaque)}. Pedem atenção: ${nomes((a) => a.atencao)}.`)}">
+    <svg viewBox="0 0 420 420" role="img" aria-label="${escapar(`As 12 áreas da sua vida neste ano. Em destaque: ${nomes((a) => a.destaque)}. Pedem atenção: ${nomes((a) => a.atencao)}.`)}">
       <circle class="ano-roda-trilho" cx="210" cy="210" r="164"/>${arco}${bolas}
-      <text class="ano-roda-rotulo" x="210" y="${204 - linhas.length * 14}">A CHAVE DO SEU ANO</text>
-      ${linhas.map((v, i) => `<text class="ano-roda-verbo" x="210" y="${233 - linhas.length * 14 + i * 28}">${escapar(v)}</text>`).join('')}
+      <text class="ano-roda-rotulo" x="210" y="186">AS ÁREAS DA SUA VIDA</text>
+      <text class="ano-roda-verbo" x="210" y="222">${escapar(anos.join(' a '))}</text>
     </svg>
     <figcaption><span class="ano-legenda ano-legenda--destaque">Áreas em destaque</span><span class="ano-legenda ano-legenda--caminho">No caminho do ano, com o mês em que começa</span>${areas.some((a) => a.atencao) ? '<span class="ano-legenda ano-legenda--atencao">Pedem mais atenção</span>' : ''}</figcaption>
   </figure>`;
@@ -98,11 +101,19 @@ export function rodaEmSVG({ chave, caminho, areas }) {
 
 const BOTAO_PDF = '<button type="button" class="print-button" data-ano-pdf><span aria-hidden="true">⎙</span> Imprimir / salvar PDF</button>';
 
-// A primeira página: o que é o Mapa do Ano e a chave, para dar um gostinho (a roda fica para a seguinte)
-const abertura = ({ datas, roda }) => `<section class="ano-abertura" aria-label="O que é o Mapa do Ano">
+// A explicação em azul, igual à dos capítulos do Mapa da Vida
+const explicacao = (texto) => `<p class="interpretation-introduction ano-explica">${texto}</p>`;
+
+// A primeira página: o que é o Mapa do Ano, os dados e o índice
+const abertura = ({ datas }) => `<div class="interpretation-introduction ano-explica ano-abertura">
       <p>O seu ano não começa em janeiro: ele começa no seu aniversário. O <strong>Mapa do Ano</strong> mostra o que a vida convida você a viver de um aniversário ao outro. Este vai de <strong>${escapar(datas)}</strong>.</p>
       <p>O Mapa da Vida conta como você é. O Mapa do Ano conta como você está: as áreas que mais se movimentam, os períodos bons para agir e os que pedem calma. Ele não é uma previsão fechada. É um apoio para você fazer as suas escolhas.</p>
+    </div>`;
+
+// A capa: a chave e as áreas da vida que o ano movimenta. No PDF, ocupa uma folha inteira
+const capa = ({ datas, roda }) => `<section class="ano-capa" aria-label="A chave do seu ano e as áreas da sua vida">
       <p class="ano-chave"><span class="ano-chave-rotulo">A chave do seu ano</span><strong>${escapar(roda.chave)}</strong><span>É a atitude que abre as portas deste ano. Leve essa frase com você.</span></p>
+      ${rodaEmSVG(roda, datas.match(/\d{4}/g))}
     </section>`;
 
 export function leituraEmHTML(capitulos, nome, { dados = '', notacao = () => '', tabelas = '' } = {}) {
@@ -114,15 +125,16 @@ export function leituraEmHTML(capitulos, nome, { dados = '', notacao = () => '',
     ${abertura(resumo)}
     ${dados ? `<section class="ano-dados" aria-label="Dados usados nesta leitura">${dados}</section>` : ''}
     <nav class="interpretation-bookend ano-indice" aria-label="Capítulos da leitura"><p class="ano-indice-titulo">O que você vai encontrar aqui</p><ol>${lista}</ol></nav>
+    ${capa(resumo)}
     ${capitulos.map((c, i) => `<section class="interpretation-topic ano-capitulo ano-capitulo--${c.id}" id="ano-${c.id}" aria-labelledby="ano-titulo-${c.id}">
       <h3 class="interpretation-subtitle" id="ano-titulo-${c.id}">${i + 1}. ${escapar(c.titulo)}</h3>
       ${c.datas ? `<p class="ano-periodo">${escapar(c.datas)}</p>` : ''}
-      ${c.roda ? rodaEmSVG(c.roda) : ''}${c.blocos.map((b) => bloco(b, areas, notacao)).join('')}
+      ${explicacao(escapar(c.explica))}${c.blocos.map((b) => bloco(b, areas, notacao)).join('')}
     </section>`).join('')}
     <section class="interpretation-topic ano-capitulo ano-capitulo--mandala" id="ano-mandala">
       <h3 class="interpretation-subtitle">${capitulos.length + 1}. Mandala, tabelas e legenda</h3>
-      <article class="interpretation-card ano-bloco"><p>Por dentro, o desenho do seu ano. Por fora, o desenho do seu nascimento.</p><div data-ano-mandala></div></article>
-      <p class="ano-para-estudo">Para quem estuda ou tem curiosidade: no fim de cada análise há símbolos pequenos que mostram de onde ela veio. Você não precisa deles para aproveitar a leitura.</p>
+      ${explicacao('Para quem estuda ou tem curiosidade. Aqui você vê o desenho do seu ano (por dentro) e o do seu nascimento (por fora). Os símbolos pequenos no fim de cada análise mostram de onde ela veio, e você não precisa deles para aproveitar a leitura.')}
+      <article class="interpretation-card ano-bloco"><div data-ano-mandala></div></article>
       ${tabelas}
     </section>
     <div class="ano-acoes">
@@ -163,7 +175,7 @@ export async function mostrarMapaDoAno({ mapa, nome, periodo, local, anos = [], 
   if (!document.querySelector('link[data-mapa-do-ano]')) {
     const folha = document.createElement('link');
     folha.rel = 'stylesheet';
-    folha.href = 'css/mapa-do-ano.css?v=20261221d';
+    folha.href = 'css/mapa-do-ano.css?v=20261221h';
     folha.dataset.mapaDoAno = '';
     document.head.append(folha);
     await new Promise((pronto) => { folha.onload = pronto; folha.onerror = pronto; });

@@ -455,18 +455,66 @@
   "conhecida": "Leve esse cuidado a sério neste ano, mesmo que você já conheça bem essa energia."
  },
  "objetivo": {
-  "1": "O seu objetivo neste ano é você. As suas atitudes pedem autonomia: decidir por si, cuidar da sua imagem e se apresentar ao mundo como você é hoje. Pergunte-se com frequência: \"isto é o que eu quero ou o que esperam de mim?\"",
-  "2": "O seu objetivo neste ano é reconhecer o seu valor. As suas atitudes pedem firmeza com o dinheiro, com o tempo e com o que você aceita receber. Defina uma meta concreta e não faça desconto de si.",
-  "3": "O seu objetivo neste ano é pensar com clareza e dizer o que quer. As suas atitudes pedem lucidez: estudar, perguntar, ouvir e falar sem rodeios. Muita coisa se resolve com uma conversa bem feita.",
-  "4": "O seu objetivo neste ano é ter chão firme por dentro. As suas atitudes pedem um olhar para a família, para a casa e para o que você sente. Antes de decidir lá fora, veja se o seu coração tem onde descansar.",
-  "5": "O seu objetivo neste ano é viver com mais prazer. As suas atitudes pedem espontaneidade: criar, amar, brincar e mostrar o que você faz bem. Reserve na semana um tempo para o que alegra você.",
-  "6": "O seu objetivo neste ano é cuidar do dia a dia. As suas atitudes pedem constância: uma rotina que caiba na sua vida, tarefas em ordem e respeito ao corpo. Mude um hábito de cada vez e dê tempo para ele se firmar.",
-  "7": "O seu objetivo neste ano é cooperar com você para cooperar melhor com o outro. As suas atitudes pedem autoestima e troca: ouvir, negociar e construir junto, sem se perder de si. Repare no que o outro desperta em você, porque ali há um espelho.",
-  "8": "O seu objetivo neste ano é se transformar. As suas atitudes pedem coragem para mexer no que estava guardado e encerrar o que já terminou. Você não precisa passar por isso sem apoio: buscar ajuda também é força.",
-  "9": "O seu objetivo neste ano é ampliar o seu mundo. As suas atitudes pedem confiança: uma formação, uma viagem, uma filosofia que dê sentido ao que você faz. Reveja as crenças que diminuem você e fique com as que fortalecem.",
-  "10": "O seu objetivo neste ano é realizar. As suas atitudes aparecem mais, e as pessoas vão notar o que você faz. Escolha por qual trabalho quer ser reconhecido e dê um passo por mês nessa direção.",
-  "11": "O seu objetivo neste ano é estabelecer as suas metas de vida. As suas atitudes pedem um novo nível de consciência: saber o que você quer, e por quê, antes de sair fazendo. Aproxime-se de quem incentiva você e solte, com respeito, o que ficou pequeno.",
-  "12": "O seu objetivo neste ano é voltar para si. As suas atitudes pedem recolhimento, silêncio e autoconhecimento. Você pode fazer menos coisas e compreender muito mais. Terapia, escrita e descanso são bons companheiros neste caminho."
+  "assunto": {
+   "1": "Os seus comportamentos e atitudes pedem",
+   "2": "Os seus valores e o seu dinheiro pedem",
+   "3": "A sua forma de pensar e de se comunicar pede",
+   "4": "A sua casa e a sua família pedem",
+   "5": "Os seus afetos e a sua criatividade pedem",
+   "6": "A sua rotina e a sua saúde pedem",
+   "7": "As suas relações pedem",
+   "8": "As suas crises e transformações pedem",
+   "9": "A sua fé e os seus estudos pedem",
+   "10": "A sua carreira pede",
+   "11": "As suas amizades e os seus projetos pedem",
+   "12": "O seu mundo interior pede"
+  },
+  "pedido": {
+   "1": "que você decida por si e aja do seu jeito",
+   "2": "que você reconheça o seu valor e não faça desconto de si",
+   "3": "que você pergunte, escute e diga o que quer",
+   "4": "que você olhe para o que sente e tenha chão firme por dentro",
+   "5": "que você viva com mais prazer e mostre o que faz bem",
+   "6": "que você cuide do dia a dia, um hábito de cada vez",
+   "7": "que você coopere com você para cooperar melhor com o outro",
+   "8": "que você se transforme e encerre o que já terminou",
+   "9": "que você amplie o seu mundo e acredite mais",
+   "10": "que você realize e assuma o seu lugar",
+   "11": "que você estabeleça as suas metas de vida",
+   "12": "que você volte para dentro de si"
+  },
+  "explica": {
+   "1": "Ou seja, este é um ano para se escolher, cuidar da sua imagem e se apresentar ao mundo como você é hoje. Pergunte-se com frequência: \"isto é o que eu quero ou o que esperam de mim?\"",
+   "2": "Ou seja, este é um ano de firmeza com o dinheiro, com o tempo e com o que você aceita receber. Defina uma meta concreta e siga com ela.",
+   "3": "Ou seja, este é um ano para estudar, pensar com clareza e falar sem rodeios. Muita coisa se resolve com uma conversa bem feita.",
+   "4": "Ou seja, este é um ano para dar mais atenção à família, à casa e às suas emoções. Antes de decidir lá fora, veja se o seu coração tem onde descansar.",
+   "5": "Ou seja, este é um ano para criar, amar, brincar e agir com mais espontaneidade. Reserve na semana um tempo para o que alegra você.",
+   "6": "Ou seja, este é um ano para montar uma rotina que caiba na sua vida, pôr as tarefas em ordem e respeitar o corpo. Dê tempo para cada mudança se firmar.",
+   "7": "Ou seja, este é um ano para cuidar da autoestima, ouvir, negociar e construir junto, sem se perder de si. Repare no que o outro desperta em você, porque ali há um espelho.",
+   "8": "Ou seja, este é um ano para mexer, com coragem, no que estava guardado. Você não precisa passar por isso sem apoio: buscar ajuda também é força.",
+   "9": "Ou seja, este é um ano para buscar uma formação, uma viagem ou uma filosofia que dê sentido ao que você faz. Reveja as crenças que diminuem você e fique com as que fortalecem.",
+   "10": "Ou seja, neste ano as pessoas vão notar mais o que você faz. Escolha por qual trabalho quer ter reconhecimento e dê um passo por mês nessa direção.",
+   "11": "Ou seja, este é um ano para alcançar um novo nível de consciência: saber o que você quer, e por quê, antes de sair fazendo. Aproxime-se de quem incentiva você e solte, com respeito, o que ficou pequeno.",
+   "12": "Ou seja, este é um ano para estar mais em conexão com você. Escute o seu interior, repare nos seus sonhos e no que o seu inconsciente mostra. Você pode fazer menos coisas e compreender muito mais. Terapia, escrita e descanso são bons companheiros neste caminho."
+  }
+ },
+ "explicacoes": {
+  "resumo": "O ano num olhar só. Aqui você vê o que ele pede de você, a área mais forte e as datas para guardar.",
+  "ano-anterior": "O que ficou por fazer. Aqui você descobre a lição que o ano passado deixou e como retomar agora.",
+  "energia": "O clima geral do ano. Aqui você entende como você é, como está neste ano e qual atitude mais ajuda.",
+  "principais": "Três assuntos que mexem com todo mundo. Aqui você vê o que o ano pede em cada um e o que ajuda.",
+  "saude": "Um lembrete de carinho com o corpo. Aqui você vê o que merece mais atenção neste ano.",
+  "sinais": "Pequenos avisos. Aqui você encontra situações que podem aparecer no dia a dia e o que fazer com elas.",
+  "movimentos": "As mudanças mais longas e profundas. Aqui você vê os temas que duram mais tempo e as datas em que eles ficam mais fortes.",
+  "periodos": "O ano passo a passo. Aqui você vê, em ordem de data, qual área da vida se movimenta em cada época e como aproveitar.",
+  "fechamento": "O sentido de tudo isso. Aqui você encontra o propósito do ano, para lembrar na hora de fazer as suas escolhas."
+ },
+ "novoTempo": {
+  "quadro": "Um ciclo de cerca de 2 anos começa aqui. Repare em como você está vivendo e sentindo.",
+  "abertura": "Um novo tempo vai se iniciar na sua vida, um ciclo de cerca de 2 anos. A forma como você está vivendo e sentindo quando ele começa vai definir se esse tempo vai ser bom ou ruim. Por isso, é importante ter atenção.",
+  "jaComecou": "Um novo tempo começou pouco antes do seu aniversário, um ciclo de cerca de 2 anos, e ele se firma neste ano. A forma como você está vivendo e sentindo agora vai definir se esse tempo vai ser bom ou ruim. Por isso, é importante ter atenção.",
+  "prepare": "nas semanas antes da data, resolva o que está pesando e cuide do que você sente. No dia em que o novo tempo chegar, comece com a atitude que você quer levar adiante.",
+  "etapas": "esse começo vem em etapas. A primeira data abre o novo tempo, e as seguintes ajudam a firmar o que você começou."
  },
  "fases": {
   "chegando": "Um movimento de fundo está se aproximando, e talvez você já perceba os primeiros sinais.",
