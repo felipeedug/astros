@@ -1,7 +1,7 @@
 // Vídeos da comunidade nas páginas Hoje e Inspira·Ação (supabase/092):
 // • Comentários embaixo de cada vídeo, com a foto de quem autorizou mostrar a foto no site.
 // • "Assistiu aqui": quando a pessoa logada assiste a maior parte do vídeo dentro da página,
-//   o site registra (vale pontos: 1 por dia). Conta só o tempo em que o vídeo esteve tocando.
+//   o site registra (vale pontos: valor e teto do mês em pontos_regras). Conta só o tempo em que o vídeo esteve tocando.
 //
 // Como usar na página: o iframe do YouTube leva "enablejsapi=1" no endereço e o atributo
 // data-video="<chave>"; o lugar dos comentários é <div data-comentarios="<chave>"></div>.
@@ -141,7 +141,7 @@ function avisarPonto(pontos) {
   const el = document.createElement('div');
   el.className = 'vc-ponto';
   el.setAttribute('role', 'status');
-  el.innerHTML = `Você assistiu aqui: <b>+${pontos} ${Number(pontos) === 1 ? 'ponto' : 'pontos'}</b> hoje ✨`;
+  el.innerHTML = `Você assistiu aqui: <b>+${pontos} ${Number(pontos) === 1 ? 'ponto' : 'pontos'}</b> na sua Jornada ✨`;
   document.body.append(el);
   setTimeout(() => el.remove(), 4500);
 }
@@ -150,7 +150,7 @@ async function registrar(chave) {
   if (registrados.has(chave)) return;
   registrados.add(chave);
   const { data } = await opcoes.supabase.rpc('registrar_video_assistido', { p_video: chave }).catch(() => ({}));
-  if (data?.ponto_do_dia) avisarPonto(data.pontos ?? 1);
+  if (data?.ponto_do_dia) avisarPonto(data.pontos ?? 5);
 }
 
 async function acompanharVideo(iframe) {

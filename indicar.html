@@ -56,7 +56,7 @@
   <main class="portal-principal">
     <section class="cartao">
       <h1 style="margin-top:0">💛 Indique alguém para a comunidade</h1>
-      <p class="suave" style="margin-bottom:0">A gente só melhora quando todos melhoram juntos. Trazer quem você conhece para o próprio caminho de autoconhecimento também é consciência. Quando a pessoa que você indicou entra na comunidade, você ganha <strong>20 pontos</strong>. ✨</p>
+      <p class="suave" style="margin-bottom:0">A gente só melhora quando todos melhoram juntos. Trazer quem você conhece para o próprio caminho de autoconhecimento também é consciência. Cada indicação enviada vale <strong>5 pontos</strong> na sua Jornada, e quando a pessoa entra na comunidade você ganha <strong>mais 20 pontos</strong>. ✨</p>
       <div class="ind-placar" id="placar" hidden></div>
     </section>
 
@@ -191,7 +191,7 @@
       } else {
         await bot(`Prontinho! 🎉 Obrigado${meuNome ? ', ' + meuNome : ''}! Vou convidar ${n1} com carinho${identificar ? ' e contar que foi você' : ', sem dizer quem indicou'}. Se entrar, eu te aviso!`);
         const r = await placar();
-        if (r?.indicadas) await bot(r.indicadas === 1 ? 'Essa foi a sua primeira indicação. ⭐ Ela já ficou registrada: quando a pessoa entrar na comunidade, você ganha 20 pontos!' : `Já são ${r.indicadas} indicações suas, todas registradas. Cada pessoa que entrar na comunidade vale 20 pontos para você. Obrigado por ajudar a comunidade a crescer! ⭐`);
+        if (r?.indicadas) await bot(r.indicadas === 1 ? 'Essa foi a sua primeira indicação, e ela já vale 5 pontos na sua Jornada. ⭐ Quando a pessoa entrar na comunidade, você ganha mais 20!' : `Já são ${r.indicadas} indicações suas, todas registradas. Cada uma vale 5 pontos na sua Jornada, e mais 20 quando a pessoa entra na comunidade. Obrigado por ajudar a comunidade a crescer! ⭐`);
       }
       const prox = await escolher([['Indicar mais alguém', 'mais'], ['Voltar para a Minha área', 'sair']]);
       if (prox === 'sair') location.href = 'minha-area.html';

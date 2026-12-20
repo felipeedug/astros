@@ -368,7 +368,7 @@
     import { FILTROS, FASES, FASE_E_FILTRO, RECARGA, COLUNAS, PAUSA_TEXTO, carregarCeu, filtroEm, faseEm, recargaEm, recargasEntre, diaISO, conteudoDoDia, VIDEO_AMOSTRA, aplicarAjustes,
       diaHora, diaCurto, horaH, asHora, fonteFiltro, fonteFase } from '../js/hoje.js?v=20261206-astrovida';
     import { postsDasColunas, textosDosFiltros, supabase } from '../js/portal.js?v=20261130-filtros';
-    import { configurarVideos, ligarVideos } from '../js/video-comunidade.js?v=20261217';
+    import { configurarVideos, ligarVideos } from '../js/video-comunidade.js?v=20261220-valores';
     configurarVideos({ supabase, base: '../', voltar: 'hoje/' });
     // Textos dos filtros alterados pela equipe (tela filtros.html)
     aplicarAjustes(await textosDosFiltros().catch(() => null));

@@ -1,10 +1,10 @@
-// A Jornada (pontos da comunidade, supabase/091), mostrada em percentual do ideal (250 pontos = 100%).
+// A Jornada (pontos da comunidade, supabase/091), em pontos e em percentual do ideal (250 pontos = 100%).
 // - Medidor "Jornada" na faixa azul (#ma-indicadores), na Minha área e na Minha Jornada: leva para minha-jornada.html.
 // - Detalhe (#cartao-pontos, só na página Minha Jornada): barra, meses, de onde veio e o que dá para explorar.
 // - Destaques do mês (#cartao-destaques-mes): os 3 primeiros, a posição, os prêmios e a palavra-chave da live.
 // Os números vêm das tabelas pontos_regras e pontos_premios.
 import { supabase, escapar } from './portal.js?v=20261130-foto';
-import { mostrarMedidor, niveisHTML, fotoNivelHTML } from './medidor.js?v=20261220-regua';
+import { mostrarMedidor, niveisHTML, fotoNivelHTML } from './medidor.js?v=20261220-regua50';
 
 // Prêmios do mês: um por posição, mudam de mês para mês (tabela pontos_premios, supabase/093)
 const mesAtualISO = () => `${new Date().toLocaleDateString('en-CA', { timeZone: 'America/Sao_Paulo' }).slice(0, 7)}-01`;
@@ -57,7 +57,9 @@ const css = `
 #cartao-pontos .pt-fazer li a { font-weight: 700; color: #1E3A5F; }
 #cartao-pontos .pt-fazer li small { display: block; font-size: .8rem; color: #4A5562; }
 #cartao-pontos .pt-fazer li.pt-feito { opacity: .6; }
-#cartao-pontos .pt-ganho { flex: none; padding: .15rem .6rem; border-radius: 999px; background: #F0C75E; color: #1E3A5F; font-weight: 800; font-size: .85rem; white-space: nowrap; }
+#cartao-pontos .pt-valor { flex: none; text-align: right; }
+#cartao-pontos .pt-valor small { margin-top: .2rem; }
+#cartao-pontos .pt-ganho { display: inline-block; flex: none; padding: .15rem .6rem; border-radius: 999px; background: #F0C75E; color: #1E3A5F; font-weight: 800; font-size: .85rem; white-space: nowrap; }
 #cartao-destaques-mes .pt-live { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem .6rem; margin-top: .7rem; font-size: .88rem; }
 #cartao-destaques-mes .pt-live label { font-weight: 700; color: #1E3A5F; }
 #cartao-destaques-mes .pt-live .aviso { flex-basis: 100%; }
@@ -77,40 +79,43 @@ const nomeMes = (iso) => new Date(`${iso}T12:00:00`).toLocaleDateString('pt-BR',
 const ordinal = (n) => `${n}º`;
 
 // O que dá para fazer: cada ação, o link e um texto simples.
-// Os pontos e os limites vêm do banco (regras), para mudar num lugar só.
+// Os pontos e os limites vêm do banco (regras), para mudar num lugar só. "por" completa a frase "5 pontos por vídeo".
 const ACOES = [
   { acao: 'live_presenca', texto: 'Participar de uma live', dica: 'No dia da live, digite a palavra-chave em Destaques do mês', link: '#pt-live' },
-  { acao: 'inscricao_evento', texto: 'Se inscrever numa live ou encontro', link: 'minha-area.html#cartao-topo' },
-  { acao: 'video_assistido', texto: 'Assistir a um vídeo no Hoje ou no Inspira·Ação', dica: 'Dentro da página do site, 1 por dia', link: 'inspiracao/' },
-  { acao: 'video_comentado', texto: 'Comentar um vídeo no Hoje ou no Inspira·Ação', link: 'hoje/' },
+  { acao: 'inscricao_evento', texto: 'Se inscrever numa live ou encontro', por: 'por inscrição', link: 'minha-area.html#cartao-topo' },
+  { acao: 'video_assistido', texto: 'Assistir a um vídeo no Hoje ou no Inspira·Ação', por: 'por vídeo', dica: 'Dentro da página do site', link: 'inspiracao/' },
+  { acao: 'video_comentado', texto: 'Comentar um vídeo no Hoje ou no Inspira·Ação', por: 'por comentário', link: 'hoje/' },
   { acao: 'foto_publica', texto: 'Mostrar a sua foto no site', dica: 'Todo mês, enquanto ela estiver à mostra', link: 'minha-area.html#foto-trocar', foto: true },
-  { acao: 'indicacao_entrou', texto: 'Indicar alguém', dica: 'Vale quando a pessoa entra na comunidade', link: 'indicar.html' },
-  { acao: 'presente_comprado', texto: 'Presentear alguém', dica: 'E mais quando a pessoa abrir o presente', extra: 'presente_aberto', link: 'minha-area.html#cartao-presentear' },
+  { acao: 'indicacao_enviada', texto: 'Indicar alguém', por: 'por indicação enviada', extra: 'indicacao_entrou', quando: 'quando a pessoa entra na comunidade', link: 'indicar.html' },
+  { acao: 'presente_comprado', texto: 'Presentear alguém', por: 'por presente', extra: 'presente_aberto', quando: 'quando a pessoa abre o presente', link: 'minha-area.html#cartao-presentear' },
   { acao: 'conteudo_aberto', texto: 'Abrir uma análise ou um conteúdo pela primeira vez', link: 'index.html#servicos' },
-  { acao: 'voto', texto: 'Votar no que você quer que a gente lance', link: 'index.html#servicos' },
-  { acao: 'inscricao_lancamento', texto: 'Se inscrever num lançamento', link: 'minha-area.html#cartao-em-breve' },
-  { acao: 'comentario', texto: 'Comentar a gravação de uma live ou responder a pesquisa do Mapa da Vida', link: 'minha-area.html#cartao-agenda' },
-  { acao: 'comprou_horas', texto: 'Horas de Acompanhamento', dica: 'Na compra, e mais a cada hora usada', extra: 'hora_usada', link: 'produto.html?p=horas-de-acompanhamento' },
+  { acao: 'voto', texto: 'Votar no que você quer que a gente lance', por: 'por voto', link: 'index.html#servicos' },
+  { acao: 'inscricao_lancamento', texto: 'Se inscrever num lançamento', por: 'por inscrição', link: 'minha-area.html#cartao-em-breve' },
+  { acao: 'comentario', texto: 'Comentar a gravação de uma live ou responder a pesquisa do Mapa da Vida', por: 'cada vez', link: 'minha-area.html#cartao-agenda' },
+  { acao: 'comprou_horas', texto: 'Horas de Acompanhamento', por: 'na compra', extra: 'hora_usada', quando: 'a cada hora usada', link: 'produto.html?p=horas-de-acompanhamento' },
   { acao: 'encontro_grupo', texto: 'Participar de um encontro em grupo', link: 'produto.html?p=acompanhamento-em-grupo' }
 ];
 
 let IDEAL = 250;
 // O que a pessoa faz aparece em PONTOS (é o que a gente divulga); o percentual do ideal fica só no medidor, no título, nos níveis e nos destaques
-const pct = (pontos) => `${Math.round((Number(pontos) || 0) / IDEAL * 100)}%`;
+// Arredonda para baixo: 124 de 250 mostra 49% (fora da rota), e não 50%; 249 mostra 99%, e não 100%
+const pcDe = (pontos) => Math.floor((Number(pontos) || 0) * 100 / IDEAL);
+const pct = (pontos) => `${pcDe(pontos)}%`;
 const pts = (pontos) => {
   const v = Math.round((Number(pontos) || 0) * 10) / 10;
   return `${v.toLocaleString('pt-BR', { maximumFractionDigits: 1 })} ${Math.abs(v) === 1 ? 'ponto' : 'pontos'}`;
 };
+const pctFino = (pontos) => `${(Math.round((Number(pontos) || 0) * 1000 / IDEAL) / 10).toLocaleString('pt-BR')}%`; // 5 pontos = 2%
 const painel = document.querySelector('#cartao-pontos');
 const lateral = document.querySelector('#cartao-destaques-mes');
 
-// Régua da Jornada: abaixo de 60% do ideal (150 de 250) = fora da rota; de 60% a 99% = voltando; 100% ou mais = na rota.
-// O número que vale é o do banco (pontos_regras, _perto_percentual); o 60 daqui é só reserva.
-const corteVoltando = (d) => Number(d.perto_percentual) || 60;
+// Régua da Jornada: abaixo de 50% do ideal (125 de 250) = fora da rota; de 50% a 99% = voltando; 100% ou mais = na rota.
+// O número que vale é o do banco (pontos_regras, _perto_percentual); o 50 daqui é só reserva.
+const corteVoltando = (d) => Number(d.perto_percentual) || 50;
 
 function situacao(d) {
   const ideal = Number(d.ideal) || 250;
-  const pc = (Number(d.media) / ideal) * 100;
+  const pc = Number(d.media) * 100 / ideal;
   if (pc >= (Number(d.acima_percentual) || 120)) return 'acima';
   if (pc >= 100) return 'ideal';
   if (pc >= corteVoltando(d)) return 'perto';
@@ -161,6 +166,7 @@ function textoDaAcao(acao, descricao) {
   if (acao === 'sintonia') return 'Sintonia';
   const a = ACOES.find((x) => x.acao === acao);
   if (a) return a.texto;
+  if (acao === 'indicacao_entrou') return 'Quem você indicou entrou na comunidade';
   if (acao === 'presente_aberto') return 'O presente foi aberto';
   if (acao === 'hora_usada') return 'Hora de acompanhamento usada';
   return descricao || acao;
@@ -174,23 +180,25 @@ function htmlFazer(d) {
     const limite = regra.limite_mes;
     const usado = Number(usos[a.acao]) || 0;
     const restam = a.foto ? (usado ? 0 : null) : limite ? Math.max(0, limite - usado) : null;
-    const extra = a.extra && r[a.extra] ? ` (+${num(r[a.extra].pontos)})` : '';
-    const cada = a.foto && usado ? 'à mostra · valendo este mês ✓' : limite ? `cada vez, até ${limite} por mês${restam === 0 ? ' · feito este mês ✓' : ` · faltam ${restam}`}` : '';
-    const dica = [a.dica, cada].filter(Boolean).join(' · ');
+    // Ex.: "5 pontos por vídeo, até 10 por mês" e "mais 20 pontos (8% do ideal) quando a pessoa entra na comunidade"
+    const mais = a.extra && r[a.extra] ? `, e mais ${pts(r[a.extra].pontos)} (${pctFino(r[a.extra].pontos)} do ideal) ${a.quando}` : '';
+    const valor = a.por || limite ? `${pts(regra.pontos)} ${a.por || 'cada vez'}${limite ? `, até ${limite} por mês` : ''}${mais}` : '';
+    const situacaoMes = a.foto && usado ? 'à mostra · valendo este mês ✓' : restam === 0 ? 'feito este mês ✓' : limite && usado ? `${restam === 1 ? 'falta' : 'faltam'} ${restam} este mês` : '';
+    const dica = [valor, a.dica, situacaoMes].filter(Boolean).join(' · ');
     return `<li class="${restam === 0 ? 'pt-feito' : ''}"><span><a href="${a.link}">${escapar(a.texto)}</a>${dica ? `<small>${escapar(dica)}</small>` : ''}</span>
-      <span class="pt-ganho">+${pts(regra.pontos)}${extra}</span></li>`;
+      <span class="pt-valor"><span class="pt-ganho">+${pts(regra.pontos)}</span><small>${pctFino(regra.pontos)} do ideal</small></span></li>`;
   });
   return `<ul class="pt-fazer">${itens.join('')}</ul>`;
 }
 
-// Situação na rota: no ideal ou acima = na rota; perto (60% a 99%) = voltando para a rota; abaixo = fora da rota
+// Situação na rota: no ideal ou acima = na rota; perto (50% a 99%) = voltando para a rota; abaixo = fora da rota
 const NIVEL = { acima: 'na-rota', ideal: 'na-rota', perto: 'voltando', abaixo: 'fora' };
 const ROTA = { 'na-rota': '★ Na rota', voltando: '↗ Voltando para a rota', fora: '🧭 Fora da rota' };
 
 // Medidor da Jornada na faixa azul: leva para a página Minha Jornada
 function indicador(d, sit) {
   mostrarMedidor(document.querySelector('#ma-indicadores'), {
-    id: 'jornada', rotulo: 'Jornada', pc: (Number(d.media) / IDEAL) * 100, situacao: NIVEL[sit],
+    id: 'jornada', rotulo: 'Jornada', pc: pcDe(d.media), situacao: NIVEL[sit],
     href: 'minha-jornada.html#jornada', ordem: 2, dica: d.equipe ? 'só para conferir' : ''
   });
 }

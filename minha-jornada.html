@@ -71,8 +71,8 @@
 
   <script type="module">
     import { configurado, sessaoAtual } from './js/portal.js?v=20261130-foto';
-    import { minhaSintonia, desenharSintonia } from './js/sintonia-cartao.js?v=20261220-regua';
-    import { mostrarMedidor, situacaoSintonia } from './js/medidor.js?v=20261220-regua';
+    import { minhaSintonia, desenharSintonia } from './js/sintonia-cartao.js?v=20261220-regua50';
+    import { mostrarMedidor, situacaoSintonia } from './js/medidor.js?v=20261220-regua50';
 
     async function iniciar() {
       const carregando = document.querySelector('#carregando');
@@ -91,6 +91,6 @@
     }
     iniciar().catch((e) => { const c = document.querySelector('#carregando'); c.textContent = e.message; c.className = 'aviso aviso-erro'; });
   </script>
-  <script type="module" src="js/meus-pontos.js?v=20261220-pontos"></script>
+  <script type="module" src="js/meus-pontos.js?v=20261220-valores"></script>
 </body>
 </html>

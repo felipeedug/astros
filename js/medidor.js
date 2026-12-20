@@ -85,7 +85,7 @@ const SIGNIFICADO = {
   fora: ['abaixo de {corte}% do ideal', 'A jornada é contínua, e sempre dá para retomar. Comece por um dos passos abaixo, no seu ritmo.']
 };
 // corte: a partir de quantos % do ideal a pessoa está "Voltando para a rota" (pontos_regras, _perto_percentual)
-export function niveisHTML(tipo, atual, corte = 60) {
+export function niveisHTML(tipo, atual, corte = 50) {
   estilo();
   const chaves = tipo === 'sintonia' ? ['em-sintonia', 'ajustando', 'buscando'] : ['na-rota', 'voltando', 'fora'];
   return `<div class="niveis"><h3>O que significa cada nível ${tipo === 'sintonia' ? 'do Sintonia' : 'da Jornada'}</h3><ul>${chaves.map((k) => {

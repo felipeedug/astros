@@ -161,6 +161,7 @@
           <a class="botao botao-leve botao-pequeno" href="contatos.html">Abrir Contatos do dia</a>
         </div>
         <p class="suave" style="font-size:.88rem">Quem os membros indicaram (pelo WhatsApp ou pela página Indicar alguém) e quem fez o Sintonia. Para corrigir nome, número ou quem indicou, clique em ✏️ Corrigir.</p>
+        <div id="alertas-indicacoes"></div>
         <label style="max-width:320px">Buscar <input id="indicados-busca" type="search" placeholder="Nome ou número"></label>
         <div id="lista-indicados"><p class="suave">Carregando…</p></div>
       </section>
@@ -475,7 +476,7 @@ Ele tem os primeiros passos. O link do grupo fica só na Minha área.`)) return 
         const proprio = c.mapas_nascimento.find((m) => m.proprio);
         const temNascimento = Boolean(proprio);
         return `<tr data-cliente-email="${escapar(c.email)}">
-          <td><strong>${escapar(c.nome || proprio?.nome || '—')}</strong><br><span class="suave">${escapar(c.email)}</span>${c.whatsapp ? `<br><span class="suave">${escapar(c.whatsapp)}</span>` : ''}${c.papel !== 'cliente' ? `<br><span class="selo selo-cinza">${escapar(c.papel)}</span>` : ''}${c.parceiro ? ` <span class="selo">${c.tipo_parceiro === 'canal' ? 'canal' : 'parceira(o)'}</span>` : ''}${ultimaSintonia(c.email) ? `<br><span class="selo" title="Índice de Sintonia da última avaliação">✨ Sintonia ${Math.round(ultimaSintonia(c.email).pontos / 2)}%</span>` : ''}${c.indicado_por ? `<br><span class="suave" style="font-size:.8rem">↳ indicado(a) por <strong>${escapar(nomeDe(c.indicado_por))}</strong></span>` : ''}</td>
+          <td><strong>${escapar(c.nome || proprio?.nome || '—')}</strong><br><span class="suave">${escapar(c.email)}</span>${c.whatsapp ? `<br><span class="suave">${escapar(c.whatsapp)}</span>` : ''}${c.papel !== 'cliente' ? `<br><span class="selo selo-cinza">${escapar(c.papel)}</span>` : ''}${alertasIndicacoes.filter((a) => a.cliente_id === c.id).map((a) => `<br><span class="selo selo-cinza" title="Muitas indicações no mês ou repetidas: conferir em Indicações">🚩 ${textoAlerta(a)}</span>`).join('')}${c.parceiro ? ` <span class="selo">${c.tipo_parceiro === 'canal' ? 'canal' : 'parceira(o)'}</span>` : ''}${ultimaSintonia(c.email) ? `<br><span class="selo" title="Índice de Sintonia da última avaliação">✨ Sintonia ${Math.round(ultimaSintonia(c.email).pontos / 2)}%</span>` : ''}${c.indicado_por ? `<br><span class="suave" style="font-size:.8rem">↳ indicado(a) por <strong>${escapar(nomeDe(c.indicado_por))}</strong></span>` : ''}</td>
           <td>${fundador ? seloFundador('pequeno') : ''}${fundador && fundador.origem && fundador.origem !== 'pagamento' && rotuloMotivo(fundador.origem) ? `<br><span class="suave" style="font-size:.78rem">${escapar(rotuloMotivo(fundador.origem))}</span>` : ''}${outrosPlanos.map((p) => `<span class="selo selo-cinza">${escapar(p)}</span>`).join(' ')}</td>
           <td>${compras || '<span class="suave">—</span>'}</td>
           <td>${temNascimento ? '✅' : '<span class="suave">falta</span>'}</td>
@@ -703,6 +704,7 @@ Ele tem os primeiros passos. O link do grupo fica só na Minha área.`)) return 
     async function recarregar() {
       clientes = await admListarClientes();
       preencherParceiros();
+      await carregarAlertasIndicacoes();
       await desenharIndicacoes();
       desenhar();
       desenharAniversarios();
@@ -710,6 +712,16 @@ Ele tem os primeiros passos. O link do grupo fica só na Minha área.`)) return 
       carregarIndicados();
       await desenharLancamentos();
       await desenharEventos();
+    }
+
+    // Alerta interno de indicações (supabase/111): mais de 10 no mês ou muitas repetidas. Não bloqueia nada: é para a equipe conferir.
+    let alertasIndicacoes = [];
+    const textoAlerta = (a) => `${new Date(`${a.mes}T12:00:00`).toLocaleDateString('pt-BR', { month: 'long' })}: ${a.enviadas} ${a.enviadas === 1 ? 'indicação' : 'indicações'}${a.repetidas ? `, ${a.repetidas} ${a.repetidas === 1 ? 'tentativa repetida' : 'tentativas repetidas'}` : ''}`;
+    async function carregarAlertasIndicacoes() {
+      const { data, error } = await supabase.rpc('adm_alertas_indicacoes');
+      alertasIndicacoes = error ? [] : (data || []);
+      document.querySelector('#alertas-indicacoes').innerHTML = alertasIndicacoes.length
+        ? `<div class="aviso" style="margin-bottom:.8rem"><strong>🚩 Indicações para conferir</strong><ul style="margin:.4rem 0 0;padding-left:1.2rem">${alertasIndicacoes.map((a) => `<li><strong>${escapar(a.nome)}</strong> · ${textoAlerta(a)}</li>`).join('')}</ul></div>` : '';
     }
 
     // ---------------- Indicados e contatos (tabela contatos_vendas, a mesma de Contatos do dia)
@@ -1284,7 +1296,7 @@ Ele tem os primeiros passos. O link do grupo fica só na Minha área.`)) return 
   </script>
   <script type="module" src="js/acompanhamento-admin.js?v=20261218-perfil"></script>
   <script type="module" src="js/perfil-admin.js?v=20261218-opcional"></script>
-  <script type="module" src="js/pontos-admin.js?v=20261220-planilha"></script>
+  <script type="module" src="js/pontos-admin.js?v=20261220-regua50"></script>
   <script type="module" src="js/novidades-admin.js?v=20261218-fundadores"></script>
 </body>
 </html>
