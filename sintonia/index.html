@@ -209,7 +209,7 @@
       <ul class="regras">
         <li><span>🧭</span><span><strong>12 situações do dia a dia</strong>, uma de cada vez.</span></li>
         <li><span>✋</span><span>Cada uma tem <strong>5 alternativas</strong>. Escolha a que mais combina com você hoje, de verdade, e não a que você gostaria que fosse.</span></li>
-        <li><span>⏱️</span><span>Você tem <strong id="regra-tempo">17 minutos</strong>. O tempo começa a contar quando você clicar em <em>Iniciar</em>. Se acabar, a gente mostra o resultado com o que você respondeu até ali.</span></li>
+        <li><span>⏱️</span><span>Você tem <strong id="regra-tempo">17 minutos</strong>. O tempo começa a contar quando você clicar em <em>Iniciar</em>. Se acabar, a gente mostra o resultado com o que você respondeu até ali, desde que sejam pelo menos <strong id="regra-minimo">6 situações</strong>.</span></li>
         <li><span>💛</span><span>Não existe resposta certa nem errada: o que conta é a sua primeira impressão. Não precisa pesquisar nada.</span></li>
       </ul>
       <button class="btn-s" type="button" id="botao-iniciar">Iniciar ⏱️</button>
@@ -235,7 +235,7 @@
 
     <!-- Fim das respostas -->
     <section class="cartao-s" id="etapa-fim" hidden style="text-align:center">
-      <h2>Pronto! ✨</h2>
+      <h2 id="fim-titulo">Pronto! ✨</h2>
       <p style="line-height:1.6" id="fim-texto"></p>
       <div class="fim-mapa" id="fim-mapa"></div>
       <p class="fim-legenda">Toque num número para voltar a ele. <span style="color:#9A3B2E">Tracejado</span> = em branco · 🔖 = marcada para conferir</p>
@@ -243,6 +243,13 @@
         <button type="button" class="btn-s leve" id="fim-revisar">← Revisar respostas</button>
         <button type="button" class="btn-s" id="fim-finalizar">Finalizar e ver o meu resultado</button>
       </p>
+    </section>
+
+    <!-- O tempo acabou com poucas respostas: não vale como avaliação feita e nada é guardado -->
+    <section class="cartao-s" id="etapa-incompleta" hidden style="text-align:center">
+      <h2>O tempo acabou ⏱️</h2>
+      <p style="line-height:1.6" id="incompleta-texto"></p>
+      <p style="margin:1.2rem 0 0"><button type="button" class="btn-s" id="incompleta-refazer">Começar de novo</button></p>
     </section>
 
     <!-- 4. Resultado -->
@@ -476,7 +483,11 @@
     })();
     const MINUTOS = 17; // tempo para a avaliação inteira: cerca de 1 minuto por situação, mais uma folga
     let banco, pessoa, perguntas, respostas, atual, inicio, cronometro, esgotou, marcadas = new Set();
+    // Com menos respostas que isto, não conta como avaliação feita: não mostra índice e não guarda (o banco também recusa: supabase/109)
+    const MINIMO = 6;
+    const respondidas = () => perguntas.filter((_, i) => respostas[i] !== undefined).length;
     $('#regra-tempo').textContent = `${MINUTOS} minutos`;
+    $('#regra-minimo').textContent = `${MINIMO} situações`;
 
     $('#form-dados').addEventListener('submit', async (e) => {
       e.preventDefault();
@@ -514,7 +525,7 @@
     $('#botao-iniciar').addEventListener('click', () => {
       respostas = []; atual = 0; esgotou = false; marcadas = new Set(); inicio = Date.now();
       clearInterval(cronometro); cronometro = setInterval(tique, 1000); tique();
-      $('#etapa-regras').hidden = true; $('#etapa-perguntas').hidden = false;
+      $('#etapa-regras').hidden = true; $('#etapa-incompleta').hidden = true; $('#etapa-perguntas').hidden = false;
       mostrarPergunta();
     });
 
@@ -549,11 +560,13 @@
       atual = perguntas.length - 1;
       $('#barra-progresso').style.width = '100%';
       const brancos = perguntas.map((_, i) => i).filter((i) => respostas[i] === undefined);
-      const n = perguntas.length - brancos.length;
+      const n = perguntas.length - brancos.length, poucas = n < MINIMO;
+      $('#fim-titulo').textContent = poucas ? 'Ainda falta um pouquinho 💛' : 'Pronto! ✨';
+      $('#fim-finalizar').hidden = poucas;
       $('#fim-texto').innerHTML = `Você respondeu <strong>${n} de ${perguntas.length}</strong> situações.`
         + (brancos.length ? ` ${brancos.length === 1 ? 'Ficou 1 em branco, que não soma pontos.' : `Ficaram ${brancos.length} em branco, que não somam pontos.`}` : '')
         + (marcadas.size ? ` Você marcou ${marcadas.size} para conferir.` : '')
-        + ' Se quiser mudar alguma, ainda dá tempo.';
+        + (poucas ? ` Para ver o seu resultado, responda pelo menos <strong>${MINIMO}</strong>.` : ' Se quiser mudar alguma, ainda dá tempo.');
       $('#fim-mapa').innerHTML = perguntas.map((_, i) => `<button type="button" data-ir="${i}" class="${respostas[i] === undefined ? 'branco' : 'ok'}" aria-label="Situação ${i + 1}${respostas[i] === undefined ? ', em branco' : ''}${marcadas.has(i) ? ', marcada' : ''}">${i + 1}${marcadas.has(i) ? '<span class="m">🔖</span>' : ''}</button>`).join('');
       $('#fim-revisar').textContent = marcadas.size || brancos.length ? '← Conferir as marcadas e em branco' : '← Revisar respostas';
       $('#etapa-perguntas').hidden = true; $('#etapa-fim').hidden = false;
@@ -566,7 +579,8 @@
     });
     $('#fim-finalizar').addEventListener('click', () => mostrarResultado());
     $('#finalizar-q').addEventListener('click', () => {
-      const faltam = perguntas.filter((_, i) => respostas[i] === undefined).length;
+      if (respondidas() < MINIMO) return mostrarFim();
+      const faltam = perguntas.length - respondidas();
       if (faltam && !confirm(`Ainda faltam ${faltam} situações sem resposta, e elas não vão somar pontos. Finalizar mesmo assim?`)) return;
       mostrarResultado();
     });
@@ -610,8 +624,22 @@
       requestAnimationFrame(passo);
     }
 
+    // Tempo esgotado com poucas respostas (ex.: a pessoa abriu e não respondeu): convida a recomeçar
+    function mostrarIncompleta() {
+      const n = respondidas();
+      $('#incompleta-texto').textContent = `${n ? `Você respondeu ${n} de ${perguntas.length} situações` : 'Nenhuma situação foi respondida'}, e para mostrar um resultado que combine com você a gente precisa de pelo menos ${MINIMO}. Nada foi guardado: comece de novo quando tiver alguns minutos só seus.`;
+      $('#etapa-perguntas').hidden = true; $('#etapa-fim').hidden = true; $('#etapa-incompleta').hidden = false;
+      $('#etapa-incompleta').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+    $('#incompleta-refazer').addEventListener('click', () => {
+      $('#etapa-incompleta').hidden = true; $('#etapa-regras').hidden = false;
+      $('#etapa-regras').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
+
     async function mostrarResultado() {
+      if (respondidas() < MINIMO && !esgotou) return mostrarFim();
       clearInterval(cronometro);
+      if (respondidas() < MINIMO) return mostrarIncompleta();
       const segundos = Math.round((Date.now() - inicio) / 1000);
       const linhas = perguntas.map((q, i) => { const valor = valorDe(q.val, respostas[i]); return { q, escolhido: respostas[i], valor, pontos: Math.round(q.pontos * valor), sintonia: valor === 1 }; });
       const pontos = linhas.reduce((s, l) => s + l.pontos, 0);
