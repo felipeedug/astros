@@ -1,7 +1,7 @@
 // Mapa do Ano: as notações no fim de cada análise e a folha de tabelas do fim (pedido do Felipe, como no
 // Mapa da Vida). É a única parte da leitura que fala em planeta, casa e signo: serve a quem estuda.
 // desenho = mapa.simbolos (app.js): as letras da fonte Astrovida, as cores e os nomes.
-import { PLANETAS, aspectoEntre, aspectosCruzados, casaDoPlaneta, signoDe, mod360 } from './mapa-do-ano-calculo.js?v=20261221n';
+import { PLANETAS, aspectoEntre, aspectosCruzados, casaDoPlaneta, signoDe, mod360 } from './mapa-do-ano-calculo.js?v=20261221o';
 
 const ROMANOS = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X', 'XI', 'XII'];
 const MAPAS = { N: 'Mapa da Vida', A: 'Mapa do Ano', T: 'Trânsito' };
@@ -30,10 +30,11 @@ export function criarNotacoes(desenho, posicoes) {
   };
 
   // Um passo da notação: a letra do mapa e as peças. Devolve o desenho e a mesma coisa por extenso.
-  function passo(pecas) {
+  // semLetra: nas colunas "Como você é" e "Como você está" o lado já diz de que mapa é (pedido do Felipe)
+  function passo(pecas, semLetra) {
     let mapa;
     const partes = pecas.map((p) => {
-      if (p.mapa) { mapa = p.mapa; return [`<b class="ano-mapa">${mapa}</b>`, `${MAPAS[mapa]}:`]; }
+      if (p.mapa) { mapa = p.mapa; return [semLetra ? '' : `<b class="ano-mapa">${mapa}</b>`, `${MAPAS[mapa]}:`]; }
       const onde = posicoes[mapa];
       if (p.planeta) return [corpo(p.planeta, p.signo ?? onde?.signos[p.planeta] ?? 0), NOMES[p.planeta]];
       if (p.casa) return [rotulo(ROMANOS[p.casa - 1], desenho.cor(onde.abre[p.casa - 1])), `Casa ${ROMANOS[p.casa - 1]}`];
@@ -43,9 +44,9 @@ export function criarNotacoes(desenho, posicoes) {
     });
     return { desenho: `<span class="ano-passo">${partes.map(([d]) => d).join('')}</span>`, texto: partes.map(([, t]) => t).join(' ') };
   }
-  const emHTML = (fonte) => {
+  const emHTML = (fonte, { semLetra = false } = {}) => {
     if (!fonte?.length) return '';
-    const passos = fonte.map(passo);
+    const passos = fonte.map((f) => passo(f, semLetra));
     const texto = passos.map((p) => p.texto).join('; ');
     return ` <span class="ano-fonte" role="img" aria-label="${texto}" title="${texto}">${passos.map((p) => p.desenho).join('')}</span>`;
   };

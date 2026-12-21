@@ -1,8 +1,8 @@
 // Mapa do Ano: mostra a leitura na tela e prepara o PDF. Usada por js/mapa-conta.js.
-import { montarMapaDoAno, divisasDoHorario, mod360, PLANETAS } from './mapa-do-ano-calculo.js?v=20261221n';
-import { montarLeitura } from './mapa-do-ano-leitura.js?v=20261221n';
-import { criarCeu } from './mapa-do-ano-ceu.js?v=20261221n';
-import { criarNotacoes, tabelasEmHTML, NOMES } from './mapa-do-ano-tabelas.js?v=20261221n';
+import { montarMapaDoAno, divisasDoHorario, mod360, PLANETAS } from './mapa-do-ano-calculo.js?v=20261221o';
+import { montarLeitura } from './mapa-do-ano-leitura.js?v=20261221o';
+import { criarCeu } from './mapa-do-ano-ceu.js?v=20261221o';
+import { criarNotacoes, tabelasEmHTML, NOMES } from './mapa-do-ano-tabelas.js?v=20261221o';
 
 const escapar = (t) => String(t).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const comNegrito = (t) => escapar(t).replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
@@ -13,7 +13,7 @@ const buscar = async (arquivo) => {
 };
 
 export async function lerMapaDoAno({ vida, periodo, local, nomesDaVida, nascimento }) {
-  const [textos, interpretacoes, chaves] = await Promise.all([buscar('data/interpretations-ano.json?v=20261221n'), buscar('data/interpretations.json?v=20261221n'), buscar('data/sun-ascendant-interpretations.json')]);
+  const [textos, interpretacoes, chaves] = await Promise.all([buscar('data/interpretations-ano.json?v=20261221o'), buscar('data/interpretations.json?v=20261221o'), buscar('data/sun-ascendant-interpretations.json')]);
   const ceu = criarCeu(window.astroWasm);
   // Meio-dia universal do aniversário: o retorno do Sol cai a menos de 3 dias daí
   const perto = (data) => Date.parse(`${data.replace(/-02-29$/, '-02-28')}T12:00:00Z`);
@@ -43,13 +43,33 @@ const classeDo = (p) => {
 const paragrafo = (p, fonte = '') => { const classe = classeDo(p); return `<p${classe ? ` class="${classe}"` : ''}>${comNegrito(p)}${fonte}</p>`; };
 // "Você é assim" vira uma anotação à esquerda, e o ano fica à direita (ideia do Felipe)
 const VOCE = '**Você é assim:** ';
-function lado(paragrafos, fontes, lembretes) {
+// Nas duas colunas (pedido do Felipe): à esquerda só o que é do Mapa da Vida, à direita só o que é do ano,
+// sem as letras N e A, porque o lado já diz. Não é para ensinar a técnica: o resto (trânsito, a parte de
+// nascimento de um passo misturado e o aspecto entre os dois mapas) não aparece aqui.
+const daVida = (passo) => passo.some((p) => p.mapa) && passo.every((p) => !p.mapa || p.mapa === 'N');
+const doAno = (passo) => {
+  const misturado = passo.some((p) => p.mapa && p.mapa !== 'A');
+  let mapa;
+  const pecas = passo.filter((p) => { if (p.mapa) mapa = p.mapa; return mapa === 'A' && !(misturado && p.aspecto); });
+  return pecas.length > 1 ? pecas : null;
+};
+const SEM_LETRA = { semLetra: true };
+function lado(paragrafos, fontes, lembretes, notacao) {
   const nota = paragrafos.find((p) => p.startsWith(VOCE));
-  const ano = paragrafos.map((p, i) => (p === nota ? '' : lembretes[i] + paragrafo(p, fontes[i]))).join('');
-  if (!nota) return ano;
+  if (!nota) return paragrafos.map((p, i) => lembretes[i] + paragrafo(p, notacao(fontes[i]))).join('');
+  let primeiro = true;
+  const subiram = [];
+  const ano = paragrafos.map((p, i) => {
+    if (p === nota) return '';
+    const vida = fontes[i].filter(daVida);
+    const resto = notacao(fontes[i].map(doAno).filter(Boolean), SEM_LETRA);
+    // O primeiro parágrafo começa junto do "Como você é": os símbolos dele ficam embaixo desse texto
+    if (primeiro) { primeiro = false; subiram.push(...vida); return lembretes[i] + paragrafo(p, resto); }
+    return lembretes[i] + paragrafo(p, resto + (vida.length ? `<span class="ano-fonte-vida">${notacao(vida, SEM_LETRA)}</span>` : ''));
+  }).join('');
   const voce = nota.slice(VOCE.length);
   return `<div class="ano-lados">
-    <aside class="ano-voce"><p class="ano-lado-rotulo">Como você é</p><p>${comNegrito(voce.charAt(0).toUpperCase() + voce.slice(1))}${fontes[paragrafos.indexOf(nota)]}</p></aside>
+    <aside class="ano-voce"><p class="ano-lado-rotulo">Como você é</p><p>${comNegrito(voce.charAt(0).toUpperCase() + voce.slice(1))}${notacao([...fontes[paragrafos.indexOf(nota)], ...subiram], SEM_LETRA)}</p></aside>
     <div class="ano-agora"><p class="ano-lado-rotulo">Como você está</p>${ano}</div>
   </div>`;
 }
@@ -77,7 +97,7 @@ function bloco(b, areas, notacao) {
   return `<article class="interpretation-card ano-bloco${longo ? ' ano-bloco--longo' : ''}">
   ${a ? `<header class="ano-cabeca"><svg class="ano-bola" viewBox="0 0 88 88" aria-hidden="true">${bola(a, 44, 44)}</svg><div>${titulo}</div></header>` : titulo}
   ${b.quadro ? quadro(b.quadro, notacao) : ''}${b.datas && b.datas !== b.quadro?.quando ? `<p class="ano-datas">${escapar(b.datas.charAt(0).toUpperCase() + b.datas.slice(1))}</p>` : ''}
-  ${lado(b.paragrafos, b.fontes.map(notacao), b.lembretes.map((m) => (m ? quadro(m, notacao) : '')))}${b.momentos?.length ? momentosEmHTML(b.momentos, notacao) : ''}
+  ${lado(b.paragrafos, b.fontes, b.lembretes.map((m) => (m ? quadro(m, notacao) : '')), notacao)}${b.momentos?.length ? momentosEmHTML(b.momentos, notacao) : ''}
 </article>`;
 }
 
@@ -191,7 +211,7 @@ export async function mostrarMapaDoAno({ mapa, nome, periodo, local, anos = [], 
   if (!document.querySelector('link[data-mapa-do-ano]')) {
     const folha = document.createElement('link');
     folha.rel = 'stylesheet';
-    folha.href = 'css/mapa-do-ano.css?v=20261221n';
+    folha.href = 'css/mapa-do-ano.css?v=20261221o';
     folha.dataset.mapaDoAno = '';
     document.head.append(folha);
     await new Promise((pronto) => { folha.onload = pronto; folha.onerror = pronto; });

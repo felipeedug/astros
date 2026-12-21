@@ -57,6 +57,10 @@ body.leitura-do-ano #mapa .chart-panel { max-width:820px; }
 /* Como você é (anotação à esquerda) e como você está (o texto do ano) */
 .ano-lados { display:grid; grid-template-columns:168px minmax(0,1fr); gap:22px; align-items:start; }
 .ano-voce { padding:2px 14px 2px 0; border-right:2px solid #F0C75E; }
+/* Os símbolos do Mapa da Vida de cada parágrafo, na coluna da esquerda, na altura da última linha */
+.ano-agora > p { position:relative; }
+.ano-fonte-vida { position:absolute; right:calc(100% + 38px); bottom:0; width:150px; text-align:left; }
+.ano-fonte-vida .ano-fonte { margin-left:0; }
 .main-content .ano-bloco .ano-voce p { font-size:14.5px; line-height:1.55; color:#1B3A5C; }
 .main-content .ano-bloco p.ano-lado-rotulo { margin-bottom:6px; font-size:12px; font-weight:700; letter-spacing:.04em; color:#35577B; }
 [data-ano-mandala] { text-align:center; }
@@ -79,7 +83,7 @@ body.leitura-do-ano #mapa .chart-panel { max-width:820px; }
 .ano-chave .ano-chave-rotulo { color:#DCE7F1; font-size:12px; font-weight:600; letter-spacing:.1em; text-transform:uppercase; }
 .ano-chave strong { color:#F0C75E; font:700 clamp(30px,5vw,42px)/1.2 'Playfair Display',serif; }
 .ano-trocar { text-align:left; padding:8px 0; border:0; background:none; color:#1B3A5C; font:inherit; font-size:14px; text-decoration:underline; cursor:pointer; }
-@media screen and (max-width:600px) { .ano-lados { grid-template-columns:1fr; gap:14px; } .ano-voce { padding:2px 0 2px 12px; border-right:0; border-left:3px solid #F0C75E; } }
+@media screen and (max-width:600px) { .ano-fonte-vida { position:static; width:auto; } .ano-lados { grid-template-columns:1fr; gap:14px; } .ano-voce { padding:2px 0 2px 12px; border-right:0; border-left:3px solid #F0C75E; } }
 @media screen and (max-width:600px) { .ano-dados { grid-template-columns:1fr; } .ano-bola { width:64px; height:64px; } }
 @media (max-width:600px) { .ano-bloco { padding:16px 14px; } .ano-capitulo > .interpretation-subtitle { font-size:23px; } }
 
@@ -185,6 +189,7 @@ div.ano-momento { margin:14px 0 16px; }
   .ano-lados { display:block; }
   .ano-voce { float:left; box-sizing:border-box; width:36mm; padding:0 3mm 0 0; break-inside:avoid; }
   .ano-agora { margin-left:41mm; }
+  .ano-fonte-vida { right:calc(100% + 8mm); width:33mm; }
   .main-content .ano-bloco p.ano-datas { display:table; }
   .main-content .ano-bloco .ano-voce p { font-size:9pt; }
   .main-content .ano-bloco p.ano-lado-rotulo { font-size:8pt; margin-bottom:1mm; }
