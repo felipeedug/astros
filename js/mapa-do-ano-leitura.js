@@ -5,7 +5,7 @@
 // chaves = data/sun-ascendant-interpretations.json (a chave de cada Sol com ascendente)
 // nomesDaVida = mapLifeAreas (app.js), para ligar cada área ao Mapa da Vida.
 
-import { REGENTES } from './mapa-do-ano-calculo.js?v=20261221m';
+import { REGENTES } from './mapa-do-ano-calculo.js?v=20261221n';
 
 const maiuscula = (t) => t.charAt(0).toUpperCase() + t.slice(1);
 const minuscula = (t) => t.charAt(0).toLowerCase() + t.slice(1);
@@ -175,12 +175,12 @@ export function montarLeitura(r, { textos, resumos, nomesDaVida, chaves }) {
   const periodos = r.marte.map((t) => {
     const paragrafos = limpos([com(textos.marte[t.casa], [...T(P('Mars')), ...N(C(t.casa))]), jaTemAlguem(t.casa)]);
     if (jaLidas.has(t.casa)) {
-      // Já foi lida no começo: repete aqui, para ninguém precisar voltar (pedido do Felipe)
+      // Já foi lida no começo: só um lembrete curto, a primeira frase (o texto inteiro repetido cansava quem lê tudo)
       const lida = jaLidas.get(t.casa);
+      const primeira = textos.principais[lida.casa][lida.caminho].caminho.split(/(?<=[.!?])\s+/)[0];
       paragrafos.push(
         eAssim(lida),
-        com(`**Como vimos no começo:** ${minuscula(textos.principais[lida.casa][lida.caminho].caminho)}`, leva(lida)),
-        com(`**O que ajuda:** ${minuscula(textos.principais[lida.casa][lida.ajuda].ajuda)}`, ajudado(lida))
+        com(`**Como vimos no começo:** ${minuscula(primeira)}${umaVez(' Este é o período em que essa área mais se movimenta: a hora de pôr isso em prática.') ?? umaVez(' Agora é a vez dela se movimentar, e de você pôr isso em prática.') ?? ' É hora de pôr isso em prática.'}`, leva(lida), ajudado(lida))
       );
       if (lida.confirmacao.tom === 'mal') paragrafos.push(com(umaVez('**Atenção:** esta área pede mais cuidado neste ano, e este é o período em que ela mais se movimenta. Vá com calma e cuide dos combinados.')
         ?? '**Atenção:** aqui também vale um cuidado maior. Não decida no calor da hora.',
