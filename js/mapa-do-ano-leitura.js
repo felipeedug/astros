@@ -5,7 +5,7 @@
 // chaves = data/sun-ascendant-interpretations.json (a chave de cada Sol com ascendente)
 // nomesDaVida = mapLifeAreas (app.js), para ligar cada área ao Mapa da Vida.
 
-import { REGENTES } from './mapa-do-ano-calculo.js?v=20261221l';
+import { REGENTES } from './mapa-do-ano-calculo.js?v=20261221m';
 
 const maiuscula = (t) => t.charAt(0).toUpperCase() + t.slice(1);
 const minuscula = (t) => t.charAt(0).toLowerCase() + t.slice(1);
@@ -73,12 +73,17 @@ export function montarLeitura(r, { textos, resumos, nomesDaVida, chaves }) {
     const regente = REGENTES[lida.signo];
     // A saída: só nas áreas tensas, e cada conselho uma vez
     const saida = lida.areaDeSaida === lida.casa ? textos.saidas.propria : textos.saidas[lida.areaDeSaida];
-    const conselho = umaVez(saida) ?? umaVez(`A saída também passa por ${minuscula(area(lida.areaDeSaida))}.`);
+    // Saída em outra área: diz qual é, para o conselho não parecer fora do lugar (feedback de uma cliente)
+    const deOutra = lida.areaDeSaida !== lida.casa;
+    const inteiro = umaVez(saida);
+    const conselho = inteiro
+      ? (deOutra ? `a ajuda vem de outro lado da sua vida, ${minuscula(area(lida.areaDeSaida))}. ${inteiro}` : minuscula(inteiro))
+      : umaVez(`a saída também passa por ${minuscula(area(lida.areaDeSaida))}.`);
     return limpos([
       com(`**Atenção:** ${aviso}${origem ? ` ${origem}` : ''}${sombra ? ` ${sombra}` : ''}${porta}`,
         ...(culpado ? [A(P(culpado.planeta), S(culpado.signo), C(culpado.casa)), ...porAspecto(culpado, TENSOS)]
           : lida.confirmacao.planetas.flatMap((p) => porAspecto(p, TENSOS)).slice(0, 3))),
-      conselho && com(`**Se esta área travar:** ${minuscula(conselho)}`, N(P(regente), C(natal.casas[regente])))
+      conselho && com(`**Se esta área travar:** ${conselho}`, N(P(regente), C(natal.casas[regente])))
     ]);
   };
 
