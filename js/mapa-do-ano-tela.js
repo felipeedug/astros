@@ -1,8 +1,8 @@
 // Mapa do Ano: mostra a leitura na tela e prepara o PDF. Usada por js/mapa-conta.js.
-import { montarMapaDoAno, divisasDoHorario, mod360, PLANETAS } from './mapa-do-ano-calculo.js?v=20261221k';
-import { montarLeitura } from './mapa-do-ano-leitura.js?v=20261221k';
-import { criarCeu } from './mapa-do-ano-ceu.js?v=20261221k';
-import { criarNotacoes, tabelasEmHTML, NOMES } from './mapa-do-ano-tabelas.js?v=20261221k';
+import { montarMapaDoAno, divisasDoHorario, mod360, PLANETAS } from './mapa-do-ano-calculo.js?v=20261221l';
+import { montarLeitura } from './mapa-do-ano-leitura.js?v=20261221l';
+import { criarCeu } from './mapa-do-ano-ceu.js?v=20261221l';
+import { criarNotacoes, tabelasEmHTML, NOMES } from './mapa-do-ano-tabelas.js?v=20261221l';
 
 const escapar = (t) => String(t).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const comNegrito = (t) => escapar(t).replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
@@ -13,7 +13,7 @@ const buscar = async (arquivo) => {
 };
 
 export async function lerMapaDoAno({ vida, periodo, local, nomesDaVida, nascimento }) {
-  const [textos, interpretacoes, chaves] = await Promise.all([buscar('data/interpretations-ano.json?v=20261221k'), buscar('data/interpretations.json?v=20261221k'), buscar('data/sun-ascendant-interpretations.json')]);
+  const [textos, interpretacoes, chaves] = await Promise.all([buscar('data/interpretations-ano.json?v=20261221l'), buscar('data/interpretations.json?v=20261221l'), buscar('data/sun-ascendant-interpretations.json')]);
   const ceu = criarCeu(window.astroWasm);
   // Meio-dia universal do aniversário: o retorno do Sol cai a menos de 3 dias daí
   const perto = (data) => Date.parse(`${data.replace(/-02-29$/, '-02-28')}T12:00:00Z`);
@@ -187,11 +187,11 @@ export function avisoDaHora({ ascendentes, planetas }, { nomesDosSignos }) {
 // As opções do seletor de ano: [{ ano, nota }]
 const opcoesDeAno = (anos, escolhido) => anos.map(({ ano, nota }) => `<option value="${ano}"${ano === escolhido ? ' selected' : ''}>${ano} a ${ano + 1}${nota ? ` (${nota})` : ''}</option>`).join('');
 
-export async function mostrarMapaDoAno({ mapa, nome, periodo, local, anos = [], nascimento = null, aoTrocarCidade, aoTrocarAno }) {
+export async function mostrarMapaDoAno({ mapa, nome, periodo, local, anos = [], nascimento = null, cidadeSuposta = false, aoTrocarCidade, aoTrocarAno }) {
   if (!document.querySelector('link[data-mapa-do-ano]')) {
     const folha = document.createElement('link');
     folha.rel = 'stylesheet';
-    folha.href = 'css/mapa-do-ano.css?v=20261221k';
+    folha.href = 'css/mapa-do-ano.css?v=20261221l';
     folha.dataset.mapaDoAno = '';
     document.head.append(folha);
     await new Promise((pronto) => { folha.onload = pronto; folha.onerror = pronto; });
@@ -230,7 +230,7 @@ export async function mostrarMapaDoAno({ mapa, nome, periodo, local, anos = [], 
     const trocar = document.createElement('button');
     trocar.type = 'button';
     trocar.className = 'ano-trocar';
-    trocar.textContent = `Aniversário em ${local.cidade}. Trocar a cidade`;
+    trocar.textContent = cidadeSuposta ? `Usamos a mesma cidade, ${local.cidade}. Se nesse aniversário a cidade é outra, troque aqui` : `Aniversário em ${local.cidade}. Trocar a cidade`;
     trocar.addEventListener('click', aoTrocarCidade);
     escolhas.append(trocar);
   }

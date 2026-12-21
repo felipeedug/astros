@@ -5,7 +5,7 @@
 // chaves = data/sun-ascendant-interpretations.json (a chave de cada Sol com ascendente)
 // nomesDaVida = mapLifeAreas (app.js), para ligar cada área ao Mapa da Vida.
 
-import { REGENTES } from './mapa-do-ano-calculo.js?v=20261221k';
+import { REGENTES } from './mapa-do-ano-calculo.js?v=20261221l';
 
 const maiuscula = (t) => t.charAt(0).toUpperCase() + t.slice(1);
 const minuscula = (t) => t.charAt(0).toLowerCase() + t.slice(1);

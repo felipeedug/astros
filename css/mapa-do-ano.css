@@ -78,7 +78,7 @@ body.leitura-do-ano #mapa .chart-panel { max-width:820px; }
 .main-content .ano-capa > p.ano-chave { display:flex; flex-direction:column; gap:8px; align-items:center; margin:0; color:#FFFFFF !important; font-size:15px; text-align:center; }
 .ano-chave .ano-chave-rotulo { color:#DCE7F1; font-size:12px; font-weight:600; letter-spacing:.1em; text-transform:uppercase; }
 .ano-chave strong { color:#F0C75E; font:700 clamp(30px,5vw,42px)/1.2 'Playfair Display',serif; }
-.ano-trocar { padding:8px 0; border:0; background:none; color:#1B3A5C; font:inherit; font-size:14px; text-decoration:underline; cursor:pointer; }
+.ano-trocar { text-align:left; padding:8px 0; border:0; background:none; color:#1B3A5C; font:inherit; font-size:14px; text-decoration:underline; cursor:pointer; }
 @media screen and (max-width:600px) { .ano-lados { grid-template-columns:1fr; gap:14px; } .ano-voce { padding:2px 0 2px 12px; border-right:0; border-left:3px solid #F0C75E; } }
 @media screen and (max-width:600px) { .ano-dados { grid-template-columns:1fr; } .ano-bola { width:64px; height:64px; } }
 @media (max-width:600px) { .ano-bloco { padding:16px 14px; } .ano-capitulo > .interpretation-subtitle { font-size:23px; } }

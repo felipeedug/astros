@@ -1,7 +1,7 @@
 // Mapa do Ano: as notações no fim de cada análise e a folha de tabelas do fim (pedido do Felipe, como no
 // Mapa da Vida). É a única parte da leitura que fala em planeta, casa e signo: serve a quem estuda.
 // desenho = mapa.simbolos (app.js): as letras da fonte Astrovida, as cores e os nomes.
-import { PLANETAS, aspectoEntre, aspectosCruzados, casaDoPlaneta, signoDe, mod360 } from './mapa-do-ano-calculo.js?v=20261221k';
+import { PLANETAS, aspectoEntre, aspectosCruzados, casaDoPlaneta, signoDe, mod360 } from './mapa-do-ano-calculo.js?v=20261221l';
 
 const ROMANOS = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X', 'XI', 'XII'];
 const MAPAS = { N: 'Mapa da Vida', A: 'Mapa do Ano', T: 'Trânsito' };

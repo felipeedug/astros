@@ -278,6 +278,10 @@ function anosPossiveis(eu, dataNascimento) {
   return anos;
 }
 
+// As cidades já escolhidas nesta visita, por ano: voltar a um ano não pergunta de novo
+const cidadesEscolhidas = new Map();
+const cidadeDoAno = async (eu, ano) => cidadesEscolhidas.get(ano) ?? localDoAniversario(eu.id, ano).catch(() => null);
+
 // Resolve com { periodo, local }: nesta tela a pessoa também pode trocar o ano.
 function pedirLocalDoAniversario(eu, salvo, periodo, atual) {
   const anos = anosPossiveis(eu, salvo.data_nascimento);
@@ -323,7 +327,7 @@ function pedirLocalDoAniversario(eu, salvo, periodo, atual) {
       // inert, e não disabled: o seletor de cidade é reaproveitado na tela seguinte e voltaria travado
       f.inert = true;
       const outro = anoPessoal(salvo.data_nascimento, Number(evento.target.value));
-      resolve(pedirLocalDoAniversario(eu, salvo, outro, await localDoAniversario(eu.id, outro.ano).catch(() => null)));
+      resolve(pedirLocalDoAniversario(eu, salvo, outro, await cidadeDoAno(eu, outro.ano)));
     });
     f.addEventListener('submit', async (evento) => {
       evento.preventDefault();
@@ -352,7 +356,9 @@ function pedirLocalDoAniversario(eu, salvo, periodo, atual) {
 // Trocar para true no lançamento (Fundadores em 30/12/2026), depois da aprovação da Mara.
 const LEITURA_DO_ANO_NO_AR = false;
 
-async function abrirLeituraDoAno(eu, salvo, periodo, local) {
+// cidadeSuposta: a equipe trocou o ano, e a leitura abriu com a cidade do ano que estava na tela
+async function abrirLeituraDoAno(eu, salvo, periodo, local, cidadeSuposta = false) {
+  if (!cidadeSuposta) cidadesEscolhidas.set(periodo.ano, local);
   telaCarregando('Preparando o seu Mapa do Ano…');
   if (window.astroWasmLoading) {
     await new Promise((resolve) => {
@@ -362,26 +368,28 @@ async function abrirLeituraDoAno(eu, salvo, periodo, local) {
   }
   if (!window.astroWasm) throw new Error('O cálculo não carregou. Atualize a página para tentar de novo.');
   if (!(await preencherEGerar(salvo, true))) throw new Error('Não encontramos a sua cidade de nascimento no catálogo.');
-  const { mostrarMapaDoAno } = await import('./mapa-do-ano-tela.js?v=20261221k');
+  const { mostrarMapaDoAno } = await import('./mapa-do-ano-tela.js?v=20261221l');
   // Outra cidade ou outro ano: sai da leitura, pergunta o que faltar e abre de novo
   const reabrir = async (escolher) => {
     try {
       document.body.classList.remove('so-interpretacao', 'leitura-do-ano');
       const novo = await escolher();
-      await abrirLeituraDoAno(eu, salvo, novo.periodo, novo.local);
+      await abrirLeituraDoAno(eu, salvo, novo.periodo, novo.local, novo.cidadeSuposta);
     } catch (erro) {
       abrirTela(`<h1>Algo deu errado</h1><p class="tela-cliente-intro">${escapar(erro.message)}</p><p class="tela-cliente-intro">Atualize a página para abrir a leitura.</p>`);
     }
   };
   await mostrarMapaDoAno({
-    mapa, nome: salvo.nome || eu.nome, periodo, local, anos: anosPossiveis(eu, salvo.data_nascimento),
+    mapa, nome: salvo.nome || eu.nome, periodo, local, cidadeSuposta, anos: anosPossiveis(eu, salvo.data_nascimento),
     nascimento: ehEquipe(eu) ? { data_nascimento: salvo.data_nascimento, ...mapa.readPlace('birth') } : null, // liga o aviso da hora, que só a equipe vê
     aoTrocarCidade: () => reabrir(() => pedirLocalDoAniversario(eu, salvo, periodo, local)),
     aoTrocarAno: (ano) => reabrir(async () => {
       const outro = anoPessoal(salvo.data_nascimento, ano);
       telaCarregando('Abrindo o outro ano…');
-      const guardado = await localDoAniversario(eu.id, ano).catch(() => null);
-      return guardado ? { periodo: outro, local: guardado } : pedirLocalDoAniversario(eu, salvo, outro, null);
+      const guardado = await cidadeDoAno(eu, ano);
+      if (guardado) return { periodo: outro, local: guardado };
+      // O cliente confirma a cidade de cada ano. A equipe vai direto e troca se precisar (pedido do Felipe)
+      return ehEquipe(eu) ? { periodo: outro, local, cidadeSuposta: true } : pedirLocalDoAniversario(eu, salvo, outro, null);
     })
   });
   fecharTela();
