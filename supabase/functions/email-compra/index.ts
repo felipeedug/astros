@@ -84,10 +84,19 @@ function passoDoItem(i: Item): { html: string; texto: string } {
       texto: `Mande este link só para quem vai receber: ${link}\nA pessoa abre, entra com o próprio e-mail e recebe.`
     };
   }
+  if (i.slug.startsWith('comunidade-')) {
+    const acesso = i.slug === 'comunidade-mensal'
+      ? 'O seu acesso já está liberado, e o primeiro mês está pago. Nos próximos dias, você recebe da InfinitePay, no WhatsApp e no e-mail, o link da próxima mensalidade, que vence daqui a um mês.'
+      : 'O seu acesso já está liberado e vale por 12 meses.';
+    const convite = 'O seu primeiro passo é o Sintonia: 12 situações do dia a dia, em até 17 minutos, para você ver o quanto tem se escutado. Use este mesmo e-mail, para o resultado aparecer na sua Minha área.';
+    const sintonia = `${SITE_URL}/sintonia/`;
+    return {
+      html: paragrafo(acesso, '0 0 14px') + paragrafo(`<strong style="color:#1E3A5F">Comece por aqui.</strong> ${convite}`, '0 0 14px') + botao('Fazer o Sintonia', sintonia),
+      texto: `${acesso}\n\nComece por aqui. ${convite}\n${sintonia}`
+    };
+  }
   let t = 'Já está na sua Minha área.';
-  if (i.slug === 'comunidade-mensal') t = 'O seu acesso já está liberado, e o primeiro mês está pago. Nos próximos dias, você recebe da InfinitePay, no WhatsApp e no e-mail, o link da próxima mensalidade, que vence daqui a um mês.';
-  else if (i.slug === 'comunidade-anual') t = 'O seu acesso já está liberado e vale por 12 meses.';
-  else if (i.plano) t = 'Você agora é Membro Fundador! Em seguida chega um e-mail de boas-vindas com os seus primeiros passos.';
+  if (i.plano) t = 'Você agora é Membro Fundador! Em seguida chega um e-mail de boas-vindas com os seus primeiros passos.';
   else if (i.arquivo) t = 'Para baixar, entre na sua Minha área.';
   else if (i.quando) t = `Quando: ${i.quando}. Na sua Minha área, você encontra as informações para participar.`;
   else if (i.slug.startsWith('horas-de-acompanhamento')) t = 'As suas horas já estão na sua Minha área. Em “Minhas horas de acompanhamento”, você escolhe a especialista, o dia e o horário.';
