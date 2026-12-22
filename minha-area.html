@@ -537,7 +537,7 @@
     }
 
     // ---------- Para você agora: as poucas coisas do momento, no alto da coluna principal ----------
-    const paraVoce = { eventos: [], novidades: [], sintonia: undefined, nascimentoFalta: false };
+    const paraVoce = { eventos: [], mensagem: null, novidades: [], sintonia: undefined, nascimentoFalta: false };
     function desenharParaVoce() {
       const itens = [];
       const agora = new Date();
@@ -552,6 +552,9 @@
         itens.push({ icone: '▶️', titulo: e.titulo, sub: `Começa ${quando(new Date(e.inicio))}`,
           acao: `<a class="botao botao-dourado botao-pequeno" href="${escapar(e.link_acesso)}" target="_blank" rel="noopener noreferrer">Entrar agora</a>` });
       });
+      // 2. Mensagem de Ano Novo (Tema do Ano), para quem já tem e ainda não abriu: até 20/03/2027
+      if (paraVoce.mensagem && chave(agora) <= '2027-03-20') itens.push({ icone: '🎆', titulo: 'A sua Mensagem de Ano Novo', sub: 'A área da sua vida que pede preparo agora',
+        acao: `<a class="botao botao-dourado botao-pequeno" href="${escapar(paraVoce.mensagem.link_acesso)}" data-acesso="${escapar(paraVoce.mensagem.slug)}">Abrir</a>` });
       // 3. Sintonia: nunca fez ou já passou dos 90 dias
       if (paraVoce.sintonia === null) itens.push({ icone: '✨', titulo: 'Faça a sua avaliação Sintonia', sub: '12 situações do dia a dia e o seu Índice de Sintonia', acao: '<a class="botao botao-leve botao-pequeno" href="sintonia/">Fazer agora</a>' });
       else if (paraVoce.sintonia && paraVoce.sintonia.dias >= 90) itens.push({ icone: '✨', titulo: 'Hora de refazer o Sintonia', sub: 'Já faz mais de 3 meses: veja a sua evolução', acao: '<a class="botao botao-leve botao-pequeno" href="sintonia/">Refazer</a>' });
@@ -1250,6 +1253,11 @@
         if (preco) preco.textContent = escolha.selectedOptions[0].dataset.preco;
         const pagina = `produto.html?p=${encodeURIComponent(escolha.value)}`;
         cartao.querySelectorAll('a.jornada-item-imagem').forEach((a) => { a.href = pagina; });
+      });
+      const mensagem = pagos.find((p) => p.slug === 'tema-do-ano-2027' && p.liberado && p.link_acesso);
+      // Só o acesso da própria pessoa: a administração enxerga o de todo mundo
+      if (mensagem) supabase.from('acessos_conteudo').select('produto_id').eq('cliente_id', cliente.id).eq('produto_id', mensagem.id).then(({ data }) => {
+        if (!data?.length) { paraVoce.mensagem = mensagem; desenharParaVoce(); }
       });
       paraVoce.novidades = pagos.filter((p) => p.liberado && p.nova_versao);
       desenharParaVoce();
