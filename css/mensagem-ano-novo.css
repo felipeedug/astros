@@ -20,7 +20,13 @@ article + .mensagem-barra { margin:26px 0 0; }
 .mensagem-area { margin-top:16px; border-top:1px solid #EADFC4; }
 .mensagem section p.mensagem-olho { margin:0 0 4px; color:#7A5A12; font-size:14px; font-weight:700; }
 .mensagem blockquote { margin:22px 0 8px; padding:20px 26px; border-left:4px solid #F0C75E; border-radius:8px; background:#FBF3DC; color:#1B3A5C; font:italic 700 22px/1.4 "Playfair Display",serif; }
-@media (max-width:600px) { .mensagem { padding:12px 10px 90px; font-size:16px; } .mensagem section { padding:22px 20px 0; } .mensagem section h2 { font-size:24px; } }
+.mensagem section.mensagem-cartao { margin:28px 34px 0; padding:0; border-radius:16px; background:linear-gradient(160deg,#1B3A5C,#0F2238 60%,#0A1626); overflow:hidden; }
+.mensagem-cartao img { display:block; width:100%; height:auto; }
+.mensagem-cartao > div { padding:26px 30px 14px; }
+.mensagem section.mensagem-cartao h2 { color:#F0C75E; }
+.mensagem section.mensagem-cartao p { color:#fff; }
+.mensagem section.mensagem-cartao p > strong { color:#F0C75E; font:700 26px/1.3 "Playfair Display",serif; }
+@media (max-width:600px) { .mensagem section.mensagem-cartao { margin:22px 12px 0; } .mensagem-cartao > div { padding:22px 20px 8px; } .mensagem { padding:12px 10px 90px; font-size:16px; } .mensagem section { padding:22px 20px 0; } .mensagem section h2 { font-size:24px; } }
 @media print {
   @page { size:A4; margin:15mm 16mm; }
   body.mensagem-aberta { background:#fff !important; }
@@ -38,5 +44,10 @@ article + .mensagem-barra { margin:26px 0 0; }
   .mensagem li { margin-bottom:1.6mm; }
   .mensagem section p,.mensagem li,.mensagem blockquote { break-inside:avoid; }
   .mensagem section.mensagem-area { margin:0; padding-top:0; border:0; break-before:page; }
+  .mensagem section.mensagem-cartao { margin:0; border-radius:4mm; break-before:page; break-inside:avoid; -webkit-print-color-adjust:exact; print-color-adjust:exact; }
+  .mensagem-cartao > div { padding:9mm 11mm 6mm; font-size:12pt; line-height:1.7; }
+  .mensagem section.mensagem-cartao h2 { font-size:22pt; }
+  .mensagem section.mensagem-cartao p { margin-bottom:4mm; }
+  .mensagem section.mensagem-cartao p > strong { font-size:20pt; }
   .mensagem blockquote { margin:5mm 0 1mm; padding:4mm 7mm; font-size:14pt; }
 }

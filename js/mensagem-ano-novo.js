@@ -1,11 +1,13 @@
 // Mensagem de Ano Novo 2027 (produto tema-do-ano-2027): abertura, a área da pessoa e fechamento.
 // Regra do Felipe: a área é a casa do mapa de nascimento onde cai o Sol de 1º/01/2027, 0h, em São Paulo.
 // Textos: conteudo/produtos/tema-do-ano-2027/mensagem-de-ano-novo.md → tools/gerar_mensagem_ano_novo.mjs
-import { casaDoPlaneta } from './mapa-do-ano-calculo.js?v=20261221o';
+import { casaDe } from './mapa-do-ano-calculo.js?v=20261221o';
 
-const VERSAO = '20261221a';
+const VERSAO = '20261221c';
 export const SOL_DE_ANO_NOVO = 280.45; // 10°27 de Capricórnio
-export const areaDaMensagem = (casas) => casaDoPlaneta(SOL_DE_ANO_NOVO, casas);
+// Orbe de 2 graus, e não os 5 do mapa de nascimento: aqui é o céu de um dia só (Felipe, 21/12/2026)
+const ORBE = 2;
+export const areaDaMensagem = (casas) => casaDe(SOL_DE_ANO_NOVO + ORBE, casas);
 
 const seguro = (t) => String(t ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const formatado = (t) => seguro(t).replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>').replace(/\*(.+?)\*/g, '<em>$1</em>');
@@ -21,11 +23,14 @@ export function mensagemEmHTML(textos, casa, nome) {
   const [titulo, ...abertura] = textos.abertura;
   const [saudacao, resto] = titulo.x.split(/(?<=!)\s+/);
   const area = textos.areas[casa];
+  const cartao = textos.fechamento.findLastIndex((b) => b.t === 'titulo'); // o último título abre o cartão dos fogos
   return `<header class="mensagem-capa"><img src="images/logo-ee-dourado.webp" alt="Entre Estrelas">
       <h1>${seguro(saudacao)}<br>${seguro(resto)}</h1>${nome ? `<p>Para ${seguro(nome)}</p>` : ''}</header>
     <section>${emHTML(abertura)}</section>
     <section class="mensagem-area"><p class="mensagem-olho">A sua área em 2027</p><h2>${seguro(area.nome)}</h2>${emHTML(area.blocos)}</section>
-    <section>${emHTML(textos.fechamento)}</section>`;
+    <section>${emHTML(textos.fechamento.slice(0, cartao))}</section>
+    <section class="mensagem-cartao"><img src="images/feliz-ano-novo.webp" width="1200" height="841" alt="Um grupo de pessoas em volta da mesa, olhando os fogos no céu">
+      <div>${emHTML(textos.fechamento.slice(cartao))}</div></section>`;
 }
 
 export async function mostrarMensagem({ casas, nome, voltar }) {

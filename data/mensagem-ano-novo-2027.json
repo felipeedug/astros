@@ -366,8 +366,16 @@
    "x": "Deixe a folha onde você possa ver. No dia 20 de março, leia de novo. Repare no que já mudou em você."
   },
   {
+   "t": "titulo",
+   "x": "Estamos aqui com você"
+  },
+  {
    "t": "p",
    "x": "Se você chegou até aqui, com tudo o que viveu, a sua luz é mais forte do que parecia. O que você arruma agora, em silêncio e com esforço, pode brilhar o ano inteiro."
+  },
+  {
+   "t": "p",
+   "x": "O caminho é seu, mas você não precisa atravessar este ano sem companhia. Nós vamos estar por aqui: nos vídeos da semana, nos encontros e nas conversas da comunidade. E, quando pesar, chame a gente."
   },
   {
    "t": "p",
@@ -375,7 +383,7 @@
   },
   {
    "t": "p",
-   "x": "Feliz Ano Novo!"
+   "x": "**Feliz Ano Novo!**"
   },
   {
    "t": "p",
