@@ -85,7 +85,9 @@ function passoDoItem(i: Item): { html: string; texto: string } {
     };
   }
   let t = 'Já está na sua Minha área.';
-  if (i.plano) t = 'Você agora é Membro Fundador! Em seguida chega um e-mail de boas-vindas com os seus primeiros passos.';
+  if (i.slug === 'comunidade-mensal') t = 'O seu acesso já está liberado, e o primeiro mês está pago. Nos próximos dias, você recebe da InfinitePay, no WhatsApp e no e-mail, o link da próxima mensalidade, que vence daqui a um mês.';
+  else if (i.slug === 'comunidade-anual') t = 'O seu acesso já está liberado e vale por 12 meses.';
+  else if (i.plano) t = 'Você agora é Membro Fundador! Em seguida chega um e-mail de boas-vindas com os seus primeiros passos.';
   else if (i.arquivo) t = 'Para baixar, entre na sua Minha área.';
   else if (i.quando) t = `Quando: ${i.quando}. Na sua Minha área, você encontra as informações para participar.`;
   else if (i.slug.startsWith('horas-de-acompanhamento')) t = 'As suas horas já estão na sua Minha área. Em “Minhas horas de acompanhamento”, você escolhe a especialista, o dia e o horário.';
@@ -98,12 +100,15 @@ export function montarEmail(c: Compra) {
   const soPresentes = presentes.length > 0 && presentes.length === c.itens.length;
   const prontos = soPresentes && presentes.every((i) => i.link && !i.link.resgatado);
   const fundador = c.itens.some((i) => i.plano);
+  const comunidade = c.itens.some((i) => i.slug.startsWith('comunidade-'));
   const varios = presentes.length > 1;
   const titulo = prontos ? (varios ? 'Seus presentes estão prontos! 🎁' : 'Seu presente está pronto! 🎁')
     : fundador ? 'Você agora é Membro Fundador! ⭐'
+    : comunidade ? 'Boas-vindas à comunidade! ✨'
       : c.total_centavos == null ? 'Seu presente 🎁' : 'Sua compra foi confirmada! ✨';
   const assunto = umaLinha(prontos ? (varios ? '🎁 Seus presentes estão prontos para enviar' : `🎁 Seu presente está pronto para enviar: ${presentes[0].nome}`)
     : fundador ? '⭐ Compra confirmada: você agora é Membro Fundador'
+    : comunidade ? '✨ Boas-vindas à comunidade Entre Estrelas: seu acesso está liberado'
       : c.total_centavos == null ? `🎁 Seu presente: ${c.itens[0]?.nome || ''}` : `✨ Compra confirmada: ${c.itens.map((i) => i.nome).join(' e ')}`).slice(0, 150);
 
   const ola = umaLinha(c.nome).split(' ')[0];
@@ -302,8 +307,8 @@ async function emailDoPedido(servidor: Banco, id: string, reenviar: boolean) {
     const sobram = [...(g.data || [])]; // dois presentes iguais = dois links diferentes
     const montados: Item[] = itens.map((i) => {
       const produto = (pr.data || []).find((x: { id: string }) => x.id === i.produto_id);
-      const plano = Boolean(produto?.concede_plano);
-      const presente = Boolean(i.presente) && !plano; // mesma regra de liberar_pedido
+      const plano = produto?.concede_plano === 'fundador'; // só o Fundador recebe o e-mail de boas-vindas dele
+      const presente = Boolean(i.presente) && !produto?.concede_plano; // mesma regra de liberar_pedido
       const onde = presente ? sobram.findIndex((x) => x.produto_id === i.produto_id) : -1;
       const meu = onde >= 0 ? sobram.splice(onde, 1)[0] : null;
       const evento = presente ? null : (ev.data || []).find((x: { produto_id: string }) => x.produto_id === i.produto_id);

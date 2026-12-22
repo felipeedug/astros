@@ -1476,12 +1476,12 @@
       const vindoDaPagina = new URLSearchParams(location.search);
       const planoPedido = porSlug[vindoDaPagina.get('comprar')]?.concede_plano;
       const jaTenho = planoPedido
-        ? assinaturas.some((a) => a.plano_id === planoPedido)
+        ? assinaturas.some((a) => a.plano_id === planoPedido || a.plano_id === 'fundador')
         : produtos.some((x) => x.slug === vindoDaPagina.get('comprar') && x.liberado);
       if (planoPedido && jaTenho) {
         history.replaceState(null, '', 'minha-area.html');
         const aviso = document.querySelector('#carregando');
-        aviso.textContent = '★ Você já é Membro Fundador! Tudo o que está incluído no seu pacote aparece aqui na sua área.';
+        aviso.textContent = `★ ${assinaturas.some((a) => a.plano_id === 'fundador') ? 'Você já é Membro Fundador!' : 'Você já faz parte da comunidade!'} Tudo o que está incluído no seu pacote aparece aqui na sua área.`;
         aviso.className = 'aviso aviso-ok';
         aviso.hidden = false;
         document.querySelector('#area').prepend(aviso);

@@ -112,7 +112,11 @@ Deno.serve(async (req) => {
     const presente = Boolean(escolha.presente);
     if (presente && !p.permite_presente) return resposta({ erro: `${p.nome} não pode ser dado de presente.` }, 400);
     if (p.venda_ate && new Date(p.venda_ate) < new Date()) return resposta({ erro: `As vendas de ${p.nome} foram encerradas.` }, 400);
-    if (p.concede_plano && (planos || []).some((a) => a.plano_id === p.concede_plano)) return resposta({ erro: user ? `Você já é ${p.nome}.` : `Este e-mail já é ${p.nome}. Entre na sua área com ele para ver tudo.` }, 400);
+    // Só conta plano que ainda vale: quem teve a comunidade e saiu pode voltar
+    const valendo = (planos || []).filter((a) => !a.fim || new Date(a.fim) > new Date());
+    if (p.concede_plano === 'comunidade' && valendo.some((a) => a.plano_id === 'fundador')) return resposta({ erro: 'Este e-mail já é de Membro Fundador e tem acesso a tudo. Você não precisa assinar.' }, 400);
+    if (p.concede_plano === 'comunidade' && valendo.some((a) => a.plano_id === 'comunidade')) return resposta({ erro: 'Este e-mail já faz parte da comunidade. Entre na sua área com ele para ver tudo. Para trocar de plano, fale com a equipe.' }, 400);
+    if (p.concede_plano && valendo.some((a) => a.plano_id === p.concede_plano)) return resposta({ erro: user ? `Você já é ${p.nome}.` : `Este e-mail já é ${p.nome}. Entre na sua área com ele para ver tudo.` }, 400);
     // Membro paga o preço de membro: para presentear (se houver) ou para si
     const precoMembro = presente ? (p.preco_presente_membro_centavos || p.preco_membro_centavos) : p.preco_membro_centavos;
     const preco = membro && precoMembro ? precoMembro : p.preco_centavos;

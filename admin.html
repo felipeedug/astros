@@ -244,6 +244,15 @@
         </details>
       </section>
 
+      <!-- Assinantes da comunidade: 1º mês pago no site, próximas cobranças à mão no app (js/assinantes-admin.js, supabase/115) -->
+      <section class="cartao" id="cartao-assinantes" data-parte="clientes" aria-labelledby="as-titulo" hidden>
+        <h2 id="as-titulo" style="margin-top:0">⭐ Assinantes da comunidade</h2>
+        <p id="as-resumo"></p>
+        <p class="suave" style="font-size:.88rem">No app da InfinitePay, na conta do CNPJ (é a que tem Pix Automático): Vender → Planos e Recorrências → Cobrança Recorrente. Use os dados do botão Copiar dados (são 11 cobranças: o primeiro mês já foi pago no site) e, depois, clique em Já cadastrei a cobrança.</p>
+        <p class="aviso" id="as-aviso" role="status" hidden></p>
+        <div id="as-lista"></div>
+      </section>
+
       <section class="cartao" id="cartao-clientes" data-parte="clientes">
         <div class="cabecalho-area" style="margin-bottom:.5rem">
           <h2 style="margin:0">Clientes <span class="filtro-ativo" id="filtro-ativo" hidden></span></h2>
@@ -1297,6 +1306,7 @@ Ele tem os primeiros passos. O link do grupo fica só na Minha área.`)) return 
     iniciar().catch((e) => erroGeral(e.message));
   </script>
   <script type="module" src="js/acompanhamento-admin.js?v=20261218-perfil"></script>
+  <script type="module" src="js/assinantes-admin.js?v=20261221"></script>
   <script type="module" src="js/perfil-admin.js?v=20261218-opcional"></script>
   <script type="module" src="js/pontos-admin.js?v=20261220-rota90"></script>
   <script type="module" src="js/novidades-admin.js?v=20261218-fundadores"></script>

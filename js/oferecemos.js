@@ -22,6 +22,16 @@ let acompanhamentos = []; // horas de acompanhamento (para ir além, na Constela
 // Abre mostrando as trilhas lado a lado (aba vazia); a pessoa escolhe uma e vê os detalhes.
 // Link direto para uma trilha: ?aba=gratuitos | comunidade | vivencias | avulsos | profissionais#servicos
 let aba = new URLSearchParams(location.search).get('aba') || '';
+// Quem veio da página da comunidade (&de=comunidade) ganha um caminho de volta, no ponto em que estava
+const VOLTAR_COMUNIDADE = (() => {
+  if (new URLSearchParams(location.search).get('de') !== 'comunidade') return '';
+  let destino = 'comunidade/';
+  try {
+    const veio = new URL(document.referrer);
+    if (veio.origin === location.origin && veio.pathname.includes('/comunidade/')) destino = veio.pathname;
+  } catch { /* sem referência: usa o endereço padrão */ }
+  return `<p style="margin:0 0 6px"><a class="trilhas-voltar" style="display:inline-block;padding:12px 0" href="${escapar(destino)}#trilhas">← Voltar para a comunidade</a></p>`;
+})();
 // Na Constelação: tudo, só análises ou só vivências (link direto: ?aba=comunidade&filtro=vivencias#servicos)
 let filtro = ['analises', 'vivencias'].includes(new URLSearchParams(location.search).get('filtro')) ? new URLSearchParams(location.search).get('filtro') : 'tudo';
 const passaFiltro = (p) => filtro === 'tudo' || (filtro === 'vivencias' ? categoria(p) === 'Vivências' : categoria(p) === 'Análises');
@@ -135,7 +145,7 @@ const ABAS = {
   },
   comunidade: {
     nome: 'Constelação',
-    resumo: '<strong>Venha fazer parte desta constelação você também.</strong> A Constelação é a comunidade do Entre Estrelas: a jornada completa, com todas as análises e vivências incluídas, um novo passo por mês, e você recebe cada um antes. E você não recebe sozinho: em cada passo, a gente coloca textos, leituras e explicações para você aplicar na sua vida, e a comunidade caminha junto. É o jeito mais completo e o que sai mais em conta. Hoje, a forma de entrar é ser <strong>Membro Fundador</strong>.<span class="oferecemos-aviso"><strong>Na Constelação, a orientação é para toda a comunidade:</strong> ela acontece pelos textos, leituras e explicações que a gente coloca para todos, a cada passo. É sempre a mesma para todos: não é um atendimento individual nem personalizado. Para um olhar só para você, existem as Horas de Acompanhamento, contratadas à parte.</span>'
+    resumo: '<strong>Venha fazer parte desta constelação você também.</strong> A Constelação é a comunidade do Entre Estrelas: a jornada completa, com todas as análises e vivências incluídas, um novo passo por mês, e você recebe cada um antes. E você não recebe sozinho: em cada passo, a gente coloca textos, leituras e explicações para você aplicar na sua vida, e a comunidade caminha junto. É o jeito mais completo e o que sai mais em conta. Você pode entrar pelo <strong>plano mensal ou anual</strong>.<span class="oferecemos-aviso"><strong>Na Constelação, a orientação é para toda a comunidade:</strong> ela acontece pelos textos, leituras e explicações que a gente coloca para todos, a cada passo. É sempre a mesma para todos: não é um atendimento individual nem personalizado. Para um olhar só para você, existem as Horas de Acompanhamento, contratadas à parte.</span>'
   },
   vivencias: {
     nome: 'Vivências',
@@ -198,7 +208,7 @@ function conteudoComunidade() {
   const maximo = Math.max(0, ...emBreve.map((p) => votos[p.id] || 0));
   return `
     ${!disponiveis.length && !emBreve.length ? `<p class="oferecemos-nota">Em breve, novas ${filtro === 'vivencias' ? 'vivências' : 'análises'} aqui.</p>` : ''}
-    <div class="oferecemos-cta"><a class="editorial-button" data-abrir="fundador" href="#fundador">⭐ Seja Membro Fundador</a></div>
+    <div class="oferecemos-cta"><a class="editorial-button" href="comunidade/">⭐ Conheça a comunidade</a></div>
     ${disponiveis.length ? `<section class="oferecemos-bloco" aria-labelledby="oferecemos-agora">
       <h2 class="editorial-section-title" id="oferecemos-agora">Disponível agora</h2>
       <div class="ofertas">${disponiveis.map(cartaoDisponivel).join('')}</div>
@@ -329,7 +339,7 @@ function desenhar() {
   if (!ABAS[aba]) {
     aba = '';
     delete raiz.dataset.catalogo;
-    raiz.innerHTML = htmlTrilhas();
+    raiz.innerHTML = VOLTAR_COMUNIDADE + htmlTrilhas();
     return;
   }
   const conteudo = { comunidade: conteudoComunidade, vivencias: conteudoVivencias, avulsos: conteudoAvulsos, profissionais: conteudoProfissionais, gratuitos: conteudoGratuitos }[aba]();
@@ -342,6 +352,7 @@ function desenhar() {
   const outras = TRILHAS.filter(([chave]) => chave !== aba).map(([chave, classe, nome, sub]) =>
     `<button type="button" class="trilha-outra trilha--${classe}" data-aba="${chave}" data-subir><strong>${nome}</strong><span>${sub}</span></button>`).join('');
   raiz.innerHTML = `<div class="trilha-pagina">
+    ${VOLTAR_COMUNIDADE}
     <button type="button" class="trilhas-voltar" data-aba="" data-subir>← Ver todas as trilhas</button>
     <header class="trilha-capa trilha--${atual[1]}">
       <div class="trilha-capa-texto"><p class="trilha-capa-rotulo">Trilha</p><h2>${ABAS[aba].nome}</h2><p>${ABAS[aba].resumo}</p></div>

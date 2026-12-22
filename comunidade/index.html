@@ -1,0 +1,1209 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="only dark">
+<meta name="theme-color" content="#08142E">
+<title>Entre Estrelas: uma comunidade de autoconhecimento</title>
+<meta name="description" content="Uma comunidade de autoconhecimento para todas as idades. Comece pelo Sintonia, acompanhe a sua Jornada e conte com uma equipe por perto.">
+<link rel="canonical" href="https://entreestrelas.com/comunidade/">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="pt_BR">
+<meta property="og:site_name" content="Entre Estrelas">
+<meta property="og:title" content="Entre Estrelas: uma comunidade de autoconhecimento">
+<meta property="og:description" content="Comece pelo Sintonia, acompanhe a sua Jornada e conte com uma equipe por perto.">
+<meta property="og:url" content="https://entreestrelas.com/comunidade/">
+<meta property="og:image" content="https://entreestrelas.com/images/comunidade/compartilhar.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Pessoas de idades variadas, abraçadas, olham para estrelas ligadas por uma linha dourada">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Entre Estrelas: uma comunidade de autoconhecimento">
+<meta name="twitter:description" content="Comece pelo Sintonia, acompanhe a sua Jornada e conte com uma equipe por perto.">
+<meta name="twitter:image" content="https://entreestrelas.com/images/comunidade/compartilhar.jpg">
+<!-- CONFIRMAR: os valores daqui são os de abertura; trocar junto com a seção de planos -->
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "WebPage",
+  "name": "Entre Estrelas: uma comunidade de autoconhecimento",
+  "url": "https://entreestrelas.com/comunidade/",
+  "inLanguage": "pt-BR",
+  "description": "Uma comunidade de autoconhecimento para todas as idades, com o Sintonia, a Jornada e uma equipe por perto.",
+  "publisher": { "@type": "Organization", "name": "Entre Estrelas", "url": "https://entreestrelas.com/" },
+  "mainEntity": {
+    "@type": "Product",
+    "name": "Comunidade Entre Estrelas",
+    "description": "Assinatura da comunidade de autoconhecimento, em condição inicial de abertura.",
+    "image": "https://entreestrelas.com/images/comunidade/compartilhar.jpg",
+    "offers": [
+      { "@type": "Offer", "name": "Mensal, preço inicial de abertura", "price": "35.90", "priceCurrency": "BRL" },
+      { "@type": "Offer", "name": "Anual, preço inicial de abertura", "price": "359.00", "priceCurrency": "BRL" }
+    ]
+  }
+}
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&family=Playfair+Display:ital,wght@0,600;0,700;1,600&display=swap" rel="stylesheet">
+<link rel="preload" as="image" href="../images/comunidade/constelacao-de-pessoas.webp">
+
+<style>
+/* ---------- 1. VARIÁVEIS ---------- */
+:root {
+  --noite: #08142E;
+  --noite-2: #0A1A3A;
+  --noite-3: #12295A;
+  --ouro: #F5C542;
+  --ouro-claro: #FFD97A;
+  --ciano: #6FD6FF;
+  --texto: #EEF3FC;
+  --texto-2: #C6D3EA;
+  --linha: rgba(198, 211, 234, .22);
+  --topo: 72px;
+  --largura: 1120px;
+  --titulo: 'Playfair Display', Georgia, serif;
+  --corpo: 'Montserrat', system-ui, sans-serif;
+}
+
+/* ---------- 2. BASE ---------- */
+*, *::before, *::after { box-sizing: border-box; }
+html { scroll-behavior: smooth; scroll-padding-top: calc(var(--topo) + 16px); -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: var(--noite-2); color: var(--texto); font: 500 1.125rem/1.65 var(--corpo); }
+h1, h2, h3, p, ul, ol, dl, dd { margin: 0; }
+ul, ol { padding: 0; list-style: none; }
+img, svg, canvas, video { display: block; }
+h1, h2, h3 { font-family: var(--titulo); font-weight: 700; line-height: 1.14; text-wrap: balance; }
+h2 { font-size: clamp(2rem, 4.6vw, 3.3rem); }
+p { text-wrap: pretty; }
+a { color: var(--ouro-claro); text-underline-offset: .2em; }
+:focus-visible { outline: 3px solid var(--ciano); outline-offset: 4px; border-radius: 8px; }
+.so-leitor { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.pular { position: fixed; left: 12px; top: -80px; z-index: 60; padding: .8rem 1.2rem; border-radius: 10px; background: var(--ouro); color: var(--noite); font-weight: 700; }
+.pular:focus { top: 12px; }
+.miolo { width: min(100% - 2.5rem, var(--largura)); margin-inline: auto; }
+.secao { position: relative; z-index: 1; padding: clamp(4.5rem, 10vw, 8rem) 0; }
+.apoio { max-width: 40rem; margin-top: 1.1rem; color: var(--texto-2); font-size: clamp(1.125rem, 1.6vw, 1.25rem); }
+
+.botao { display: inline-flex; align-items: center; justify-content: center; gap: .6rem; min-height: 58px; padding: .9rem 1.7rem; border: 2px solid transparent; border-radius: 999px;
+  background: var(--ouro); color: var(--noite); font: 700 1.125rem/1.2 var(--corpo); text-decoration: none; text-align: center; cursor: pointer; transition: background .2s, border-color .2s, transform .2s; }
+.botao:hover { background: var(--ouro-claro); transform: translateY(-2px); }
+.botao:focus-visible { border-radius: 999px; }
+.botao--linha { background: rgba(8, 20, 46, .55); border-color: var(--ouro-claro); color: var(--texto); }
+.botao--linha:hover { background: rgba(245, 197, 66, .16); }
+.botao svg, .controle svg { width: 1.15em; height: 1.15em; fill: currentColor; flex: none; }
+
+/* ---------- 3. CÉU FIXO (atrás de tudo) ---------- */
+#ceu { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 0; pointer-events: none; }
+
+#galaxia { position: fixed; inset: 0 0 auto; height: 100lvh; z-index: 0; opacity: 0; transition: opacity 1.2s; pointer-events: none; }
+
+/* ---------- 4. TOPO ---------- */
+.topo { position: fixed; inset: 0 0 auto; z-index: 40; height: var(--topo); background: rgba(8, 20, 46, .985); border-bottom: 1px solid var(--linha); }
+.topo__linha { height: 100%; display: flex; align-items: center; gap: .6rem; width: min(100% - 2rem, 1320px); margin-inline: auto; }
+.topo__logo { margin-right: auto; }
+.topo__logo img { width: auto; height: 44px; }
+.menu { display: flex; align-items: center; gap: .1rem; }
+.menu a { display: flex; align-items: center; min-height: 48px; padding: 0 .65rem; color: var(--texto); font-size: .95rem; font-weight: 600; text-decoration: none; white-space: nowrap; }
+.menu a:hover { color: var(--ouro-claro); text-decoration: underline; }
+.controle { display: inline-flex; align-items: center; justify-content: center; gap: .5rem; min-width: 48px; min-height: 48px; padding: 0 .9rem; border: 1px solid var(--linha); border-radius: 999px; background: transparent; color: var(--texto); font: 600 .95rem var(--corpo); cursor: pointer; white-space: nowrap; }
+.controle:hover { border-color: var(--ouro-claro); color: var(--ouro-claro); }
+.controle:focus-visible { border-radius: 999px; }
+#botao-menu { display: none; }
+@media (max-width: 1180px) {
+  #botao-menu { display: inline-flex; }
+  .menu { display: none; position: absolute; inset: var(--topo) 0 auto; flex-direction: column; align-items: stretch; padding: .5rem 1rem 1.2rem; background: var(--noite); border-bottom: 1px solid var(--linha); }
+  .menu.aberto { display: flex; }
+  .menu a { min-height: 56px; font-size: 1.125rem; border-bottom: 1px solid var(--linha); }
+}
+@media (max-width: 620px) {
+  :root { --topo: 64px; }
+  .topo__logo img { height: 36px; }
+  #pausa-geral .rotulo { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  #pausa-geral { padding: 0; }
+}
+
+/* ---------- 5. HERO ---------- */
+.hero { position: relative; z-index: 1; min-height: 100svh; overflow: hidden; display: flex; }
+.hero__cena { position: absolute; inset: -14px; will-change: transform; }
+.hero__cena img { width: 100%; height: 100%; object-fit: cover; object-position: 100% 100%; }
+.hero__cena canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+.hero::after { content: ''; position: absolute; inset: auto 0 0; height: 12%; background: linear-gradient(transparent, var(--noite-2)); pointer-events: none; }
+.hero__texto::before { content: ''; position: absolute; z-index: -1; inset: 10% auto 0 -12%; width: 660px; max-width: 120%; background: radial-gradient(closest-side, rgba(16, 33, 72, .88), rgba(16, 33, 72, .6) 60%, transparent); }
+.hero__texto { position: relative; z-index: 2; width: min(100% - 2.5rem, 1320px); margin-inline: auto; padding: calc(var(--topo) + clamp(1.6rem, 8svh, 5.5rem)) 0 2rem; }
+.hero h1 { font-size: clamp(2.5rem, 4.6vw, 4.4rem); letter-spacing: -.01em; }
+.hero h1 em { display: block; color: var(--ouro-claro); font-style: normal; }
+.hero .apoio { max-width: 31rem; color: var(--texto); }
+.hero__acoes { display: flex; flex-wrap: wrap; gap: .9rem; margin-top: 1.9rem; }
+@media (max-width: 820px) {
+  .hero__cena { inset: auto 0 0; height: 47svh; }
+  .hero__cena img { object-position: 76% 100%; -webkit-mask-image: linear-gradient(transparent, #000 34%); mask-image: linear-gradient(transparent, #000 34%); }
+  .hero__texto { padding-top: calc(var(--topo) + 1.6rem); }
+  .hero h1 { font-size: clamp(1.9rem, 9.2vw, 3.2rem); }
+  .hero__acoes .botao { flex: 1 1 100%; }
+}
+
+/* ---------- 6. A HISTÓRIA (palco preso, rola com a página) ---------- */
+.historia { position: relative; z-index: 1; height: 680svh; }
+.palco { position: sticky; top: 0; height: 100svh; min-height: 540px; overflow: hidden; }
+#palco-luz { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 3; pointer-events: none; }
+.cena { position: absolute; inset: calc(var(--topo) + 11svh) 0 88px; width: min(100% - 4rem, 1320px); margin-inline: auto; display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 8fr); gap: clamp(1.5rem, 4vw, 4.5rem); align-items: center; perspective: 1400px; }
+.js:not(.estatico) .cena { opacity: 0; pointer-events: none; }
+.legenda .ano { font: 800 clamp(2.6rem, 6vw, 5.2rem)/1 var(--corpo); color: var(--ouro-claro); font-variant-numeric: tabular-nums; letter-spacing: -.02em; white-space: nowrap; }
+.legenda .idade { margin-top: .35rem; color: var(--ciano); font-weight: 600; }
+.legenda .idade { font-size: 1.3rem; }
+.legenda h3 { margin-top: 1rem; font-size: clamp(1.5rem, 2.7vw, 2.4rem); }
+.legenda .fala { margin-top: .8rem; color: var(--texto-2); }
+
+/* Quadro = foto de cinema em preto e branco, em camadas */
+.quadro { position: relative; width: 100%; height: 100%; max-height: 720px; overflow: hidden; border-radius: 20px; background: #2B313C; box-shadow: 0 30px 80px rgba(3, 10, 28, .6), 0 0 0 1px rgba(198, 211, 234, .18); will-change: transform; }
+.camada { position: absolute; inset: -6%; will-change: transform; }
+.camada > * { width: 100%; height: 100%; object-fit: cover; }
+.cena:not(.cena--final):not([data-cena="0"]) .camada--fundo > svg { filter: blur(2.5px); }
+.grao { position: absolute; inset: -60px; opacity: .15; pointer-events: none;
+  background: var(--grao); animation: grao .7s steps(1) infinite; }
+@keyframes grao { 0% { transform: translate(0) } 20% { transform: translate(-31px, 18px) } 40% { transform: translate(22px, -37px) } 60% { transform: translate(-14px, -23px) } 80% { transform: translate(38px, 29px) } }
+.vinheta { position: absolute; inset: 0; background: radial-gradient(ellipse at 50% 45%, transparent 48%, rgba(8, 20, 46, .62)); pointer-events: none; }
+.luz { position: absolute; inset: 0; opacity: 0; background: linear-gradient(rgba(255, 217, 122, .5), rgba(111, 214, 255, .2) 60%, transparent); mix-blend-mode: screen; pointer-events: none; }
+.passa { animation: passa 9s linear infinite; }
+@keyframes passa { to { transform: translateX(-1200px) } }
+.pausado .grao, .pausado .passa, .fora-da-tela .grao, .fora-da-tela .passa { animation-play-state: paused; }
+
+/* Clímax */
+.cena--final { inset: calc(var(--topo) + 1.5rem) 0 88px; display: flex; flex-direction: column; align-items: center; justify-content: space-between; text-align: center; }
+.cena--final h3 { font-size: clamp(1.9rem, 4.4vw, 3.4rem); }
+.fecho-historia { margin-top: .6rem; font: 600 italic clamp(1.3rem, 2.5vw, 2rem)/1.25 var(--titulo); color: var(--ouro-claro); text-wrap: balance; }
+.cena--final .botao { margin-top: 1.1rem; pointer-events: auto; }
+.janelas { display: grid; grid-template-columns: repeat(4, 1fr); gap: clamp(.5rem, 1.6vw, 1.4rem); width: min(100%, 920px); }
+.janela { height: clamp(130px, 27svh, 260px); border-radius: 16px; }
+.const-fixa { display: none; }
+
+/* Comandos da história */
+.comandos { position: absolute; z-index: 5; inset: auto 0 14px; display: flex; align-items: center; justify-content: center; gap: .8rem; padding-inline: 1rem; }
+.comandos .controle { background: rgba(8, 20, 46, .9); }
+#tocar { border-color: var(--ouro-claro); min-width: 182px; }
+.marcos { display: flex; }
+.marcos button { width: 44px; height: 48px; padding: 0; border: 0; background: none; cursor: pointer; display: grid; place-items: center; }
+.marcos button::before { content: ''; width: 12px; height: 12px; border-radius: 50%; border: 2px solid var(--texto-2); transition: background .2s, box-shadow .2s; }
+.marcos button:hover::before { border-color: var(--ouro-claro); }
+.marcos button[aria-current]::before { background: var(--ouro); border-color: var(--ouro); box-shadow: 0 0 0 5px rgba(245, 197, 66, .25); }
+.comandos a { text-decoration: none; }
+
+@media (max-width: 820px) {
+  .cena { inset: calc(var(--topo) + 72px) 0 78px; width: calc(100% - 2.5rem); display: flex; flex-direction: column; gap: 1rem; }
+  .cena .quadro { order: -1; flex: 1 1 0; min-height: 0; height: auto; }
+  .legenda { width: 100%; flex: none; }
+  .legenda .linha-ano { display: flex; align-items: baseline; gap: .8rem; }
+  .legenda .ano { font-size: 2.3rem; }
+  .legenda .idade { margin: 0; white-space: nowrap; }
+  .legenda .nascimento { display: none; }
+  .legenda h3 { margin-top: .35rem; font-size: 1.45rem; }
+  .legenda .fala { margin-top: .4rem; font-size: 1.0625rem; line-height: 1.5; }
+  .cena--final { inset: calc(var(--topo) + 1.2rem) 0 78px; gap: 0; }
+  .cena--final .botao { margin-top: .8rem; min-height: 50px; padding: .6rem 1.4rem; }
+  .cena--final .quadro { order: 0; flex: none; height: clamp(105px, 19svh, 160px); border-radius: 12px; }
+  .marcos button { width: 32px; }
+  .comandos { gap: .3rem; inset-block-end: 12px; }
+  #tocar { min-width: 48px; padding: 0 1rem; }
+}
+@media (max-width: 350px) { .legenda .linha-ano { gap: .6rem; } .legenda .ano { font-size: 1.9rem; } .legenda .idade { font-size: 1.15rem; } }
+/* Celular deitado e telas muito baixas: legenda ao lado, letra menor */
+@media (max-height: 560px) {
+  .palco { min-height: 0; }
+  .cena.cena--final { inset-block: calc(var(--topo) + .4rem) 66px; }
+  .cena--final h3 { font-size: 1.35rem; }
+  .cena--final .quadro { height: 25svh; }
+  .comandos { inset-block-end: 8px; }
+  .cena { inset-block: calc(var(--topo) + 44px) 70px; }
+  .legenda .fala { display: none; }
+  .fecho-historia { margin-top: .1rem; font-size: 1.1rem; }
+  .cena--final .legenda { display: grid; grid-template-columns: auto auto; column-gap: 1.2rem; align-items: center; text-align: left; }
+  .cena--final .botao { grid-area: 1 / 2 / 3 / 3; margin: 0; min-height: 44px; padding: .4rem 1rem; font-size: .95rem; }
+}
+
+/* ---------- 7. O QUE É A COMUNIDADE ---------- */
+.o-que-e { background: linear-gradient(rgba(10, 26, 58, 0), rgba(18, 41, 90, .85) 18%, rgba(18, 41, 90, .85) 82%, rgba(10, 26, 58, 0)); }
+.o-que-e h2 { max-width: 17em; }
+.o-que-e h2 span { display: block; color: var(--texto-2); }
+.verbos { display: grid; gap: 2rem; margin-top: 3.2rem; }
+.verbos li { padding-top: 1.3rem; border-top: 2px solid var(--ouro); }
+.verbos h3 { font-size: 1.6rem; }
+.verbos p { margin-top: .5rem; color: var(--texto-2); }
+@media (min-width: 820px) { .verbos { grid-template-columns: repeat(3, 1fr); gap: 2.5rem; } }
+
+/* ---------- 8. SINTONIA, JORNADA E PONTOS ---------- */
+.bussola { margin-top: clamp(3.5rem, 7vw, 5.5rem); }
+.bussola__topo { display: grid; gap: 1.2rem; }
+.bussola h3 { font-size: clamp(1.9rem, 3.6vw, 2.7rem); color: var(--ouro-claro); }
+.bussola .num { display: inline-grid; place-items: center; width: 1.5em; height: 1.5em; margin-right: .5em; border-radius: 50%; background: var(--ouro); color: var(--noite); font: 800 .62em/1 var(--corpo); vertical-align: .18em; }
+.bussola__topo p { margin-top: .9rem; color: var(--texto-2); }
+.bussola__topo p + p { margin-top: .8rem; }
+.bussola strong { color: var(--texto); }
+.fatos { display: grid; gap: .55rem; align-content: start; }
+.fatos li { padding-left: 1.2rem; border-left: 3px solid var(--ouro); line-height: 1.5; }
+.faixas { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-top: 2rem; }
+.faixas li:last-child { grid-column: 1 / -1; }
+.faixas img { width: 100%; height: auto; aspect-ratio: 3 / 2; object-fit: cover; border-radius: 18px; }
+.frase { margin: 2.6rem 0 0; font: 600 italic clamp(1.6rem, 3.4vw, 2.5rem)/1.25 var(--titulo); color: var(--ouro-claro); }
+.frase + p { margin-top: .9rem; max-width: 44rem; color: var(--texto-2); }
+.bussola .botao { margin-top: 1.8rem; }
+.incentivo { padding: clamp(1.5rem, 4vw, 2.8rem); border: 2px solid var(--ouro); border-radius: 22px; background: rgba(18, 41, 90, .8); }
+.incentivo p { margin-top: .9rem; max-width: 46rem; font-size: 1.15rem; }
+.pontos { display: grid; gap: 2rem 3.5rem; margin-top: 1.6rem; }
+.pontos h4 { margin: 0 0 .4rem; font: 700 1.2rem/1.4 var(--corpo); }
+@media (min-width: 820px) {
+  .bussola__topo { grid-template-columns: 1.35fr 1fr; gap: 4rem; align-items: end; }
+  .faixas { grid-template-columns: repeat(3, 1fr); gap: 1.6rem; }
+  .faixas li:last-child { grid-column: auto; }
+  .pontos { grid-template-columns: repeat(3, 1fr); }
+}
+
+/* ---------- 8b. AS 5 TRILHAS (cores oficiais) ---------- */
+.trilhas { display: grid; gap: 1rem; margin-top: 2.6rem; }
+.trilha-casa { grid-column: 1 / -1; }
+.trilhas .trilha-casa strong { font-size: 1.7rem; }
+.trilhas .trilha-casa span { max-width: 46rem; font-size: 1.12rem; }
+.trilhas a { display: flex; flex-direction: column; height: 100%; min-height: 64px; padding: 1.3rem 1.2rem 1.4rem; border-top: 8px solid var(--cor); border-radius: 14px; background: rgba(18, 41, 90, .8); color: var(--texto); text-decoration: none; transition: background .2s; }
+.trilhas a:hover { background: #1D4385; }
+.trilhas strong { font: 700 1.35rem/1.2 var(--titulo); }
+.trilhas span { margin-top: .5rem; color: var(--texto-2); font-size: 1.0625rem; line-height: 1.5; }
+@media (min-width: 620px) { .trilhas { grid-template-columns: repeat(2, 1fr); } }
+@media (min-width: 1020px) { .trilhas { grid-template-columns: repeat(4, 1fr); } }
+
+/* ---------- 9. QUEM JÁ ESTÁ AQUI ---------- */
+.fundadores { display: grid; gap: 2rem; align-items: center; }
+.fundadores h2 { text-wrap: balance; }
+.pontinhos { width: 100%; height: auto; overflow: visible; }
+.pontinhos circle { fill: var(--ouro-claro); }
+.falas-titulo { margin-top: clamp(3rem, 6vw, 4.5rem); font-size: clamp(1.6rem, 3vw, 2.2rem); }
+.falas { display: grid; gap: 2.2rem; margin-top: 1.8rem; }
+.falas figure { margin: 0; padding-left: 1.2rem; border-left: 3px solid var(--ouro); }
+.falas blockquote { margin: 0; font-size: 1.125rem; line-height: 1.6; }
+.falas figcaption { margin-top: .9rem; font-weight: 700; color: var(--ouro-claro); }
+@media (min-width: 820px) { .falas { grid-template-columns: repeat(3, 1fr); gap: 3rem; } }
+.equipe { display: grid; grid-template-columns: repeat(2, 1fr); gap: 2rem 1.2rem; margin-top: clamp(3.5rem, 7vw, 5.5rem); }
+.equipe img { width: 132px; height: 132px; border-radius: 50%; object-fit: cover; object-position: 50% 22%; border: 3px solid var(--ouro); }
+.equipe strong { display: block; margin-top: .9rem; font-size: 1.15rem; }
+.equipe span { display: block; color: var(--texto-2); font-size: 1rem; line-height: 1.5; }
+.equipe-titulo { margin-top: 0; font-size: clamp(1.6rem, 3vw, 2.2rem); }
+@media (min-width: 820px) { .fundadores { grid-template-columns: 1fr 1fr; gap: 4rem; } .equipe { grid-template-columns: repeat(3, 1fr); gap: 2.6rem 3rem; } }
+
+.lista-estrela { display: grid; gap: .7rem; margin-top: 1rem; }
+.lista-estrela li { display: flex; gap: .7rem; }
+.lista-estrela li svg { flex: none; width: 1.2rem; height: 1.2rem; margin-top: .33rem; fill: var(--ouro); }
+
+/* ---------- 10. PLANOS ---------- */
+.planos { display: grid; gap: 1.2rem; margin-top: 3rem; }
+.plano { display: flex; flex-direction: column; padding: 2rem 1.7rem; border: 1px solid var(--linha); border-radius: 22px; background: rgba(8, 20, 46, .82); }
+.plano h3 { font-size: 1.6rem; }
+.plano .valor { margin-top: .9rem; font: 800 clamp(2.4rem, 4vw, 3rem)/1 var(--corpo); letter-spacing: -.02em; white-space: nowrap; }
+.plano .valor small { font-size: 1.05rem; font-weight: 600; letter-spacing: 0; color: var(--texto-2); }
+.plano p.detalhe { margin: 1rem 0 1.6rem; color: var(--texto-2); }
+.plano .botao { margin-top: auto; }
+.plano--entrada { background: linear-gradient(165deg, #1D4385, #12295A); border: 2px solid var(--ouro); }
+.plano--entrada .valor { color: var(--ouro-claro); }
+.plano--entrada p.detalhe { color: var(--texto); }
+@media (min-width: 760px) { .planos { grid-template-columns: 1fr 1fr; } }
+.plano .etiqueta { margin-top: .5rem; color: var(--ciano); font-weight: 700; }
+.plano .depois { margin: 0 0 1.6rem; padding-top: 1rem; border-top: 1px solid var(--linha); color: var(--texto); }
+.plano p.detalhe { margin-bottom: 1rem; }
+.incluido { margin-top: 2.2rem; display: grid; gap: 1.2rem 3rem; }
+.incluido h3 { font-size: 1.5rem; }
+.incluido ul { margin-top: 0; gap: .7rem 2rem; }
+@media (min-width: 720px) { .incluido ul { grid-template-columns: 1fr 1fr; } }
+
+/* ---------- 11. PERGUNTAS ---------- */
+.perguntas { max-width: 820px; margin-top: 2.4rem; }
+.perguntas details { border-bottom: 1px solid var(--linha); }
+.perguntas summary { display: flex; justify-content: space-between; align-items: center; gap: 1rem; min-height: 68px; padding: .9rem 0; font-weight: 600; font-size: 1.2rem; line-height: 1.4; cursor: pointer; list-style: none; }
+.perguntas summary::-webkit-details-marker { display: none; }
+.perguntas summary::after { content: '+'; flex: none; font: 500 1.9rem/1 var(--corpo); color: var(--ouro-claro); }
+.perguntas details[open] summary::after { content: '−'; }
+.perguntas p { padding: 0 2.5rem 1.4rem 0; color: var(--texto-2); }
+
+/* ---------- 12. CONVITE FINAL E RODAPÉ ---------- */
+.convite { text-align: center; }
+.convite .apoio { margin-inline: auto; }
+.convite__acoes { display: flex; flex-wrap: wrap; justify-content: center; gap: .9rem; margin-top: 2rem; }
+.rodape { position: relative; z-index: 1; background: var(--noite); border-top: 1px solid var(--linha); padding: 3rem 0; }
+.rodape__grade { display: grid; gap: 2rem; }
+.rodape img { width: auto; height: 52px; }
+.rodape nav { display: grid; grid-template-columns: 1fr 1fr; gap: 0 1.5rem; }
+.rodape nav a { display: flex; align-items: center; min-height: 48px; color: var(--texto); text-decoration: none; }
+.rodape nav a:hover { text-decoration: underline; }
+.rodape p { color: var(--texto-2); font-size: 1rem; }
+.rodape strong { color: var(--texto); }
+.rodape .assinatura { margin-top: 1rem; }
+@media (min-width: 820px) { .rodape__grade { grid-template-columns: 1fr 1.3fr 1.3fr; gap: 3rem; } }
+
+/* ---------- 13. MOVIMENTO REDUZIDO (ou sem JavaScript): a história vira uma página comum ---------- */
+html:not(.js) .historia, .estatico .historia { height: auto; padding: 3rem 0; }
+html:not(.js) .palco, .estatico .palco { position: static; height: auto; overflow: visible; }
+html:not(.js) .cena, .estatico .cena { position: relative; inset: auto; margin-bottom: 4rem; }
+.estatico .cena:not(.cena--final) .quadro { aspect-ratio: 4 / 3; height: auto; flex: none; }
+html:not(.js) .quadro, html:not(.js) .comandos, .estatico .comandos, .estatico #palco-luz, html:not(.js) #palco-luz { display: none; }
+.estatico .const-fixa { display: block; width: min(100%, 920px); height: auto; margin: 1.5rem 0 .5rem; }
+.estrela-fixa { display: none; }
+.estatico .estrela-fixa { display: block; }
+.estatico .grao, .estatico .passa { animation: none; }
+.estatico .janelas .luz { opacity: .8; }
+.estatico #pausa-geral { display: none; }
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  .botao, .marcos button::before { transition: none; }
+  .botao:hover { transform: none; }
+}
+</style>
+</head>
+
+<body>
+<script>
+  // Liga o modo animado antes de desenhar a página (evita piscar)
+  document.documentElement.classList.add('js');
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) document.documentElement.classList.add('estatico');
+</script>
+<a class="pular" href="#conteudo">Ir direto para o conteúdo</a>
+
+<!-- TROCAR-CEU: o céu de estrelas é desenhado aqui (veja o bloco "CÉU" no código) -->
+<div id="galaxia" aria-hidden="true"></div>
+<canvas id="ceu" aria-hidden="true"></canvas>
+
+<!-- ==================== TOPO ==================== -->
+<header class="topo">
+  <div class="topo__linha">
+    <a class="topo__logo" href="../" aria-label="Entre Estrelas, página inicial"><img src="../fonts/Logo%20Estrelas%20Novo%20Horizontal.png" alt="" width="1201" height="311"></a>
+    <nav class="menu" id="menu" aria-label="Navegação principal">
+      <a href="../index.html#para-voce">★ Para você</a>
+      <a href="../hoje/">Hoje</a>
+      <a href="../inspiracao/">Inspira·Ação</a>
+      <a href="../sintonia/">Sintonia</a>
+      <a href="../index.html#quem-somos">Quem somos</a>
+      <a href="../index.html#servicos">O que oferecemos</a>
+      <a href="../minha-area.html">Entrar</a>
+    </nav>
+    <button class="controle" id="pausa-geral" type="button" aria-label="Pausar movimento"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4h4v16H6zM14 4h4v16h-4z"/></svg><span class="rotulo">Pausar movimento</span></button>
+    <button class="controle" id="botao-menu" type="button" aria-expanded="false" aria-controls="menu">Menu</button>
+  </div>
+</header>
+
+<main>
+<!-- ==================== HERO ==================== -->
+<section class="hero" aria-labelledby="t-hero">
+  <div class="hero__cena" id="hero-cena">
+    <img src="../images/comunidade/constelacao-de-pessoas.webp" width="1672" height="941" fetchpriority="high"
+      alt="Dez pessoas de idades e tons de pele variados, abraçadas, olham para o céu. Sobre cada uma brilha uma estrela, e uma linha dourada liga todas elas.">
+    <canvas id="hero-luz" aria-hidden="true"></canvas>
+  </div>
+  <div class="hero__texto">
+    <h1 id="t-hero">Entre Estrelas: <em>uma comunidade de autoconhecimento</em></h1>
+    <p class="apoio">Um lugar para se conhecer melhor, em qualquer idade. Cada pessoa no seu ritmo, com gente de verdade por perto.</p>
+    <div class="hero__acoes">
+      <a class="botao" href="../sintonia/">Começar pelo Sintonia</a>
+      <a class="botao botao--linha" id="ver-jornada" href="#historia"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4l13 8-13 8z"/></svg>Ver a história</a>
+    </div>
+  </div>
+</section>
+
+<!-- ==================== A HISTÓRIA ====================
+  Cada .quadro recebe as camadas pelo código (fundo, pessoa, aparelho, estrela).
+  Para pôr as fotos ou os vídeos reais, procure por TROCAR-MIDIA. -->
+<section class="historia fora-da-tela" id="historia" aria-labelledby="t-historia">
+  <h2 class="so-leitor" id="t-historia">Quatro idades, uma constelação</h2>
+  <div class="palco" id="palco">
+    <article class="cena" data-cena="0">
+      <div class="legenda">
+        <div class="linha-ano"><p class="ano">16 anos</p><p class="idade">Caio<span class="nascimento">, nasceu em 2010</span></p></div>
+        <h3>Quem eu quero ser?</h3>
+        <p class="fala">A pergunta aparece no caminho de casa. Parar para escutar já acende a primeira luz.</p>
+      </div>
+      <div class="quadro" role="img" aria-label="Jovem no metrô, à noite, com fones de ouvido e celular na mão. Uma estrela sai do celular e atravessa a janela."></div>
+    </article>
+    <article class="cena" data-cena="1">
+      <div class="legenda">
+        <div class="linha-ano"><p class="ano">38 anos</p><p class="idade">Renata<span class="nascimento">, nasceu em 1988</span></p></div>
+        <h3>O que é meu, e o que esperam de mim?</h3>
+        <p class="fala">Entre uma tarefa e outra, ela lê algo sobre si mesma. E se reconhece.</p>
+      </div>
+      <div class="quadro" role="img" aria-label="Mulher no escritório de casa, diante do notebook. O olhar concentrado vira um sorriso e uma estrela dourada sobe."></div>
+    </article>
+    <article class="cena" data-cena="2">
+      <div class="legenda">
+        <div class="linha-ano"><p class="ano">60 anos</p><p class="idade">Paulo<span class="nascimento">, nasceu em 1966</span></p></div>
+        <h3>Agora, o que eu quero para mim?</h3>
+        <p class="fala">Depois de cuidar de tanta gente, chegou a vez de se escutar.</p>
+      </div>
+      <div class="quadro" role="img" aria-label="Homem de barba grisalha e óculos, no sofá de casa, com o celular nas mãos. Ele sorri e uma estrela sobe."></div>
+    </article>
+    <article class="cena" data-cena="3">
+      <div class="legenda">
+        <div class="linha-ano"><p class="ano">84 anos</p><p class="idade">Lourdes<span class="nascimento">, nasceu em 1942</span></p></div>
+        <h3>“Eu tenho <span style="font-family:var(--corpo);font-size:.92em">84</span> anos. [...] Hoje isso tudo já começou a mudar.”</h3>
+        <p class="fala">Palavras reais do Fernandão, da nossa comunidade, depois de ler o Mapa da Vida.</p>
+      </div>
+      <div class="quadro" role="img" aria-label="Senhora de cabelos brancos na poltrona, com manta e abajur aceso, sorri serena para o tablet. A estrela dela é a mais luminosa."></div>
+    </article>
+    <article class="cena cena--final" data-cena="4">
+      <div class="legenda">
+        <h3>Cada estrela tem a sua jornada.</h3>
+        <p class="fecho-historia">No encontro das nossas intenções, nasce a constelação.</p>
+        <a class="botao" id="sintonia-final" href="../sintonia/">Começar pelo Sintonia</a>
+      </div>
+      <svg class="const-fixa" viewBox="0 0 920 190" aria-hidden="true"><path d="M20 120 115 150 210 95 345 130 450 45 575 110 690 70 805 135 900 60" fill="none" stroke="#FFD97A" stroke-width="2"/><g fill="#FFD97A"><circle cx="20" cy="120" r="5"/><circle cx="115" cy="150" r="9"/><circle cx="210" cy="95" r="5"/><circle cx="345" cy="130" r="9"/><circle cx="450" cy="45" r="7"/><circle cx="575" cy="110" r="9"/><circle cx="690" cy="70" r="5"/><circle cx="805" cy="135" r="9"/><circle cx="900" cy="60" r="5"/></g></svg>
+      <div class="janelas" role="img" aria-label="As quatro pessoas, cada uma no seu lugar, olham para cima e sorriem enquanto uma chuva de luz dourada e azul cai sobre elas."></div>
+    </article>
+    <canvas id="palco-luz" aria-hidden="true"></canvas>
+    <div class="comandos" role="group" aria-label="Comandos da história">
+      <button class="controle" id="tocar" type="button"></button>
+      <div class="marcos">
+        <button type="button" aria-label="Cena 1: 16 anos"></button>
+        <button type="button" aria-label="Cena 2: 38 anos"></button>
+        <button type="button" aria-label="Cena 3: 60 anos"></button>
+        <button type="button" aria-label="Cena 4: 84 anos"></button>
+        <button type="button" aria-label="Cena 5: a constelação"></button>
+      </div>
+      <a class="controle" href="#conteudo">Pular</a>
+    </div>
+  </div>
+</section>
+
+<!-- ==================== O QUE É A COMUNIDADE ==================== -->
+<section class="secao o-que-e" id="conteudo" tabindex="-1" aria-labelledby="t-oque">
+  <div class="miolo">
+    <h2 id="t-oque"><span>Não é um aplicativo de respostas prontas.</span>É autoconhecimento com gente por perto.</h2>
+    <p class="apoio">Você começa pelo Sintonia e descobre o quanto tem se escutado. O que faz diferença vem depois: olhar para você um pouco por dia, com uma equipe por perto e pessoas que também estão se conhecendo.</p>
+    <ul class="verbos">
+      <li><h3>Você se escuta</h3><p>O Sintonia mostra como você age no dia a dia e o que ainda pode explorar. Não precisa estudar nada antes.</p></li>
+      <li><h3>Você pratica</h3><p>Uma ação pequena por dia, para olhar para você no meio da rotina.</p></li>
+      <li><h3>Você conversa</h3><p>Encontros ao vivo com a equipe, para aprofundar, tirar dúvidas e ouvir outras histórias.</p></li>
+    </ul>
+  </div>
+</section>
+
+<!-- ==================== SINTONIA E JORNADA ====================
+  Não publicar aqui quanto vale cada atividade: é regra interna. -->
+<section class="secao" id="jornada" aria-labelledby="t-jornada">
+  <div class="miolo">
+    <h2 id="t-jornada">Uma bússola e um GPS para a sua jornada</h2>
+    <p class="apoio">O Sintonia é a bússola: dá o sentido, mostrando o quanto você se escuta. A Jornada é o GPS: acompanha cada passo e avisa quando é hora de ajustar o caminho. Com os dois, você continua em conexão com o autoconhecimento.</p>
+
+    <article class="bussola" id="sintonia" aria-labelledby="t-sintonia">
+      <div class="bussola__topo">
+        <div><h3 id="t-sintonia"><span class="num">1</span>Sintonia</h3>
+          <p>É por aqui que tudo começa: uma <strong>avaliação de autoconhecimento</strong> com situações da vida real. É como um rádio: a sua música está sempre tocando, e o <strong>Índice de Sintonia</strong> mostra o quanto você consegue ouvi-la.</p></div>
+        <ul class="fatos"><li><strong>12 situações</strong> do dia a dia</li><li>Leva <strong>até 17 minutos</strong></li><li>No resultado, as áreas que você ainda pode explorar</li><li>Para refazer a cada <strong>3 meses</strong></li></ul>
+      </div>
+      <ul class="faixas" aria-label="O Sintonia em três imagens">
+        <li><img src="../images/sintonia/pessoa-buscando.jpg" alt="Pessoa com fones de ouvido e a testa franzida, buscando a estação certa" width="1200" height="800" loading="lazy"></li>
+        <li><img src="../images/sintonia/pessoa-ajustando.jpg" alt="Pessoa com fones de ouvido, ajustando o som com a mão" width="1200" height="800" loading="lazy"></li>
+        <li><img src="../images/sintonia/pessoa-em-paz.jpg" alt="Pessoa de olhos fechados, com fones de ouvido, em paz" width="1200" height="800" loading="lazy"></li>
+      </ul>
+      <a class="botao" href="../sintonia/">Fazer o Sintonia agora</a>
+    </article>
+
+    <article class="bussola" aria-labelledby="t-rota">
+      <div class="bussola__topo">
+        <div><h3 id="t-rota"><span class="num">2</span>Jornada</h3>
+          <p>É o seu GPS: a estrela é o destino, e o caminho é seu. Participar da comunidade vale <strong>pontos</strong>, e eles mostram se você está em movimento.</p></div>
+        <ul class="fatos"><li>Cada participação <strong>vale pontos</strong></li><li>Você acompanha a sua Jornada na <strong>sua área</strong></li></ul>
+      </div>
+      <ul class="faixas" aria-label="A Jornada em três imagens">
+        <li><img src="../images/jornada/fora-da-rota.jpg" alt="Carro parado numa estrada de terra, longe da linha do GPS; a motorista, perdida, olha o mapa" width="1200" height="800" loading="lazy"></li>
+        <li><img src="../images/jornada/voltando-para-a-rota.jpg" alt="Carro saindo da estrada de terra e voltando para a linha do GPS" width="1200" height="800" loading="lazy"></li>
+        <li><img src="../images/jornada/na-rota.jpg" alt="Carro na estrada, em cima da linha do GPS, indo para a estrela" width="1200" height="800" loading="lazy"></li>
+      </ul>
+      <p class="frase">“O caminho mais rápido é o caminho certo.”</p>
+      <p>Sair da rota acontece com todo mundo. A Jornada avisa, e você ajusta o caminho antes de andar muito na direção errada.</p>
+    </article>
+
+    <article class="bussola" aria-labelledby="t-pontos">
+      <h3 id="t-pontos">Tudo o que você vive aqui vale pontos</h3>
+      <p>Cada atividade move a sua Jornada. Você escolhe por onde participar.</p>
+      <div class="pontos">
+        <div><h4>Para se conhecer</h4><ul class="lista-estrela">
+          <li>Fazer o Sintonia</li>
+          <li>Abrir as suas análises</li>
+          <li>Usar uma Hora de Acompanhamento</li>
+          <li>Assistir aos vídeos</li>
+        </ul></div>
+        <div><h4>Para estar junto</h4><ul class="lista-estrela">
+          <li>Participar das lives e dos encontros em grupo</li>
+          <li>Comentar os vídeos e as gravações</li>
+          <li>Votar nos próximos lançamentos</li>
+          <li>Mostrar a sua foto no site, se você quiser</li>
+        </ul></div>
+        <div><h4>Para levar a mais gente</h4><ul class="lista-estrela">
+          <li>Indicar alguém</li>
+          <li>Dar um presente</li>
+        </ul></div>
+      </div>
+    </article>
+
+    <article class="bussola incentivo" aria-labelledby="t-incentivo">
+      <h3 id="t-incentivo">Quem se dedica recebe ainda mais força</h3>
+      <p>Todo mês, a comunidade reconhece com prêmios quem mais se dedicou à própria Jornada. São presentes escolhidos para a pessoa continuar investindo em si e se conhecer ainda mais.</p>
+    </article>
+  </div>
+</section>
+
+<!-- ==================== AS 5 TRILHAS ==================== -->
+<section class="secao" id="trilhas" aria-labelledby="t-trilhas">
+  <div class="miolo">
+    <h2 id="t-trilhas">Cinco trilhas para escolher por onde ir</h2>
+    <p class="apoio">Cada trilha reúne o que combina com um momento da sua vida.</p>
+    <ul class="trilhas">
+      <li class="trilha-casa" style="--cor:#3D86A8"><a href="../index.html?aba=comunidade&amp;de=comunidade#servicos"><strong>Constelação, a nossa comunidade</strong><span>Para quem não quer deixar passar a oportunidade de se conhecer de verdade. Aqui você faz parte: encontra acolhimento, troca com pessoas que têm a mesma intenção e cresce com elas. Cada um traz a sua luz, e juntos a gente ilumina mais longe.</span></a></li>
+      <li style="--cor:#E25C63"><a href="../index.html?aba=gratuitos&amp;de=comunidade#servicos"><strong>Comece agora</strong><span>Para dar o primeiro passo, com o Sintonia e outras ferramentas abertas.</span></a></li>
+      <li style="--cor:#EDBE4F"><a href="../index.html?aba=vivencias&amp;de=comunidade#servicos"><strong>Vivências</strong><span>Encontros ao vivo, com data marcada e a equipe por perto.</span></a></li>
+      <li style="--cor:#E9DCC6"><a href="../index.html?aba=avulsos&amp;de=comunidade#servicos"><strong>Passo a passo</strong><span>Uma análise de cada vez, só o que faz sentido agora.</span></a></li>
+      <li style="--cor:#7E5BB5"><a href="../index.html?aba=profissionais&amp;de=comunidade#servicos"><strong>Para profissionais</strong><span>Formações e ferramentas de trabalho.</span></a></li>
+    </ul>
+  </div>
+</section>
+
+<!-- ==================== QUEM JÁ ESTÁ AQUI ==================== -->
+<section class="secao" aria-labelledby="t-fundadores">
+  <div class="miolo">
+    <div class="fundadores">
+      <div>
+        <h2 id="t-fundadores">Já somos centenas, e a constelação cresce todo dia</h2>
+        <p class="apoio">Os Membros Fundadores acreditaram desde o começo, têm os seus próprios combinados e fazem parte da mesma comunidade que você.</p>
+      </div>
+      <svg class="pontinhos" id="pontinhos" viewBox="-110 -110 220 220" aria-hidden="true"></svg>
+    </div>
+    <!-- Só entra fala autorizada pela pessoa, palavra por palavra e com o nome que ela escolheu. -->
+    <h3 class="falas-titulo">Quem já está dentro conta</h3>
+    <div class="falas">
+      <figure><blockquote>“Todas as partes negativas do nosso desenvolvimento não estão colocadas como parte negativa. [...] Daí a motivação. Eu tenho 84 anos. Eu sou um garotinho de vocês, então hoje isso tudo já começou a mudar.”</blockquote><figcaption>Fernandão, 84 anos</figcaption></figure>
+      <figure><blockquote>“Eu acho que o objetivo é a gente se tornar melhor. E a gente só se torna melhor quando a gente cria consciência e consegue trabalhar isso.”</blockquote><figcaption>Fernanda</figcaption></figure>
+      <figure><blockquote>“Eu nem li o que era. Eu só disse, estou dentro. [...] Fiquei muito feliz de entrar nessa construção.”</blockquote><figcaption>Maica</figcaption></figure>
+    </div>
+  </div>
+</section>
+
+<!-- ==================== O TIME ==================== -->
+<section class="secao" id="time" aria-labelledby="t-time">
+  <div class="miolo">
+    <h2 id="t-time">Quem acompanha você</h2>
+    <ul class="equipe">
+      <li><img src="../images/especialistas/mara.jpg" alt="" loading="lazy" width="132" height="132"><strong>Mara Muniz</strong><span>Inspiração e Cofundadora. Educadora há 39 anos e autora de livros. Grava a coluna Inspira.</span></li>
+      <li><img src="../fonts/Participante-Felipe.jpeg" alt="" loading="lazy" width="132" height="132"><strong>Felipe do Entre Estrelas</strong><span>Fundador. Une autoconhecimento e tecnologia, com mais de 500 atendimentos. Grava a Ação do dia.</span></li>
+      <li><img src="../fonts/Participante-Ana%20Lia.jpeg" alt="" loading="lazy" width="132" height="132"><strong>Ana Lia Vandoni</strong><span>Parceira e Fundadora. Especialista em desenvolvimento humano, educação e comunicação. Grava a coluna Prepare-se para o seu público de hoje, na página Hoje.</span></li>
+      <li><img src="../fonts/Participante-Jussara.jpeg" alt="" loading="lazy" width="132" height="132"><strong>Jussara Macedo</strong><span>Parceira e Fundadora. Socióloga, psicanalista e professora. Cuida dos Mapas.</span></li>
+      <li><img src="../fonts/Participante-Flavia.jpeg" alt="" loading="lazy" width="132" height="132"><strong>Flávia Moreira</strong><span>Parceira e Fundadora. Terapeuta reikiana, acompanha o trabalho da Mara desde 1996.</span></li>
+      <li><img src="../images/comunidade/gabriela.jpg" alt="" loading="lazy" width="132" height="132"><strong>Gabriela Soares Muniz</strong><span>Nova parceira. Terapeuta integrativa, psicanalista e bioenergética. Em breve, cursos.</span></li>
+    </ul>
+  </div>
+</section>
+
+<!-- ==================== PLANOS ==================== Valores definidos na live de 18/12/2026. Trocar também no JSON-LD, no alto. -->
+<section class="secao" id="planos" aria-labelledby="t-planos">
+  <div class="miolo">
+    <h2 id="t-planos">Preço inicial de abertura</h2>
+    <p class="apoio">R$&nbsp;35,90 por mês e R$&nbsp;359 por ano são condições iniciais, só para quem entra na abertura da comunidade. Não são o preço permanente.</p>
+    <div class="planos">
+      <article class="plano plano--entrada">
+        <h3>Mensal</h3>
+        <p class="etiqueta">Condição inicial de abertura</p>
+        <p class="valor">R$&nbsp;35,90<small> /mês</small></p>
+        <p class="detalhe">Quem entra na abertura <strong>continua pagando R$&nbsp;35,90</strong> enquanto a assinatura estiver ativa. Você paga o primeiro mês aqui e entra na hora. Os próximos chegam em um link, no seu WhatsApp e e-mail, e você cancela quando quiser.</p>
+        <p class="depois">Para quem entrar depois da abertura, o valor cheio é <strong>R$&nbsp;45,80 por mês</strong>.</p>
+        <a class="botao" href="../minha-area.html?comprar=comunidade-mensal" data-compra-direta="comunidade-mensal" data-nome="Comunidade, plano mensal" data-preco="R$ 35,90 pelo primeiro mês">Quero o mensal</a>
+      </article>
+      <article class="plano plano--entrada">
+        <h3>Anual</h3>
+        <p class="etiqueta">Condição inicial de abertura</p>
+        <p class="valor">R$&nbsp;359<small> /ano</small></p>
+        <p class="detalhe">12 meses pelo valor de 10 mensalidades de R$&nbsp;35,90. O valor da renovação é informado antes de o seu ano terminar.</p>
+        <p class="depois">Para quem entrar depois da abertura, o valor cheio é <strong>R$&nbsp;458 por ano</strong> (10 mensalidades de R$&nbsp;45,80).</p>
+        <a class="botao" href="../minha-area.html?comprar=comunidade-anual" data-compra-direta="comunidade-anual" data-nome="Comunidade, plano anual" data-preco="R$ 359 por 12 meses">Quero o anual</a>
+      </article>
+    </div>
+    <div class="incluido">
+      <h3>Incluído nos dois</h3>
+      <ul class="lista-estrela">
+        <li>Sintonia, para refazer a cada 3 meses</li>
+        <li>Jornada, com os seus pontos e a sua rota</li>
+        <li>Mapa da Vida, a sua análise completa</li>
+        <li>Ação do dia, com o Felipe</li>
+        <li>Inspira, com a Mara</li>
+        <li>Encontros ao vivo com a equipe</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- ==================== PERGUNTAS ==================== -->
+<section class="secao" aria-labelledby="t-perguntas">
+  <div class="miolo">
+    <h2 id="t-perguntas">Perguntas rápidas</h2>
+    <div class="perguntas">
+      <details><summary>Preciso saber alguma coisa antes?</summary><p>Não. Tudo é explicado em linguagem simples, para quem está chegando agora.</p></details>
+      <details><summary>O meu preço aumenta quando a abertura acabar?</summary><p>No mensal, não: quem entra na abertura continua pagando R$&nbsp;35,90 por mês enquanto a assinatura estiver ativa. No anual, os R$&nbsp;359 valem por 12 meses, e o valor da renovação é informado antes de o seu ano terminar. Para quem entrar depois, os valores são R$&nbsp;45,80 por mês ou R$&nbsp;458 por ano.</p></details>
+      <details><summary>E se eu passar um tempo sem participar?</summary><p>É um sinal, não uma falta. Você vê o que ajustar e retoma no seu ritmo.</p></details>
+      <details><summary>Tem idade certa para entrar?</summary><p>A partir dos 16 anos, toda idade é boa para se conhecer melhor. Aqui convivem pessoas de várias gerações, e cada uma segue no seu ritmo.</p></details>
+      <details><summary>Quanto tempo por dia?</summary><p>Poucos minutos. A ação do dia é curta, e as vivências ao vivo ficam gravadas para você ver quando puder.</p></details>
+      <details><summary>Posso cancelar?</summary><p>Sim. No mensal, você cancela quando quiser e o acesso vale até o fim do mês pago. O anual vale por 12 meses.</p></details>
+      <details><summary>Ainda não sei se é para mim.</summary><p>Comece pelo <a href="../sintonia/">Sintonia</a>: em até 17 minutos você vê o quanto tem se escutado e por onde começar.</p></details>
+    </div>
+  </div>
+</section>
+
+<!-- ==================== CONVITE FINAL ==================== -->
+<section class="secao convite" aria-labelledby="t-convite">
+  <div class="miolo">
+    <h2 id="t-convite">Tem um lugar para a sua estrela.</h2>
+    <p class="apoio">Entre no seu ritmo. A gente acompanha você.</p>
+    <div class="convite__acoes"><a class="botao" href="../sintonia/">Começar pelo Sintonia</a><a class="botao botao--linha" href="#planos">Ver os planos</a></div>
+  </div>
+</section>
+</main>
+
+<!-- ==================== RODAPÉ ==================== -->
+<footer class="rodape">
+  <div class="miolo rodape__grade">
+    <div>
+      <img src="../fonts/Logo%20Estrelas%20Novo%20Horizontal.png" alt="Entre Estrelas" width="1201" height="311" loading="lazy">
+      <p class="assinatura">Equipe Entre Estrelas</p>
+    </div>
+    <nav aria-label="Links do rodapé">
+      <a href="../hoje/">Hoje</a>
+      <a href="../inspiracao/">Inspira·Ação</a>
+      <a href="../sintonia/">Sintonia</a>
+      <a href="../index.html#quem-somos">Quem somos</a>
+      <a href="../index.html#servicos">O que oferecemos</a>
+      <a href="../empresas/">Para empresas</a>
+      <a href="../index.html?aba=profissionais&amp;de=comunidade#servicos">Para profissionais</a>
+      <a href="https://www.instagram.com/entreestrelasastrologia/" target="_blank" rel="noopener">Instagram</a>
+      <a href="https://www.youtube.com/@entreestrelasastrologia" target="_blank" rel="noopener">YouTube</a>
+    </nav>
+    <p><strong>Acessibilidade.</strong> Esta página não tem som. O movimento pode ser pausado no botão do alto, e some sozinho se o seu aparelho estiver com "reduzir movimento" ligado. Tudo funciona pelo teclado. As pessoas da história são personagens.</p>
+  </div>
+</footer>
+
+<script>
+(() => {
+'use strict';
+/* =====================================================================
+   A. O QUE O FELIPE (OU A EQUIPE) TROCA
+   ===================================================================== */
+
+/* TROCAR-MIDIA ---------------------------------------------------------
+   Enquanto tudo estiver vazio, aparece a ilustração feita em código.
+   Para cada cena (na ordem 16, 38, 60 e 84 anos), preencha UMA das opções:
+     opção 1, vídeo:   video: '../images/comunidade/cena-1.mp4', capa: '../images/comunidade/cena-1.jpg'
+     opção 2, camadas: fundo: '...jpg', pessoa: '...webp (fundo transparente)', aparelho: '...webp (opcional)'
+     opção 3, uma foto só: fundo: '...jpg'
+   Medida: 2400 x 1800 (4:3). O importante fica no meio: no celular, as laterais são cortadas.
+   saida:  de onde a estrela nasce (a tela do aparelho)   } medidas num quadro de 1200 x 900,
+   janela: por onde ela sai                                } contando do canto esquerdo do alto
+   olhando: foto vertical (800 x 1200) da mesma pessoa olhando para cima e sorrindo, para o final. */
+const MIDIA = [
+  { video: '', capa: '', fundo: '', pessoa: '', aparelho: '', olhando: '', saida: [600, 625], janela: [830, 215] },
+  { video: '', capa: '', fundo: '', pessoa: '', aparelho: '', olhando: '', saida: [600, 600], janela: [905, 230] },
+  { video: '', capa: '', fundo: '', pessoa: '', aparelho: '', olhando: '', saida: [600, 625], janela: [885, 225] },
+  { video: '', capa: '', fundo: '', pessoa: '', aparelho: '', olhando: '', saida: [600, 655], janela: [935, 220] }
+];
+
+
+/* CONFIRMAR */
+const TOTAL_PONTINHOS = 108; // só o desenho; não é contagem de pessoas
+
+/* Duração da história no botão "Ver a história", em segundos */
+const DURACAO = 42;
+
+/* =====================================================================
+   B. AJUDANTES
+   ===================================================================== */
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const raiz = document.documentElement;
+const limite = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
+const suave = (v) => { v = limite(v); return v * v * (3 - 2 * v); };
+const mistura = (a, b, t) => a + (b - a) * t;
+const estatico = raiz.classList.contains('estatico');
+// Se a pessoa liga ou desliga "reduzir movimento" com a página aberta, recarrega no modo certo
+matchMedia('(prefers-reduced-motion: reduce)').addEventListener('change', () => location.reload());
+
+/* =====================================================================
+   C. ILUSTRAÇÕES EM PRETO E BRANCO (provisórias, até chegarem as fotos)
+   Todas usam um quadro de 1200 x 900, com a pessoa no meio.
+   ===================================================================== */
+const svg = (conteudo, extra = '') => `<svg viewBox="0 0 1200 900" preserveAspectRatio="xMidYMid slice" aria-hidden="true" ${extra}>${conteudo}</svg>`;
+const deg = (id, a, b, c) => `<linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${a}"/>${c ? `<stop offset=".55" stop-color="${c}"/>` : ''}<stop offset="1" stop-color="${b}"/></linearGradient>`;
+
+// Tons guardados uma vez só, usados por todas as cenas
+document.body.insertAdjacentHTML('afterbegin', `<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+  ${deg('pele0', '#8D939C', '#E3E6EA', '#B4B9C0')}${deg('pele1', '#474C55', '#A0A5AD', '#6A7079')}${deg('pele2', '#858B94', '#DADDE2', '#ABB0B8')}${deg('pele3', '#A9AEB5', '#F4F5F7', '#CED2D7')}
+  ${deg('roupa0', '#7B828E', '#3B424E')}${deg('roupa1', '#D5D8DD', '#8F959F')}${deg('roupa2', '#5E6570', '#363C47')}${deg('roupa3', '#B9BEC6', '#737A85')}
+  ${deg('noite', '#1A2130', '#465063')}${deg('metal', '#C6CAD0', '#767D88')}${deg('cabelo-claro', '#FFFFFF', '#BFC4CB')}
+  <radialGradient id="clarao"><stop offset="0" stop-color="#fff" stop-opacity=".85"/><stop offset=".4" stop-color="#fff" stop-opacity=".28"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>
+</defs></svg>`);
+
+/* Rosto: olhos baixos (lendo) e olhos abertos (olhando para cima), boca que vira sorriso */
+function rosto({ traco, iris = '#2A2F38', oculos = '', rugas = '', branco = '#F4F6F8', sobrancelha = traco }) {
+  const olho = (x) => `<g class="olho-baixo"><path d="M${x - 21} 330 Q${x} 345 ${x + 21} 330" fill="none" stroke="${traco}" stroke-width="5.5" stroke-linecap="round"/><path d="M${x - 17} 320 Q${x} 312 ${x + 17} 320" fill="none" stroke="${traco}" stroke-width="2" opacity=".35"/></g>
+    <g class="olho-aberto" opacity="0"><path d="M${x - 21} 331 Q${x} 309 ${x + 21} 331 Q${x} 345 ${x - 21} 331Z" fill="${branco}"/><circle cx="${x}" cy="324" r="9" fill="${iris}"/><circle cx="${x + 3}" cy="320" r="3" fill="#fff"/><path d="M${x - 22} 331 Q${x} 307 ${x + 22} 331" fill="none" stroke="${traco}" stroke-width="5" stroke-linecap="round"/></g>`;
+  return `<g class="rosto">
+    <path d="M538 301 Q560 288 584 298" fill="none" stroke="${sobrancelha}" stroke-width="8" stroke-linecap="round"/><path d="M616 298 Q640 288 662 301" fill="none" stroke="${sobrancelha}" stroke-width="8" stroke-linecap="round"/>
+    ${olho(561)}${olho(639)}${oculos}
+    <path d="M604 325 Q612 356 615 366 Q612 377 598 375 Q589 374 587 368" fill="none" stroke="${traco}" stroke-width="3.5" stroke-linecap="round" opacity=".6"/>
+    ${rugas}
+    <g class="bochechas" fill="none" stroke="${traco}" stroke-width="3" stroke-linecap="round" opacity="0"><path d="M556 378 Q548 392 552 406"/><path d="M644 378 Q652 392 648 406"/></g>
+    <path class="boca" fill="none" stroke="${traco}" stroke-width="6" stroke-linecap="round" d="M576 404 Q600 404 624 404"/></g>`;
+}
+const cabeca = (pele) => `<path d="M557 400 V500 Q600 545 643 500 V400Z" fill="url(#${pele})"/><path d="M557 432 Q600 478 643 432 V462 Q600 500 557 462Z" fill="#1E2430" opacity=".28"/>
+  <ellipse cx="506" cy="340" rx="15" ry="25" fill="url(#${pele})"/><ellipse cx="694" cy="340" rx="15" ry="25" fill="url(#${pele})"/>
+  <path d="M507 305 C503 190 697 190 693 305 C694 385 664 456 600 458 C536 456 506 385 507 305Z" fill="url(#${pele})"/>`;
+const luzDoAparelho = `<ellipse cx="600" cy="560" rx="260" ry="240" fill="url(#clarao)" opacity=".42"/>`;
+const bracos = (cor) => `<path d="M405 650 C380 800 450 835 545 765" fill="none" stroke="${cor}" stroke-width="92" stroke-linecap="round"/><path d="M795 650 C820 800 750 835 655 765" fill="none" stroke="${cor}" stroke-width="92" stroke-linecap="round"/>`;
+const maos = (pele, meia, y) => [-1, 1].map((l) => `<g transform="translate(600 ${y}) scale(${l} 1)"><ellipse cx="${-meia - 14}" cy="24" rx="34" ry="50" fill="url(#${pele})"/>${[0, 1, 2, 3].map((i) => `<rect x="${-meia - 16}" y="${-26 + i * 22}" width="${56 - Math.abs(i - 1) * 6}" height="19" rx="9.5" fill="url(#${pele})" stroke="#1E2430" stroke-opacity=".28" stroke-width="2"/>`).join('')}</g>`).join('');
+const telefone = `<ellipse cx="600" cy="640" rx="190" ry="130" fill="url(#clarao)" opacity=".75"/><rect x="546" y="616" width="108" height="206" rx="20" fill="#323946" stroke="#DDE1E6" stroke-width="3"/><rect x="558" y="628" width="38" height="46" rx="12" fill="#1F2531"/><circle cx="577" cy="642" r="7" fill="#8D939C"/><circle cx="577" cy="661" r="7" fill="#8D939C"/>`;
+
+/* Sorteio sempre igual, para o desenho não mudar a cada visita */
+const sorteio = (semente) => () => (semente = (semente * 16807) % 2147483647) / 2147483647;
+
+function predios(r, x0, x1, base) {
+  let s = '';
+  for (let x = x0; x < x1;) {
+    const l = 50 + r() * 70, a = 90 + r() * 190;
+    s += `<rect x="${x}" y="${base - a}" width="${l}" height="${a}" fill="#2B3341"/>`;
+    for (let i = 10; i < l - 12; i += 18) for (let j = 14; j < a - 12; j += 24) if (r() > .48) s += `<rect x="${x + i}" y="${base - a + j}" width="9" height="12" fill="#F2F4F7" opacity="${(.35 + r() * .6).toFixed(2)}"/>`;
+    x += l + 6;
+  }
+  return s;
+}
+const livros = (r, x0, x1, y) => { let s = ''; for (let x = x0; x < x1;) { const l = 13 + r() * 17, a = 62 + r() * 40, t = 70 + r() * 130 | 0; s += `<rect x="${x}" y="${y - a}" width="${l}" height="${a}" fill="rgb(${t},${t + 4},${t + 11})"/>`; x += l + 2; } return s + `<rect x="${x0 - 20}" y="${y}" width="${x1 - x0 + 45}" height="12" fill="#C3C7CE"/>`; };
+const janela = (x, y, l, a, dentro) => `<svg x="${x}" y="${y}" width="${l}" height="${a}" viewBox="0 0 ${l} ${a}"><rect width="${l}" height="${a}" fill="url(#noite)"/>${dentro}</svg><g fill="none" stroke="#D3D7DD" stroke-width="13"><rect x="${x}" y="${y}" width="${l}" height="${a}"/><path d="M${x + l / 2} ${y} V${y + a} M${x} ${y + a * .45} H${x + l}" stroke-width="7"/></g>`;
+
+const CENAS = [
+  /* 1. Jovem no metrô, à noite */
+  (() => {
+    const r = sorteio(11), cidade = predios(r, 0, 1180, 420);
+    const riscos = Array.from({ length: 16 }, () => `<rect x="${r() * 1150 | 0}" y="${40 + r() * 300 | 0}" width="${60 + r() * 130 | 0}" height="4" rx="2" fill="#fff" opacity="${(.2 + r() * .5).toFixed(2)}"/>`).join('');
+    const alca = (x) => `<path d="M${x} 66 V128" stroke="#AEB4BD" stroke-width="10"/><path d="M${x} 126 L${x - 27} 172 H${x + 27}Z" fill="none" stroke="#E1E4E8" stroke-width="10" stroke-linejoin="round"/>`;
+    return {
+      fundo: `<rect width="1200" height="900" fill="#586070"/><rect y="0" width="1200" height="58" fill="#CBD0D6"/><path d="M60 29 H1140" stroke="#4A5260" stroke-width="6"/>${[120, 280, 440, 600, 760, 920, 1080].map((x, i) => `<circle cx="${x}" cy="29" r="11" fill="${i < 4 ? '#4A5260' : '#fff'}" stroke="#4A5260" stroke-width="5"/>`).join('')}
+        <svg x="200" y="100" width="800" height="420" viewBox="0 0 800 420"><rect width="800" height="420" rx="46" fill="url(#noite)"/><g class="passa">${cidade}${riscos}<g transform="translate(1200 0)">${cidade}${riscos}</g></g></svg>
+        <rect x="200" y="100" width="800" height="420" rx="46" fill="none" stroke="#B9BFC7" stroke-width="18"/><path d="M0 130 H95 Q120 130 120 160 V500 H0 M1200 130 H1105 Q1080 130 1080 160 V500 H1200" fill="url(#noite)" stroke="#B9BFC7" stroke-width="14"/>
+        <rect x="70" y="590" width="1060" height="330" rx="46" fill="#39414F"/><path d="M335 600 V900 M865 600 V900" stroke="#59616F" stroke-width="8"/>
+        <path d="M0 66 H1200" stroke="#E1E4E8" stroke-width="11"/>${alca(330)}${alca(440)}${alca(770)}${alca(880)}<rect x="1010" y="58" width="20" height="842" fill="url(#metal)"/>`,
+      pessoa: `<path d="M468 492 C450 395 750 395 732 492 C770 545 690 590 600 590 C510 590 430 545 468 492Z" fill="#2E3542"/>
+        <path d="M335 920 C335 670 400 560 520 520 C560 566 640 566 680 520 C800 560 865 670 865 920Z" fill="url(#roupa0)"/>${cabeca('pele0')}
+        <path d="M500 322 C478 205 530 158 608 162 C700 158 722 222 700 322 C694 292 684 272 664 258 C648 276 628 284 612 262 C592 290 560 292 544 268 C522 280 506 298 500 322Z" fill="#272D38"/><path d="M540 205 Q590 176 650 198" fill="none" stroke="#6B7380" stroke-width="5" stroke-linecap="round" opacity=".7"/>
+        ${rosto({ traco: '#2A303B' })}
+        <path d="M493 335 C470 120 730 120 707 335" fill="none" stroke="#E6E9ED" stroke-width="15"/><rect x="474" y="296" width="36" height="86" rx="18" fill="#F2F4F6"/><rect x="690" y="296" width="36" height="86" rx="18" fill="#F2F4F6"/>
+        <path d="M566 548 V640 M634 548 V628" stroke="#E6E9ED" stroke-width="6" stroke-linecap="round"/>${bracos('#5B6370')}${luzDoAparelho}`,
+      aparelho: telefone + maos('pele0', 54, 735)
+    };
+  })(),
+  /* 2. Adulta no escritório de casa */
+  (() => {
+    const r = sorteio(29);
+    const cachos = []; const c = sorteio(5);
+    for (let i = 0; i < 46; i++) { const a = Math.PI * (1 + (i / 45)) + (i % 2 ? .05 : 0), d = 112 + (i % 3) * 24; cachos.push(`<circle cx="${(600 + Math.cos(a) * d * 1.02).toFixed(0)}" cy="${(305 + Math.sin(a) * d * .98).toFixed(0)}" r="${(26 + c() * 13).toFixed(0)}"/>`); }
+    for (const l of [-1, 1]) for (let i = 0; i < 9; i++) cachos.push(`<circle cx="${600 + l * (118 + (i % 3) * 23)}" cy="${300 + i * 21}" r="${(27 + c() * 9).toFixed(0)}"/>`);
+    const frente = [[520, 232], [546, 212], [576, 202], [606, 199], [636, 203], [664, 216], [684, 238]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="27"/>`).join('');
+    return {
+      fundo: `<rect width="1200" height="900" fill="#858C98"/><rect y="640" width="1200" height="260" fill="#6B727E"/>${livros(r, 130, 400, 230)}${livros(r, 130, 330, 385)}<g fill="#4A515E"><path d="M372 385 l-13 -44 h50 l-13 44Z" fill="#E0E3E7"/><path d="M384 342 C345 318 345 280 358 262 C382 285 386 312 384 342 C390 305 408 285 428 280 C426 312 408 330 384 342Z"/></g>
+        ${janela(775, 95, 330, 400, predios(r, -10, 330, 400))}`,
+      pessoa: `<g fill="#252B36">${cachos.join('')}</g><path d="M330 920 C330 680 400 575 525 530 L600 620 L675 530 C800 575 870 680 870 920Z" fill="url(#roupa1)"/>
+        ${cabeca('pele1')}<path d="M525 530 L552 508 L600 600 L648 508 L675 530 L600 690Z" fill="#F5F6F8"/><path d="M557 505 Q600 590 643 505 L600 606Z" fill="url(#pele1)"/>
+        <g fill="#252B36">${frente}</g>${rosto({ traco: '#15191F', branco: '#E9ECEF', iris: '#15191F' })}<circle cx="504" cy="383" r="9" fill="#F5F6F8"/><circle cx="696" cy="383" r="9" fill="#F5F6F8"/>${bracos('#A7ACB5')}${luzDoAparelho}`,
+      aparelho: `<ellipse cx="600" cy="610" rx="300" ry="150" fill="url(#clarao)" opacity=".6"/><rect y="806" width="1200" height="110" fill="#444B58"/><path d="M0 806 H1200" stroke="#C6CAD0" stroke-width="4"/>
+        <path d="M408 806 L432 606 Q434 592 448 592 H752 Q766 592 768 606 L792 806Z" fill="url(#metal)" stroke="#F2F4F6" stroke-width="3"/><path d="M600 664 l9 27 27 9 -27 9 -9 27 -9 -27 -27 -9 27 -9Z" fill="#F7F8FA"/><rect x="380" y="800" width="440" height="16" rx="8" fill="#DDE0E5"/>
+        <path d="M866 728 H942 V790 Q942 806 926 806 H882 Q866 806 866 790Z" fill="#EEF0F2"/><path d="M942 742 Q970 745 966 765 Q962 784 942 782" fill="none" stroke="#EEF0F2" stroke-width="9"/>`
+    };
+  })(),
+  /* 3. Homem de 60 anos no sofá de casa */
+  (() => {
+    const r = sorteio(47);
+    const foto = (x, y, l, a) => `<rect x="${x}" y="${y}" width="${l}" height="${a}" fill="#B9BEC6" stroke="#E9EBEE" stroke-width="10"/><circle cx="${x + l * .37}" cy="${y + a * .45}" r="${l * .13}" fill="#565D69"/><circle cx="${x + l * .64}" cy="${y + a * .5}" r="${l * .11}" fill="#6B727E"/><path d="M${x + l * .14} ${y + a * .92} q${l * .23} ${-a * .5} ${l * .46} 0Z" fill="#565D69"/><path d="M${x + l * .44} ${y + a * .92} q${l * .2} ${-a * .46} ${l * .4} 0Z" fill="#6B727E"/>`;
+    return {
+      fundo: `<rect width="1200" height="900" fill="#767D89"/>${foto(150, 120, 170, 130)}${foto(345, 175, 115, 140)}${foto(185, 300, 120, 120)}
+        ${janela(775, 90, 290, 390, predios(r, -10, 300, 390))}<path d="M715 60 H825 Q800 300 742 520 H700Z M1015 60 H1135 V520 H1100 Q1040 300 1015 60Z" fill="#C6CAD1"/><path d="M690 62 H1150" stroke="#E9EBEE" stroke-width="12" stroke-linecap="round"/>
+        <rect x="90" y="500" width="1020" height="440" rx="92" fill="#4E5562"/><path d="M430 520 V900 M770 520 V900" stroke="#3C4350" stroke-width="7"/><rect x="150" y="580" width="190" height="180" rx="30" transform="rotate(-12 245 670)" fill="#A9AFB8"/><path d="M180 640 L330 600 M190 700 L335 662" stroke="#858C97" stroke-width="10"/>`,
+      pessoa: `<path d="M325 920 C325 680 400 572 520 528 Q600 600 680 528 C800 572 875 680 875 920Z" fill="url(#roupa2)"/><path d="M520 528 L556 505 L600 575 L644 505 L680 528 L655 920 H545Z" fill="#E4E7EB"/><path d="M556 505 L600 575 L560 622 L524 530Z M644 505 L600 575 L640 622 L676 530Z" fill="#F7F8FA"/>
+        ${cabeca('pele2')}<path d="M505 330 C492 245 512 178 600 172 C688 178 708 245 695 330 C690 296 686 268 672 246 C640 226 560 226 528 246 C514 268 510 296 505 330Z" fill="#B9BEC6"/><path d="M528 222 Q595 182 668 218" fill="none" stroke="#EDEFF2" stroke-width="7" stroke-linecap="round"/>
+        <path d="M506 336 C506 438 548 474 600 474 C652 474 694 438 694 336 C686 372 664 392 644 388 Q600 372 556 388 C536 392 514 372 506 336Z" fill="#DCDFE4"/><path d="M540 440 Q552 458 572 462 M628 462 Q648 458 660 440" stroke="#A7ACB5" stroke-width="4" fill="none" stroke-linecap="round"/>
+        ${rosto({ traco: '#3A414D', sobrancelha: '#D5D8DD', oculos: '<g fill="none" stroke="#2A303B" stroke-width="6"><rect x="526" y="306" width="68" height="50" rx="17"/><rect x="606" y="306" width="68" height="50" rx="17"/><path d="M594 326 Q600 320 606 326 M526 322 L506 316 M674 322 L694 316"/></g>', rugas: '<path d="M560 262 Q600 254 640 262" fill="none" stroke="#3A414D" stroke-width="3" opacity=".35"/>' })}${bracos('#454C59')}${luzDoAparelho}`,
+      aparelho: telefone + maos('pele2', 54, 735)
+    };
+  })(),
+  /* 4. Senhora de 84 anos na poltrona */
+  (() => {
+    const r = sorteio(83);
+    const trico = Array.from({ length: 9 }, (_, i) => `<path d="M${120 + i * 12} ${800 + i * 14} ${Array.from({ length: 24 }, (_, j) => `l20 ${j % 2 ? -11 : 11} l20 ${j % 2 ? 11 : -11}`).join(' ')}" fill="none" stroke="#9EA4AE" stroke-width="4"/>`).join('');
+    return {
+      fundo: `<rect width="1200" height="900" fill="#6F7682"/><ellipse cx="225" cy="260" rx="430" ry="400" fill="url(#clarao)" opacity=".85"/>
+        ${janela(850, 90, 270, 370, predios(r, -10, 270, 370))}<path d="M1065 55 H1200 V560 H1130 Q1085 300 1065 55Z" fill="#B4B9C1"/>
+        <path d="M225 330 V900" stroke="#DADDE2" stroke-width="13"/><path d="M165 165 H285 L335 335 H115Z" fill="#FBFCFD"/><path d="M115 335 H335" stroke="#C6CAD0" stroke-width="7"/>
+        <path d="M315 920 V400 C315 225 430 165 600 165 C770 165 885 225 885 400 V920Z" fill="#59606D"/><path d="M372 920 V420 C372 270 470 222 600 222 C730 222 828 270 828 420 V920Z" fill="#474E5B"/>${[[480, 300], [600, 270], [720, 300], [430, 430], [770, 430]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="8" fill="#7E8591"/>`).join('')}
+        <rect x="225" y="625" width="160" height="300" rx="70" fill="#666D7A"/><rect x="815" y="625" width="160" height="300" rx="70" fill="#666D7A"/>`,
+      pessoa: `<circle cx="600" cy="158" r="54" fill="url(#cabelo-claro)"/><path d="M565 150 Q600 120 635 152 M570 175 Q600 150 632 174" stroke="#AEB4BC" stroke-width="4" fill="none"/>
+        <path d="M352 920 C352 705 415 590 525 540 Q600 590 675 540 C785 590 848 705 848 920Z" fill="#E6E8EC"/>${cabeca('pele3')}
+        <path d="M498 345 C470 230 520 172 600 172 C680 172 730 230 702 345 C698 300 686 262 650 240 C625 225 608 222 600 238 C592 222 575 225 550 240 C514 262 502 300 498 345Z" fill="url(#cabelo-claro)"/><path d="M525 262 Q548 212 592 200 M675 262 Q652 212 608 200" stroke="#B4B9C1" stroke-width="4" fill="none"/>
+        <path d="M525 540 C430 580 372 690 360 920 H520 C520 760 560 660 600 620 C640 660 680 760 680 920 H840 C828 690 770 580 675 540 L600 618Z" fill="url(#roupa3)"/>
+        ${rosto({ traco: '#4A515D', sobrancelha: '#D5D8DD', oculos: '<g fill="none" stroke="#7E8591" stroke-width="5"><circle cx="561" cy="331" r="33"/><circle cx="639" cy="331" r="33"/><path d="M594 326 Q600 320 606 326 M528 326 L508 318 M672 326 L692 318"/></g>', rugas: '<g fill="none" stroke="#7E8591" stroke-width="3" stroke-linecap="round" opacity=".7"><path d="M562 268 Q600 260 638 268 M572 254 Q600 248 628 254 M522 372 q-8 6 -9 14 M678 372 q8 6 9 14 M548 440 Q540 428 541 418 M652 440 Q660 428 659 418"/></g>' })}
+        <circle cx="506" cy="376" r="8" fill="#fff"/><circle cx="694" cy="376" r="8" fill="#fff"/>${bracos('#A3A9B2')}${luzDoAparelho}`,
+      aparelho: `<path d="M240 920 C260 800 400 770 600 770 C800 770 940 800 960 920Z" fill="#C3C7CE"/><svg x="240" y="772" width="720" height="148" viewBox="120 790 960 130" preserveAspectRatio="xMidYMid slice">${trico}</svg>
+        <ellipse cx="600" cy="660" rx="260" ry="140" fill="url(#clarao)" opacity=".8"/><rect x="466" y="650" width="268" height="178" rx="18" fill="#434A57" stroke="#EEF0F2" stroke-width="4"/><circle cx="600" cy="738" r="12" fill="#7E8591"/>` + maos('pele3', 134, 735)
+    };
+  })()
+];
+
+/* Grão de cinema: um azulejo de ruído desenhado uma vez só */
+(() => {
+  const c = document.createElement('canvas'); c.width = c.height = 200; const x = c.getContext('2d'), d = x.createImageData(200, 200), r = sorteio(97);
+  for (let i = 0; i < d.data.length; i += 4) { const v = r(), k = v > .5 ? 235 : 30; d.data[i] = k; d.data[i + 1] = k + 4; d.data[i + 2] = k + 12; d.data[i + 3] = Math.abs(v - .5) * 300; }
+  x.putImageData(d, 0, 0); raiz.style.setProperty('--grao', `url(${c.toDataURL()})`);
+})();
+
+/* Monta cada quadro em camadas. "prof" = quanto a camada anda com o mouse e a rolagem */
+const figuras = []; // pessoas que sorriem e olham para cima
+const marcosDaCena = [];
+const registraFigura = (svgEl) => svgEl && $('.rosto', svgEl) ? {
+  boca: $('.boca', svgEl), rosto: $('.rosto', svgEl), bochechas: $('.bochechas', svgEl), baixos: $$('.olho-baixo', svgEl), abertos: $$('.olho-aberto', svgEl), s: -1, o: -1
+} : null;
+function expressao(f, sorriso, olhar) {
+  if (!f) return;
+  sorriso = Math.round(sorriso * 100) / 100; olhar = Math.round(olhar * 100) / 100;
+  if (f.s === sorriso && f.o === olhar) return;
+  f.s = sorriso; f.o = olhar;
+  const l = 23 + 13 * sorriso, canto = 405 - 8 * sorriso;
+  f.boca.setAttribute('d', `M${600 - l} ${canto} Q600 ${403 + 25 * sorriso} ${600 + l} ${canto}`);
+  f.bochechas.setAttribute('opacity', (sorriso * .55).toFixed(2));
+  f.baixos.forEach((e) => e.setAttribute('opacity', 1 - olhar));
+  f.abertos.forEach((e) => e.setAttribute('opacity', olhar));
+  f.rosto.setAttribute('transform', `translate(0 ${(5 - 19 * olhar).toFixed(1)})`);
+}
+const imagem = (src) => `<img src="${src}" alt="">`;
+const cenas = $$('.cena');
+cenas.slice(0, 4).forEach((cena, i) => {
+  const m = MIDIA[i], c = CENAS[i], q = $('.quadro', cena);
+  const camada = (nome, prof, dentro) => dentro ? `<div class="camada camada--${nome}" data-prof="${prof}">${dentro}</div>` : '';
+  /* TROCAR-ANIMACAO: para usar Rive ou Lottie no lugar do desenho, carregue a biblioteca
+     e ponha um <canvas> (Rive) ou uma <div> (Lottie) dentro de camada('pessoa', ...).
+     O avanço da cena (0 a 1) chega em expressao(): ligue ali o "sorriso" e o "olhar". */
+  const camadas = m.video
+    ? camada('video', .5, `<video src="${m.video}" ${m.capa ? `poster="${m.capa}"` : ''} muted loop playsinline preload="metadata"></video>`)
+    : m.fundo
+      ? camada('foto', .35, imagem(m.fundo)) + camada('pessoa', 1, m.pessoa && imagem(m.pessoa)) + camada('aparelho', 1.7, m.aparelho && imagem(m.aparelho))
+      : camada('fundo', .35, svg(c.fundo)) + camada('pessoa', 1, svg(c.pessoa)) + camada('aparelho', 1.7, svg(c.aparelho));
+  const marca = (p, n) => `<circle class="m-${n}" cx="${p[0]}" cy="${p[1]}" r="1" fill="none"/>`;
+  const fixa = `<g class="estrela-fixa" transform="translate(${m.janela})"><circle r="70" fill="#FFD97A" opacity=".25"/><circle r="38" fill="#6FD6FF" opacity=".3"/><path d="M0 -46 L9 -9 46 0 9 9 0 46 -9 9 -46 0 -9 -9Z" fill="#FFE9B0"/></g>`;
+  q.innerHTML = camadas + `<div class="camada">${svg(marca(m.saida, 'saida') + marca(m.janela, 'janela') + fixa)}</div><div class="grao"></div><div class="vinheta"></div>`;
+  figuras.push(registraFigura($('.camada--pessoa svg', q)));
+  marcosDaCena.push({ quadro: q, saida: $('.m-saida', q), janela: $('.m-janela', q), camadas: $$('.camada[data-prof]', q), legenda: $('.legenda', cena), video: $('video', q) });
+});
+
+/* As quatro pessoas do final: a mesma figura, de perto, olhando para cima */
+const caixaJanelas = $('.janelas');
+const figurasFinais = [];
+caixaJanelas.innerHTML = CENAS.map((c, i) => `<div class="quadro janela">${MIDIA[i].olhando ? `<div class="camada">${imagem(MIDIA[i].olhando)}</div>`
+  : `<div class="camada camada--fundo">${svg(c.fundo)}</div><div class="camada"><svg viewBox="370 85 460 560" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${c.pessoa}</svg></div>`}<div class="grao"></div><div class="vinheta"></div><div class="luz"></div></div>`).join('');
+const janelasFinais = $$('.janela', caixaJanelas);
+janelasFinais.forEach((j) => figurasFinais.push(registraFigura($$('svg', j).find((s) => $('.rosto', s)))));
+const luzes = $$('.luz', caixaJanelas);
+
+/* =====================================================================
+   D. ESTRELAS (carimbos prontos: desenhar uma imagem é muito mais leve que borrar a cada quadro)
+   ===================================================================== */
+function carimbo(meio, borda) {
+  const c = document.createElement('canvas'); c.width = c.height = 128;
+  const x = c.getContext('2d'), g = x.createRadialGradient(64, 64, 0, 64, 64, 64);
+  g.addColorStop(0, `rgba(${meio},1)`); g.addColorStop(.12, `rgba(${meio},.75)`); g.addColorStop(.36, `rgba(${borda},.24)`); g.addColorStop(1, `rgba(${borda},0)`);
+  x.fillStyle = g; x.fillRect(0, 0, 128, 128); return c;
+}
+const BRILHO = {
+  ouro: carimbo('255,240,196', '245,197,66'), ciano: carimbo('222,246,255', '111,214,255'),
+  misto: carimbo('255,236,180', '111,214,255'), quente: carimbo('255,244,214', '255,190,92')
+};
+function ponto(x, cx, cy, r, tipo, a = 1) { x.globalAlpha = limite(a); x.drawImage(BRILHO[tipo], cx - r, cy - r, r * 2, r * 2); }
+function estrela(x, cx, cy, r, tipo, a = 1) {
+  ponto(x, cx, cy, r * 3.4, tipo, a);
+  x.globalAlpha = limite(a); x.fillStyle = '#FFF3CF'; x.beginPath();
+  for (let i = 0; i < 8; i++) { const d = i % 2 ? r * .19 : r * (i % 4 ? .8 : 1.15), g = i * Math.PI / 4; x.lineTo(cx + Math.sin(g) * d, cy - Math.cos(g) * d); }
+  x.fill();
+}
+function tela(canvas, maximo = 2) {
+  const x = canvas.getContext('2d'), t = { x, l: 0, a: 0 };
+  t.medir = () => { const d = Math.min(devicePixelRatio || 1, innerWidth < 821 ? Math.min(1.75, maximo) : maximo); t.l = canvas.clientWidth; t.a = canvas.clientHeight; canvas.width = t.l * d; canvas.height = t.a * d; x.setTransform(d, 0, 0, d, 0, 0); };
+  t.limpar = () => { x.globalAlpha = 1; x.clearRect(0, 0, t.l, t.a); };
+  return t;
+}
+
+/* =====================================================================
+   E. CÉU (fundo da página inteira)
+   São duas camadas: as estrelas que respondem ao mouse (aqui) e, atrás, a constelação do GalaxyJS (logo abaixo).
+   ===================================================================== */
+const Ceu = (() => {
+  const t = tela($('#ceu'), 1.5); let lista = [];
+  return {
+    medir() {
+      t.medir(); const r = sorteio(7), n = Math.round(limite(t.l * t.a / 7200, 70, 210));
+      lista = Array.from({ length: n }, () => { const p = r(); return { x: r() * 1.1 - .05, y: r(), z: .25 + p * p * .75, f: r() * 6.28, v: .5 + r() * 1.3, tipo: r() > .8 ? 'ciano' : 'ouro' }; });
+    },
+    desenhar({ tempo, mx, my, rolagem, px, py, calmo }) {
+      t.limpar(); const x = t.x, perto = [];
+      for (const e of lista) {
+        const ex = e.x * t.l - mx * 26 * e.z, ey = ((e.y * t.a - rolagem * .12 * e.z - my * 18 * e.z) % t.a + t.a) % t.a;
+        const d = px < 0 ? 999 : Math.hypot(ex - px, ey - py), calor = d < 150 ? 1 - d / 150 : 0;
+        ponto(x, ex, ey, 2.2 + e.z * 5.5 + calor * 7, e.tipo, (.35 + .3 * Math.sin(tempo * e.v + e.f)) * (.5 + e.z * .6) * calmo + calor * .5);
+        if (calor) perto.push([ex, ey, calor]);
+      }
+      // Perto do mouse, as estrelas se ligam: a constelação responde à pessoa
+      x.strokeStyle = '#FFD97A'; x.lineWidth = 1;
+      for (let i = 1; i < perto.length; i++) { x.globalAlpha = Math.min(perto[i][2], perto[i - 1][2]) * .55; x.beginPath(); x.moveTo(perto[i - 1][0], perto[i - 1][1]); x.lineTo(perto[i][0], perto[i][1]); x.stroke(); }
+    }
+  };
+})();
+
+/* TROCAR-CEU: constelação suave do GalaxyJS, atrás de tudo.
+   A cópia fica em js/vendor/ e só carrega depois da página pronta. Se não carregar, o céu acima basta.
+   Com "reduzir movimento" ligado, nem é baixada. Para trocar o efeito: TIPO = 'nebula' ou 'constellation'. */
+const Galaxia = (() => {
+  const TIPO = 'constellation', FORCA = .34, lugar = $('#galaxia');
+  const OPCOES = {
+    constellation: { count: innerWidth < 821 ? 40 : 30, link: innerWidth < 821 ? 105 : 150, speed: .35, interactive: false, colors: ['#FFD97A', '#6FD6FF'], background: '#0A1A3A' },
+    nebula: { count: 5, speed: .5, colors: ['#1D4385', '#2F6FA8', '#6B5A2A'], background: '#0A1A3A' }
+  };
+  let obra = null, forca = -1;
+  return {
+    carregar() {
+      if (estatico) return;
+      const s = document.createElement('script'); s.src = '../js/vendor/galaxyjs-3.4.0.min.js'; s.async = true;
+      s.onload = () => { obra = window.Galaxy.create(TIPO, lugar, OPCOES[TIPO]); if (pausado) obra.pause(); raiz.dataset.galaxia = 'ligada'; pedir(); };
+      document.head.append(s);
+    },
+    pausar(sim) { if (obra) sim ? obra.pause() : obra.resume(); },
+    intensidade(calmo) { if (!obra) return; const f = Math.round(FORCA * calmo * 50) / 50; if (f !== forca) { forca = f; lugar.style.opacity = f; } } // mais quieta nas partes de leitura
+  };
+})();
+
+/* =====================================================================
+   F. LUZ DO HERO (as estrelas da imagem respiram e uma luz corre pela linha)
+   Pontos medidos na imagem de 1672 x 941.
+   ===================================================================== */
+const Hero = (() => {
+  const t = tela($('#hero-luz')), img = $('#hero-cena img'), cena = $('#hero-cena');
+  const base = [[595, 637], [690, 662], [795, 640], [897, 610], [1029, 590], [1152, 549], [1256, 589], [1354, 603], [1471, 622], [1583, 561]];
+  let pts = [], comp = [], total = 0;
+  return {
+    medir() {
+      t.medir(); const e = Math.max(t.l / 1672, t.a / 941), [ox, oy] = getComputedStyle(img).objectPosition.split(' ').map((v) => parseFloat(v) / 100);
+      pts = base.map(([x, y]) => [x * e + (t.l - 1672 * e) * ox, y * e + (t.a - 941 * e) * oy]);
+      comp = []; total = 0; for (let i = 1; i < pts.length; i++) { const d = Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]); comp.push(d); total += d; }
+    },
+    desenhar({ tempo, mx, my, px, py, rolagem }) {
+      if (innerWidth > 820) cena.style.transform = `translate3d(${-mx * 9}px,${-my * 7}px,0)`;
+      t.limpar(); const x = t.x, r = limite(t.l / 62, 9, 20), caixa = px < 0 ? null : cena.getBoundingClientRect();
+      pts.forEach((p, i) => {
+        const calor = caixa ? limite(1 - Math.hypot(px - caixa.left - p[0], py - caixa.top - p[1]) / 130) : 0;
+        ponto(x, p[0], p[1], r * (2.1 + .7 * Math.sin(tempo * 1.5 + i * .9) + calor * 2), i % 3 === 1 ? 'misto' : 'ouro', .5 + .25 * Math.sin(tempo * 1.5 + i * .9) + calor * .4);
+      });
+      for (let k = 0; k < 9; k++) { // luz que corre de pessoa em pessoa
+        let d = ((tempo * .085) % 1) * total - k * 7, i = 0; if (d < 0) continue;
+        while (i < comp.length - 1 && d > comp[i]) d -= comp[i++];
+        const f = limite(d / comp[i]); ponto(x, mistura(pts[i][0], pts[i + 1][0], f), mistura(pts[i][1], pts[i + 1][1], f), r * (1 - k * .08), k % 2 ? 'ciano' : 'ouro', .8 - k * .085);
+      }
+    }
+  };
+})();
+
+/* =====================================================================
+   G. A HISTÓRIA: P vai de 0 a 5 (uma unidade por cena), conforme a rolagem
+   ===================================================================== */
+const Historia = (() => {
+  const secao = $('#historia'), palco = $('#palco'), t = tela($('#palco-luz')), marcos = $$('.marcos button');
+  const final = cenas[4], TIPOS = ['misto', 'ouro', 'ouro', 'quente'], TAM = [13, 14, 14, 19];
+  let topo = 0, curso = 1, ancora = [], alto = [], janelasPos = [], chao = 0, atual = -1, gotas = [];
+  const estrelaEm = (a, b, c, s) => { // curva que sai do aparelho (a), passa pela janela (b) e chega ao céu (c)
+    const kx = 2 * b[0] - (a[0] + c[0]) / 2, ky = 2 * b[1] - (a[1] + c[1]) / 2, u = 1 - s;
+    return [u * u * a[0] + 2 * u * s * kx + s * s * c[0], u * u * a[1] + 2 * u * s * ky + s * s * c[1]];
+  };
+  const meio = (el, base) => { const r = el.getBoundingClientRect(); return [r.left + r.width / 2 - base.left, r.top + r.height / 2 - base.top]; };
+  return {
+    get topo() { return topo; }, get curso() { return curso; },
+    medir() {
+      t.medir(); topo = secao.offsetTop; curso = secao.offsetHeight - palco.offsetHeight;
+      const l = t.l, a = t.a, barra = $('.topo').offsetHeight, cel = innerWidth < 821;
+      const vao = cel ? 72 : a * .11;
+      ancora = [[.16, .62], [.39, .4], [.62, .66], [.85, .42]].map(([x, y]) => [x * l, barra + vao * y]);
+      // Final: posições das quatro estrelas (sobre cada janela) e das outras seis
+      const guarda = final.style.transform; final.style.transform = 'none';
+      const bp = palco.getBoundingClientRect();
+      janelasPos = janelasFinais.map((j) => { const r = j.getBoundingClientRect(); return { x: r.left - bp.left, y: r.top - bp.top, l: r.width, a: r.height }; });
+      const leg = $('.legenda', final).getBoundingClientRect(); final.style.transform = guarda;
+      const livre = leg.bottom - bp.top + 30, baixo = janelasPos[0].y - 30, h = Math.max(30, Math.min(baixo - livre, l * .3)), cima = livre + (baixo - livre - h) * .6; chao = janelasPos[0].y + janelasPos[0].a;
+      const c = janelasPos.map((j) => j.x + j.l / 2), passo = c[1] - c[0];
+      const ponta = Math.min(passo * .5, c[0] - 14);
+      alto = [[c[0] - ponta, .5], [c[0], .86, 0], [c[0] + passo * .5, .45], [c[1], .74, 1], [c[1] + passo * .34, .24], [c[1] + passo * .68, .06], [c[2], .68, 2], [c[2] + passo * .5, .36], [c[3], .82, 3], [c[3] + ponta, .28]].map(([x, y, dono]) => ({ x, y: cima + h * y, dono }));
+      const r = sorteio(31);
+      gotas = Array.from({ length: cel ? 44 : 84 }, (_, i) => ({ j: i % 4, x: r(), v: .16 + r() * .2, f: r(), c: 10 + r() * 22, tipo: r() > .42 ? '#FFD97A' : '#6FD6FF' }));
+    },
+    desenhar({ P, tempo, mx, my }) {
+      const x = t.x; t.limpar();
+      const bp = palco.getBoundingClientRect();
+      /* cenas 1 a 4 */
+      marcosDaCena.forEach((m, i) => {
+        const cena = cenas[i], entra = i ? suave((P - i + .1) / .2) : 1, sai = suave((P - i - .86) / .14), ver = entra * (1 - sai);
+        const visivel = ver > .002; if (cena._v !== visivel) { cena._v = visivel; cena.style.visibility = ''; cena.style.opacity = visivel ? 1 : 0; }
+        if (m.video) { if (visivel && !pausado) m.video.play().catch(() => {}); else m.video.pause(); }
+        if (!visivel) return;
+        const k = limite(P - i);
+        m.legenda.style.opacity = (i ? suave((P - i - .02) / .14) : 1) * (1 - suave((P - i - .8) / .12));
+        m.legenda.style.transform = `translate3d(0,${((1 - entra) * 30).toFixed(1)}px,0)`;
+        m.quadro.style.opacity = ver;
+        m.quadro.style.transform = `translate3d(0,${((1 - entra) * 70 - sai * 50).toFixed(1)}px,0) scale(${(.9 + .1 * entra - .05 * sai).toFixed(4)}) rotateY(${(-9 + 12 * k + mx * 3.5).toFixed(2)}deg) rotateX(${(-my * 2.5).toFixed(2)}deg)`;
+        for (const c of m.camadas) { const p = +c.dataset.prof; c.style.transform = `translate3d(${(-mx * 13 * p + (.5 - k) * 20 * p).toFixed(1)}px,${(-my * 8 * p).toFixed(1)}px,0) scale(${(1 + .05 * k * p).toFixed(4)})`; }
+        expressao(figuras[i], suave((k - .2) / .28), 0);
+      });
+      /* cena final */
+      const q = suave((P - 3.96) / .26), junta = suave((P - 4.04) / .3), liga = limite((P - 4.28) / .24), chove = suave((P - 4.42) / .16), olha = suave((P - 4.4) / .24);
+      final.style.opacity = q; final.style.visibility = q > .02 ? 'visible' : 'hidden'; final.style.transform = `translate3d(0,${((1 - q) * 40).toFixed(1)}px,0)`;
+      if (q > 0) { figurasFinais.forEach((f) => expressao(f, .25 + .75 * olha, olha)); const pulso = .62 + .2 * Math.sin(tempo * 1.3); luzes.forEach((l, i) => { l.style.opacity = (chove * (pulso + .12 * Math.sin(tempo * 1.3 + i))).toFixed(3); }); }
+
+      /* estrelas que sobem, com rastro */
+      const onde = [];
+      for (let i = 0; i < 4; i++) {
+        const k = P - i; if (k < .12) break;
+        const s = limite((k - .34) / .46), dest = alto.find((e) => e.dono === i), fim = [mistura(ancora[i][0], dest.x, junta), mistura(ancora[i][1], dest.y, junta)];
+        if (s >= 1) { onde[i] = fim; estrela(x, fim[0], fim[1], TAM[i] * (1 + .12 * Math.sin(tempo * 2 + i)), TIPOS[i], 1); continue; }
+        const m = marcosDaCena[i], a = meio(m.saida, bp), b = meio(m.janela, bp), nasce = suave((k - .12) / .2);
+        const ss = suave(s);
+        for (let n = 34; n > 0 && s > 0; n--) { const d = ss - n * .0075; if (d < 0) continue; const p = estrelaEm(a, b, ancora[i], d); ponto(x, p[0], p[1], TAM[i] * (1.5 - n * .034), n % 2 ? 'ciano' : 'ouro', .42 - n * .012); }
+        const p = estrelaEm(a, b, ancora[i], ss), passaJanela = 1 - Math.min(1, Math.abs(ss - .5) / .12);
+        if (passaJanela > 0) { x.globalAlpha = passaJanela * .7; x.strokeStyle = '#6FD6FF'; x.lineWidth = 2; x.beginPath(); x.arc(b[0], b[1], 20 + (ss - .38) * 190, 0, 6.29); x.stroke(); }
+        estrela(x, p[0], p[1], TAM[i] * (.4 + .9 * nasce) * (1 + .5 * passaJanela) * (s ? 1 : 1 + .14 * Math.sin(tempo * 4)), TIPOS[i], nasce);
+      }
+      /* linha entre as que já chegaram */
+      x.strokeStyle = '#FFD97A'; x.lineWidth = 1.4;
+      for (let i = 1; i < 4; i++) if (onde[i] && onde[i - 1]) { const g = suave((P - i - .8) / .14) * (1 - liga); if (g <= 0) continue; x.globalAlpha = .6 * g; x.beginPath(); x.moveTo(...onde[i - 1]); x.lineTo(mistura(onde[i - 1][0], onde[i][0], g), mistura(onde[i - 1][1], onde[i][1], g)); x.stroke(); }
+
+      /* constelação viva */
+      if (liga > 0) {
+        const bate = .5 + .5 * Math.sin(tempo * 1.3), n = alto.length - 1;
+        for (const [larg, op, cor] of [[7, .13 + .1 * bate, '#6FD6FF'], [1.8, .95, '#FFD97A']]) {
+          x.strokeStyle = cor; x.lineWidth = larg; x.globalAlpha = op; x.beginPath();
+          const ate = liga * n; x.moveTo(alto[0].x, alto[0].y);
+          for (let i = 1; i <= n; i++) { const f = limite(ate - i + 1); if (f <= 0) break; x.lineTo(mistura(alto[i - 1].x, alto[i].x, f), mistura(alto[i - 1].y, alto[i].y, f)); }
+          x.stroke();
+        }
+        alto.forEach((e, i) => { const v = limite(liga * n - i + 1); if (e.dono === undefined && v > 0) estrela(x, e.x, e.y, 9 * v * (1 + .16 * Math.sin(tempo * 1.3 + i)), i % 4 ? 'ouro' : 'misto', v); });
+        if (liga >= 1) for (let k = 0; k < 8; k++) { const d = (((tempo * .16) % 1) * n - k * .05); if (d < 0) continue; const i = Math.floor(d), f = d - i; ponto(x, mistura(alto[i].x, alto[i + 1].x, f), mistura(alto[i].y, alto[i + 1].y, f), 15 - k, k % 2 ? 'ciano' : 'ouro', .85 - k * .1); }
+      }
+      /* chuva de luz: volta para cada pessoa */
+      if (chove > 0) {
+        x.lineCap = 'round'; x.lineWidth = 2;
+        for (const g of gotas) {
+          const j = janelasPos[g.j], e = alto.find((z) => z.dono === g.j), f = (tempo * g.v + g.f) % 1, alvo = j.x + j.l * g.x;
+          const gx = mistura(e.x + (alvo - e.x) * .25, alvo, Math.min(1, f * 1.7)), gy = mistura(e.y + 12, chao - 8, f);
+          x.globalAlpha = chove * Math.sin(f * Math.PI) * .85; x.strokeStyle = g.tipo; x.beginPath(); x.moveTo(gx, gy - g.c); x.lineTo(gx, gy); x.stroke();
+        }
+      }
+      const n = Math.min(4, Math.floor(P + .06));
+      if (n !== atual) { atual = n; marcos.forEach((b, i) => i === n ? b.setAttribute('aria-current', 'step') : b.removeAttribute('aria-current')); }
+    },
+    irPara(i) { scrollTo({ top: topo + curso * [0, .22, .42, .62, 1][i], behavior: pausado ? 'instant' : 'smooth' }); },
+    marcos
+  };
+})();
+
+/* =====================================================================
+   H. O MOTOR: um relógio só. Pausado, só redesenha quando a pessoa rola a página.
+   ===================================================================== */
+let pausado = estatico, tempo = 1.2, ultimo = 0, pedido = 0, P = 0, mx = 0, my = 0, alvoX = 0, alvoY = 0, px = -1, py = -1, tocando = false, posicao = 0;
+const pedir = () => { if (!pedido) pedido = requestAnimationFrame(passo); };
+const secaoHist = $('#historia');
+function passo(agora) {
+  pedido = 0; const dt = Math.min(.05, (agora - ultimo) / 1000 || 0); ultimo = agora;
+  if (!pausado) tempo += dt;
+  if (tocando) {
+    posicao += dt / DURACAO * Historia.curso;
+    if (posicao >= Historia.curso) { posicao = Historia.curso; tocar(false); }
+    scrollTo({ top: Historia.topo + posicao, behavior: 'instant' });
+  }
+  const rolagem = scrollY, alvoP = limite((rolagem - Historia.topo) / Historia.curso) * 5, k = pausado ? 1 : 1 - Math.pow(.0012, dt);
+  P = Math.abs(alvoP - P) < .0005 ? alvoP : mistura(P, alvoP, k);
+  mx = pausado ? 0 : mistura(mx, alvoX, 1 - Math.pow(.02, dt)); my = pausado ? 0 : mistura(my, alvoY, 1 - Math.pow(.02, dt));
+  const fimHist = secaoHist.offsetTop + secaoHist.offsetHeight;
+  const calmo = 1 - .68 * limite((rolagem + innerHeight - fimHist) / innerHeight); // nas partes de leitura, o céu fica quieto
+  const estado = { tempo, P, mx, my, px, py, rolagem, calmo };
+  Ceu.desenhar(estado); Galaxia.intensidade(calmo);
+  if (rolagem < innerHeight * 1.05) Hero.desenhar(estado);
+  const naTela = !estatico && rolagem > Historia.topo - innerHeight && rolagem < Historia.topo + Historia.curso + innerHeight;
+  secaoHist.classList.toggle('fora-da-tela', !naTela);
+  if (naTela) Historia.desenhar(estado);
+  if (!pausado) pedir();
+}
+
+/* =====================================================================
+   I. BOTÕES, MENU E TECLADO
+   ===================================================================== */
+const ICONE = { tocar: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4l13 8-13 8z"/></svg>', pausar: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4h4v16H6zM14 4h4v16h-4z"/></svg>' };
+const btTocar = $('#tocar'), btPausa = $('#pausa-geral'), curto = () => innerWidth < 821;
+function pintarBotoes() {
+  const noFim = P > 4.95 && !tocando;
+  const texto = tocando ? 'Pausar' : noFim ? 'Ver de novo' : P > .05 ? 'Continuar' : 'Ver a história';
+  btTocar.innerHTML = ICONE[tocando ? 'pausar' : 'tocar'] + (curto() ? '' : `<span>${texto}</span>`);
+  btTocar.setAttribute('aria-label', tocando ? 'Pausar a história' : `${texto}: a história anda sozinha`);
+  const t = pausado ? 'Ligar movimento' : 'Pausar movimento';
+  btPausa.innerHTML = ICONE[pausado ? 'tocar' : 'pausar'] + `<span class="rotulo">${t}</span>`; btPausa.setAttribute('aria-label', t);
+}
+function tocar(sim) {
+  if (sim && estatico) return;
+  if (sim) { if (pausado) pausar(false); posicao = limite(scrollY - Historia.topo, 0, Historia.curso); if (posicao > Historia.curso * .99) posicao = 0; if (posicao < 2) P = 0; /* do começo: corta direto para a cena 1, sem rebobinar */ }
+  tocando = sim; pintarBotoes(); pedir();
+}
+function pausar(sim) { pausado = sim; if (sim) tocando = false; raiz.classList.toggle('pausado', sim); Galaxia.pausar(sim); $$('video').forEach((v) => sim && v.pause()); pintarBotoes(); pedir(); }
+
+btPausa.addEventListener('click', () => pausar(!pausado));
+btTocar.addEventListener('click', () => tocar(!tocando));
+$('#ver-jornada').addEventListener('click', (e) => { if (estatico) return; e.preventDefault(); scrollTo({ top: Historia.topo, behavior: 'instant' }); tocar(true); btTocar.focus({ preventScroll: true }); });
+Historia.marcos.forEach((b, i) => b.addEventListener('click', () => { tocar(false); Historia.irPara(i); }));
+// Qualquer gesto da pessoa devolve o comando a ela
+const soltar = () => { if (tocando) tocar(false); };
+addEventListener('wheel', soltar, { passive: true });
+addEventListener('touchmove', soltar, { passive: true });
+addEventListener('keydown', (e) => {
+  if (['ArrowDown', 'ArrowUp', 'PageDown', 'PageUp', 'Home', 'End', 'Tab'].includes(e.key) || (e.key === ' ' && !e.target.closest('button'))) soltar();
+  if (e.key === 'Escape') { soltar(); fecharMenu(true); }
+});
+$$('a[href^="#"]').forEach((a) => a.id !== 'ver-jornada' && a.addEventListener('click', soltar));
+let aguarda = 0;
+addEventListener('scroll', () => { pedir(); if (!tocando) { clearTimeout(aguarda); aguarda = setTimeout(pintarBotoes, 160); } }, { passive: true });
+if (matchMedia('(hover: hover)').matches) {
+  addEventListener('pointermove', (e) => { if (e.pointerType === 'touch') return; px = e.clientX; py = e.clientY; alvoX = px / innerWidth * 2 - 1; alvoY = py / innerHeight * 2 - 1; }, { passive: true });
+  document.addEventListener('pointerleave', () => { px = py = -1; alvoX = alvoY = 0; });
+}
+
+const menu = $('#menu'), btMenu = $('#botao-menu');
+function fecharMenu(foco) { if (!menu.classList.contains('aberto')) return; menu.classList.remove('aberto'); btMenu.setAttribute('aria-expanded', 'false'); if (foco) btMenu.focus(); }
+btMenu.addEventListener('click', () => { const a = menu.classList.toggle('aberto'); btMenu.setAttribute('aria-expanded', a); });
+document.addEventListener('click', (e) => { if (!e.target.closest('.topo')) fecharMenu(); });
+
+
+/* Detalhes desenhados: estrelinhas da lista e os pontos de luz da comunidade */
+$$('.lista-estrela li').forEach((li) => li.insertAdjacentHTML('afterbegin', '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1l2.6 8.4L23 12l-8.4 2.6L12 23l-2.6-8.4L1 12l8.4-2.6z"/></svg>'));
+$('#pontinhos').innerHTML = Array.from({ length: TOTAL_PONTINHOS }, (_, i) => {
+  const a = i * 2.39996, d = 10.2 * Math.sqrt(i + .5); return `<circle cx="${(Math.cos(a) * d).toFixed(1)}" cy="${(Math.sin(a) * d).toFixed(1)}" r="${(i % 5 ? 2.1 : 3.2)}" opacity="${(.55 + (i * 7 % 10) / 22).toFixed(2)}"/>`;
+}).join('');
+
+/* =====================================================================
+   J. COMEÇO
+   ===================================================================== */
+function medir() { Ceu.medir(); Hero.medir(); if (!estatico) { Historia.medir(); Historia.desenhar({ P, tempo, mx, my }); /* deixa a cena pronta antes da chegada */ } pintarBotoes(); pedir(); }
+let larguraAntes = 0, alturaAntes = 0;
+addEventListener('resize', () => { // no celular, a barra do navegador some e volta: isso não pode refazer tudo
+  if (innerWidth === larguraAntes && Math.abs(innerHeight - alturaAntes) < 120) return;
+  larguraAntes = innerWidth; alturaAntes = innerHeight; medir();
+});
+larguraAntes = innerWidth; alturaAntes = innerHeight;
+if (estatico) { figuras.forEach((f) => expressao(f, 1, 0)); figurasFinais.forEach((f) => expressao(f, 1, 1)); }
+medir(); document.fonts?.ready.then(medir); addEventListener('load', () => { medir(); (window.requestIdleCallback || setTimeout)(() => Galaxia.carregar()); });
+})();
+</script>
+<script type="module" src="../js/compra-direta.js?v=20261125-telefone"></script>
+</body>
+</html>
