@@ -40,12 +40,15 @@
     /* Partes do Painel: só os blocos da parte escolhida aparecem */
     .partes { position: sticky; top: 0; z-index: 5; display: flex; flex-wrap: wrap; gap: .4rem; margin: 0 0 1rem; padding: .6rem 0; background: var(--off-white); }
     .partes button { padding: .6rem .8rem; border: 1px solid var(--linha); border-radius: 999px; background: #fff; color: var(--azul-marca); font: 700 .8rem Montserrat, sans-serif; white-space: nowrap; cursor: pointer; }
+    .partes a { padding: .6rem .8rem; border: 1px solid #F0C75E; border-radius: 999px; background: #F0C75E; color: var(--azul-marca); font: 700 .8rem Montserrat, sans-serif; white-space: nowrap; text-decoration: none; }
+    .partes a:hover { border-color: var(--azul-marca); }
+    .partes a:focus-visible { outline: 3px solid var(--azul-marca); outline-offset: 2px; }
     .partes button:hover { border-color: var(--azul-marca); }
     .partes button:focus-visible { outline: 3px solid #C9A227; outline-offset: 2px; }
     .partes button[aria-current="true"] { background: var(--azul-marca); color: #fff; border-color: var(--azul-marca); }
     #painel > section.fora { display: none; }
     #painel > section { scroll-margin-top: 5rem; }
-    @media (max-width: 700px) { .partes { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; } .partes::-webkit-scrollbar { display: none; } }
+    @media (max-width: 700px) { .partes { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; } .partes a { position: sticky; left: 0; z-index: 1; } .partes::-webkit-scrollbar { display: none; } }
   </style>
 </head>
 <body>
@@ -66,6 +69,7 @@
 
       <!-- As partes do Painel: cada bloco (section) diz em data-parte em qual botão aparece. Bloco novo: é só pôr o data-parte. -->
       <nav class="partes" id="partes" aria-label="Partes do Painel">
+        <a href="contatos.html">📲 Contatos do dia</a>
         <button type="button" data-ir="clientes">👥 Clientes</button>
         <button type="button" data-ir="agenda">★ Agenda</button>
         <button type="button" data-ir="acompanhamento">🗓️ Acompanhamento</button>

@@ -207,6 +207,14 @@
     const zapBonito = (t) => { const n = numeroZap(t); const m = n.match(/^55(\d{2})(\d{4,5})(\d{4})$/); return m ? `(${m[1]}) ${m[2]}-${m[3]}` : (t || 'sem número'); };
 
     let contatos = [];
+    // Quem já é membro e desde quando (preenchido em carregarBV): quem acabou de entrar recebe só as boas-vindas por 14 dias,
+    // e quem entrou sai dos convites. Se os planos não carregarem, as listas ficam como eram e aparece um aviso.
+    const ESPERA_DIAS = 14;
+    const membros = { desde: new Map(), emails: new Set(), zaps: new Set() };
+    const acabouDeEntrar = (clienteId) => Date.now() - (membros.desde.get(clienteId) ?? 0) < ESPERA_DIAS * 864e5;
+    const jaEntrou = (c) => c.tipo !== 'membro' && c.status !== 'entrou'
+      && (membros.emails.has(String(c.email || '').trim().toLowerCase()) || membros.zaps.has(numeroZap(c.whatsapp)));
+    const avisoEspera = (n) => (n ? `<p class="ct-sub" style="margin:0 0 .6rem">🌱 ${n > 1 ? `${n} pessoas entraram há menos de ${ESPERA_DIAS} dias e ainda não aparecem` : `1 pessoa entrou há menos de ${ESPERA_DIAS} dias e ainda não aparece`} aqui: por enquanto, só as boas-vindas.</p>` : '');
     const pessoas = {}; // quem indicou: id → { nome, whatsapp }
     let aba = 'membro';
     const hoje = diaISO(new Date());
@@ -237,8 +245,9 @@
     // Fila do dia: quem nunca foi chamado + lembretes vencidos (só um lembrete por pessoa)
     function fila(tipo) {
       const doTipo = contatos.filter((c) => c.tipo === tipo);
-      const lembretes = doTipo.filter((c) => c.status === 'enviado' && c.tentativas < 2 && c.proximo_contato && c.proximo_contato <= hoje);
-      const novos = doTipo.filter((c) => c.status === 'novo');
+      const livres = doTipo.filter((c) => (tipo === 'membro' ? !acabouDeEntrar(c.cliente_id) : !jaEntrou(c)));
+      const lembretes = livres.filter((c) => c.status === 'enviado' && c.tentativas < 2 && c.proximo_contato && c.proximo_contato <= hoje);
+      const novos = livres.filter((c) => c.status === 'novo');
       const feitosHoje = doTipo.filter((c) => c.ultimo_contato && diaISO(new Date(c.ultimo_contato)) === hoje);
       const vagas = Math.max(0, POR_DIA - feitosHoje.length);
       return { pendentes: [...lembretes, ...novos].slice(0, vagas), feitosHoje };
@@ -302,9 +311,10 @@
       }
       const chamados = chamadosPontos();
       const recentes = (id) => chamados[id] && (Date.now() - new Date(chamados[id])) / 864e5 < 14;
-      const lista = [...abaixoDoIdeal].sort((a, b) => recentes(a.cliente_id) - recentes(b.cliente_id));
-      if (!lista.length) { $('#fila').innerHTML = '<div class="ct-vazio">Todo mundo está no ideal. 🌟</div>'; return; }
-      $('#fila').innerHTML = '<p class="ct-sub" style="margin:0 0 .6rem">Média abaixo do ideal ou sem Sintonia nos últimos 90 dias. Quem você chamou nos últimos 14 dias vai para o fim da lista.</p>'
+      const emEspera = abaixoDoIdeal.filter((p) => acabouDeEntrar(p.cliente_id)).length;
+      const lista = abaixoDoIdeal.filter((p) => !acabouDeEntrar(p.cliente_id)).sort((a, b) => recentes(a.cliente_id) - recentes(b.cliente_id));
+      if (!lista.length) { $('#fila').innerHTML = `${avisoEspera(emEspera)}<div class="ct-vazio">${emEspera ? 'Ninguém para chamar hoje nesta lista. 🙌' : 'Todo mundo está no ideal. 🌟'}</div>`; return; }
+      $('#fila').innerHTML = avisoEspera(emEspera) + '<p class="ct-sub" style="margin:0 0 .6rem">Média abaixo do ideal ou sem Sintonia nos últimos 90 dias. Quem você chamou nos últimos 14 dias vai para o fim da lista.</p>'
         + lista.map((p) => {
           const feito = recentes(p.cliente_id);
           const situacao = p.sintonia_valida ? `média ${Math.round(p.media)} · faltam ${Math.round(p.falta)}` : (p.sintonia_indice == null ? 'ainda não fez o Sintonia' : 'Sintonia com mais de 90 dias');
@@ -332,10 +342,18 @@
     async function carregarBV() {
       const [a, s] = await Promise.all([
         portal.supabase.from('assinaturas').select('id, plano_id, status, inicio, fim, referencia_externa, boas_vindas_em, clientes(id, nome, email, whatsapp, papel)')
-          .in('plano_id', ['fundador', 'comunidade']).order('inicio', { ascending: false }),
+          .order('inicio', { ascending: false }),
         portal.supabase.rpc('adm_listar_sintonia')
       ]);
       if (a.error) { bvErro = /boas_vindas_em/.test(a.error.message) ? 'Falta rodar o <code>supabase/116_boas_vindas_no_contatos.sql</code> no Supabase.' : 'Não foi possível carregar quem chegou. Recarregue a página.'; return; }
+      for (const x of a.data) {
+        const c = x.clientes;
+        if (!c) continue;
+        membros.desde.set(c.id, Math.min(membros.desde.get(c.id) ?? Infinity, new Date(x.inicio).getTime()));
+        if (x.status !== 'ativa' || (x.fim && new Date(x.fim) <= new Date())) continue;
+        if (c.email) membros.emails.add(c.email.trim().toLowerCase());
+        if (numeroZap(c.whatsapp).length >= 12) membros.zaps.add(numeroZap(c.whatsapp));
+      }
       bvSemSintonia = Boolean(s.error);
       const limite = Date.now() - 90 * 864e5, fizeram = new Set((s.data || []).filter((x) => new Date(x.criado_em) > limite).map((x) => x.email.trim().toLowerCase()));
       const desde = Date.now() - BV_DIAS * 864e5;
@@ -343,7 +361,7 @@
       const vistos = new Set();
       const novos = a.data.filter((x) => {
         const c = x.clientes;
-        if (!c || antigos.has(c.id) || vistos.has(c.id) || x.status !== 'ativa' || (x.fim && new Date(x.fim) <= new Date()) || ['admin', 'astrologa'].includes(c.papel)) return false;
+        if (!c || !['fundador', 'comunidade'].includes(x.plano_id) || antigos.has(c.id) || vistos.has(c.id) || x.status !== 'ativa' || (x.fim && new Date(x.fim) <= new Date()) || ['admin', 'astrologa'].includes(c.papel)) return false;
         return vistos.add(c.id);
       });
       const ids = novos.filter((x) => x.plano_id === 'comunidade' && /^[0-9a-f-]{36}$/i.test(x.referencia_externa || '')).map((x) => x.referencia_externa);
@@ -394,8 +412,14 @@
       let html = '';
       if (!total) html = `<div class="ct-vazio">${aba === 'membro' ? 'Nenhum membro com WhatsApp na lista ainda.' : aba === 'lead' ? 'Ninguém fez o Sintonia ainda (ou falta rodar o supabase/077_sintonia_vira_contato.sql).' : 'Nenhum indicado ainda. Quando um membro passar um contato, use “Indicou alguém” ou “Adicionar indicado”.'}</div>`;
       else if (!pendentes.length) html = `<div class="ct-vazio">${feitosHoje.length >= POR_DIA ? '🎉 As 10 conversas de hoje estão feitas. Amanhã tem mais!' : 'Ninguém para chamar hoje nesta lista. 🙌'}</div>`;
+      if (aba === 'membro') html = avisoEspera(contatos.filter((c) => c.tipo === 'membro' && c.status === 'novo' && acabouDeEntrar(c.cliente_id)).length) + html;
+      // Entrou, mas o convite ainda está aberto: marcar "Entrou" guarda o resultado (e avisa quem indicou)
+      html += contatos.filter((c) => c.tipo === aba && !['nao_quer', 'parado'].includes(c.status) && jaEntrou(c)).map((c) => `<article class="ct-card" data-id="${c.id}">
+        <div class="ct-topo"><strong>${escapar(c.nome)}</strong><span class="ct-sub">🎉 Já entrou: não precisa mais convidar</span></div>
+        <div class="ct-acoes"><button type="button" class="botao botao-dourado botao-pequeno" data-acao="entrou">✨ Marcar como Entrou</button></div></article>`).join('');
       html += pendentes.map((c) => cartao(c, false)).join('');
-      if (feitosHoje.length) html += `<h3 style="margin:1.2rem 0 0;font-size:1rem">Já chamados hoje (${feitosHoje.length})</h3>` + feitosHoje.map((c) => cartao(c, true)).join('');
+      const chamados = feitosHoje.filter((c) => !jaEntrou(c));
+      if (chamados.length) html += `<h3 style="margin:1.2rem 0 0;font-size:1rem">Já chamados hoje (${chamados.length})</h3>` + chamados.map((c) => cartao(c, true)).join('');
       $('#fila').innerHTML = html;
     }
 
@@ -479,7 +503,8 @@
       const imp = await portal.supabase.rpc('contatos_importar_membros');
       const [veio] = await Promise.all([carregar(), carregarBV().catch(() => { bvErro = 'Não foi possível carregar quem chegou. Recarregue a página.'; })]);
       if (!veio) return;
-      if (imp.data) avisar($('#aviso'), `✓ ${imp.data} membro${imp.data > 1 ? 's novos entraram' : ' novo entrou'} na lista.`);
+      if (bvErro) avisar($('#aviso'), `⚠️ ${bvErro} Enquanto isso, quem acabou de entrar pode aparecer nas outras listas.`, true);
+      if (imp.data && !bvErro) avisar($('#aviso'), `✓ ${imp.data} membro${imp.data > 1 ? 's novos entraram' : ' novo entrou'} na lista.`);
       $('#filtro-status').innerHTML += Object.entries(STATUS).map(([k, v]) => `<option value="${k}">${v}</option>`).join('');
       for (const id of ['cartao-fila', 'cartao-novo', 'cartao-ranking', 'cartao-todos', 'cartao-msgs']) $('#' + id).hidden = false;
       if (vagasBV()) { // chegou gente nova: começa por ela
