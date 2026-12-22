@@ -1,0 +1,385 @@
+{
+ "abertura": [
+  {
+   "t": "titulo",
+   "x": "Feliz Ano Novo! O preparo que abre o seu 2027"
+  },
+  {
+   "t": "p",
+   "x": "O calendário vira em 1º de janeiro, mas o seu novo ciclo só começa com o outono, em 20 de março. Até lá, é tempo de preparo. E ele importa muito: o jeito como você atravessa estes meses dá o tom do seu ano, até março de 2028."
+  },
+  {
+   "t": "p",
+   "x": "2027 pede brilho, vontade e liderança. A primeira liderança é sobre a própria vida: escolher, decidir e responder pelo que escolheu."
+  },
+  {
+   "t": "p",
+   "x": "Só que o ano não começa fácil. A cabeça está cheia de ideias, a vontade existe, e alguma coisa segura: um medo antigo, uma cobrança, uma conta, uma demora. Se está difícil, isso não quer dizer que você errou o caminho. Pode ser o momento pedindo preparo."
+  },
+  {
+   "t": "p",
+   "x": "Quatro forças andam juntas agora:"
+  },
+  {
+   "t": "lista",
+   "x": [
+    "**O que quer brilhar:** quem você é, a sua vontade e a sua luz.",
+    "**O que quer ser dito:** as suas ideias, a sua voz e o que você vem guardando.",
+    "**O que segura:** o medo, a cobrança e as regras antigas.",
+    "**O que move:** a coragem de dar um passo pequeno e bem feito."
+   ]
+  },
+  {
+   "t": "p",
+   "x": "E aqui está a boa notícia: elas não estão contra você. O que segura também dá firmeza. O que move já está nas suas mãos. O que quer ser dito encontra as palavras quando você para de esperar a hora perfeita. E o que quer brilhar não se apagou, por mais pesado que tenha sido chegar até aqui."
+  },
+  {
+   "t": "p",
+   "x": "2027 é um ano de luz. É tempo de sair do canto, de mostrar quem você é e de voltar a querer. Você não precisa chegar a janeiro com tudo resolvido. Só precisa começar."
+  },
+  {
+   "t": "p",
+   "x": "A seguir está a área da sua vida em que essas forças se encontram. É dela que pode nascer a sua virada."
+  }
+ ],
+ "areas": {
+  "1": {
+   "nome": "Presença e novos começos",
+   "blocos": [
+    {
+     "t": "p",
+     "x": "**Pode estar assim:** você quer começar, mas trava na largada. Pensa, repensa, e uma voz antiga pergunta quem você acha que é. Às vezes a trava vira irritação, e você se defende antes de alguém atacar. Até o espelho pode estar mais duro com você."
+    },
+    {
+     "t": "p",
+     "x": "**O seu preparo:** assumir quem você é hoje, sem esperar aprovação. Diga o que pensa com franqueza e com calma, porque firmeza não precisa de grito. Liderar a própria vida não é mandar em ninguém. É parar de pedir licença para ocupar o seu lugar."
+    },
+    {
+     "t": "p",
+     "x": "**O primeiro passo:** escolha um começo que você vem adiando e faça a menor parte dele ainda nesta semana."
+    },
+    {
+     "t": "p",
+     "x": "**O que pode se abrir:** a cada passo, a confiança volta. Quem começa pequeno em janeiro pode chegar ao outono com outra postura, outra voz e outro brilho nos olhos. Este pode ser o ano em que você para de se esconder e gosta de quem aparece."
+    },
+    {
+     "t": "citacao",
+     "x": "Eu começo do tamanho que dá."
+    }
+   ]
+  },
+  "2": {
+   "nome": "Dinheiro, autonomia e valores pessoais",
+   "blocos": [
+    {
+     "t": "p",
+     "x": "**Pode estar assim:** o dinheiro não acompanha o seu esforço. A conta chega antes, e dá vontade de nem abrir o aplicativo do banco. Por dentro, aparece uma pergunta pior: será que eu valho isso? É aí que nasce o desconto que ninguém pediu."
+    },
+    {
+     "t": "p",
+     "x": "**O seu preparo:** olhar os números de frente e lembrar do seu valor. As suas ideias podem virar ganho: uma venda, um serviço, uma renda extra, uma conversa sobre o seu salário. Pense antes de fechar qualquer acordo e, se puder, não assuma dívida nova."
+    },
+    {
+     "t": "p",
+     "x": "**O primeiro passo:** anote o que entra, o que sai e o que está atrasado. Depois, ofereça algo que você já faz bem e diga o preço sem pedir desculpas."
+    },
+    {
+     "t": "p",
+     "x": "**O que pode se abrir:** quando você enxerga o seu valor, muda o que aceita, o que cobra e o que atrai. A ordem de agora pode virar o fôlego do resto do ano: menos susto, mais escolha. O seu talento sustenta coisas maiores do que esse aperto."
+    },
+    {
+     "t": "citacao",
+     "x": "O meu valor não diminui quando o dinheiro aperta."
+    }
+   ]
+  },
+  "3": {
+   "nome": "Comunicação, estudos e o dia a dia",
+   "blocos": [
+    {
+     "t": "p",
+     "x": "**Pode estar assim:** você fala e entendem outra coisa. Ou engole, e a conversa continua na sua cabeça até de madrugada. Pode haver um curso parado, uma mensagem sem resposta, um mal-estar com alguém próximo. E a dúvida: será que o que eu penso presta?"
+    },
+    {
+     "t": "p",
+     "x": "**O seu preparo:** organizar as ideias e confiar nelas. Estude, escreva, ensine, pergunte. Resolva uma pendência de cada vez, porque tentar responder a tudo só espalha a sua força. Franqueza abre portas quando não vem com pressa de ganhar a discussão."
+    },
+    {
+     "t": "p",
+     "x": "**O primeiro passo:** escolha a conversa que você vive ensaiando. Escreva os três pontos principais e fale só deles."
+    },
+    {
+     "t": "p",
+     "x": "**O que pode se abrir:** a sua palavra tem força, e o ano quer ouvi-la. Uma conversa bem feita pode reaproximar pessoas, e um estudo retomado pode abrir uma porta que você nem está vendo. A mesma cabeça que hoje não para pode ser a que encontra a saída."
+    },
+    {
+     "t": "citacao",
+     "x": "O que eu penso merece ser dito, e com calma."
+    }
+   ]
+  },
+  "4": {
+   "nome": "Casa, família e suas raízes",
+   "blocos": [
+    {
+     "t": "p",
+     "x": "**Pode estar assim:** a casa pesa. Tem uma cobrança antiga, um papel que você cumpre desde cedo, uma culpa que aparece quando você pensa primeiro em si. Mesmo com a porta fechada, pode faltar sossego."
+    },
+    {
+     "t": "p",
+     "x": "**O seu preparo:** construir uma base que seja sua. Dá para amar a família e colocar limite. Dá para honrar a sua história sem repetir tudo o que ela ensinou. Arrume a casa, cuide do que você sente e perceba o que ainda carrega só por costume."
+    },
+    {
+     "t": "p",
+     "x": "**O primeiro passo:** escolha um canto da casa e deixe com a sua cara. Depois, diga um \"não\" que você deve a si há muito tempo, com respeito e sem longas explicações."
+    },
+    {
+     "t": "p",
+     "x": "**O que pode se abrir:** quando a base é sua, o chão para de tremer. Você pode viver um ano com mais paz dentro de casa e dentro de si, e a sua história passa a ser força, e não peso. Quem tem raiz firme cresce sem medo do vento."
+    },
+    {
+     "t": "citacao",
+     "x": "Eu posso amar as minhas raízes e crescer do meu jeito."
+    }
+   ]
+  },
+  "5": {
+   "nome": "Criatividade, amor e prazer",
+   "blocos": [
+    {
+     "t": "p",
+     "x": "**Pode estar assim:** faz tempo que você não faz algo só porque gosta. A alegria ficou para depois da obrigação, e o depois não chega. O talento está na gaveta. No amor, dá vontade de se aproximar e medo de se expor. O assunto filhos, tendo ou não, também pode mexer com você, e o que você sente não precisa de culpa."
+    },
+    {
+     "t": "p",
+     "x": "**O seu preparo:** devolver espaço ao que faz o seu coração bater mais forte. Mostre o que você cria antes de achar perfeito. Dê carinho sem fazer dele uma cobrança ou uma disputa."
+    },
+    {
+     "t": "p",
+     "x": "**O primeiro passo:** marque na agenda uma hora por semana para um prazer simples e mostre a alguém uma coisa que você criou."
+    },
+    {
+     "t": "p",
+     "x": "**O que pode se abrir:** a vontade de viver volta quando encontra espaço. Este pode ser um ano de mais riso, mais afeto e mais coragem para mostrar o que você faz. O que ficou na gaveta não perdeu o valor. Estava esperando você."
+    },
+    {
+     "t": "citacao",
+     "x": "A minha alegria também é coisa séria."
+    }
+   ]
+  },
+  "6": {
+   "nome": "Trabalho, rotina e saúde",
+   "blocos": [
+    {
+     "t": "p",
+     "x": "**Pode estar assim:** o dia acaba e a lista não. Você faz a sua parte, às vezes a dos outros, e ainda acha que fez pouco. O cansaço vira crítica, com você e com quem está perto. O corpo pode estar pedindo uma pausa que você vem adiando."
+    },
+    {
+     "t": "p",
+     "x": "**O seu preparo:** colocar ordem sem se castigar. Escolha o que é prioridade de verdade, crie um método simples e devolva o que não é seu. Se o corpo vem dando sinais, procure um médico e coloque os exames em dia. Cuidar de si faz parte do trabalho."
+    },
+    {
+     "t": "p",
+     "x": "**O primeiro passo:** corte ou delegue uma tarefa e coloque no lugar um cuidado diário que caiba em dez minutos."
+    },
+    {
+     "t": "p",
+     "x": "**O que pode se abrir:** uma rotina que cuida de você muda o ano inteiro. Pode sobrar energia para o que hoje parece impossível, e o seu trabalho pode ser reconhecido sem custar a sua saúde. Pequenos hábitos, repetidos, levantam uma vida."
+    },
+    {
+     "t": "citacao",
+     "x": "Eu faço bem feito, e também paro."
+    }
+   ]
+  },
+  "7": {
+   "nome": "Parcerias, relações e acordos",
+   "blocos": [
+    {
+     "t": "p",
+     "x": "**Pode estar assim:** você cede para não brigar e depois se cobra por ter cedido. Numa relação ou numa sociedade, pode parecer que só um lado sustenta. Se você está só, pode vir a dúvida se o problema é você. Não aceite essa conclusão com pressa."
+    },
+    {
+     "t": "p",
+     "x": "**O seu preparo:** cooperar com você antes de cooperar com o outro. Tenha clareza do que oferece, do que precisa e do que não aceita mais. A partir daí, reveja os combinados, de igual para igual. Um acordo que só funciona com o seu silêncio não é acordo."
+    },
+    {
+     "t": "p",
+     "x": "**O primeiro passo:** escreva um combinado que precisa mudar. Leve para a conversa um pedido claro, sem lista de culpas. Se ele for com você, comece por cumprir."
+    },
+    {
+     "t": "p",
+     "x": "**O que pode se abrir:** quem está em paz consigo escolhe melhor e não aceita qualquer coisa. Este pode ser um ano de relações mais leves, acordos mais justos e parcerias que somam. Você merece caminhar ao lado de quem também estende a mão."
+    },
+    {
+     "t": "citacao",
+     "x": "Eu não preciso me diminuir para caber numa relação."
+    }
+   ]
+  },
+  "8": {
+   "nome": "Mudanças profundas e recursos compartilhados",
+   "blocos": [
+    {
+     "t": "p",
+     "x": "**Pode estar assim:** algo acabou, ou está acabando, e você segura porque é conhecido. Pode ser uma relação, uma fase, um jeito de se defender. Pode haver também dinheiro dividido: uma dívida, um contrato, uma herança, uma conta com alguém. O medo é de perder o controle."
+    },
+    {
+     "t": "p",
+     "x": "**O seu preparo:** encarar o que você vem evitando. Coloque os papéis em ordem e procure orientação antes de assinar. Por dentro, faça o mesmo: dê nome ao que dói. O que ganha nome fica menor. Se pesar demais, a terapia é uma boa companhia."
+    },
+    {
+     "t": "p",
+     "x": "**O primeiro passo:** escolha uma pendência, de dinheiro ou de sentimento, e dê a ela uma data para ser resolvida."
+    },
+    {
+     "t": "p",
+     "x": "**O que pode se abrir:** depois do fim, vem espaço. O que você resolve agora deixa de roubar a sua força, e ela volta inteira para você. Este pode ser o ano em que você olha para trás e percebe que não era o fundo do poço. Era o começo da subida."
+    },
+    {
+     "t": "citacao",
+     "x": "Eu solto o que acabou para ter as mãos livres."
+    }
+   ]
+  },
+  "9": {
+   "nome": "Propósito, estudos e novos horizontes",
+   "blocos": [
+    {
+     "t": "p",
+     "x": "**Pode estar assim:** a fé anda curta. Você olha para a frente e não vê para onde está indo. O estudo ou a viagem ficou para depois, e uma crença antiga diz que isso não é para você. Às vezes, para não mostrar a dúvida, a gente discute para ter razão."
+    },
+    {
+     "t": "p",
+     "x": "**O seu preparo:** aumentar o tamanho do seu olhar. Estude, leia, converse com quem pensa diferente. Reveja no que você acredita e separe o que é seu do que só ensinaram a você. Propósito raramente chega pronto. Ele aparece enquanto você caminha."
+    },
+    {
+     "t": "p",
+     "x": "**O primeiro passo:** escolha um estudo ou uma viagem que faça sentido e resolva a primeira parte prática: a data, o preço ou a inscrição."
+    },
+    {
+     "t": "p",
+     "x": "**O que pode se abrir:** quando a fé volta, o horizonte abre. Um estudo, uma viagem ou um encontro com novas ideias pode dar sentido ao que você viveu até aqui. O mundo é maior do que a dúvida de hoje, e tem lugar para você nele."
+    },
+    {
+     "t": "citacao",
+     "x": "A minha fé cresce quando eu dou um passo."
+    }
+   ]
+  },
+  "10": {
+   "nome": "Carreira, reconhecimento e direção",
+   "blocos": [
+    {
+     "t": "p",
+     "x": "**Pode estar assim:** você trabalha muito e aparece pouco. Outra pessoa leva o crédito, a chefia aperta, ou a porta que você espera não abre. Se você está sem trabalho, a demora pode estar mexendo com a sua confiança. Dá vontade de provar alguma coisa a cada dia, e isso cansa."
+    },
+    {
+     "t": "p",
+     "x": "**O seu preparo:** assumir a sua direção antes que alguém confirme. Defina uma meta, organize o que você já realizou e deixe isso à vista. Com quem manda, escolha a hora e as palavras: firmeza funciona melhor do que confronto. Se você lidera, divida o comando."
+    },
+    {
+     "t": "p",
+     "x": "**O primeiro passo:** apresente uma proposta, uma candidatura ou um resultado seu, por escrito, a quem pode decidir."
+    },
+    {
+     "t": "p",
+     "x": "**O que pode se abrir:** o que você constrói com verdade uma hora aparece. Este pode ser um ano de assumir um lugar que já é seu, com mais respeito e menos esforço para provar. A sua autoridade não depende do cargo. Ela já começou em você."
+    },
+    {
+     "t": "citacao",
+     "x": "Eu mostro o meu trabalho sem esperar que descubram."
+    }
+   ]
+  },
+  "11": {
+   "nome": "Amizades, grupos e projetos coletivos",
+   "blocos": [
+    {
+     "t": "p",
+     "x": "**Pode estar assim:** você fala e parece que ninguém responde. Tem plano, tem vontade, e o resultado não vem do tamanho do seu esforço. Nas redes, no grupo ou entre amigos, dá a sensação de sustentar tudo por conta própria. Isso cansa, e dá vontade de sumir."
+    },
+    {
+     "t": "p",
+     "x": "**O seu preparo:** não suma. Reveja. Primeiro, pergunte o que você quer para a sua vida, porque um plano sem meta clara depende demais do aplauso. Depois, olhe para quem está à sua volta: com quem você está falando, o que está pedindo e quem já apoia você sem que você perceba."
+    },
+    {
+     "t": "p",
+     "x": "**O primeiro passo:** escolha uma meta só e peça ajuda a três pessoas, uma por uma, com um pedido claro."
+    },
+    {
+     "t": "p",
+     "x": "**O que pode se abrir:** quando a meta fica clara, as pessoas certas entendem como chegar perto. O que hoje parece silêncio pode ser semente. Este pode ser o ano em que o seu plano encontra a sua gente, e você descobre que tinha mais apoio do que imaginava."
+    },
+    {
+     "t": "citacao",
+     "x": "Eu não desapareço quando a resposta demora."
+    }
+   ]
+  },
+  "12": {
+   "nome": "Interior, silêncio e bastidores",
+   "blocos": [
+    {
+     "t": "p",
+     "x": "**Pode estar assim:** por fora você funciona, por dentro o cansaço é grande. O sono não descansa, a cabeça não cala, e fica difícil explicar o que está acontecendo. Dá vontade de se fechar. No silêncio, a cobrança fala mais alto."
+    },
+    {
+     "t": "p",
+     "x": "**O seu preparo:** recolher-se sem se abandonar. Diminua o barulho, descanse, reze ou medite, se isso fizer sentido para você. Encerre em paz o que ficou aberto e perdoe o que já dá para perdoar, a começar por você. Nem tudo precisa ser mostrado agora. Se a tristeza durar ou pesar demais, procure um profissional."
+    },
+    {
+     "t": "p",
+     "x": "**O primeiro passo:** reserve quinze minutos por dia sem tela e escreva o que vier. Conte a alguém de confiança como você está de verdade."
+    },
+    {
+     "t": "p",
+     "x": "**O que pode se abrir:** depois do recolhimento, vem a luz. O descanso de agora pode devolver a sua clareza, a sua fé e a vontade de aparecer de novo. Você não está parando a sua vida. Está recuperando a força para vivê-la por inteiro."
+    },
+    {
+     "t": "citacao",
+     "x": "O que eu cuido em silêncio me sustenta depois."
+    }
+   ]
+  }
+ },
+ "fechamento": [
+  {
+   "t": "titulo",
+   "x": "Até 20 de março"
+  },
+  {
+   "t": "p",
+   "x": "Pegue uma folha e complete três frases:"
+  },
+  {
+   "t": "passos",
+   "x": [
+    "**Eu começo...** (uma coisa só, pequena e possível)",
+    "**Eu solto...** (um medo, um peso ou uma cobrança que já passou da hora)",
+    "**Eu sustento...** (o que você vai fazer toda semana, mesmo sem vontade)"
+   ]
+  },
+  {
+   "t": "p",
+   "x": "Deixe a folha onde você possa ver. No dia 20 de março, leia de novo. Repare no que já mudou em você."
+  },
+  {
+   "t": "p",
+   "x": "Se você chegou até aqui, com tudo o que viveu, a sua luz é mais forte do que parecia. O que você arruma agora, em silêncio e com esforço, pode brilhar o ano inteiro."
+  },
+  {
+   "t": "p",
+   "x": "Levante a cabeça. O seu ano ainda vai começar, e ele começa por você."
+  },
+  {
+   "t": "p",
+   "x": "Feliz Ano Novo!"
+  },
+  {
+   "t": "p",
+   "x": "*Equipe Entre Estrelas*"
+  }
+ ]
+}

@@ -9,6 +9,8 @@
 //                                 onde passou o último aniversário (vem a de nascimento)
 //                                 e abre a leitura (js/mapa-do-ano-tela.js). Até o lançamento,
 //                                 só a equipe vê a leitura (LEITURA_DO_ANO_NO_AR).
+//   index.html?meu-mapa=1&modo=ano-novo#mapa → Mensagem de Ano Novo 2027 (js/mensagem-ano-novo.js), do produto
+//                                 tema-do-ano-2027. Com ?cliente=<id> no lugar de meu-mapa, a administração lê a de alguém.
 //   Sem dados salvos, o cliente vê uma tela própria (data, hora com "não sei" e cidade) e,
 //   ao salvar, a leitura abre sozinha. Quem não sabe a hora recebe a versão enxuta.
 //   index.html?cliente=<id>#mapa → admin: abre/cadastra/corrige os dados de um cliente
@@ -26,6 +28,7 @@ const clienteAlvoId = parametros.get('cliente');
 const modoFerramenta = parametros.has('ferramenta');      // ferramentas gratuitas: basta ter cadastro
 const modoAdmin = parametros.has('acesso-mapas');         // tela completa antiga: só administradores
 const modoAno = (modoProprio || Boolean(clienteAlvoId)) && parametros.get('modo') === 'ano'; // Mapa do Ano
+const modoAnoNovo = (modoProprio || Boolean(clienteAlvoId)) && parametros.get('modo') === 'ano-novo'; // Mensagem de Ano Novo
 const linkVoltar = clienteAlvoId ? '<a href="admin.html">← Voltar ao Painel</a>' : '<a href="minha-area.html">← Voltar à minha área</a>';
 const mapa = window.entreEstrelasMapa;
 
@@ -33,7 +36,7 @@ const mapa = window.entreEstrelasMapa;
 // ou plano de Membro Fundador). Os capítulos gratuitos (?capitulo=…) bastam estar liberados.
 const CAPITULOS_GRATUITOS = ['quem-voce-e', 'como-voce-ama', 'mapa-da-vida-resumido'];
 const capitulo = parametros.get('capitulo');
-const produtoNecessario = modoAno ? 'mapa-do-ano' : CAPITULOS_GRATUITOS.includes(capitulo) ? capitulo : 'mapa-da-vida';
+const produtoNecessario = modoAnoNovo ? 'tema-do-ano-2027' : modoAno ? 'mapa-do-ano' : CAPITULOS_GRATUITOS.includes(capitulo) ? capitulo : 'mapa-da-vida';
 async function temAcessoAoMapa(eu) {
   if (['admin', 'astrologa'].includes(eu.papel)) return true;
   const produtos = await meusProdutos().catch(() => []);
@@ -48,6 +51,19 @@ function mostrarConvite(dadosSalvos) {
   fecharTela();
   document.body.classList.add('mapa-bloqueado', 'mapa-bloqueado--convite');
   document.querySelector('#mapa').prepend(faixa);
+  if (modoAnoNovo) {
+    avisar(`<div class="convite-mapa">
+      <h2>A sua Mensagem de Ano Novo está a um passo</h2>
+      <p>O Tema do Ano de 2027 mostra a área da sua vida que pede preparo de janeiro a março. Ele é liberado com a compra.</p>
+      <div class="convite-mapa-acoes">
+        <a class="convite-mapa-botao" href="minha-area.html?comprar=tema-do-ano-2027">Quero o meu Tema do Ano</a>
+        <a class="convite-mapa-link" href="produto.html?p=tema-do-ano-2027">Saiba mais</a>
+        <a class="convite-mapa-link" href="minha-area.html">Voltar à minha área</a>
+      </div>
+    </div>`);
+    window.scrollTo({ top: 0 });
+    return;
+  }
   if (modoAno) {
     avisar(`<div class="convite-mapa">
       ${dadosSalvos ? '<p class="convite-mapa-ok">✓ Seus dados de nascimento estão salvos.</p>' : ''}
@@ -143,7 +159,7 @@ function fecharTela() {
 function telaCarregando(texto) {
   abrirTela(`<div class="tela-cliente-carregando"><span class="tela-cliente-estrela" aria-hidden="true">✦</span><p>${texto}</p></div>`);
 }
-const nomeDoProduto = modoAno ? 'Mapa do Ano' : 'Mapa da Vida';
+const nomeDoProduto = modoAnoNovo ? 'Mensagem de Ano Novo' : modoAno ? 'Mapa do Ano' : 'Mapa da Vida';
 const dataBR = (iso) => iso.split('-').reverse().join('/');
 const hojeISO = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
 const avisoEstudoHora = `<div class="tela-cliente-estudo">
@@ -426,6 +442,31 @@ async function abrirMapaDoAno(eu, salvo) {
   mostrarPronto();
 }
 
+// Mensagem de Ano Novo: uma só área, a casa de nascimento onde cai o céu de 1º/01/2027
+async function abrirMensagemDeAnoNovo(eu, salvo) {
+  if (salvo.hora_desconhecida) {
+    abrirTela(`<p class="tela-cliente-olho">Mensagem de Ano Novo</p>
+      <h1>Falta a sua hora de nascimento</h1>
+      <p class="tela-cliente-intro">É a hora que mostra qual área da sua vida pede preparo. Sem ela, você poderia receber uma mensagem que não é a sua.</p>
+      <p class="tela-cliente-intro">Confira na sua certidão de nascimento e mande para a gente. Se ela não estiver lá, também ajudamos você a descobrir.</p>
+      <a class="tela-cliente-link" href="${mapa.linkEstudoHora}" target="_blank" rel="noopener noreferrer">Falar sobre a minha hora de nascimento →</a>`);
+    return;
+  }
+  telaCarregando('Preparando a sua mensagem…');
+  if (window.astroWasmLoading) {
+    await new Promise((resolve) => {
+      window.addEventListener('astro-wasm-ready', resolve, { once: true });
+      setTimeout(resolve, 20000);
+    });
+  }
+  if (!window.astroWasm) throw new Error('O cálculo não carregou. Atualize a página para tentar de novo.');
+  if (!(await preencherEGerar(salvo, true))) throw new Error('Não encontramos a sua cidade de nascimento no catálogo.');
+  if (mapa.natalChart()?.houses?.length !== 12) throw new Error('O cálculo não terminou. Atualize a página para tentar de novo.');
+  const { mostrarMensagem } = await import('./mensagem-ano-novo.js?v=20261221a');
+  await mostrarMensagem({ casas: mapa.natalChart().houses, nome: salvo.nome || eu.nome, voltar: linkVoltar });
+  fecharTela();
+}
+
 function salvarAoGerar(clienteId, aposSalvar) {
   form.addEventListener('submit', async () => {
     const dados = mapa.read();
@@ -475,6 +516,7 @@ async function iniciar() {
       if (!salvo) return avisar(`<strong>${quem} ainda não tem os dados de nascimento.</strong> <a href="index.html?cliente=${encodeURIComponent(cliente.id)}#mapa">Cadastrar</a>`);
       return abrirMapaDoAno({ ...cliente, papel: eu.papel }, salvo);
     }
+    if (modoAnoNovo && salvo) return abrirMensagemDeAnoNovo(cliente, salvo);
     if (salvo) {
       await preencherEGerar(salvo, false);
       avisar(`<strong>Mapa de ${quem}.</strong> Para corrigir os dados, altere e clique em "Gerar meu mapa": o cadastro será atualizado.`);
@@ -494,6 +536,7 @@ async function iniciar() {
   if (salvo && !acesso) return mostrarConvite(true);
   if (!salvo) salvo = await pedirDadosDeNascimento(eu);
   if (!acesso) return mostrarConvite(true);
+  if (modoAnoNovo) return abrirMensagemDeAnoNovo(eu, salvo);
   if (modoAno) return abrirMapaDoAno(eu, salvo);
   await abrirLeituraDaVida(salvo);
 }
@@ -501,7 +544,7 @@ async function iniciar() {
 if (modoProprio || clienteAlvoId || modoFerramenta || modoAdmin) {
   await mapa.ready();
   iniciar().catch((erro) => {
-    if (modoAno || (modoProprio && !clienteAlvoId)) abrirTela(`<h1>Algo deu errado</h1><p class="tela-cliente-intro">${escapar(erro.message)}</p><p class="tela-cliente-intro">Tente de novo em instantes. Se continuar, fale com a gente pelo WhatsApp.</p>`);
+    if (modoAno || modoAnoNovo || (modoProprio && !clienteAlvoId)) abrirTela(`<h1>Algo deu errado</h1><p class="tela-cliente-intro">${escapar(erro.message)}</p><p class="tela-cliente-intro">Tente de novo em instantes. Se continuar, fale com a gente pelo WhatsApp.</p>`);
     else avisar(`Algo deu errado: ${escapar(erro.message)}`);
   });
 }

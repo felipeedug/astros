@@ -490,7 +490,8 @@ Ele tem os primeiros passos. O link do grupo fica só na Minha área.`)) return 
             <button class="botao botao-leve botao-pequeno" data-acao="compra" data-id="${c.id}">Registrar compra</button>
             <button class="botao botao-leve botao-pequeno" data-acao="acesso" data-id="${c.id}">✉ Enviar acesso</button>
             <a class="botao botao-leve botao-pequeno" href="index.html?cliente=${encodeURIComponent(c.id)}#mapa">${temNascimento ? 'Ver mapa' : 'Cadastrar nascimento'}</a>
-            ${temNascimento ? `<a class="botao botao-leve botao-pequeno" href="index.html?cliente=${encodeURIComponent(c.id)}&modo=ano#mapa">Mapa do Ano</a>` : ''}
+            ${temNascimento ? `<a class="botao botao-leve botao-pequeno" href="index.html?cliente=${encodeURIComponent(c.id)}&modo=ano#mapa">Mapa do Ano</a>
+              <a class="botao botao-leve botao-pequeno" href="index.html?cliente=${encodeURIComponent(c.id)}&modo=ano-novo#mapa">Mensagem de Ano Novo</a>` : ''}
           </div></td>
         </tr>`;
       }).join('') || '<tr><td colspan="6" class="suave">Nenhum cliente encontrado.</td></tr>';
