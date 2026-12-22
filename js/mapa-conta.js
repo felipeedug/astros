@@ -462,7 +462,7 @@ async function abrirMensagemDeAnoNovo(eu, salvo) {
   if (!window.astroWasm) throw new Error('O cálculo não carregou. Atualize a página para tentar de novo.');
   if (!(await preencherEGerar(salvo, true))) throw new Error('Não encontramos a sua cidade de nascimento no catálogo.');
   if (mapa.natalChart()?.houses?.length !== 12) throw new Error('O cálculo não terminou. Atualize a página para tentar de novo.');
-  const { mostrarMensagem } = await import('./mensagem-ano-novo.js?v=20261221c');
+  const { mostrarMensagem } = await import('./mensagem-ano-novo.js?v=20261221d');
   await mostrarMensagem({ casas: mapa.natalChart().houses, nome: salvo.nome || eu.nome, voltar: linkVoltar });
   fecharTela();
 }

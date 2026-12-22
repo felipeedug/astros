@@ -3,7 +3,7 @@
 // Textos: conteudo/produtos/tema-do-ano-2027/mensagem-de-ano-novo.md → tools/gerar_mensagem_ano_novo.mjs
 import { casaDe } from './mapa-do-ano-calculo.js?v=20261221o';
 
-const VERSAO = '20261221c';
+const VERSAO = '20261221d';
 export const SOL_DE_ANO_NOVO = 280.45; // 10°27 de Capricórnio
 // Orbe de 2 graus, e não os 5 do mapa de nascimento: aqui é o céu de um dia só (Felipe, 21/12/2026)
 const ORBE = 2;
@@ -29,7 +29,7 @@ export function mensagemEmHTML(textos, casa, nome) {
     <section>${emHTML(abertura)}</section>
     <section class="mensagem-area"><p class="mensagem-olho">A sua área em 2027</p><h2>${seguro(area.nome)}</h2>${emHTML(area.blocos)}</section>
     <section>${emHTML(textos.fechamento.slice(0, cartao))}</section>
-    <section class="mensagem-cartao"><img src="images/feliz-ano-novo.webp" width="1200" height="841" alt="Um grupo de pessoas em volta da mesa, olhando os fogos no céu">
+    <section class="mensagem-cartao"><img src="images/feliz-ano-novo.webp?v=praia" width="1200" height="840" alt="Um grupo de pessoas de branco na praia, olhando os fogos no céu">
       <div>${emHTML(textos.fechamento.slice(cartao))}</div></section>`;
 }
 
