@@ -65,6 +65,7 @@
 
     <section class="cartao" id="cartao-fila" hidden>
       <div class="ct-abas">
+        <button type="button" class="botao botao-leve botao-pequeno" data-aba="bv" aria-pressed="false">🎉 Boas-vindas</button>
         <button type="button" class="botao botao-leve botao-pequeno" data-aba="membro" aria-pressed="true">🙋 Membros: pedir indicação</button>
         <button type="button" class="botao botao-leve botao-pequeno" data-aba="indicado" aria-pressed="false">✨ Indicados: convidar</button>
         <button type="button" class="botao botao-leve botao-pequeno" data-aba="lead" aria-pressed="false">🧭 Fizeram o Sintonia</button>
@@ -159,6 +160,11 @@
 
     // ---------- Mensagens (editáveis, salvas neste aparelho)
     const PADRAO = {
+      bv_fundador: 'Oi, {nome}! ✨ Que bom ter você no *Entre Estrelas*!\nVocê agora é *Membro Fundador*, e estamos muito felizes com a sua chegada. ❤️\n\n⭐ *Comece por aqui, nesta ordem:*\n\n1️⃣ *Faça o seu Sintonia.* São 12 situações do dia a dia, em até 17 minutos, para você ver o quanto tem se escutado. Use o mesmo e-mail do seu cadastro: https://entreestrelas.com/sintonia\n\n2️⃣ *Entre na sua Minha área*, a sua página pessoal no site, com esse mesmo e-mail. Você recebe um link e um código, sem senha (se não chegar, olhe o spam): https://entreestrelas.com/minha-area.html\n\n3️⃣ *Abra o seu Mapa da Vida*, em "Para o seu autoconhecimento". Se aparecer "Falta um passo", cadastre a data, a hora e a cidade em que você nasceu. É uma vez só.\n\n4️⃣ *Entre no grupo dos Fundadores.* É lá que a gente avisa das lives e dos encontros, e só a equipe publica. O botão está na sua Minha área.\n\nFicou alguma dúvida no caminho? Me chama por aqui 💛',
+      bv_fundador_ja: 'Oi, {nome}! ✨ Que bom ter você no *Entre Estrelas*!\nVocê agora é *Membro Fundador*, e estamos muito felizes com a sua chegada. ❤️\n\nO primeiro passo você já deu: o seu *Sintonia* está feito. Agora é seguir daqui:\n\n1️⃣ *Entre na sua Minha área*, a sua página pessoal no site, com o e-mail do seu cadastro. Você recebe um link e um código, sem senha (se não chegar, olhe o spam): https://entreestrelas.com/minha-area.html\n\n2️⃣ *Veja o seu resultado* em "Sua jornada". A cada 3 meses, você refaz e vê a sua evolução.\n\n3️⃣ *Abra o seu Mapa da Vida*, em "Para o seu autoconhecimento". Se aparecer "Falta um passo", cadastre a data, a hora e a cidade em que você nasceu. É uma vez só.\n\n4️⃣ *Entre no grupo dos Fundadores.* É lá que a gente avisa das lives e dos encontros, e só a equipe publica. O botão está na sua Minha área.\n\nFicou alguma dúvida no caminho? Me chama por aqui 💛',
+      bv_comunidade: 'Oi, {nome}! ✨ Que bom ter você no *Entre Estrelas*!\nVocê agora faz parte da nossa comunidade, e estamos muito felizes com a sua chegada. ❤️\n\n⭐ *Comece por aqui, nesta ordem:*\n\n1️⃣ *Faça o seu Sintonia.* São 12 situações do dia a dia, em até 17 minutos, para você ver o quanto tem se escutado. Use o mesmo e-mail do seu cadastro: https://entreestrelas.com/sintonia\n\n2️⃣ *Entre na sua Minha área*, a sua página pessoal no site, com esse mesmo e-mail. Você recebe um link e um código, sem senha (se não chegar, olhe o spam): https://entreestrelas.com/minha-area.html\n\n3️⃣ *Abra o seu Mapa da Vida*, em "Para o seu autoconhecimento". Se aparecer "Falta um passo", cadastre a data, a hora e a cidade em que você nasceu. É uma vez só.\n\n{mensalidade}Ficou alguma dúvida no caminho? Me chama por aqui 💛',
+      bv_comunidade_ja: 'Oi, {nome}! ✨ Que bom ter você no *Entre Estrelas*!\nVocê agora faz parte da nossa comunidade, e estamos muito felizes com a sua chegada. ❤️\n\nO primeiro passo você já deu: o seu *Sintonia* está feito. Agora é seguir daqui:\n\n1️⃣ *Entre na sua Minha área*, a sua página pessoal no site, com o e-mail do seu cadastro. Você recebe um link e um código, sem senha (se não chegar, olhe o spam): https://entreestrelas.com/minha-area.html\n\n2️⃣ *Veja o seu resultado* em "Sua jornada". A cada 3 meses, você refaz e vê a sua evolução.\n\n3️⃣ *Abra o seu Mapa da Vida*, em "Para o seu autoconhecimento". Se aparecer "Falta um passo", cadastre a data, a hora e a cidade em que você nasceu. É uma vez só.\n\n{mensalidade}Ficou alguma dúvida no caminho? Me chama por aqui 💛',
+      bv_mensalidade: '📲 Nos próximos dias, chega da InfinitePay, no seu WhatsApp e no e-mail, o link da próxima mensalidade. Ela só vence daqui a um mês.',
       membro1: 'Oi, {nome}! Tudo bem? Aqui é a Ju do Carmo, da equipe do Entre Estrelas 💛\nQue bom ter você com a gente na comunidade!\n\nQueria te pedir uma ajuda: você conhece uma ou duas pessoas que estão buscando autoconhecimento, ou que você acha que seria bom estarem aqui com a gente? Pense também em quem está pertinho de você: a sua mãe, o seu pai, uma filha, um filho, uma prima, uma amiga… Aqui cada pessoa faz a própria jornada, no seu espaço e no seu tempo, e o que é de cada um fica só com cada um. 💛\n\nÉ só me passar o nome e o WhatsApp aqui mesmo, e eu faço o convite com carinho, sem dizer que foi você, se preferir. Se for mais fácil, também dá para indicar pelo site: entreestrelas.com/indicar.html\n\nObrigada de coração! ✨',
       membro2: 'Oi, {nome}! Aqui é a Ju, do Entre Estrelas, e voltei para falar daquele meu pedido 😊\n\nPensa comigo: quem, perto de você, está passando por um momento de mudança ou vive dizendo que quer se entender melhor? Pode ser alguém da família, do trabalho, uma amizade antiga…\n\nMe manda o nome e o WhatsApp dessa pessoa, que eu faço o convite com todo o carinho. 💛',
       indicado1: 'Oi, {nome}! Tudo bem? Aqui é a Ju do Carmo, da equipe do Entre Estrelas ✨\nUma pessoa da nossa comunidade lembrou de você e achou que você tem tudo a ver com a gente.\n\nO Entre Estrelas é uma comunidade de autoconhecimento: um lugar para entender melhor os seus talentos, o seu jeito de amar, de trabalhar e de tomar decisões.\n\nPosso te contar como funciona? É rapidinho, por aqui mesmo, por mensagem, e você lê quando puder 😊',
@@ -185,7 +191,7 @@
       obrigado: 'Oi, {nome}! Aqui é a Ju, do Entre Estrelas 💛\nTenho uma notícia boa: {indicado} entrou na comunidade por sua indicação! 🎉\nMuito obrigada por ajudar o Entre Estrelas a crescer. A sua indicação já ficou registrada e, em breve, vai render pontos para você. ✨',
       naoquis: 'Oi, {nome}! Aqui é a Ju, do Entre Estrelas 💛\nFiz o convite para {indicado}, que agradeceu, mas agora não é o momento. Quem sabe mais para frente!\nObrigada por ter lembrado da comunidade. Sua indicação ficou registrada. ✨'
     };
-    const ROTULOS = { indicado1email: 'Indicado só com e-mail · 1º e-mail', indicado1nomeemail: 'Indicado só com e-mail · 1º e-mail quando pode dizer quem indicou ({quem})', lead1email: 'Fez o Sintonia, só com e-mail · 1º e-mail', r_ind_sumiu: 'Indicado parou de responder · retomar no dia seguinte, sem valor', r_ind_valores: 'Indicado gostou / quer entrar · convite de Membro Fundador com valor e links', r_mem_signos: 'Membro disse que os conhecidos não ligam para signo', r_mem_familia: 'Membro disse que não tem ninguém · puxar a memória (família)', r_mem_firme: 'Membro disse que não · cobrar com firmeza', r_mem_encerrar: 'Membro disse não de novo · encerrar com carinho', r_ind_pensar: 'Indicado disse "vou pensar"', r_ind_comofunciona: 'Indicado perguntou como funciona / o que recebe', r_ind_dinheiro: 'Indicado disse que está sem dinheiro agora', r_ind_naoquer: 'Indicado disse que não quer · encerrar com carinho', membro1: 'Membro · 1ª mensagem', membro2: 'Membro · lembrete (3 dias depois)', indicado1: 'Indicado · 1ª mensagem (sem dizer quem indicou)', indicado1nome: 'Indicado · 1ª mensagem quando pode dizer quem indicou ({quem})', indicado2: 'Indicado · lembrete (3 dias depois)', convite: 'Indicado quer saber mais · apresentação, sem valor', conviteastro: 'Indicado quer saber mais · apresentação, sem valor (quem gosta de astrologia)', agradecer: 'Membro passou contatos · agradecimento', lead1: 'Fez o Sintonia · 1ª mensagem', lead2: 'Fez o Sintonia · lembrete (3 dias depois)', obrigado: 'Aviso a quem indicou: a pessoa entrou ({indicado} = nome dela)', naoquis: 'Aviso a quem indicou: a pessoa não quis agora' };
+    const ROTULOS = { bv_fundador: '🎉 Boas-vindas · Membro Fundador', bv_fundador_ja: '🎉 Boas-vindas · Membro Fundador que já fez o Sintonia', bv_comunidade: '🎉 Boas-vindas · Comunidade ({mensalidade} = o aviso da cobrança, só no mensal)', bv_comunidade_ja: '🎉 Boas-vindas · Comunidade, já fez o Sintonia', bv_mensalidade: '🎉 Boas-vindas · Aviso da cobrança (só no plano mensal)', indicado1email: 'Indicado só com e-mail · 1º e-mail', indicado1nomeemail: 'Indicado só com e-mail · 1º e-mail quando pode dizer quem indicou ({quem})', lead1email: 'Fez o Sintonia, só com e-mail · 1º e-mail', r_ind_sumiu: 'Indicado parou de responder · retomar no dia seguinte, sem valor', r_ind_valores: 'Indicado gostou / quer entrar · convite de Membro Fundador com valor e links', r_mem_signos: 'Membro disse que os conhecidos não ligam para signo', r_mem_familia: 'Membro disse que não tem ninguém · puxar a memória (família)', r_mem_firme: 'Membro disse que não · cobrar com firmeza', r_mem_encerrar: 'Membro disse não de novo · encerrar com carinho', r_ind_pensar: 'Indicado disse "vou pensar"', r_ind_comofunciona: 'Indicado perguntou como funciona / o que recebe', r_ind_dinheiro: 'Indicado disse que está sem dinheiro agora', r_ind_naoquer: 'Indicado disse que não quer · encerrar com carinho', membro1: 'Membro · 1ª mensagem', membro2: 'Membro · lembrete (3 dias depois)', indicado1: 'Indicado · 1ª mensagem (sem dizer quem indicou)', indicado1nome: 'Indicado · 1ª mensagem quando pode dizer quem indicou ({quem})', indicado2: 'Indicado · lembrete (3 dias depois)', convite: 'Indicado quer saber mais · apresentação, sem valor', conviteastro: 'Indicado quer saber mais · apresentação, sem valor (quem gosta de astrologia)', agradecer: 'Membro passou contatos · agradecimento', lead1: 'Fez o Sintonia · 1ª mensagem', lead2: 'Fez o Sintonia · lembrete (3 dias depois)', obrigado: 'Aviso a quem indicou: a pessoa entrou ({indicado} = nome dela)', naoquis: 'Aviso a quem indicou: a pessoa não quis agora' };
     const CHAVE = 'ee-contatos-mensagens-v5'; // v5: convite de Fundador, agradecimento e lembrete sem "gratuito"
     const CHAVE_ANTIGA = 'ee-contatos-mensagens-v4'; // v3: "buscando autoconhecimento"
     // Guarda o que foi editado na versão anterior, menos o lembrete antigo (que falava em "gratuito")
@@ -312,7 +318,76 @@
         }).join('');
     }
 
+    // 🎉 Boas-vindas (supabase/116): quem entrou nos últimos 15 dias, Fundador ou comunidade.
+    // A mensagem muda conforme o plano e se a pessoa já fez o Sintonia (pelo e-mail, até 90 dias).
+    const BV_DIAS = 15;
+    let chegaram = null, bvErro = '', bvSemSintonia = false;
+    const vagasBV = () => (chegaram || []).filter((p) => !p.feito).length;
+    const rotuloBV = () => { $('[data-aba="bv"]').textContent = `🎉 Boas-vindas${vagasBV() ? ` (${vagasBV()})` : ''}`; };
+    const textoBV = (p) => {
+      const cobranca = p.plano === 'mensal' ? `${msgs.bv_mensalidade}\n\n` : '';
+      return preencherMsg(`bv_${p.plano === 'fundador' ? 'fundador' : 'comunidade'}${p.sintonia ? '_ja' : ''}`, p).replace(/\{mensalidade\}/g, () => cobranca);
+    };
+
+    async function carregarBV() {
+      const [a, s] = await Promise.all([
+        portal.supabase.from('assinaturas').select('id, plano_id, status, inicio, fim, referencia_externa, boas_vindas_em, clientes(id, nome, email, whatsapp, papel)')
+          .in('plano_id', ['fundador', 'comunidade']).order('inicio', { ascending: false }),
+        portal.supabase.rpc('adm_listar_sintonia')
+      ]);
+      if (a.error) { bvErro = /boas_vindas_em/.test(a.error.message) ? 'Falta rodar o <code>supabase/116_boas_vindas_no_contatos.sql</code> no Supabase.' : 'Não foi possível carregar quem chegou. Recarregue a página.'; return; }
+      bvSemSintonia = Boolean(s.error);
+      const limite = Date.now() - 90 * 864e5, fizeram = new Set((s.data || []).filter((x) => new Date(x.criado_em) > limite).map((x) => x.email.trim().toLowerCase()));
+      const desde = Date.now() - BV_DIAS * 864e5;
+      const antigos = new Set(a.data.filter((x) => new Date(x.inicio) < desde).map((x) => x.clientes?.id)); // quem já era da casa
+      const vistos = new Set();
+      const novos = a.data.filter((x) => {
+        const c = x.clientes;
+        if (!c || antigos.has(c.id) || vistos.has(c.id) || x.status !== 'ativa' || (x.fim && new Date(x.fim) <= new Date()) || ['admin', 'astrologa'].includes(c.papel)) return false;
+        return vistos.add(c.id);
+      });
+      const ids = novos.filter((x) => x.plano_id === 'comunidade' && /^[0-9a-f-]{36}$/i.test(x.referencia_externa || '')).map((x) => x.referencia_externa);
+      const pedidos = ids.length ? (await portal.supabase.from('pedidos').select('id, itens').in('id', ids)).data || [] : [];
+      chegaram = novos.map((x) => {
+        const itens = pedidos.find((p) => p.id === x.referencia_externa)?.itens || [];
+        const email = x.clientes.email || '';
+        return { id: x.id, nome: x.clientes.nome || email.split('@')[0], email, whatsapp: x.clientes.whatsapp || '', inicio: x.inicio, feito: x.boas_vindas_em,
+          plano: x.plano_id === 'fundador' ? 'fundador' : itens.some((i) => i.slug === 'comunidade-mensal') ? 'mensal' : itens.some((i) => i.slug === 'comunidade-anual') ? 'anual' : 'comunidade',
+          sintonia: fizeram.has(email.trim().toLowerCase()) };
+      });
+    }
+
+    const PLANO_BV = { fundador: 'Membro Fundador', mensal: 'Comunidade, mensal', anual: 'Comunidade, anual', comunidade: 'Comunidade' };
+    function desenharBV() {
+      rotuloBV();
+      if (bvErro) { $('#fila').innerHTML = `<div class="ct-vazio">${bvErro}</div>`; return; }
+      const cartaoBV = (p) => `<article class="ct-card${p.feito ? ' feito' : ''}" data-bv="${p.id}">
+          <div class="ct-topo"><strong>${escapar(p.nome)}</strong><span class="ct-sub">${escapar(zapBonito(p.whatsapp))} · ${PLANO_BV[p.plano]} · entrou em ${new Date(p.inicio).toLocaleDateString('pt-BR')}</span></div>
+          ${p.email ? `<div class="ct-sub">✉️ ${escapar(p.email)}</div>` : ''}
+          ${p.feito ? `<div class="ct-sub">✓ Boas-vindas em ${new Date(p.feito).toLocaleDateString('pt-BR')}</div>
+          <div class="ct-acoes"><button type="button" class="botao botao-leve botao-pequeno" data-bv-acao="desfazer">Desfazer</button></div>`
+    : `<div class="ct-sub">${p.sintonia ? '✅ Já fez o Sintonia' : '🧭 Ainda não fez o Sintonia (com este e-mail)'}</div>
+          <textarea rows="12">${escapar(textoBV(p))}</textarea>
+          <div class="ct-acoes"><button type="button" class="botao ct-zap botao-pequeno" data-bv-acao="zap">${numeroZap(p.whatsapp) || !p.email ? 'Abrir no WhatsApp' : '✉️ Mandar e-mail'}</button>
+          <button type="button" class="botao botao-leve botao-pequeno" data-bv-acao="trocar">${p.sintonia ? 'Usar a versão de quem não fez' : 'Usar a versão de quem já fez o Sintonia'}</button>
+          <button type="button" class="botao botao-leve botao-pequeno" data-bv-acao="feito">✓ Já mandei</button></div>`}
+        </article>`;
+      const falta = chegaram.filter((p) => !p.feito), feitos = chegaram.filter((p) => p.feito);
+      $('#fila').innerHTML = `<p class="ct-sub" style="margin:0 0 .6rem">Quem entrou nos últimos ${BV_DIAS} dias. Se você já deu as boas-vindas por fora, toque em “Já mandei”.</p>`
+        + (bvSemSintonia ? '<p class="ct-sub">⚠️ Não consegui conferir quem fez o Sintonia: escolha a versão em cada cartão.</p>' : '')
+        + (falta.length ? falta.map(cartaoBV).join('') : '<div class="ct-vazio">Todo mundo que chegou já recebeu as boas-vindas. 🌟</div>')
+        + (feitos.length ? `<h3 style="margin:1.2rem 0 0;font-size:1rem">Já receberam (${feitos.length})</h3>${feitos.map(cartaoBV).join('')}` : '');
+    }
+
+    async function marcarBV(p, quando) {
+      const { data, error } = await portal.supabase.from('assinaturas').update({ boas_vindas_em: quando }).eq('id', p.id).select('id');
+      if (error || !data?.length) { alert('Não foi possível salvar. Recarregue a página e tente de novo.'); return; }
+      p.feito = quando;
+      if (aba === 'bv') desenharBV(); else rotuloBV();
+    }
+
     function desenharFila() {
+      if (aba === 'bv') return desenharBV();
       if (aba === 'pontos') return desenharPontos();
       const { pendentes, feitosHoje } = fila(aba);
       const total = contatos.filter((c) => c.tipo === aba).length;
@@ -402,10 +477,16 @@
     async function iniciar() {
       // Traz os membros novos (plano ativo com WhatsApp) para a lista
       const imp = await portal.supabase.rpc('contatos_importar_membros');
-      if (!(await carregar())) return;
+      const [veio] = await Promise.all([carregar(), carregarBV().catch(() => { bvErro = 'Não foi possível carregar quem chegou. Recarregue a página.'; })]);
+      if (!veio) return;
       if (imp.data) avisar($('#aviso'), `✓ ${imp.data} membro${imp.data > 1 ? 's novos entraram' : ' novo entrou'} na lista.`);
       $('#filtro-status').innerHTML += Object.entries(STATUS).map(([k, v]) => `<option value="${k}">${v}</option>`).join('');
       for (const id of ['cartao-fila', 'cartao-novo', 'cartao-ranking', 'cartao-todos', 'cartao-msgs']) $('#' + id).hidden = false;
+      if (vagasBV()) { // chegou gente nova: começa por ela
+        aba = 'bv';
+        document.querySelectorAll('[data-aba]').forEach((x) => x.setAttribute('aria-pressed', String(x.dataset.aba === aba)));
+      }
+      rotuloBV();
       desenharMsgs();
       redesenhar();
       // Vindo do Painel (✏️ Corrigir): abre o contato direto
@@ -416,6 +497,21 @@
         document.querySelectorAll('[data-aba]').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
         desenharFila();
       }));
+
+      $('#fila').addEventListener('click', (e) => {
+        const b = e.target.closest('[data-bv-acao]'); if (!b) return;
+        const card = b.closest('[data-bv]'), p = (chegaram || []).find((x) => x.id === card.dataset.bv), acao = b.dataset.bvAcao;
+        if (!p) return;
+        if (acao === 'trocar') { p.sintonia = !p.sintonia; return desenharBV(); }
+        if (acao === 'desfazer') return marcarBV(p, null);
+        if (acao === 'zap') {
+          const texto = $('textarea', card).value;
+          if (numeroZap(p.whatsapp)) window.open(linkZap(p.whatsapp, texto), '_blank', 'noopener');
+          else if (p.email) location.href = `mailto:${encodeURIComponent(p.email)}?subject=${encodeURIComponent('Boas-vindas ao Entre Estrelas ✨')}&body=${encodeURIComponent(texto.replace(/\*/g, ''))}`;
+          else return alert('Esta pessoa está sem número e sem e-mail.');
+        }
+        marcarBV(p, new Date().toISOString());
+      });
 
       $('#fila').addEventListener('click', (e) => {
         const b = e.target.closest('[data-pt-zap]'); if (!b) return;
