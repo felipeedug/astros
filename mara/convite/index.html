@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Convite da Mara: Membro Fundador | Entre Estrelas</title>
+  <!-- Link só para o grupo da Mara (entreestrelas.com/mara/convite): nome, e-mail, celular e já vai para o pagamento.
+       O acesso é liberado sozinho (criar-pagamento e aviso-infinitepay) e a indicação fica no nome dela (CODIGO, no fim).
+       O preço cobrado é sempre o da tabela produtos; o daqui é só o texto. -->
+  <meta name="robots" content="noindex">
+  <meta name="description" content="Os textos da Mara continuam, agora com análises sobre você, encontros ao vivo e muito mais.">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Um convite da Mara para você">
+  <meta property="og:description" content="Os textos da Mara continuam, agora com análises sobre você, encontros ao vivo e muito mais.">
+  <meta property="og:url" content="https://entreestrelas.com/mara/convite/">
+  <meta property="og:image" content="https://entreestrelas.com/images/especialistas/mara.jpg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&family=Fraunces:ital,opsz,wght@0,9..144,600;1,9..144,400&display=swap" rel="stylesheet">
+  <script src="../../js/pixel.js?v=20261125-pixel"></script>
+  <style>
+    * { box-sizing: border-box; }
+    [hidden] { display: none !important; }
+    body { margin: 0; min-height: 100svh; background: linear-gradient(170deg, #FCF6E9, #F3EAD5); color: #4A3D38; font: 400 1rem/1.6 Montserrat, sans-serif; }
+    .franja { height: 14px; background: repeating-linear-gradient(90deg, #3F1B2D 0 14px, #6A2F4B 14px 46px, #B98B1C 46px 62px, #E3C67E 62px 68px, #B98B1C 68px 78px, #94506F 78px 102px, #F5E7C4 102px 108px, #6A2F4B 108px 126px); }
+    main { width: min(460px, 100%); margin: 0 auto; padding: 1.4rem 1.2rem 2.5rem; }
+    .topo { display: flex; align-items: center; gap: 1rem; margin-bottom: 1rem; }
+    .topo img { flex: none; width: 92px; height: 92px; border-radius: 50%; object-fit: cover; object-position: 50% 62%; box-shadow: 0 0 0 4px #FCF7EC, 0 0 0 6px #B98B1C; }
+    h1 { margin: 0; color: #6A2F4B; font: 600 1.65rem/1.15 Fraunces, Georgia, serif; }
+    main > p { margin: 0 0 .8rem; }
+    .recebe { margin: 0 0 1rem; padding: 0; list-style: none; font-size: .94rem; line-height: 1.45; }
+    .recebe li { position: relative; margin-bottom: .5rem; padding-left: 1.5rem; }
+    .recebe li::before { content: "★"; position: absolute; left: 0; color: #856210; }
+    .recebe strong { color: #3F1B2D; }
+    .preco { margin: 0 0 1rem; color: #3F1B2D; }
+    .preco strong { font-size: 1.35rem; color: #6A2F4B; }
+    form { padding: 1.2rem; border-radius: 18px; background: #fff; box-shadow: 0 10px 30px rgba(63, 27, 45, .12); }
+    label { display: block; margin-bottom: .85rem; color: #3F1B2D; font-size: .88rem; font-weight: 600; }
+    input:not([type=checkbox]) { display: block; width: 100%; margin-top: .3rem; padding: .8rem; border: 1px solid #A8958A; border-radius: 10px; background: #fff; color: #3F1B2D; font: 400 1rem Montserrat, sans-serif; }
+    input:focus-visible, button:focus-visible, a:focus-visible { outline: 3px solid #856210; outline-offset: 2px; }
+    .check { display: flex; gap: .6rem; align-items: flex-start; font-weight: 400; }
+    .check input { margin-top: .3rem; }
+    button { width: 100%; min-height: 52px; border: 0; border-radius: 999px; background: #6A2F4B; color: #fff; font: 700 1rem Montserrat, sans-serif; cursor: pointer; }
+    button:hover { background: #3F1B2D; }
+    button:disabled { opacity: .65; cursor: wait; }
+    .erro { margin: .8rem 0 0; color: #9B2C1D; font-weight: 600; font-size: .92rem; }
+    .nota { margin: .9rem 0 0; font-size: .84rem; }
+    .mais { margin: 1.2rem 0 0; text-align: center; font-size: .9rem; }
+    a { color: #6A2F4B; font-weight: 600; }
+  </style>
+</head>
+<body>
+  <div class="franja"></div>
+  <main>
+    <div class="topo">
+      <img src="../../images/especialistas/mara.jpg" alt="Mara Muniz" width="92" height="92">
+      <h1>Um convite da Mara para você</h1>
+    </div>
+    <p>Você já acompanha os textos da Mara. Eles continuam, agora no Entre Estrelas. E, como <strong>Membro Fundador</strong>, você recebe muito mais:</p>
+    <ul class="recebe">
+      <li><strong>Sintonia e Jornada</strong>, para ver como você está e acompanhar o seu caminho</li>
+      <li><strong>Análises sobre você</strong>, como o Mapa da Vida e o Mapa do Ano</li>
+      <li><strong>Encontros ao vivo</strong> e vídeos da Mara e do Felipe</li>
+      <li><strong>Um presente:</strong> um Mapa da Vida para dar a quem você quiser</li>
+    </ul>
+    <p class="preco"><strong>R$ 49,85</strong>, valor único, sem mensalidade. Pix ou cartão.</p>
+    <form id="convite">
+      <label>Seu nome <input name="nome" type="text" autocomplete="name" placeholder="Nome e sobrenome" minlength="2" maxlength="120" required></label>
+      <label>Seu e-mail <input name="email" type="email" autocomplete="email" placeholder="seu@email.com" required></label>
+      <label>Seu celular (WhatsApp) <input name="telefone" type="tel" inputmode="tel" autocomplete="tel-national" placeholder="(11) 99999-9999" maxlength="20" required></label>
+      <label class="check"><input name="novidades" type="checkbox" checked> <span>Quero receber novidades e conteúdos do Entre Estrelas.</span></label>
+      <button type="submit">Ir para o pagamento</button>
+      <p class="erro" role="alert" hidden></p>
+      <p class="nota">Depois de pagar, entre no site com este mesmo e-mail: o seu acesso já vai estar lá.</p>
+    </form>
+    <p class="mais"><a href="../../fundador/">Ver tudo o que o Membro Fundador recebe</a></p>
+  </main>
+
+  <script type="module">
+    import { comprarSemLogin } from '../../js/portal.js?v=20261130-foto';
+    const CODIGO = 'mgm'; // código de indicação da Mara (Painel → cadastro dela)
+    const form = document.querySelector('#convite'), erro = form.querySelector('.erro'), botao = form.querySelector('button');
+    const mostrar = (texto, campo) => { erro.textContent = texto; erro.hidden = false; campo?.focus(); };
+
+    form.telefone.addEventListener('input', () => {
+      let d = form.telefone.value.replace(/\D/g, '');
+      if (d.length > 11 && d.startsWith('55')) d = d.slice(2); // colou com +55: fica só DDD e número
+      d = d.slice(0, 11);
+      form.telefone.value = d.length > 6 ? `(${d.slice(0, 2)}) ${d.slice(2, d.length - 4)}-${d.slice(-4)}` : d.length > 2 ? `(${d.slice(0, 2)}) ${d.slice(2)}` : d;
+    });
+
+    const liberar = () => { botao.disabled = false; botao.textContent = 'Ir para o pagamento'; };
+    addEventListener('pageshow', liberar); // voltou da tela de pagamento
+
+    form.addEventListener('submit', async (evento) => {
+      evento.preventDefault();
+      erro.hidden = true;
+      if (form.nome.value.trim().length < 2) return mostrar('Digite o seu nome.', form.nome);
+      if (form.telefone.value.replace(/\D/g, '').length < 10) return mostrar('Digite o seu celular com DDD.', form.telefone);
+      botao.disabled = true;
+      botao.textContent = 'Abrindo o pagamento…';
+      try { localStorage.setItem('ee-indicacao', CODIGO); } catch { /* sem localStorage: a compra segue igual */ }
+      try {
+        await comprarSemLogin([{ slug: 'membro-fundador', presente: false }], {
+          email: form.email.value, nome: form.nome.value, telefone: form.telefone.value, aceita_novidades: form.novidades.checked
+        });
+      } catch (e) { liberar(); mostrar(e.message); }
+    });
+  </script>
+</body>
+</html>
