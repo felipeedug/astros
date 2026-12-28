@@ -1,6 +1,6 @@
 // Páginas das especialistas (supabase/104). Usado por especialista.html (pública), minha-pagina.html (equipe)
 // e js/perfil-admin.js (Painel).
-import { supabase, escapar } from './portal.js?v=20261130-foto';
+import { supabase, escapar, avisarAprovacao } from './portal.js?v=20261130-foto';
 
 export { supabase, escapar };
 
@@ -19,8 +19,15 @@ const ou119 = (novo, antigo) => novo.catch((e) => { if (/SQL 104/.test(e.message
 export const textosDaEspecialista = (endereco) => ou119(rpc('textos_da_pagina', { p_endereco: endereco }), () => rpc('textos_da_especialista', { p_endereco: endereco }));
 export const meusTextos = (cliente = null) => ou119(rpc('meus_textos_completos', { p_cliente: cliente }).then((textos) => ({ textos, completo: true })),
   async () => ({ textos: await rpc('meus_textos', { p_cliente: cliente }), completo: false })).catch(semTextos);
+// Devolve { pedido, avisada }: pedido = a versão do dia a dia foi para a dona da página aprovar (supabase/121);
+// avisada = o e-mail saiu.
+const guardarTexto = async (args) => {
+  const r = await ou119(rpc('guardar_texto_da_pagina', args), () => rpc('guardar_meu_texto', args));
+  const pedido = r?.pedido_id || null;
+  return { pedido, avisada: !!pedido && !!(await avisarAprovacao(pedido, 'enviado'))?.enviado };
+};
 export const salvarMeuTexto = ({ id, publicar, ...dados }, cliente = null, completo = true) => (completo
-  ? rpc('guardar_meu_texto', { p_id: id || null, p_dados: dados, p_publicar: publicar, p_cliente: cliente })
+  ? guardarTexto({ p_id: id || null, p_dados: dados, p_publicar: publicar, p_cliente: cliente })
   : rpc('salvar_meu_texto', { p_id: id || null, p_titulo: dados.titulo, p_texto: dados.texto, p_publicar: publicar, p_cliente: cliente })).catch(semTextos);
 export const apagarMeuTexto = (id, cliente = null) => rpc('apagar_meu_texto', { p_id: id, p_cliente: cliente }).catch(semTextos);
 

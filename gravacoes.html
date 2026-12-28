@@ -535,7 +535,7 @@
         escrever: videos.filter((v) => v.status === 'roteiro' && souRoteirista(v)),
         aprovar: videos.filter((v) => v.status === 'aprovar_roteiro' && souAprovadorRoteiro(v)),
         // Textos já aprovados (no banco, o status final é 'publicado', mas nada vai ao ar sozinho)
-        prontos: videos.filter((v) => ehTexto(v) && v.status === 'publicado'
+        prontos: videos.filter((v) => ehTexto(v) && !v.texto_pagina_id && v.status === 'publicado'
           && (!soMeus() || ['roteirista_id', 'aprovador_roteiro_id', 'responsavel_id'].some((campo) => indicado(v, campo)))),
         gravar: videos.filter((v) => v.status === 'gravar' && souGravador(v)),
         revisar: videos.filter((v) => v.status === 'revisar' && souRevisor(v))
@@ -629,7 +629,7 @@
         const novo = await portal.avancarVideo({ id: v.id, acao, roteiro: campo('roteiro'), texto: campo('texto'), youtube: campo('youtube'), instagram: campo('instagram'), tiktok: campo('tiktok'), comentario: campo('comentario') });
         await carregar();
         const msg = { salvar: '✓ Salvo.', enviar: novo === 'aprovar_roteiro' ? '✓ Enviado para aprovação.' : novo === 'publicado' ? '✓ Concluído.' : '✓ Roteiro enviado para gravar.',
-          aprovar_roteiro: ehTexto(v) ? '✓ Texto aprovado: está em “Prontos para publicar”.' : '✓ Roteiro aprovado: já está com quem grava.', ajustar_roteiro: '↩ Devolvido para ajuste.', gravei: novo === 'publicado' ? `✓ Postado!${v.coluna ? ' Já está na página Hoje.' : ''}` : '✓ Enviado para revisão.', publicar: `✓ Publicado${v.coluna ? ' e já está na página Hoje' : ''}.`, devolver: '↩ Devolvido para regravar.' }[acao];
+          aprovar_roteiro: v.texto_pagina_id ? '✓ Texto aprovado: já está na sua página.' : ehTexto(v) ? '✓ Texto aprovado: está em “Prontos para publicar”.' : '✓ Roteiro aprovado: já está com quem grava.', ajustar_roteiro: '↩ Devolvido para ajuste.', gravei: novo === 'publicado' ? `✓ Postado!${v.coluna ? ' Já está na página Hoje.' : ''}` : '✓ Enviado para revisão.', publicar: `✓ Publicado${v.coluna ? ' e já está na página Hoje' : ''}.`, devolver: '↩ Devolvido para regravar.' }[acao];
         avisar($('#aviso'), `${msg} <span class="suave">(${escapar(v.titulo)})</span>`);
         const evento = acao === 'enviar' && novo === 'aprovar_roteiro' ? 'enviado' : acao === 'ajustar_roteiro' ? 'ajuste' : acao === 'aprovar_roteiro' ? 'aprovado' : '';
         if (evento) portal.avisarAprovacao(v.id, evento).then((r) => { if (r?.enviado) $('#aviso').insertAdjacentHTML('beforeend', ` <span class="suave">· ✉️ ${escapar(r.para)} foi avisada por e-mail.</span>`); });

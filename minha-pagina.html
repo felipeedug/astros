@@ -78,7 +78,11 @@
               <legend>Versão para o dia a dia (opcional)</legend>
               <p class="suave">O mesmo recado, sem termos de astrologia. Com ela, a sua página mostra um botão para a pessoa escolher como quer ler.</p>
               <label>Título <small>Em branco, usa o mesmo título.</small> <input id="tx-titulo-dia" type="text" maxlength="160"></label>
-              <label>Texto <textarea id="tx-texto-dia" rows="9" maxlength="20000"></textarea></label>
+              <label>Texto <textarea id="tx-texto-dia" rows="9" maxlength="8000"></textarea></label>
+              <div id="tx-aprovar" hidden>
+                <p class="suave" id="tx-aprovar-texto"></p>
+                <label class="tx-check"><input type="checkbox" id="tx-dia-ok"> Já tenho o ok: pode publicar sem mandar o e-mail</label>
+              </div>
             </fieldset>
             <label>Data do texto <small>Em branco, vale o dia em que você publicar.</small> <input id="tx-data" type="date"></label>
           </div>
@@ -133,7 +137,7 @@
   <script type="module" src="js/menu-equipe.js?v=20261218-novidades"></script>
   <script type="module">
     import { sessaoAtual, prepararFoto } from './js/portal.js?v=20261130-foto';
-    import { supabase, minhaPagina, salvarMinhaPagina, enviarFotoDaPagina, enderecoDaPagina, redesParaTexto, textoParaRedes, meusExtras, salvarMeusExtras, textoParaMensagens, vitrineParaTexto, textoParaVitrine, meusTextos, salvarMeuTexto, apagarMeuTexto, prepararImagem, escapar } from './js/paginas-especialistas.js?v=20261228-filtro';
+    import { supabase, minhaPagina, salvarMinhaPagina, enviarFotoDaPagina, enderecoDaPagina, redesParaTexto, textoParaRedes, meusExtras, salvarMeusExtras, textoParaMensagens, vitrineParaTexto, textoParaVitrine, meusTextos, salvarMeuTexto, apagarMeuTexto, prepararImagem, escapar } from './js/paginas-especialistas.js?v=20261228-aprovar';
 
     const $ = (s) => document.querySelector(s);
     const avisar = (texto, tipo = 'ok') => { $('#aviso').textContent = texto; $('#aviso').className = `aviso aviso-${tipo}`; };
@@ -150,6 +154,8 @@
 
     function desenhar() {
       $('#titulo').textContent = de ? `Página de ${pagina.nome}` : 'Minha página';
+      $('#tx-aprovar').hidden = !de;
+      $('#tx-aprovar-texto').textContent = `Ao publicar, ${pagina.nome} recebe um e-mail para aprovar esta versão. O texto original entra na hora; esta entra quando ela for aprovada.`;
       $('#situacao').textContent = SITUACAO[pagina.situacao];
       $('#ver').href = enderecoDaPagina(pagina.endereco);
       if (pagina.foto_url) $('#foto').src = pagina.foto_url;
@@ -178,6 +184,7 @@
     }
 
     // ---- Meus textos (supabase/119 e 120)
+    const SITUACAO_DIA = { aprovado: ' aprovada', esperando: ' esperando aprovação', ajuste: ' com ajuste pedido', guardado: ' ainda não enviada para aprovação' };
     let textos = [], editando = null, completo = false, imagemNova = null, imagemUrl = null;
     const avisarTexto = (texto, tipo = 'ok') => { $('#aviso-texto').textContent = texto; $('#aviso-texto').className = `aviso aviso-${tipo}`; };
     const dia = (iso) => new Date(iso).toLocaleDateString('pt-BR', { timeZone: 'America/Sao_Paulo' });
@@ -185,7 +192,7 @@
       const r = await meusTextos(de);
       textos = r.textos || []; completo = r.completo;
       $('#tx-extras').hidden = !completo; // sem o SQL 120: só título e texto
-      $('#tx-lista').innerHTML = textos.map((t) => `<li><div><strong>${escapar(t.titulo)}</strong><br><span class="suave">${t.publicado_em ? `✓ Publicado em ${dia(t.publicado_em)}` : 'Rascunho: só você e a equipe veem'}${t.texto_dia ? ' · com versão para o dia a dia' : ''}${t.imagem_url ? ' · com imagem' : ''}</span></div>
+      $('#tx-lista').innerHTML = textos.map((t) => `<li><div><strong>${escapar(t.titulo)}</strong><br><span class="suave">${t.publicado_em ? `✓ Publicado em ${dia(t.publicado_em)}` : 'Rascunho: só você e a equipe veem'}${t.texto_dia ? ` · versão para o dia a dia${SITUACAO_DIA[t.dia_situacao] || ''}` : ''}${t.imagem_url ? ' · com imagem' : ''}</span>${t.dia_comentario ? `<br><span class="suave">Ajuste pedido: “${escapar(t.dia_comentario)}”</span>` : ''}</div>
         <span><button class="botao botao-leve botao-pequeno" type="button" data-editar="${t.id}">Editar</button>
         <button class="botao botao-leve botao-pequeno" type="button" data-apagar="${t.id}">Apagar</button></span></li>`).join('') || '<li class="suave">Nenhum texto ainda. O primeiro aparece aqui.</li>';
     }
@@ -206,6 +213,7 @@
       $('#tx-imagem').value = '';
       mostrarImagem(imagemUrl);
       $('#tx-imagem-dia').checked = !!t?.imagem_no_dia;
+      $('#tx-dia-ok').checked = false;
       $('#tx-titulo-dia').value = t?.titulo_dia || '';
       $('#tx-texto-dia').value = t?.texto_dia || '';
       $('#tx-data').max = new Date().toLocaleDateString('en-CA', { timeZone: 'America/Sao_Paulo' });
@@ -223,10 +231,12 @@
       botoes.forEach((b) => { b.disabled = true; });
       try {
         if (imagemNova && completo) { imagemUrl = await enviarFotoDaPagina(imagemNova, pagina.cliente_id); imagemNova = null; }
-        await salvarMeuTexto({ id: editando?.id, publicar, titulo: $('#tx-titulo').value, texto: $('#tx-texto').value, titulo_dia: $('#tx-titulo-dia').value, texto_dia: $('#tx-texto-dia').value,
-          imagem_url: imagemUrl, imagem_no_dia: $('#tx-imagem-dia').checked, data: $('#tx-data').value }, de, completo);
+        const salvo = await salvarMeuTexto({ id: editando?.id, publicar, titulo: $('#tx-titulo').value, texto: $('#tx-texto').value, titulo_dia: $('#tx-titulo-dia').value, texto_dia: $('#tx-texto-dia').value,
+          imagem_url: imagemUrl, imagem_no_dia: $('#tx-imagem-dia').checked, dia_ok: !!de && $('#tx-dia-ok').checked, data: $('#tx-data').value }, de, completo);
         abrirTexto();
-        avisarTexto(publicar ? 'Publicado! Clique em "Ver a página" para conferir.' : 'Guardado como rascunho.');
+        avisarTexto(!publicar ? 'Guardado como rascunho.' : 'Publicado! Clique em "Ver a página" para conferir.' + (!salvo?.pedido ? ''
+          : salvo.avisada ? ` ${pagina.nome} recebeu um e-mail para aprovar a versão do dia a dia.`
+            : ` A versão do dia a dia espera a aprovação de ${pagina.nome}, mas o e-mail não saiu: avise pelo WhatsApp. Fica em Vídeos e textos, na aba Aprovar.`));
         await listarTextos();
       } catch (e) { avisarTexto(e.message, 'erro'); }
       finally { botoes.forEach((b) => { b.disabled = false; }); }
