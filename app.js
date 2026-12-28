@@ -2357,8 +2357,8 @@ if (privateMapsAccess && privateMapViews.includes(requestedView)) {
 } else if (publicViews.includes(requestedView)) {
   showView(requestedView);
 } else {
-  // Durante a campanha, quem chega no site cai direto em Membro Fundador
-  showView('fundador');
+  // Sem tela no endereço: a abertura (o endereço puro já foi para comunidade/, no alto do index.html)
+  showView('inicio');
 }
 
 ['map-type', 'solar-year', 'solar-place', 'solar-layout', 'solar-inner'].forEach((id) => {

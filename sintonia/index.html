@@ -291,7 +291,7 @@
           <li>💬 Vivências ao vivo e gente caminhando junto</li>
         </ul>
         <p style="font-size:.95rem"><strong>Vem se conhecer junto com a gente!</strong> 💛</p>
-        <a class="btn-s" href="../#fundador" id="c-botao">✨ Conhecer a comunidade</a>
+        <a class="btn-s" href="../comunidade/" id="c-botao">✨ Conhecer a comunidade</a>
       </div>
       <div class="acoes-fim">
         <a class="btn-s leve" id="r-compartilhar" target="_blank" rel="noopener">Desafiar alguém no WhatsApp</a>
@@ -698,7 +698,7 @@
         pontos < total ? `Faltam ${100 - pct}% para a sintonia plena.` : 'Sintonia plena!', '',
         ...(explorar.length ? ['O que eu posso explorar:', ...explorar.map((g) => `• ${[...new Set(g.areas)].join(' · ')}: ${Math.round((g.pontos / g.max) * 100)}%`), ''] : []),
         `Feito em ${new Date().toLocaleDateString('pt-BR')}. Refaça daqui a 3 meses e veja a sua evolução: https://entreestrelas.com/sintonia/`,
-        'Vem se conhecer junto com a gente: https://entreestrelas.com/#fundador'].join('\n');
+        'Vem se conhecer junto com a gente: https://entreestrelas.com/comunidade/'].join('\n');
       $('#g-email').href = `mailto:${encodeURIComponent(pessoa.email)}?subject=${encodeURIComponent(`Meu Índice de Sintonia: ${pct}%`)}&body=${encodeURIComponent(resumo)}`;
       $('#g-whats').href = whats(resumo.replace(/^• /gm, '- '));
       $('#etapa-perguntas').hidden = true; $('#etapa-fim').hidden = true; $('#etapa-resultado').hidden = false;

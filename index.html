@@ -2,6 +2,17 @@
 <html lang="pt-BR">
 <head>
   <meta charset="utf-8">
+  <!-- A porta de entrada do site é a página da comunidade. Só redireciona o endereço puro
+       (entreestrelas.com), com ou sem as marcas de anúncio; #telas, login e ferramentas ficam aqui. -->
+  <script>
+    (function () {
+      var marcas = /^(utm_\w+|fbclid|gclid|ttclid|igshid|igsh)$/;
+      var chaves = Array.from(new URLSearchParams(location.search).keys());
+      if (!location.hash && chaves.every(function (c) { return marcas.test(c); })) {
+        location.replace('comunidade/' + location.search);
+      }
+    })();
+  </script>
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="only light">
   <meta name="description" content="Venha fazer parte desta constelação. Autoconhecimento para a vida real.">
@@ -290,7 +301,7 @@
               </header>
               <section class="fundadores-site" data-fundadores-site aria-labelledby="fundadores-site-titulo" hidden>
                 <h2 class="editorial-section-title" id="fundadores-site-titulo">Membros Fundadores</h2>
-                <p class="participants-intro">Quem acreditou no Entre Estrelas desde o começo e ajuda a sustentar a comunidade. Obrigado por estarem aqui. <a class="editorial-link" data-view="fundador" href="#fundador">Seja Membro Fundador</a></p>
+                <p class="participants-intro">Quem acreditou no Entre Estrelas desde o começo e ajuda a sustentar a comunidade. Obrigado por estarem aqui. <a class="editorial-link" href="comunidade/">Conheça a comunidade</a></p>
                 <ul class="fundadores-rostos" data-fundadores-rostos aria-label="Membros Fundadores com foto" hidden></ul>
                 <ul class="fundadores-site-lista" data-fundadores-lista></ul>
               </section>
@@ -648,7 +659,7 @@
               <article>
                 <h3>Gerar seu mapa da vida</h3>
                 <p>Comece pelo começo. Conheça a sua bússola maior: quem você é desde sempre.</p>
-                <a class="editorial-link" data-view="fundador" href="#fundador">Gerar meu mapa da vida</a>
+                <a class="editorial-link" href="comunidade/">Conheça a comunidade</a>
               </article>
               <article>
                 <h3>Apoiar a construção do projeto</h3>
@@ -780,7 +791,7 @@
         <a data-view="inicio" href="#inicio">Início</a>
         <a data-view="quem-somos" href="#quem-somos">Quem somos</a>
         <a data-view="servicos" href="#servicos">O que oferecemos</a>
-        <a data-view="fundador" href="#fundador">Membro Fundador</a>
+        <a href="comunidade/">Comunidade</a>
         <a href="hoje/">Hoje</a>
         <a href="inspiracao/">Inspira·Ação</a>
         <a href="empresas/">Para empresas</a>
@@ -818,7 +829,7 @@
 <script type="module" src="js/em-destaque.js?v=20261206-mapa-ano"></script>
 <script type="module" src="js/compra-direta.js?v=20261125-telefone"></script>
 <script type="module" src="js/quem-somos.js?v=20261218"></script>
-<script src="app.js?v=20261221d"></script>
+<script src="app.js?v=20261228-entrada"></script>
   <script type="module">
     import('./js/saved-map-picker.js').then(({ attachSavedMapPicker }) => {
       const root = document.querySelector('[data-saved-map-picker]');
