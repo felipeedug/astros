@@ -1,0 +1,82 @@
+/* Planejamento (planejamento.html): do propósito às metas, dos caminhos aos produtos e planos */
+.pl-pagina [hidden], .pl-ficha [hidden] { display: none !important; }
+.pl-pagina { width: min(1180px, 100%); }
+.pl-cabeca { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .6rem 1rem; margin-bottom: 1rem; }
+.pl-cabeca h1 { margin: 0; }
+.pl-nivel { margin: 0 0 1.8rem; }
+.pl-nivel-topo { display: flex; align-items: center; justify-content: space-between; gap: .8rem; margin-bottom: .7rem; }
+.pl-nivel-topo h2 { margin: 0; }
+.pl-mais { flex: none; }
+.pl-vazio { margin: 0; color: var(--texto); font-size: .92rem; }
+
+/* 1. Por que existimos */
+.pl-porque { padding: clamp(1.2rem, 4vw, 1.9rem); border-radius: 18px; background: linear-gradient(135deg, #1B3A5C 0%, #0F2238 70%, #0A1626 100%); color: #F7F3EA; }
+.pl-porque h2 { color: #F0C75E; font-size: 1.05rem; }
+.pl-porque .pl-vazio { color: #D5DFEB; }
+.pl-porque .pl-mais { color: #F7F3EA; border-color: rgba(247, 243, 234, .5); }
+.pl-frase { display: block; width: 100%; padding: .2rem 0; border: 0; background: none; color: inherit; text-align: left; font: 600 clamp(1.2rem, 3.4vw, 1.6rem)/1.35 'Playfair Display', serif; cursor: pointer; }
+.pl-frase small { display: block; margin-top: .3rem; font: 400 .85rem/1.4 Montserrat, sans-serif; color: #D5DFEB; }
+
+/* Cartões: metas, caminhos, planos */
+.pl-grade { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 235px), 1fr)); gap: .8rem; }
+.pl-item { display: block; width: 100%; padding: .8rem .95rem; border: 1px solid rgba(44, 62, 80, .18); border-radius: 12px; background: #fff; color: var(--azul-marca); text-align: left; font: 400 .88rem/1.45 Montserrat, sans-serif; cursor: pointer; overflow-wrap: anywhere; }
+.pl-item:hover { border-color: #C9A227; }
+.pl-item strong { display: block; font-size: .96rem; font-weight: 700; }
+.pl-item span { display: block; }
+.pl-item .pl-info, .pl-item .pl-liga { margin-top: .25rem; font-size: .8rem; color: var(--texto); }
+.pl-item .pl-liga { color: #7A5C0F; }
+.pl-numero { margin: .35rem 0 0; font-size: 1.5rem; font-weight: 700; line-height: 1.15; font-variant-numeric: lining-nums; }
+.pl-barra { height: 9px; margin: .55rem 0 .3rem; border-radius: 99px; background: rgba(30, 58, 95, .12); overflow: hidden; }
+.pl-barra i { display: block; height: 100%; min-width: 4px; border-radius: 99px; background: #F0C75E; }
+
+/* 4. Esteira de produtos */
+.pl-esteira { display: grid; grid-template-columns: 150px repeat(3, minmax(0, 1fr)); border: 1px solid rgba(44, 62, 80, .18); border-radius: 14px; background: #fff; overflow: hidden; }
+.pl-esteira > * { padding: .7rem; border-bottom: 1px solid rgba(44, 62, 80, .14); }
+.pl-coluna { background: #1B3A5C; color: #F0C75E; font-weight: 700; font-size: .9rem; }
+.pl-momento { margin: 0; font: 700 .9rem/1.35 Montserrat, sans-serif; color: var(--azul-marca); background: #FBF7EE; }
+.pl-casa { display: grid; gap: .5rem; align-content: start; border-left: 1px solid rgba(44, 62, 80, .1); }
+.pl-casa .pl-item { padding: .55rem .7rem; }
+.pl-casa .pl-item strong { font-size: .88rem; }
+.pl-casa-nome { display: none; }
+.pl-casa--vazia { color: var(--texto); }
+
+.pl-guardados summary { cursor: pointer; font-weight: 700; margin-bottom: .7rem; }
+
+/* Ficha de um item */
+.pl-ficha { width: min(620px, 96vw); max-height: 92vh; padding: clamp(1rem, 4vw, 1.6rem); border: 0; color: var(--azul-marca); overflow-y: auto; }
+.pl-ficha::backdrop { background: rgba(13, 27, 42, .55); }
+.pl-ficha h2 { margin: 0 0 .8rem; }
+.pl-ficha h3 { font-size: 1.05rem; margin: 1.2rem 0 .5rem; }
+.pl-ficha input, .pl-ficha select, .pl-ficha textarea { width: 100%; min-width: 0; }
+.pl-ficha input[type="checkbox"] { width: auto; }
+.pl-ficha label small { font-weight: 400; color: var(--texto); }
+.pl-dupla { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr)); gap: 0 .9rem; align-items: end; }
+.pl-ficha details { margin: 0 0 1rem; padding: .7rem .9rem; border: 1px solid var(--linha); border-radius: 12px; }
+.pl-ficha details summary { cursor: pointer; font-weight: 700; }
+.pl-ficha details[open] summary { margin-bottom: .8rem; }
+.pl-opcoes { display: grid; gap: .35rem; }
+.pl-opcoes label, .pl-caixa { display: flex; align-items: flex-start; gap: .5rem; margin: 0 0 .3rem; font-weight: 500; }
+.pl-opcoes input, .pl-caixa input { flex: none; margin-top: .2rem; }
+.pl-cuidado { margin: -.5rem 0 1rem; font-size: .8rem; color: #8a2f1c; }
+.pl-botoes { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: .5rem; margin-top: 1rem; }
+.pl-botoes .pl-apagar { margin-right: auto; color: #8a2f1c; }
+.pl-quem { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .5rem; padding: .7rem .9rem; border-radius: 12px; background: #FBF7EE; font-size: .9rem; }
+.pl-coment { margin: 0 0 .5rem; padding: .6rem .8rem; border-radius: 10px; background: #FBF7EE; font-size: .9rem; overflow-wrap: anywhere; }
+.pl-coment small, .pl-historico { color: var(--texto); font-size: .8rem; }
+.pl-historico { margin: 0; padding-left: 1.1rem; }
+.pl-link { padding: 0; border: 0; background: none; color: var(--azul-marca); font: inherit; text-decoration: underline; cursor: pointer; }
+.pl-previa { padding: .9rem; border-radius: 12px; background: #F7F3EE; }
+.pl-ler { margin: 0 0 .8rem; overflow-wrap: anywhere; }
+
+.pl-pagina :focus-visible, .pl-ficha :focus-visible { outline: 3px solid #C9A227; outline-offset: 2px; }
+.pl-porque :focus-visible { outline-color: #F0C75E; }
+
+/* Celular: a esteira vira uma lista por momento da pessoa */
+@media (max-width: 760px) {
+  .pl-esteira { display: block; border: 0; border-radius: 0; background: none; }
+  .pl-coluna { display: none; }
+  .pl-momento { margin: 1rem 0 0; padding: .6rem .8rem; border-radius: 10px; background: #1B3A5C; color: #F0C75E; }
+  .pl-casa { padding: .5rem 0 0; border: 0; }
+  .pl-casa--vazia { display: none; }
+  .pl-casa-nome { display: block; font-size: .8rem; font-weight: 700; color: var(--texto); }
+}

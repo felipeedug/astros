@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="only light">
+  <meta name="robots" content="noindex">
+  <title>Entre Estrelas: Planejamento</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/portal.css?v=20261126-presente-enviado">
+  <link rel="stylesheet" href="css/planejamento.css?v=20261228">
+</head>
+<body>
+  <header class="portal-topo">
+    <a href="index.html" aria-label="Entre Estrelas, início"><img src="fonts/Logo%20Estrelas%20Novo.png" alt="Entre Estrelas"></a>
+    <nav>
+      <a href="index.html">Site</a>
+      <a href="minha-area.html">Minha área</a>
+    </nav>
+  </header>
+
+  <main class="portal-principal pl-pagina">
+    <div class="pl-cabeca">
+      <h1>🧭 Planejamento</h1>
+      <button type="button" class="botao botao-dourado" data-novo="plano" id="novo" hidden>➕ Adicionar</button>
+    </div>
+    <p class="aviso aviso-info" id="aviso" role="status">Carregando o planejamento…</p>
+    <div id="mapa"></div>
+  </main>
+
+  <dialog id="ficha" class="cartao pl-ficha" aria-labelledby="ficha-titulo"></dialog>
+
+  <script type="module" src="js/planejamento.js?v=20261228"></script>
+  <script type="module" src="js/menu-equipe.js?v=20261228-planejamento"></script>
+</body>
+</html>

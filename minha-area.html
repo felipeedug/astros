@@ -444,6 +444,12 @@
       <!-- O que vem pela frente: largura inteira -->
       <section class="cartao" id="cartao-em-breve" hidden>
         <h2>★ O que vem pela frente</h2>
+        <!-- O que a equipe abriu no Planejamento para Membros Fundadores ou para a comunidade (supabase/118): sem datas -->
+        <div class="frente-bloco" id="bloco-preparando" hidden>
+          <h3>✨ O que estamos preparando</h3>
+          <p class="suave">O que a equipe está pensando, fazendo e o que acabou de chegar.</p>
+          <div class="produtos" id="lista-preparando"></div>
+        </div>
         <div class="frente-bloco frente-bloco--vivencias" id="bloco-vivencias" hidden>
           <h3>🌿 Vivências</h3>
           <p class="suave">Experiências para viver na prática. Inscreva-se para participar ou para saber quando a data for marcada.</p>
@@ -672,6 +678,18 @@
             .insertAdjacentHTML('afterbegin', '<li><a href="biblioteca.html">Biblioteca da Mara</a></li>'));
         }).catch(() => {});
       }
+      // Planejamento: administração, sócios do Entre Estrelas e parceiras (supabase/118)
+      Promise.resolve(supabase.rpc('vejo_planejamento')).then(({ data }) => {
+        if (data !== true) return;
+        const menu = document.querySelector('#menu-equipe');
+        document.querySelectorAll('[data-menu-equipe]').forEach((lugar) => lugar.insertAdjacentHTML('afterbegin',
+          '<div class="equipe-grupo"><h3>🧭 Planejamento</h3><ul><li><a href="planejamento.html">Aonde vamos e com o quê</a></li></ul></div>'));
+        document.querySelector('#cartao-equipe').hidden = false;
+        if (menu.hidden) {
+          menu.hidden = false;
+          document.addEventListener('click', (e) => { if (menu.open && !menu.contains(e.target)) menu.open = false; });
+        }
+      }).catch(() => {});
       if (veMapas) {
         document.querySelector('#titulo-aniversarios-equipe').textContent =
           `🎂 Aniversariantes de ${new Date().toLocaleDateString('pt-BR', { month: 'long' })}`;
@@ -995,6 +1013,13 @@
         filtroVoto = b.dataset.filtroVoto; votarAberto = false; desenharVotacao();
       });
       document.querySelector('#ver-todos-votar').addEventListener('click', () => { votarAberto = !votarAberto; desenharVotacao(); });
+      // "O que estamos preparando" (Planejamento): fica de fora o que já está abaixo, para inscrição ou votação
+      const FASES = { pensando: '💭 Pensando', fazendo: '🛠️ Fazendo', chegou: '🎉 Chegou' };
+      const jaAbaixo = new Set(emBreve.map((p) => slugDe(p.nome)));
+      const preparando = (await Promise.resolve(supabase.rpc('o_que_vem_por_ai')).then(({ data }) => data || []).catch(() => []))
+        .filter((i) => !jaAbaixo.has(slugDe(i.titulo)));
+      document.querySelector('#lista-preparando').innerHTML = preparando.map((i) => `<article class="produto"><span class="produto-versao">${FASES[i.fase] || ''}</span><h3>${escapar(i.titulo)}</h3><p>${escapar(i.frase)}</p></article>`).join('');
+      document.querySelector('#bloco-preparando').hidden = preparando.length === 0;
       const desenharEmBreve = () => {
         const vivencias = emBreve.filter((p) => p.tipo === 'vivencia');
         const paraInscrever = emBreve.filter((p) => p.tipo !== 'vivencia' && !ehVotacao(p));
@@ -1002,7 +1027,7 @@
         document.querySelector('#bloco-vivencias').hidden = vivencias.length === 0;
         document.querySelector('#lista-em-breve').innerHTML = paraInscrever.map(cartaoEmBreve).join('');
         document.querySelector('#bloco-inscrever').hidden = paraInscrever.length === 0;
-        document.querySelector('#cartao-em-breve').hidden = emBreve.length === 0;
+        document.querySelector('#cartao-em-breve').hidden = emBreve.length === 0 && preparando.length === 0;
         desenharVotacao();
         recolherEmBreve();
         desenharCalendario();

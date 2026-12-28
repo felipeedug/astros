@@ -19,14 +19,16 @@ const css = `
 
 // temBiblioteca: só Felipe e Mara (lista no banco, supabase/057). O link é um atalho: quem protege é o banco.
 // atendeAcompanhamento: quem tem a marcação "atende acompanhamento" (supabase/085), ligada só pela administração.
+// vePlanejamento: administração, sócios do Entre Estrelas e parceiras (supabase/118).
 // temPagina: quem tem página própria de especialista (supabase/104), também ligada só pela administração.
-export function gruposDaEquipe(cliente, temBiblioteca = false, atendeAcompanhamento = false, temPagina = false) {
+export function gruposDaEquipe(cliente, temBiblioteca = false, atendeAcompanhamento = false, temPagina = false, vePlanejamento = false) {
   const veMapas = ['admin', 'astrologa'].includes(cliente?.papel);
   const veConteudo = cliente?.papel === 'admin' || Boolean(cliente?.parceiro);
   return [
     veMapas && ['🗺️ Mapas', [['index.html?acesso-mapas=1#mapa', 'Gerar Mapa da Vida'], ['index.html?acesso-mapas=1&modo=ano#mapa', 'Mapa do Ano'], ['sinastria.html', 'Sinastria · comparar mapas']]],
     veMapas && ['🧭 Ferramentas', [['index.html?acesso-mapas=1#efemerides', 'Caminhar dos Planetas'], ['index.html?acesso-mapas=1#lua', 'Janelas de Pausa']]],
     cliente?.papel === 'admin' && ['💬 Vendas', [['contatos.html', 'Contatos do dia']]],
+    vePlanejamento && ['🧭 Planejamento', [['planejamento.html', 'Aonde vamos e com o quê']]],
     atendeAcompanhamento && ['🗓️ Acompanhamento', [['agenda-especialista.html', 'Minha agenda de acompanhamento']]],
     temPagina && ['✨ Especialista', [['minha-pagina.html', 'Minha página']]],
     (veMapas || veConteudo || atendeAcompanhamento || temPagina) && ['📣 Novidades', [['novidades-equipe.html', 'O que mudou para a equipe']]],
@@ -44,13 +46,14 @@ async function montar() {
     nav.insertAdjacentHTML('afterbegin', '<a href="index.html">Site</a>');
   }
   if (!(await sessaoAtual().catch(() => null))) return;
-  const [cliente, acesso, especialista, pagina] = await Promise.all([
+  const [cliente, acesso, especialista, pagina, planejamento] = await Promise.all([
     meuCadastro().catch(() => null),
     Promise.resolve(supabase.rpc('tenho_biblioteca')).catch(() => null),
     Promise.resolve(supabase.rpc('sou_especialista')).catch(() => null),
-    Promise.resolve(supabase.rpc('tenho_pagina')).catch(() => null)
+    Promise.resolve(supabase.rpc('tenho_pagina')).catch(() => null),
+    Promise.resolve(supabase.rpc('vejo_planejamento')).catch(() => null)
   ]);
-  const grupos = gruposDaEquipe(cliente, acesso?.data === true, especialista?.data === true, pagina?.data === true);
+  const grupos = gruposDaEquipe(cliente, acesso?.data === true, especialista?.data === true, pagina?.data === true, planejamento?.data === true);
   if (!grupos.length) return;
   const estilo = document.createElement('style');
   estilo.textContent = css;

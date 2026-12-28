@@ -13,6 +13,7 @@ const $ = (s) => document.querySelector(s);
 let clienteId = null;
 let perfil = null;          // o que está no banco (null = ainda não tem)
 let especialistaAntes = false;
+let socioAntes = null;     // marcação Sócio(a) do Entre Estrelas (supabase/118); null = não deu para ler, então não mexe
 let fotoNova = null;        // foto escolhida agora, enviada ao salvar
 let carregando = null;      // promessa do carregamento do perfil
 let pagina = null;          // página própria (supabase/104); null = nunca teve
@@ -70,17 +71,20 @@ async function abrir(id) {
   ['#perfil-nome', '#perfil-cargo', '#perfil-selo', '#perfil-sobre', '#perfil-frase', '#perfil-frase-autor', '#perfil-redes'].forEach((s) => { $(s).value = ''; });
   $('#perfil-ordem').value = 100; $('#perfil-quem-somos').checked = true; $('#perfil-foto').value = '';
   $('#editar-especialista').checked = false;
+  socioAntes = null; $('#editar-socio').checked = false; $('#editar-socio').disabled = true;
   $('#perfil-detalhes').open = false;
   pagina = null; $('#pagina-situacao').value = 'desligada'; $('#pagina-endereco').value = ''; desenharPagina();
   carregando = (async () => {
-    const [{ data: perfis, error }, especialistas, { data: paginaDoBanco }] = await Promise.all([
+    const [{ data: perfis, error }, especialistas, { data: paginaDoBanco }, casa] = await Promise.all([
       supabase.rpc('adm_perfil', { p_cliente: id }),
       admEspecialistas().catch(() => []),
-      supabase.from('paginas_especialistas').select('endereco, situacao').eq('cliente_id', id).maybeSingle()
+      supabase.from('paginas_especialistas').select('endereco, situacao').eq('cliente_id', id).maybeSingle(),
+      Promise.resolve(supabase.rpc('adm_e_socio', { p_cliente: id })).catch(() => null)
     ]);
     if (error) throw new Error(/adm_perfil|schema cache|does not exist/i.test(error.message) ? 'O perfil público ainda não foi ativado no banco (falta rodar o SQL 087).' : error.message);
     if (clienteId !== id) return; // abriram outro cadastro no meio do caminho
     perfil = perfis?.[0] || null;
+    if (typeof casa?.data === 'boolean') { socioAntes = casa.data; $('#editar-socio').checked = socioAntes; $('#editar-socio').disabled = false; }
     especialistaAntes = Boolean((especialistas || []).find((s) => s.cliente_id === id)?.atende);
     $('#editar-especialista').checked = especialistaAntes;
     $('#perfil-nome').value = perfil?.nome || $('#editar-nome').value.trim();
@@ -137,6 +141,11 @@ async function salvar(id) {
   }
   const especialista = $('#editar-especialista').checked;
   if (especialista !== especialistaAntes) await admMarcarEspecialista(id, especialista);
+  const socio = $('#editar-socio').checked;
+  if (socioAntes !== null && socio !== socioAntes) {
+    const { error } = await supabase.rpc('adm_marcar_socio', { p_cliente: id, p_ligar: socio });
+    if (error) throw new Error(error.message);
+  }
   const situacao = $('#pagina-situacao').value;
   const endereco = paraEndereco($('#pagina-endereco').value);
   if (situacao !== (pagina?.situacao || 'desligada') || (situacao !== 'desligada' && endereco !== pagina?.endereco)) await admDefinirPagina(id, situacao, endereco);
