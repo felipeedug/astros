@@ -22,6 +22,10 @@
     [data-tema="lenco"] { --forte: #6A2F4B; --escuro: #3F1B2D; --vivo: #94506F; --claro: #FCF7EC; --medio: #F3EAD5; --realce: #856210; --mostarda: #B98B1C; --sobre-forte: #F3D58A; --tinta: #4A3D38; --canto: 999px;
       --listras: var(--escuro) 0 14px, var(--forte) 14px 46px, var(--mostarda) 46px 62px, #E3C67E 62px 68px, var(--mostarda) 68px 78px, var(--vivo) 78px 102px, #F5E7C4 102px 108px, var(--forte) 108px 126px; }
 
+    /* Cada tipo de botão tem a sua cor: --hora (marcar, dourado), --recado (vídeo), --obra e --curso (comprar), contorno (compartilhar, ver mais).
+       Tema sem estas cores usa a principal em tudo. */
+    [data-tema="lenco"] { --hora: #E9BC4B; --hora-tinta: #3F1B2D; --hora-fundo: #FBEFCF; --recado: #A34A73; --recado-fundo: #F8E7EE; --obra: #A34A73; --curso: #6A2F4B; --ordem: #E9BC4B; --ordem-tinta: #3F1B2D; --rotulo: #F6DFA0; }
+
     * { box-sizing: border-box; }
     [hidden] { display: none !important; }
     html { scroll-behavior: smooth; scroll-padding-top: 1rem; }
@@ -50,10 +54,20 @@
     .acoes { display: flex; flex-wrap: wrap; align-items: center; gap: .7rem 1.4rem; padding-block: 1rem; }
     .capa .acoes { flex: none; align-self: center; flex-direction: column; }
     .botao { display: inline-block; padding: .8rem 1.4rem; border: 0; border-radius: var(--canto); background: var(--forte); color: #fff; font: 700 .95rem/1.3 Montserrat, sans-serif; text-align: center; text-decoration: none; cursor: pointer; }
-    .botao:hover { background: var(--escuro); }
+    .botao:hover { background: var(--escuro); color: #fff; }
+    .botao--hora { background: var(--hora, var(--forte)); color: var(--hora-tinta, #fff); }
+    .botao--recado { background: var(--recado, var(--forte)); }
+    .botao--obra { background: var(--obra, var(--forte)); }
+    .botao--curso { background: var(--curso, var(--forte)); }
+    .botao--contorno, .conversa a.botao { background: #fff; color: var(--forte); box-shadow: inset 0 0 0 2px var(--forte); }
+    .botao--contorno:hover, .conversa a.botao:hover { background: var(--forte); color: #fff; }
     button:focus-visible { outline: 3px solid var(--realce); outline-offset: 3px; }
     .redes { display: flex; flex-wrap: wrap; gap: .4rem 1.2rem; }
-    .redes a { font-weight: 600; font-size: .92rem; text-underline-offset: 4px; }
+    .redes a { display: inline-flex; align-items: center; gap: .55rem; padding: .3rem .95rem .3rem .3rem; border-radius: 999px; background: #fff; color: var(--escuro); font-weight: 600; font-size: .88rem; line-height: 1.2; text-decoration: none; box-shadow: inset 0 0 0 1px var(--medio); }
+    .redes a:hover { box-shadow: inset 0 0 0 2px var(--recado, var(--forte)); }
+    .redes a.sem-icone { padding-left: .95rem; }
+    .redes i { display: grid; place-items: center; width: 34px; height: 34px; border-radius: 50%; background: var(--recado, var(--forte)); color: #fff; }
+    .redes svg { width: 19px; height: 19px; }
     .franja { height: 12px; background: var(--forte); }
     [data-tema="lenco"] .capa { background: linear-gradient(170deg, #FCF6E9, #F3EAD5 60%, #EBDDBE); }
     [data-tema="lenco"] .capa h1 { color: var(--forte); }
@@ -78,6 +92,9 @@
     .evento .data { margin: 0 0 .5rem; font-weight: 700; font-size: .85rem; }
     .evento .botao, .faixa .botao { background: var(--claro); color: var(--escuro); }
     .evento .botao:hover, .faixa .botao:hover { background: var(--sobre-forte); }
+    .lado .do-recado { border-color: transparent; background: var(--recado-fundo, #fff); }
+    .lado .da-hora { border-color: transparent; background: var(--hora-fundo, #fff); }
+    body:not([data-tema="lenco"]) .lado .cartao:not(.evento) { border-color: var(--medio); }
     .video { position: relative; overflow: hidden; aspect-ratio: 9 / 16; margin-top: 1rem; border-radius: 14px; background: var(--escuro); }
     .video iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
 
@@ -106,7 +123,7 @@
     .outros + .botao { margin-top: 1.4rem; }
     #outros-textos { padding-block: .4rem clamp(1.8rem, 4vw, 3rem); }
     #outros-textos h2 { font-size: clamp(1.6rem, 3vw, 2.2rem); }
-    .tema { display: inline-block; margin-left: .5rem; padding: .1rem .7rem; border-radius: 999px; background: var(--medio); color: var(--escuro); font-weight: 600; font-size: .78rem; }
+    .tema { display: inline-block; margin-left: .5rem; padding: .1rem .7rem; border-radius: 999px; background: var(--rotulo, var(--medio)); color: var(--escuro); font-weight: 600; font-size: .78rem; }
     .compartilhar { display: inline-flex; align-items: center; gap: .6rem; }
     .compartilhar svg { width: 1.2em; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
     /* Curtir e comentar */
@@ -127,6 +144,9 @@
     /* Tudo o que foi publicado, por data ou por tema */
     .indice .leitura { display: flex; margin: .9rem 0 .4rem; }
     .indice .leitura button { flex: 1; padding: .45rem .6rem; font-size: .85rem; }
+    .indice .leitura { border-color: var(--ordem, var(--forte)); }
+    .indice .leitura button { color: var(--escuro); }
+    .indice .leitura button[aria-pressed="true"] { background: var(--ordem, var(--forte)); color: var(--ordem-tinta, #fff); }
     .indice .lista { max-height: 420px; overflow-y: auto; }
     .indice details { border-top: 1px solid var(--medio); }
     .indice details:first-child { border-top: 0; }
@@ -168,7 +188,9 @@
       .capa .retrato { margin: 0; border-radius: 50%; aspect-ratio: 1; }
       .quem { padding: 0; }
       .cargo { font-size: .68rem; letter-spacing: .05em; }
-      .capa .acoes { flex-basis: 100%; flex-direction: row; padding: .9rem 0 0; }
+      .capa .acoes { flex-basis: 100%; flex-direction: row; gap: .6rem; padding: .9rem 0 0; }
+      .capa .acoes .botao { padding: .75rem 1rem; font-size: .88rem; }
+      .capa .redes a { padding-right: .8rem; font-size: .84rem; }
       .textos-topo .leitura { width: 100%; }
       .leitura button { flex: 1; }
     }
@@ -176,6 +198,7 @@
   </style>
 </head>
 <body>
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="social-instagram" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="5" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="17.5" cy="6.5" r="1.25" fill="currentColor"/></symbol><symbol id="social-linkedin" viewBox="0 0 24 24"><path fill="currentColor" d="M20 20h-3.5v-5.5c0-1.3 0-3-1.8-3s-2.1 1.4-2.1 2.9V20H9V9h3.4v1.5h.1c.5-.9 1.6-1.8 3.3-1.8 3.5 0 4.2 2.3 4.2 5.2V20zM5.5 7.5a2 2 0 1 1 0-4 2 2 0 0 1 0 4zM7.3 20H3.8V9h3.5v11z"/></symbol><symbol id="social-tiktok" viewBox="0 0 24 24"><path fill="currentColor" d="M19.6 7.1a6.6 6.6 0 0 1-4.1-1.8v8.1a6.1 6.1 0 1 1-6.1-6.1c.4 0 .8 0 1.2.1v3.4a2.8 2.8 0 1 0 1.4 2.4V2.5h3.5c.2 2.2 1.8 4 4.1 4.3v3.5z"/></symbol></svg>
   <div id="pagina" aria-live="polite"><p class="recado">Carregando…</p></div>
 
   <script type="module">
@@ -217,14 +240,19 @@
         ${grupos.length ? `<div class="grade">${grupos.map((g) => `<div class="cartao"><h3>${g}</div>`).join('')}</div>` : ''}`;
     }
 
+    const REDES = { 'instagram.com': ['instagram', 'Instagram'], 'linkedin.com': ['linkedin', 'LinkedIn'], 'tiktok.com': ['tiktok', 'TikTok'] };
     function desenhar(p, textos, reacoes, entrou) {
       if (p.tema) document.body.dataset.tema = p.tema;
       const nome = escapar(p.nome);
       const redes = (p.redes || []).filter((r) => /^https:\/\//.test(r?.url || ''))
-        .map((r) => `<a href="${escapar(r.url)}" target="_blank" rel="noopener noreferrer">${escapar(r.texto || r.url)}</a>`).join('');
+        
+        .map((r) => {
+          const site = new URL(r.url).hostname.replace(/^www\./, ''), [icone, rede] = REDES[site] || [];
+          return `<a href="${escapar(r.url)}" target="_blank" rel="noopener noreferrer"${rede ? ` aria-label="${rede} de ${nome}"` : ' class="sem-icone"'}>${rede ? `<i><svg aria-hidden="true"><use href="#social-${icone}"></use></svg></i>` : ''}${escapar(rede ? String(r.texto || rede).replace(/^@/, '') : r.texto || site)}</a>`;
+        }).join('');
       const chamada = p.chamada || p.frase;
       const botao = p.atende_acompanhamento ? ['produto.html?p=horas-de-acompanhamento', 'Marcar uma hora'] : p.oferece ? ['#ofereco', 'Ver o que ofereço'] : null;
-      const acoes = `${botao ? `<a class="botao" href="${botao[0]}">${botao[1]}</a>` : ''}${redes ? `<nav class="redes" aria-label="Redes de ${nome}">${redes}</nav>` : ''}`;
+      const acoes = `${botao ? `<a class="botao botao--hora" href="${botao[0]}">${botao[1]}</a>` : ''}${redes ? `<nav class="redes" aria-label="Redes de ${nome}">${redes}</nav>` : ''}`;
       const ev = p.proximo;
       const videos = (p.mensagens || []).map(idYoutube).filter(Boolean);
       const livros = obras(p.vitrine);
@@ -233,12 +261,12 @@
         ev && `<section class="cartao evento"><p class="data">${escapar(quandoEvento(ev.inicio))}</p><h2>${escapar(ev.titulo)}</h2>
           ${ev.slogan || ev.descricao ? `<p>${escapar(ev.slogan || ev.descricao)}</p>` : '<p></p>'}
           <a class="botao" href="${ev.produto ? `produto.html?p=${encodeURIComponent(ev.produto)}` : 'minha-area.html'}">Quero participar${ev.preco_centavos ? ` · ${(ev.preco_centavos / 100).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })}` : ''}</a></section>`,
-        videos.length && `<section class="cartao" id="mensagem"><h2>Receba uma mensagem minha</h2>
+        videos.length && `<section class="cartao do-recado" id="mensagem"><h2>Receba uma mensagem minha</h2>
           <p>Pense no seu momento e toque no botão. Um vídeo curto vai chegar para você.</p>
-          <button class="botao" type="button" data-sortear>▶ Receber agora</button><div aria-live="polite"></div></section>`,
-        p.atende_acompanhamento && `<section class="cartao"><h2>Horas de Acompanhamento</h2>
+          <button class="botao botao--recado" type="button" data-sortear>▶ Receber agora</button><div aria-live="polite"></div></section>`,
+        p.atende_acompanhamento && `<section class="cartao da-hora"><h2>Horas de Acompanhamento</h2>
           <p>Um encontro individual, por vídeo, só para você. Depois da compra, você escolhe a especialista e o horário na Minha área.</p>
-          <a class="botao" href="produto.html?p=horas-de-acompanhamento">Ver as opções</a></section>`
+          <a class="botao botao--hora" href="produto.html?p=horas-de-acompanhamento">Ver as opções</a></section>`
       ].filter(Boolean).join('');
       const sobre = p.sobre ? `<section class="sobre" id="sobre"><h2>Sobre ${nome}</h2><div class="cartao">${textoFormatado(p.sobre)}</div></section>` : '';
       const atalhos = [textos.length && ['#textos', 'Artigos'], textos.length && ['#indice', 'Por data ou tema'], videos.length && ['#mensagem', 'Mensagem em vídeo'], p.oferece && ['#ofereco', 'O que ofereço'],
@@ -286,7 +314,7 @@
       const loja = (link) => (/(^|\.)(amazon\.|amzn\.)/.test(new URL(link).hostname) ? ['Livro', 'Comprar na Amazon'] : /hotmart/.test(new URL(link).hostname) ? ['Curso', 'Ver o curso na Hotmart'] : ['', 'Conhecer']);
       return `<section class="vitrine" id="livros"><div class="secao dentro"><h2>Livros e cursos</h2><div class="grade">${itens.map((o) => { const [tipo, texto] = loja(o.link);
         return `<article class="cartao">${tipo ? `<small>${tipo}</small>` : ''}<h3>${escapar(o.titulo)}</h3>${o.texto ? `<p>${escapar(o.texto)}</p>` : ''}
-          <a class="botao" href="${escapar(o.link)}" target="_blank" rel="noopener noreferrer">${texto}</a></article>`; }).join('')}</div></div></section>`;
+          <a class="botao ${tipo === 'Curso' ? 'botao--curso' : 'botao--obra'}" href="${escapar(o.link)}" target="_blank" rel="noopener noreferrer">${texto}</a></article>`; }).join('')}</div></div></section>`;
     }
 
     // Artigos: o mais novo fica aberto, com a imagem; os outros, em cartões. Tocar num cartão abre aquele texto no lugar principal.
@@ -314,7 +342,7 @@
           ${doDia.length ? `<div class="leitura" role="group" aria-label="Como você quer ler">${opcao('astro', 'Para astrólogos')}${opcao('dia', 'Para todos')}</div>` : ''}</div>
           <article class="cartao aberto" id="texto-${t.id}">${t.imagem_url ? `<img src="${escapar(t.imagem_url)}" alt="Imagem do artigo ${escapar(t.titulo)}">` : ''}
             <div class="corpo">${dia(t.publicado_em)}${t.tema ? `<span class="tema">${escapar(t.tema)}</span>` : ''}<h2>${escapar(t.titulo)}</h2>${textoFormatado(t.texto)}
-              <button class="botao compartilhar" type="button" data-compartilhar><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/></svg><span role="status">Compartilhar</span></button>
+              <button class="botao botao--contorno compartilhar" type="button" data-compartilhar><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/></svg><span role="status">Compartilhar</span></button>
               ${reacoes ? `<div class="conversa"><p>O que este artigo despertou em você?</p><div class="reacoes" role="group" aria-label="Curtir este artigo"></div><p class="dica" role="status" hidden></p>
                 <div data-comentarios="artigo-${t.id}" data-aberto data-convite="Escreva para ${escapar(p.nome.split(' ')[0])}" data-voltar="especialista.html?e=${encodeURIComponent(p.endereco)}#texto-${t.id}"></div></div>` : ''}</div></article>`;
         if (reacoes) { desenharReacoes(t.id); ligarVideos(secao); }
@@ -322,7 +350,7 @@
         outros.hidden = !resto.length;
         outros.innerHTML = `<h2>Outros artigos</h2><div class="outros">${aVista.map((x) => `<a class="cartao" href="#texto-${x.id}">${x.imagem_url
           ? `<img src="${escapar(x.imagem_url)}" alt="" loading="lazy">` : '<div class="sem-foto"></div>'}<div>${dia(x.publicado_em)}<h3>${escapar(x.titulo)}</h3><p>${escapar(trecho(x.texto))}</p>${reacoes ? `<span class="resumo-reacoes">${resumoDasReacoes(reacoes.get(x.id))}</span>` : ''}</div></a>`).join('')}</div>
-          ${aVista.length < resto.length ? '<button class="botao" type="button" data-todos>Ver todos os artigos</button>' : ''}`;
+          ${aVista.length < resto.length ? '<button class="botao botao--contorno" type="button" data-todos>Ver todos os artigos</button>' : ''}`;
         mostrarIndice(lista, t);
       }
       // Ao lado: tudo o que foi publicado. "Por tema" só aparece quando algum artigo tem tema.
