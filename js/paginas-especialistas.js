@@ -14,9 +14,14 @@ const rpc = async (nome, args) => {
 
 // "Meus textos" (supabase/119)
 const semTextos = (e) => { throw new Error(/SQL 104/.test(e.message) ? 'Os textos ainda não foram ativados no banco (falta rodar o SQL 119).' : e.message); };
-export const textosDaEspecialista = (endereco) => rpc('textos_da_especialista', { p_endereco: endereco });
-export const meusTextos = (cliente = null) => rpc('meus_textos', { p_cliente: cliente }).catch(semTextos);
-export const salvarMeuTexto = ({ id, titulo, texto, publicar }, cliente = null) => rpc('salvar_meu_texto', { p_id: id || null, p_titulo: titulo, p_texto: texto, p_publicar: publicar, p_cliente: cliente }).catch(semTextos);
+// Versão para o dia a dia, imagem e data: supabase/120. Enquanto ele não for rodado, vale o 119, só com título e texto.
+const ou119 = (novo, antigo) => novo.catch((e) => { if (/SQL 104/.test(e.message)) return antigo(); throw e; });
+export const textosDaEspecialista = (endereco) => ou119(rpc('textos_da_pagina', { p_endereco: endereco }), () => rpc('textos_da_especialista', { p_endereco: endereco }));
+export const meusTextos = (cliente = null) => ou119(rpc('meus_textos_completos', { p_cliente: cliente }).then((textos) => ({ textos, completo: true })),
+  async () => ({ textos: await rpc('meus_textos', { p_cliente: cliente }), completo: false })).catch(semTextos);
+export const salvarMeuTexto = ({ id, publicar, ...dados }, cliente = null, completo = true) => (completo
+  ? rpc('guardar_meu_texto', { p_id: id || null, p_dados: dados, p_publicar: publicar, p_cliente: cliente })
+  : rpc('salvar_meu_texto', { p_id: id || null, p_titulo: dados.titulo, p_texto: dados.texto, p_publicar: publicar, p_cliente: cliente })).catch(semTextos);
 export const apagarMeuTexto = (id, cliente = null) => rpc('apagar_meu_texto', { p_id: id, p_cliente: cliente }).catch(semTextos);
 
 export const enderecoDaPagina = (endereco) => `especialista.html?e=${encodeURIComponent(endereco)}`;
@@ -48,6 +53,16 @@ export function textoParaVitrine(texto) {
   });
 }
 
+// Imagem de um texto: inteira (sem cortar), com até 1400 pontos de lado
+export async function prepararImagem(arquivo) {
+  const imagem = await createImageBitmap(arquivo);
+  const escala = Math.min(1, 1400 / Math.max(imagem.width, imagem.height));
+  const canvas = Object.assign(document.createElement('canvas'), { width: Math.round(imagem.width * escala), height: Math.round(imagem.height * escala) });
+  canvas.getContext('2d').drawImage(imagem, 0, 0, canvas.width, canvas.height);
+  const em = (tipo) => new Promise((ok) => canvas.toBlob(ok, tipo, 0.85));
+  const blob = await em('image/webp');
+  return blob?.type === 'image/webp' ? blob : em('image/jpeg');
+}
 export async function enviarFotoDaPagina(blob, cliente) {
   const caminho = `paginas/${cliente}/${Date.now()}.${blob.type === 'image/jpeg' ? 'jpg' : 'webp'}`;
   const { error } = await supabase.storage.from('fotos').upload(caminho, blob, { contentType: blob.type });

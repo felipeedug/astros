@@ -129,7 +129,12 @@
     .tela .abrir:hover svg { fill: var(--escuro); }
     /* Meus textos: o título abre o texto ali mesmo */
     .textos h2 { margin-bottom: 1.6rem; }
+    .leitura { display: inline-flex; flex-wrap: wrap; margin-bottom: 1.6rem; border: 2px solid var(--forte); border-radius: var(--canto); overflow: hidden; }
+    .textos .leitura button { margin: 0; padding: .7rem 1.3rem; background: transparent; color: var(--forte); font-size: .92rem; }
+    .textos .leitura button[aria-pressed="true"] { background: var(--forte); color: #fff; }
+    .textos .leitura button:focus-visible { outline-offset: -5px; }
     .texto { border-top: 2px solid var(--forte); }
+    .texto .corpo img { display: block; width: auto; max-width: 100%; max-height: 80vh; margin: 0 0 1.4rem; border-radius: 14px; }
     .texto summary { display: block; position: relative; padding: 1.3rem 3rem 1.3rem 0; cursor: pointer; list-style: none; }
     .texto summary::-webkit-details-marker { display: none; }
     .texto summary::after { content: "+"; position: absolute; top: 1.3rem; right: .3rem; color: var(--forte); font: 400 2rem/1 var(--titulo); }
@@ -167,7 +172,7 @@
   <div id="pagina" aria-live="polite"><p class="recado">Carregando…</p></div>
 
   <script type="module">
-    import { paginaDaEspecialista, textosDaEspecialista, enderecoDaPagina, textoFormatado, escapar, idYoutube } from './js/paginas-especialistas.js?v=20261228-textos';
+    import { paginaDaEspecialista, textosDaEspecialista, enderecoDaPagina, textoFormatado, escapar, idYoutube } from './js/paginas-especialistas.js?v=20261228-filtro';
 
     const alvo = document.querySelector('#pagina');
     const endereco = (new URLSearchParams(location.search).get('e') || '').trim().toLowerCase();
@@ -272,22 +277,42 @@
 
     // "Meus textos": os 5 mais novos à vista; o resto abre no botão. Sem nenhum, a seção não aparece.
     async function textos(p) {
-      const lista = await textosDaEspecialista(p.endereco).catch(() => []); // sem o SQL 119, a página segue igual
-      if (!lista?.length) return;
+      const todos = await textosDaEspecialista(p.endereco).catch(() => []); // sem o SQL 119, a página segue igual
+      if (!todos?.length) return;
+      // Duas leituras: "dia" (sem termos técnicos, a que o Entre Estrelas divulga) e "astro" (o original).
+      // O filtro só aparece se algum texto tiver a versão para o dia a dia. Link direto: ?leitura=dia
+      const doDia = todos.filter((t) => t.texto_dia).map((t) => ({ ...t, titulo: t.titulo_dia || t.titulo, texto: t.texto_dia, imagem_url: t.imagem_no_dia ? t.imagem_url : null }));
+      const doLink = /^#texto-[0-9a-f-]{36}$/.test(location.hash) ? location.hash.slice(7) : null;
+      let leitura = new URLSearchParams(location.search).get('leitura') === 'dia' && doDia.length ? 'dia' : 'astro';
+      if (doLink && !doDia.some((t) => t.id === doLink)) leitura = 'astro';
       const secao = document.querySelector('#textos');
       const dia = (iso) => new Date(iso).toLocaleDateString('pt-BR', { timeZone: 'America/Sao_Paulo', day: 'numeric', month: 'long', year: 'numeric' });
       const trecho = (t) => { const x = t.replace(/\[([^\]]+)\]\([^)]*\)/g, '$1').replace(/^#+ |[*]/gm, '').replace(/\s+/g, ' ').trim(); return x.length > 170 ? `${x.slice(0, 170).replace(/\s\S*$/, '').replace(/[.,;:!?]+$/, '')}…` : x; };
       const cartao = (t, i) => {
-        const link = `https://entreestrelas.com/${enderecoDaPagina(p.endereco)}#texto-${t.id}`;
+        const link = `https://entreestrelas.com/${enderecoDaPagina(p.endereco)}${leitura === 'dia' ? '&leitura=dia' : ''}#texto-${t.id}`;
         return `<details class="texto" id="texto-${t.id}"${i > 4 ? ' hidden' : ''}>
           <summary><time datetime="${escapar(t.publicado_em)}">${dia(t.publicado_em)}</time><h3>${escapar(t.titulo)}</h3><p>${escapar(trecho(t.texto))}</p></summary>
-          <div class="corpo">${textoFormatado(t.texto)}<p><a href="https://wa.me/?text=${encodeURIComponent(`${t.titulo}\n${link}`)}" target="_blank" rel="noopener noreferrer">Enviar este texto no WhatsApp</a></p></div></details>`;
+          <div class="corpo">${t.imagem_url ? `<img src="${escapar(t.imagem_url)}" alt="Imagem do texto ${escapar(t.titulo)}" loading="lazy">` : ''}${textoFormatado(t.texto)}<p><a href="https://wa.me/?text=${encodeURIComponent(`${t.titulo}\n${link}`)}" target="_blank" rel="noopener noreferrer">Enviar este texto no WhatsApp</a></p></div></details>`;
       };
-      secao.innerHTML = `<div class="secao dentro"><h2>Meus textos</h2>${lista.map(cartao).join('')}${lista.length > 5 ? '<button class="botao" type="button">Ver todos os textos</button>' : ''}</div>`;
+      const opcao = (valor, nome) => `<button type="button" data-leitura="${valor}" aria-pressed="${leitura === valor}">${nome}</button>`;
+      const mostrar = () => {
+        const lista = leitura === 'dia' ? doDia : todos;
+        secao.innerHTML = `<div class="secao dentro"><h2>Meus textos</h2>
+          ${doDia.length ? `<div class="leitura" role="group" aria-label="Como você quer ler">${opcao('dia', 'Para o dia a dia')}${opcao('astro', 'Com astrologia')}</div>` : ''}
+          ${lista.map(cartao).join('')}${lista.length > 5 ? '<button class="botao" type="button" data-todos>Ver todos os textos</button>' : ''}</div>`;
+      };
+      mostrar();
       secao.hidden = false;
-      secao.querySelector('button')?.addEventListener('click', (ev) => { secao.querySelectorAll('.texto[hidden]').forEach((d) => { d.hidden = false; }); ev.target.remove(); });
+      secao.addEventListener('click', (ev) => {
+        const b = ev.target.closest('button');
+        if (b?.dataset.leitura && b.dataset.leitura !== leitura) {
+          leitura = b.dataset.leitura;
+          mostrar();
+          secao.querySelector(`[data-leitura="${leitura}"]`).focus({ preventScroll: true });
+        } else if (b && 'todos' in b.dataset) { secao.querySelectorAll('.texto[hidden]').forEach((d) => { d.hidden = false; }); b.remove(); }
+      });
       // Link de um texto (#texto-...): já abre nele
-      const pedido = /^#texto-[0-9a-f-]{36}$/.test(location.hash) && document.querySelector(location.hash);
+      const pedido = doLink && document.getElementById(`texto-${doLink}`);
       if (pedido) { pedido.hidden = false; pedido.open = true; }
       if (pedido || location.hash === '#textos') {
         const descer = () => (pedido || secao).scrollIntoView({ behavior: 'instant' });
