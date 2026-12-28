@@ -22,6 +22,9 @@
     .mp-foto-linha { display: flex; gap: 1rem; align-items: center; margin-bottom: 1.2rem; }
     .mp-foto-linha label { margin: 0; cursor: pointer; }
     .mp-foto-linha label:focus-within { outline: 2px solid var(--dourado); outline-offset: 2px; }
+    .mp-textos { list-style: none; margin: 1.4rem 0 0; padding: 0; }
+    .mp-textos li { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .6rem 1rem; padding: .9rem 0; border-top: 1px solid var(--linha); }
+    .mp-textos div { flex: 1 1 240px; min-width: 0; overflow-wrap: anywhere; }
     .mp-foto-linha input { position: absolute; width: 1px; height: 1px; opacity: 0; }
   </style>
 </head>
@@ -46,6 +49,23 @@
           <a class="botao botao-dourado" id="ver" target="_blank" rel="noopener">Ver a página</a>
           <a class="botao botao-leve" id="agenda" href="agenda-especialista.html" hidden>Minha agenda de acompanhamento</a>
         </div>
+      </section>
+
+      <section class="cartao" id="cartao-textos">
+        <h2 id="textos-titulo">Meus textos</h2>
+        <p class="suave">Escreva ou cole o seu texto e publique. Ele aparece na sua página na mesma hora, do mais novo para o mais antigo.</p>
+        <form id="form-texto">
+          <label>Título <input id="tx-titulo" type="text" maxlength="160" required></label>
+          <label>Texto <small>Uma linha em branco separa os parágrafos. Para título no meio do texto, "## ". Para negrito, **assim**.</small>
+            <textarea id="tx-texto" rows="12" maxlength="20000" required></textarea></label>
+          <div class="mp-acoes">
+            <button class="botao botao-dourado" type="submit" value="publicar">Publicar</button>
+            <button class="botao botao-leve" type="submit" value="guardar" id="tx-guardar">Guardar como rascunho</button>
+            <button class="botao botao-leve" type="button" id="tx-novo" hidden>Cancelar</button>
+          </div>
+          <p class="aviso" id="aviso-texto" role="status"></p>
+        </form>
+        <ul class="mp-textos" id="tx-lista"></ul>
       </section>
 
       <section class="cartao">
@@ -89,7 +109,7 @@
   <script type="module" src="js/menu-equipe.js?v=20261218-novidades"></script>
   <script type="module">
     import { sessaoAtual, prepararFoto } from './js/portal.js?v=20261130-foto';
-    import { supabase, minhaPagina, salvarMinhaPagina, enviarFotoDaPagina, enderecoDaPagina, redesParaTexto, textoParaRedes, meusExtras, salvarMeusExtras, textoParaMensagens, vitrineParaTexto, textoParaVitrine } from './js/paginas-especialistas.js?v=20261218-mara';
+    import { supabase, minhaPagina, salvarMinhaPagina, enviarFotoDaPagina, enderecoDaPagina, redesParaTexto, textoParaRedes, meusExtras, salvarMeusExtras, textoParaMensagens, vitrineParaTexto, textoParaVitrine, meusTextos, salvarMeuTexto, apagarMeuTexto, escapar } from './js/paginas-especialistas.js?v=20261228-textos';
 
     const $ = (s) => document.querySelector(s);
     const avisar = (texto, tipo = 'ok') => { $('#aviso').textContent = texto; $('#aviso').className = `aviso aviso-${tipo}`; };
@@ -127,10 +147,51 @@
       desenhar();
       meusExtras(de).then((x) => { $('#mensagens').value = (x?.mensagens || []).join('\n'); $('#vitrine').value = vitrineParaTexto(x?.vitrine); })
         .catch((e) => { $('#form-mensagens [type="submit"]').disabled = true; avisarMensagens(e.message, 'erro'); });
+      listarTextos().catch((e) => { $('#form-texto').hidden = true; $('#tx-lista').innerHTML = `<li>${escapar(e.message)}</li>`; });
       $('#carregando').hidden = true;
       $('#pagina').hidden = false;
       if (!de) supabase.rpc('sou_especialista').then(({ data }) => { $('#agenda').hidden = data !== true; });
     }
+
+    // ---- Meus textos (supabase/119)
+    let textos = [], editando = null;
+    const avisarTexto = (texto, tipo = 'ok') => { $('#aviso-texto').textContent = texto; $('#aviso-texto').className = `aviso aviso-${tipo}`; };
+    const dia = (iso) => new Date(iso).toLocaleDateString('pt-BR', { timeZone: 'America/Sao_Paulo' });
+    async function listarTextos() {
+      textos = (await meusTextos(de)) || [];
+      $('#tx-lista').innerHTML = textos.map((t) => `<li><div><strong>${escapar(t.titulo)}</strong><br><span class="suave">${t.publicado_em ? `✓ Publicado em ${dia(t.publicado_em)}` : 'Rascunho: só você e a equipe veem'}</span></div>
+        <span><button class="botao botao-leve botao-pequeno" type="button" data-editar="${t.id}">Editar</button>
+        <button class="botao botao-leve botao-pequeno" type="button" data-apagar="${t.id}">Apagar</button></span></li>`).join('') || '<li class="suave">Nenhum texto ainda. O primeiro aparece aqui.</li>';
+    }
+    function abrirTexto(t = null) {
+      editando = t;
+      $('#tx-titulo').value = t?.titulo || '';
+      $('#tx-texto').value = t?.texto || '';
+      $('#tx-novo').hidden = !t;
+      $('#form-texto [value="publicar"]').textContent = t?.publicado_em ? 'Salvar a correção' : 'Publicar';
+      $('#tx-guardar').textContent = t?.publicado_em ? 'Tirar do ar e guardar' : 'Guardar como rascunho';
+    }
+    $('#tx-novo').addEventListener('click', () => { abrirTexto(); avisarTexto(''); $('#aviso-texto').className = 'aviso'; });
+    $('#form-texto').addEventListener('submit', async (ev) => {
+      ev.preventDefault();
+      const publicar = ev.submitter?.value !== 'guardar', botoes = ev.target.querySelectorAll('[type="submit"]');
+      botoes.forEach((b) => { b.disabled = true; });
+      try {
+        await salvarMeuTexto({ id: editando?.id, titulo: $('#tx-titulo').value, texto: $('#tx-texto').value, publicar }, de);
+        abrirTexto();
+        avisarTexto(publicar ? 'Publicado! Clique em "Ver a página" para conferir.' : 'Guardado como rascunho.');
+        await listarTextos();
+      } catch (e) { avisarTexto(e.message, 'erro'); }
+      finally { botoes.forEach((b) => { b.disabled = false; }); }
+    });
+    $('#tx-lista').addEventListener('click', async (ev) => {
+      const { editar, apagar } = ev.target.dataset, t = textos.find((x) => x.id === (editar || apagar));
+      if (!t) return;
+      if (editar) { abrirTexto(t); $('#cartao-textos').scrollIntoView(); $('#tx-titulo').focus({ preventScroll: true }); return; }
+      if (!confirm(`Apagar "${t.titulo}"? Não dá para desfazer.`)) return;
+      try { await apagarMeuTexto(t.id, de); if (editando?.id === t.id) abrirTexto(); await listarTextos(); avisarTexto('Texto apagado.'); }
+      catch (e) { avisarTexto(e.message, 'erro'); }
+    });
 
     $('#arquivo').addEventListener('change', async (ev) => {
       const arquivo = ev.target.files?.[0];

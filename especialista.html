@@ -127,6 +127,21 @@
     .tela .abrir span { display: grid; justify-items: center; align-content: center; gap: .9rem; width: 78%; aspect-ratio: 1; padding: 1.4rem; border-radius: 50%; background: var(--claro); color: var(--escuro); font: italic 400 1.35rem/1.25 var(--titulo); }
     .tela .abrir svg { width: 46px; fill: var(--forte); }
     .tela .abrir:hover svg { fill: var(--escuro); }
+    /* Meus textos: o título abre o texto ali mesmo */
+    .textos h2 { margin-bottom: 1.6rem; }
+    .texto { border-top: 2px solid var(--forte); }
+    .texto summary { display: block; position: relative; padding: 1.3rem 3rem 1.3rem 0; cursor: pointer; list-style: none; }
+    .texto summary::-webkit-details-marker { display: none; }
+    .texto summary::after { content: "+"; position: absolute; top: 1.3rem; right: .3rem; color: var(--forte); font: 400 2rem/1 var(--titulo); }
+    .texto[open] summary::after { content: "−"; }
+    .texto summary:focus-visible, .textos button:focus-visible { outline: 3px solid var(--realce); outline-offset: 3px; }
+    .texto time { color: var(--realce); font-weight: 600; font-size: .85rem; }
+    .texto summary h3 { margin: .3rem 0 .5rem; color: var(--forte); font-size: clamp(1.4rem, 2.6vw, 2rem); }
+    .texto summary p { max-width: 44em; margin: 0; }
+    .texto[open] summary p { display: none; }
+    .texto .corpo { max-width: 44em; padding-bottom: 1.8rem; font-size: 1.05rem; }
+    .texto .corpo h3 { margin: 1.4rem 0 .6rem; font-size: 1.3rem; }
+    .textos button { margin-top: 1.4rem; border: 0; font: 700 1rem Montserrat, sans-serif; cursor: pointer; }
     .suporte-botao, .suporte-botao:hover { background: var(--escuro) !important; }
     .fim .dentro { padding-right: clamp(1.2rem, 4vw, 2.5rem); }
     .recado { max-width: 620px; margin: 12vh auto; padding: 0 1.5rem; }
@@ -152,7 +167,7 @@
   <div id="pagina" aria-live="polite"><p class="recado">Carregando…</p></div>
 
   <script type="module">
-    import { paginaDaEspecialista, enderecoDaPagina, textoFormatado, escapar, idYoutube } from './js/paginas-especialistas.js?v=20261218-mara';
+    import { paginaDaEspecialista, textosDaEspecialista, enderecoDaPagina, textoFormatado, escapar, idYoutube } from './js/paginas-especialistas.js?v=20261228-textos';
 
     const alvo = document.querySelector('#pagina');
     const endereco = (new URLSearchParams(location.search).get('e') || '').trim().toLowerCase();
@@ -219,6 +234,7 @@
           </div></section>
           <div class="franja"></div>
           ${ev ? `<section class="apresenta"><div class="dentro">${chamadaHTML}${acoes('botao--contorno')}</div></section>` : ''}
+          <section class="textos" id="textos" hidden></section>
           <section class="mensagem" id="mensagem" hidden></section>
           ${p.oferece ? `<section class="secao dentro" id="ofereco"><h2>O que ofereço</h2>${ofertas(p.oferece)}</section>` : ''}
           ${obras(p.vitrine)}
@@ -231,6 +247,7 @@
         <div class="franja"></div><footer class="fim"><div class="dentro"><strong>${nome}</strong><a href="index.html#quem-somos">Parte da comunidade Entre Estrelas</a></div></footer>`;
       cabecalho(p);
       mensagens(p);
+      textos(p);
     }
 
     // Próxima palestra: "Quarta-feira, 23 de dezembro, às 20h", sempre no horário de Brasília
@@ -251,6 +268,35 @@
       return `<section class="vitrine"><div class="secao dentro"><h2>Livros e cursos</h2>${itens.map((o) => { const [tipo, texto] = loja(o.link);
         return `<article class="obra"><div>${tipo ? `<small>${tipo}</small>` : ''}<h3>${escapar(o.titulo)}</h3></div>
           <div>${o.texto ? `<p>${escapar(o.texto)}</p>` : ''}<a class="botao" href="${escapar(o.link)}" target="_blank" rel="noopener noreferrer">${texto}</a></div></article>`; }).join('')}</div></section>`;
+    }
+
+    // "Meus textos": os 5 mais novos à vista; o resto abre no botão. Sem nenhum, a seção não aparece.
+    async function textos(p) {
+      const lista = await textosDaEspecialista(p.endereco).catch(() => []); // sem o SQL 119, a página segue igual
+      if (!lista?.length) return;
+      const secao = document.querySelector('#textos');
+      const dia = (iso) => new Date(iso).toLocaleDateString('pt-BR', { timeZone: 'America/Sao_Paulo', day: 'numeric', month: 'long', year: 'numeric' });
+      const trecho = (t) => { const x = t.replace(/\[([^\]]+)\]\([^)]*\)/g, '$1').replace(/^#+ |[*]/gm, '').replace(/\s+/g, ' ').trim(); return x.length > 170 ? `${x.slice(0, 170).replace(/\s\S*$/, '').replace(/[.,;:!?]+$/, '')}…` : x; };
+      const cartao = (t, i) => {
+        const link = `https://entreestrelas.com/${enderecoDaPagina(p.endereco)}#texto-${t.id}`;
+        return `<details class="texto" id="texto-${t.id}"${i > 4 ? ' hidden' : ''}>
+          <summary><time datetime="${escapar(t.publicado_em)}">${dia(t.publicado_em)}</time><h3>${escapar(t.titulo)}</h3><p>${escapar(trecho(t.texto))}</p></summary>
+          <div class="corpo">${textoFormatado(t.texto)}<p><a href="https://wa.me/?text=${encodeURIComponent(`${t.titulo}\n${link}`)}" target="_blank" rel="noopener noreferrer">Enviar este texto no WhatsApp</a></p></div></details>`;
+      };
+      secao.innerHTML = `<div class="secao dentro"><h2>Meus textos</h2>${lista.map(cartao).join('')}${lista.length > 5 ? '<button class="botao" type="button">Ver todos os textos</button>' : ''}</div>`;
+      secao.hidden = false;
+      secao.querySelector('button')?.addEventListener('click', (ev) => { secao.querySelectorAll('.texto[hidden]').forEach((d) => { d.hidden = false; }); ev.target.remove(); });
+      // Link de um texto (#texto-...): já abre nele
+      const pedido = /^#texto-[0-9a-f-]{36}$/.test(location.hash) && document.querySelector(location.hash);
+      if (pedido) { pedido.hidden = false; pedido.open = true; }
+      if (pedido || location.hash === '#textos') {
+        const descer = () => (pedido || secao).scrollIntoView({ behavior: 'instant' });
+        descer();
+        // A foto e as letras chegam depois e empurram a página: confere de novo, se a pessoa ainda não rolou
+        const parar = new AbortController();
+        for (const ev of ['wheel', 'touchstart', 'keydown', 'mousedown']) addEventListener(ev, () => parar.abort(), { once: true, passive: true });
+        for (const ms of [400, 1200]) setTimeout(() => { if (!parar.signal.aborted) descer(); }, ms);
+      }
     }
 
     // "Receba uma mensagem minha": sorteia um dos vídeos cadastrados em Minha página. Sem nenhum, a seção não aparece.

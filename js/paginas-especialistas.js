@@ -12,6 +12,13 @@ const rpc = async (nome, args) => {
   throw new Error(msg && !/fetch|JWT/i.test(msg) ? msg : 'Não foi possível conectar. Tente de novo.');
 };
 
+// "Meus textos" (supabase/119)
+const semTextos = (e) => { throw new Error(/SQL 104/.test(e.message) ? 'Os textos ainda não foram ativados no banco (falta rodar o SQL 119).' : e.message); };
+export const textosDaEspecialista = (endereco) => rpc('textos_da_especialista', { p_endereco: endereco });
+export const meusTextos = (cliente = null) => rpc('meus_textos', { p_cliente: cliente }).catch(semTextos);
+export const salvarMeuTexto = ({ id, titulo, texto, publicar }, cliente = null) => rpc('salvar_meu_texto', { p_id: id || null, p_titulo: titulo, p_texto: texto, p_publicar: publicar, p_cliente: cliente }).catch(semTextos);
+export const apagarMeuTexto = (id, cliente = null) => rpc('apagar_meu_texto', { p_id: id, p_cliente: cliente }).catch(semTextos);
+
 export const enderecoDaPagina = (endereco) => `especialista.html?e=${encodeURIComponent(endereco)}`;
 export const paginaDaEspecialista = (endereco) => rpc('pagina_da_especialista', { p_endereco: endereco });
 export const minhaPagina = (cliente = null) => rpc('minha_pagina', { p_cliente: cliente });
