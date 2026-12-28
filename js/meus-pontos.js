@@ -85,6 +85,8 @@ const ACOES = [
   { acao: 'inscricao_evento', texto: 'Se inscrever numa live ou encontro', por: 'por inscrição', link: 'minha-area.html#cartao-topo' },
   { acao: 'video_assistido', texto: 'Assistir a um vídeo no Hoje ou no Inspira·Ação', por: 'por vídeo', dica: 'Dentro da página do site', link: 'inspiracao/' },
   { acao: 'video_comentado', texto: 'Comentar um vídeo no Hoje ou no Inspira·Ação', por: 'por comentário', link: 'hoje/' },
+  { acao: 'artigo_curtido', texto: 'Curtir um artigo da Mara', por: 'por artigo', dica: 'Entre na sua conta antes de curtir', link: 'mara/#textos' },
+  { acao: 'artigo_comentado', texto: 'Comentar um artigo da Mara', por: 'por artigo', link: 'mara/#textos' },
   { acao: 'foto_publica', texto: 'Mostrar a sua foto no site', dica: 'Todo mês, enquanto ela estiver à mostra', link: 'minha-area.html#foto-trocar', foto: true },
   { acao: 'indicacao_enviada', texto: 'Indicar alguém', por: 'por indicação enviada', extra: 'indicacao_entrou', quando: 'quando a pessoa entra na comunidade', link: 'indicar.html' },
   { acao: 'presente_comprado', texto: 'Presentear alguém', por: 'por presente', extra: 'presente_aberto', quando: 'quando a pessoa abre o presente', link: 'minha-area.html#cartao-presentear' },

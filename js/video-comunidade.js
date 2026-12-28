@@ -6,7 +6,8 @@
 // Como usar na página: o iframe do YouTube leva "enablejsapi=1" no endereço e o atributo
 // data-video="<chave>"; o lugar dos comentários é <div data-comentarios="<chave>"></div>.
 // Depois de desenhar (e a cada vez que redesenhar), chame ligarVideos(raiz).
-// A chave é "hoje-<coluna>-<dia>" ou "video-<id>".
+// A chave é "hoje-<coluna>-<dia>", "video-<id>" ou "artigo-<id>" (página das especialistas).
+// Opcionais no lugar dos comentários: data-convite (o texto do campo), data-voltar (para onde volta depois de entrar) e data-aberto.
 
 let opcoes = { supabase: null, base: '', voltar: '' };
 let logado = null;       // Promise<boolean>
@@ -15,7 +16,7 @@ let apiYoutube = null;   // Promise<YT>
 const registrados = new Set();
 
 const escapar = (t) => String(t ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-const chaveValida = (k) => /^(hoje|video)-[a-z0-9-]{2,60}$/.test(k || '');
+const chaveValida = (k) => /^(hoje|video|artigo)-[a-z0-9-]{2,60}$/.test(k || '');
 
 const css = `
 .vc-comentarios { margin-top: .8rem; font-size: .92rem; text-align: left; }
@@ -71,10 +72,10 @@ async function montarComentarios(caixa) {
   const chave = caixa.dataset.comentarios;
   if (!chaveValida(chave) || !opcoes.supabase) { caixa.hidden = true; return; }
   const sim = await logado;
-  const entrar = `${opcoes.base}entrar.html?voltar=${encodeURIComponent(opcoes.voltar || location.pathname.replace(/^\//, ''))}`;
-  caixa.innerHTML = `<details class="vc-comentarios"><summary>💬 Comentários <span class="vc-total"></span></summary>
+  const entrar = `${opcoes.base}entrar.html?voltar=${encodeURIComponent(caixa.dataset.voltar || opcoes.voltar || location.pathname.replace(/^\//, ''))}`;
+  caixa.innerHTML = `<details class="vc-comentarios"${'aberto' in caixa.dataset ? ' open' : ''}><summary>💬 Comentários <span class="vc-total"></span></summary>
     <div class="vc-lista"><p class="suave" style="margin:0">Carregando…</p></div>
-    ${sim ? `<form class="vc-form"><textarea rows="2" maxlength="1000" placeholder="O que esse vídeo despertou em você? 💛" aria-label="Seu comentário" required></textarea>
+    ${sim ? `<form class="vc-form"><textarea rows="2" maxlength="1000" placeholder="${escapar(caixa.dataset.convite || 'O que esse vídeo despertou em você? 💛')}" aria-label="Seu comentário" required></textarea>
         <button class="botao botao-pequeno" type="submit">Comentar</button><p class="vc-aviso" role="status" hidden></p><p class="vc-dica" hidden></p></form>`
       : `<a class="botao botao-pequeno" href="${entrar}">Entrar para comentar</a>`}
   </details>`;

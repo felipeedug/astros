@@ -139,7 +139,7 @@
   <script type="module" src="js/menu-equipe.js?v=20261218-novidades"></script>
   <script type="module">
     import { sessaoAtual, prepararFoto } from './js/portal.js?v=20261130-foto';
-    import { supabase, minhaPagina, salvarMinhaPagina, enviarFotoDaPagina, enderecoDaPagina, redesParaTexto, textoParaRedes, meusExtras, salvarMeusExtras, textoParaMensagens, vitrineParaTexto, textoParaVitrine, meusTextos, salvarMeuTexto, apagarMeuTexto, prepararImagem, escapar } from './js/paginas-especialistas.js?v=20261228-artigos';
+    import { supabase, minhaPagina, salvarMinhaPagina, enviarFotoDaPagina, enderecoDaPagina, redesParaTexto, textoParaRedes, meusExtras, salvarMeusExtras, textoParaMensagens, vitrineParaTexto, textoParaVitrine, meusTextos, salvarMeuTexto, apagarMeuTexto, prepararImagem, reacoesDosArtigos, resumoDasReacoes, escapar } from './js/paginas-especialistas.js?v=20261228-curtir';
 
     const $ = (s) => document.querySelector(s);
     const avisar = (texto, tipo = 'ok') => { $('#aviso').textContent = texto; $('#aviso').className = `aviso aviso-${tipo}`; };
@@ -197,7 +197,9 @@
       $('#tx-extras').hidden = !completo; // sem o SQL 120: só título e texto
       $('#tx-tema-caixa').hidden = textos.length > 0 && !('tema' in textos[0]); // sem o SQL 123
       $('#tx-temas').innerHTML = [...new Set([...textos.map((t) => t.tema).filter(Boolean), ...TEMAS])].map((t) => `<option value="${escapar(t)}"></option>`).join('');
-      $('#tx-lista').innerHTML = textos.map((t) => `<li><div><strong>${escapar(t.titulo)}</strong><br><span class="suave">${t.publicado_em ? `✓ Publicado em ${dia(t.publicado_em)}` : 'Rascunho: só você e a equipe veem'}${t.texto_dia ? ` · versão para todos${SITUACAO_DIA[t.dia_situacao] || ''}` : ''}${t.imagem_url ? ' · com imagem' : ''}${t.tema ? ` · tema: ${escapar(t.tema)}` : ''}</span>${t.dia_comentario ? `<br><span class="suave">Ajuste pedido: “${escapar(t.dia_comentario)}”</span>` : ''}</div>
+      const reacoes = await reacoesDosArtigos(pagina.endereco).catch(() => new Map()); // sem o SQL 125
+      const curtidas = (t) => { const r = t.publicado_em && resumoDasReacoes(reacoes.get(t.id)); return r ? `<br><a href="${escapar(enderecoDaPagina(pagina.endereco))}#texto-${t.id}" target="_blank" rel="noopener">${r}</a>` : ''; };
+      $('#tx-lista').innerHTML = textos.map((t) => `<li><div><strong>${escapar(t.titulo)}</strong><br><span class="suave">${t.publicado_em ? `✓ Publicado em ${dia(t.publicado_em)}` : 'Rascunho: só você e a equipe veem'}${t.texto_dia ? ` · versão para todos${SITUACAO_DIA[t.dia_situacao] || ''}` : ''}${t.imagem_url ? ' · com imagem' : ''}${t.tema ? ` · tema: ${escapar(t.tema)}` : ''}</span>${curtidas(t)}${t.dia_comentario ? `<br><span class="suave">Ajuste pedido: “${escapar(t.dia_comentario)}”</span>` : ''}</div>
         <span><button class="botao botao-leve botao-pequeno" type="button" data-editar="${t.id}">Editar</button>
         <button class="botao botao-leve botao-pequeno" type="button" data-apagar="${t.id}">Apagar</button></span></li>`).join('') || '<li class="suave">Nenhum artigo ainda. O primeiro aparece aqui.</li>';
     }

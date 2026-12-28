@@ -31,6 +31,22 @@ export const salvarMeuTexto = ({ id, publicar, ...dados }, cliente = null, compl
   : rpc('salvar_meu_texto', { p_id: id || null, p_titulo: dados.titulo, p_texto: dados.texto, p_publicar: publicar, p_cliente: cliente })).catch(semTextos);
 export const apagarMeuTexto = (id, cliente = null) => rpc('apagar_meu_texto', { p_id: id, p_cliente: cliente }).catch(semTextos);
 
+// Curtir e comentar os artigos (supabase/125). Quem não entrou no site curte com um código sorteado pelo navegador.
+export const EMOJIS = [['amei', '❤️', 'Amei'], ['parabens', '👏', 'Parabéns'], ['pensei', '💡', 'Me fez pensar'], ['gratidao', '🙏', 'Gratidão']];
+let codigoVisitante = null;
+function visitante() {
+  try { codigoVisitante = localStorage.getItem('ee-visitante') || codigoVisitante; } catch { /* sem memória no navegador */ }
+  if (!/^[0-9a-f-]{36}$/.test(codigoVisitante || '')) {
+    codigoVisitante = crypto.randomUUID ? crypto.randomUUID() : '10000000-1000-4000-8000-100000000000'.replace(/[018]/g, (c) => (c ^ (crypto.getRandomValues(new Uint8Array(1))[0] & (15 >> (c / 4)))).toString(16));
+    try { localStorage.setItem('ee-visitante', codigoVisitante); } catch { /* vale só nesta visita */ }
+  }
+  return codigoVisitante;
+}
+export const reacoesDosArtigos = async (endereco) => new Map((await rpc('reacoes_dos_artigos', { p_endereco: endereco, p_visitante: visitante() }) || []).map((r) => [r.id, r]));
+export const reagirAoArtigo = (id, emoji) => rpc('reagir_ao_artigo', { p_texto: id, p_emoji: emoji, p_visitante: visitante() });
+// "❤️ 3  👏 1  💬 2"
+export const resumoDasReacoes = (r) => (r ? [...EMOJIS.filter(([c]) => r.total[c]).map(([c, e]) => `${e} ${r.total[c]}`), r.comentarios ? `💬 ${r.comentarios}` : ''].filter(Boolean).join('  ') : '');
+
 // Link para mandar a alguém: quem tem pasta própria (mara/) usa o endereço curto, que leva o card com a foto
 export const linkPublico = (endereco) => new URL(endereco === 'mara' ? '/mara' : enderecoDaPagina(endereco), 'https://entreestrelas.com/');
 export const enderecoDaPagina = (endereco) => `especialista.html?e=${encodeURIComponent(endereco)}`;

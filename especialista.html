@@ -109,6 +109,21 @@
     .tema { display: inline-block; margin-left: .5rem; padding: .1rem .7rem; border-radius: 999px; background: var(--medio); color: var(--escuro); font-weight: 600; font-size: .78rem; }
     .compartilhar { display: inline-flex; align-items: center; gap: .6rem; }
     .compartilhar svg { width: 1.2em; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+    /* Curtir e comentar */
+    .conversa { margin-top: 1.8rem; padding-top: 1.3rem; border-top: 1px solid var(--medio); }
+    .conversa > p { margin: 0 0 .7rem; color: var(--escuro); font-weight: 600; }
+    .reacoes { display: flex; flex-wrap: wrap; gap: .5rem; }
+    .reacoes button { display: inline-flex; align-items: center; gap: .45rem; padding: .5rem .9rem; border: 2px solid var(--medio); border-radius: 999px; background: #fff; color: var(--tinta); font: 600 .88rem/1.2 Montserrat, sans-serif; cursor: pointer; }
+    .reacoes button:hover { border-color: var(--forte); }
+    .reacoes button[aria-pressed="true"] { border-color: var(--forte); background: var(--medio); color: var(--escuro); }
+    .reacoes span { font-size: 1.25rem; line-height: 1; }
+    .conversa .dica { margin: .6rem 0 0; color: var(--tinta); font-weight: 400; font-size: .85rem; }
+    .conversa .vc-comentarios { margin-top: 1.3rem; }
+    .conversa .vc-comentarios > summary, .conversa .vc-topo strong { color: var(--escuro); }
+    .conversa .vc-comentarios > summary { background: var(--medio); }
+    .conversa .vc-avatar { border-color: var(--medio); background: var(--forte); color: #fff; }
+    .conversa .vc-topo, .conversa .vc-dica, .conversa .vc-apagar { color: var(--tinta); }
+    .resumo-reacoes { display: block; margin-top: .7rem; font-weight: 600; font-size: .85rem; white-space: pre-wrap; }
     /* Tudo o que foi publicado, por data ou por tema */
     .indice .leitura { display: flex; margin: .9rem 0 .4rem; }
     .indice .leitura button { flex: 1; padding: .45rem .6rem; font-size: .85rem; }
@@ -164,7 +179,8 @@
   <div id="pagina" aria-live="polite"><p class="recado">Carregando…</p></div>
 
   <script type="module">
-    import { paginaDaEspecialista, textosDaEspecialista, enderecoDaPagina, linkPublico, textoFormatado, escapar, idYoutube } from './js/paginas-especialistas.js?v=20261228-artigos';
+    import { configurarVideos, ligarVideos } from './js/video-comunidade.js?v=20261228-curtir';
+    import { supabase, EMOJIS, reacoesDosArtigos, reagirAoArtigo, resumoDasReacoes, paginaDaEspecialista, textosDaEspecialista, enderecoDaPagina, linkPublico, textoFormatado, escapar, idYoutube } from './js/paginas-especialistas.js?v=20261228-curtir';
 
     const alvo = document.querySelector('#pagina');
     const endereco = (new URLSearchParams(location.search).get('e') || '').trim().toLowerCase();
@@ -201,7 +217,7 @@
         ${grupos.length ? `<div class="grade">${grupos.map((g) => `<div class="cartao"><h3>${g}</div>`).join('')}</div>` : ''}`;
     }
 
-    function desenhar(p, textos) {
+    function desenhar(p, textos, reacoes, entrou) {
       if (p.tema) document.body.dataset.tema = p.tema;
       const nome = escapar(p.nome);
       const redes = (p.redes || []).filter((r) => /^https:\/\//.test(r?.url || ''))
@@ -252,7 +268,7 @@
         <div class="franja"></div><footer class="fim"><div class="dentro"><strong>${nome}</strong><a href="index.html#quem-somos">Parte da comunidade Entre Estrelas</a></div></footer>`;
       cabecalho(p);
       if (videos.length) mensagens(p, videos);
-      if (textos.length) mostrarTextos(p, textos);
+      if (textos.length) mostrarTextos(p, textos, reacoes, entrou);
     }
 
     // Próxima palestra: "Quarta-feira, 23 de dezembro, às 20h", sempre no horário de Brasília
@@ -274,7 +290,7 @@
     }
 
     // Artigos: o mais novo fica aberto, com a imagem; os outros, em cartões. Tocar num cartão abre aquele texto no lugar principal.
-    function mostrarTextos(p, todos) {
+    function mostrarTextos(p, todos, reacoes, entrou) {
       // Duas leituras: "astro" (o original, o padrão) e "dia" (Para todos: sem termos técnicos, a que o Entre Estrelas divulga).
       // O filtro só aparece se algum texto tiver as duas. Link direto: ?leitura=todos (o antigo, ?leitura=dia, continua valendo)
       const doDia = todos.filter((t) => t.texto_dia).map((t) => ({ ...t, titulo: t.titulo_dia || t.titulo, texto: t.texto_dia, imagem_url: t.imagem_no_dia ? t.imagem_url : null }));
@@ -298,11 +314,14 @@
           ${doDia.length ? `<div class="leitura" role="group" aria-label="Como você quer ler">${opcao('astro', 'Para astrólogos')}${opcao('dia', 'Para todos')}</div>` : ''}</div>
           <article class="cartao aberto" id="texto-${t.id}">${t.imagem_url ? `<img src="${escapar(t.imagem_url)}" alt="Imagem do artigo ${escapar(t.titulo)}">` : ''}
             <div class="corpo">${dia(t.publicado_em)}${t.tema ? `<span class="tema">${escapar(t.tema)}</span>` : ''}<h2>${escapar(t.titulo)}</h2>${textoFormatado(t.texto)}
-              <button class="botao compartilhar" type="button" data-compartilhar><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/></svg><span role="status">Compartilhar</span></button></div></article>`;
+              <button class="botao compartilhar" type="button" data-compartilhar><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/></svg><span role="status">Compartilhar</span></button>
+              ${reacoes ? `<div class="conversa"><p>O que este artigo despertou em você?</p><div class="reacoes" role="group" aria-label="Curtir este artigo"></div><p class="dica" role="status" hidden></p>
+                <div data-comentarios="artigo-${t.id}" data-aberto data-convite="Escreva para ${escapar(p.nome.split(' ')[0])}" data-voltar="especialista.html?e=${encodeURIComponent(p.endereco)}#texto-${t.id}"></div></div>` : ''}</div></article>`;
+        if (reacoes) { desenharReacoes(t.id); ligarVideos(secao); }
         const resto = lista.filter((x) => x !== t), aVista = tudo ? resto : resto.slice(0, 6);
         outros.hidden = !resto.length;
         outros.innerHTML = `<h2>Outros artigos</h2><div class="outros">${aVista.map((x) => `<a class="cartao" href="#texto-${x.id}">${x.imagem_url
-          ? `<img src="${escapar(x.imagem_url)}" alt="" loading="lazy">` : '<div class="sem-foto"></div>'}<div>${dia(x.publicado_em)}<h3>${escapar(x.titulo)}</h3><p>${escapar(trecho(x.texto))}</p></div></a>`).join('')}</div>
+          ? `<img src="${escapar(x.imagem_url)}" alt="" loading="lazy">` : '<div class="sem-foto"></div>'}<div>${dia(x.publicado_em)}<h3>${escapar(x.titulo)}</h3><p>${escapar(trecho(x.texto))}</p>${reacoes ? `<span class="resumo-reacoes">${resumoDasReacoes(reacoes.get(x.id))}</span>` : ''}</div></a>`).join('')}</div>
           ${aVista.length < resto.length ? '<button class="botao" type="button" data-todos>Ver todos os artigos</button>' : ''}`;
         mostrarIndice(lista, t);
       }
@@ -320,6 +339,33 @@
         const botao = (valor, nome) => `<button type="button" data-ordem="${valor}" aria-pressed="${(porTema ? 'tema' : 'data') === valor}">${nome}</button>`;
         indice.innerHTML = `<h2>Todos os artigos</h2>${temTema ? `<div class="leitura" role="group" aria-label="Organizar os artigos">${botao('data', 'Por data')}${botao('tema', 'Por tema')}</div>` : ''}
           <div class="lista">${partes.map((g, i) => `<details${i === 0 || partes.length < 4 || g.itens.includes(atual) ? ' open' : ''}><summary>${escapar(g.nome)} <small>(${g.itens.length})</small></summary><ul>${g.itens.map((t) => `<li><a href="#texto-${t.id}"${t === atual ? ' aria-current="true"' : ''}>${dia(t.publicado_em)}${escapar(t.titulo)}</a></li>`).join('')}</ul></details>`).join('')}</div>`;
+      }
+      // Curtir: um toque marca, outro toque tira, outro emoji troca
+      function desenharReacoes(id) {
+        const r = reacoes.get(id) || { total: {}, minha: null };
+        secao.querySelector('.reacoes').innerHTML = EMOJIS.map(([codigo, emoji, nome]) => `<button type="button" data-emoji="${codigo}" aria-pressed="${r.minha === codigo}"><span aria-hidden="true">${emoji}</span>${nome}${r.total[codigo] ? ` <b>${r.total[codigo]}</b>` : ''}</button>`).join('');
+      }
+      async function curtir(codigo) {
+        const id = secao.querySelector('.aberto').id.slice(6), dica = secao.querySelector('.conversa .dica');
+        const antes = reacoes.get(id) || { id, total: {}, minha: null, comentarios: 0 };
+        const novo = antes.minha === codigo ? null : codigo, total = { ...antes.total };
+        if (antes.minha) total[antes.minha] -= 1;
+        if (novo) total[novo] = (total[novo] || 0) + 1;
+        const naTela = () => secao.querySelector('.aberto')?.id === `texto-${id}`;
+        reacoes.set(id, { ...antes, total, minha: novo });
+        desenharReacoes(id);
+        secao.querySelector(`[data-emoji="${codigo}"]`).focus({ preventScroll: true });
+        try {
+          await reagirAoArtigo(id, novo);
+          if (!naTela()) return;
+          dica.hidden = !novo || entrou;
+          dica.innerHTML = `Que bom! Já faz parte da comunidade? <a href="entrar.html?voltar=${encodeURIComponent(`especialista.html?e=${p.endereco}#texto-${id}`)}">Entre na sua conta</a> e curta de novo: vale pontos na sua Jornada.`;
+        } catch (e) {
+          reacoes.set(id, antes);
+          if (!naTela()) return;
+          desenharReacoes(id);
+          dica.textContent = e.message; dica.hidden = false;
+        }
       }
       // Compartilhar: abre a lista de aplicativos do celular; onde isso não existe, copia o link
       async function enviar(botao) {
@@ -341,7 +387,10 @@
         mostrar();
         indice.querySelector(`[data-ordem="${ordem}"]`).focus({ preventScroll: true });
       });
-      secao.addEventListener('click', (ev) => {
+      let salvando = false;
+      secao.addEventListener('click', async (ev) => {
+        const emoji = ev.target.closest('[data-emoji]')?.dataset.emoji;
+        if (emoji) { if (!salvando) { salvando = true; await curtir(emoji); salvando = false; } return; }
         const botao = ev.target.closest('[data-compartilhar]');
         if (botao) { enviar(botao); return; }
         const nova = ev.target.closest('[data-leitura]')?.dataset.leitura;
@@ -388,8 +437,11 @@
 
     try {
       // Se os textos não vierem, a página abre sem eles
-      const [p, textos] = endereco ? await Promise.all([paginaDaEspecialista(endereco), textosDaEspecialista(endereco).catch(() => [])]) : [];
-      if (p) desenhar(p, textos || []);
+      const [p, textos, reacoes, entrou] = endereco ? await Promise.all([paginaDaEspecialista(endereco), textosDaEspecialista(endereco).catch(() => []),
+        reacoesDosArtigos(endereco).catch(() => null), // sem o SQL 125: página sem curtir nem comentar
+        supabase.auth.getSession().then(({ data }) => Boolean(data?.session), () => false)]) : [];
+      if (p && reacoes) configurarVideos({ supabase });
+      if (p) desenhar(p, textos || [], reacoes, entrou);
       else { meta('name', 'robots', 'noindex'); recado('Página não encontrada', 'Confira o endereço ou conheça as pessoas do Entre Estrelas.'); }
     } catch (e) {
       console.error(e);
