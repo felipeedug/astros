@@ -31,6 +31,8 @@ export const salvarMeuTexto = ({ id, publicar, ...dados }, cliente = null, compl
   : rpc('salvar_meu_texto', { p_id: id || null, p_titulo: dados.titulo, p_texto: dados.texto, p_publicar: publicar, p_cliente: cliente })).catch(semTextos);
 export const apagarMeuTexto = (id, cliente = null) => rpc('apagar_meu_texto', { p_id: id, p_cliente: cliente }).catch(semTextos);
 
+// Link para mandar a alguém: quem tem pasta própria (mara/) usa o endereço curto, que leva o card com a foto
+export const linkPublico = (endereco) => new URL(endereco === 'mara' ? '/mara' : enderecoDaPagina(endereco), 'https://entreestrelas.com/');
 export const enderecoDaPagina = (endereco) => `especialista.html?e=${encodeURIComponent(endereco)}`;
 export const paginaDaEspecialista = (endereco) => rpc('pagina_da_especialista', { p_endereco: endereco });
 export const minhaPagina = (cliente = null) => rpc('minha_pagina', { p_cliente: cliente });
