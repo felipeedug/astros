@@ -51,7 +51,7 @@
       #g-pdf { display: block; color: #1B3A5C; font: 500 14pt/1.45 Montserrat, sans-serif; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
       #g-pdf section { position: relative; box-sizing: border-box; width: 210mm; height: 296.5mm; padding: 17mm 18mm 18mm; overflow: hidden; background: #FBF7EE; break-after: page; } #g-pdf section:last-child { break-after: auto; }
       #g-pdf h1, #g-pdf h2, #g-pdf h3 { margin: 0 0 5mm; color: inherit; font-family: 'Playfair Display', Georgia, serif; line-height: 1.15; } #g-pdf h2 { font-size: 27pt; } #g-pdf h3 { margin: 0; font-size: 16pt; }
-      #g-pdf p { margin: 0 0 3mm; } #g-pdf li { margin-bottom: 2mm; } #g-pdf ol { margin: 0; padding-left: 8mm; }
+      #g-pdf p { margin: 0 0 3mm; } #g-pdf li { margin-bottom: 2mm; } #g-pdf ol, #g-pdf ul { margin: 0; padding-left: 8mm; }
       #g-pdf footer { position: absolute; left: 12mm; right: 12mm; bottom: 7mm; font-size: 10pt; text-align: center; color: #6B5A33; }
       #g-pdf .capa { display: flex; flex-direction: column; align-items: center; justify-content: space-between; padding: 22mm 15mm 26mm; background: #15304D; color: #FBF7EE; text-align: center; } #g-pdf .capa footer { color: #F0C75E; }
       #g-pdf .capa h1 { margin: 0; font-size: 38pt; } #g-pdf .marca { height: 21mm; } #g-pdf .foto { width: 158mm; height: 102mm; object-fit: cover; border: 1mm solid #F0C75E; border-radius: 5mm; } #g-pdf .capa p { margin: 0; } #g-pdf .ouro { color: #F0C75E; }
@@ -59,8 +59,8 @@
       #g-pdf .escolha { margin-bottom: 7mm; padding: 5mm 6mm 6mm; border: .4mm solid #DDD3C0; border-radius: 4mm; background: #fff; } #g-pdf .escolha p { margin: 0 0 3mm; } #g-pdf .escolha .junto { margin: 0; padding: 4mm 5mm; border-radius: 3mm; background: #15304D; color: #FBF7EE; } #g-pdf .junto b { color: #F0C75E; }
       #g-pdf .simbolo { display: grid; grid-template-columns: 17mm 1fr; gap: 5mm; align-items: center; margin-bottom: 3mm; } #g-pdf .simbolo svg { width: 17mm; } #g-pdf .escolha h3 { font-size: 19pt; } #g-pdf .escolha .qual { margin: .5mm 0 0; font-weight: 700; color: #8A5A12; }
       #g-pdf .tabela p { margin: 0 0 1.8mm; padding: 2.2mm 5mm; border-radius: 2mm; background: #F6ECD6; font-size: 13pt; line-height: 1.35; } #g-pdf .tabela .minha { box-shadow: inset 0 0 0 .8mm #C9A227; background: #FFF8E3; }
-      #g-pdf blockquote { margin: 0; padding: 6mm 7mm; border-radius: 4mm; background: #15304D; color: #FBF7EE; font: italic 600 17pt/1.45 'Playfair Display', Georgia, serif; } #g-pdf .segundo { margin-top: 9mm; }
-      #g-pdf .tri { width: 62mm; margin: 0 auto 5mm; } #g-pdf .trimestre { margin: 5mm 0 0; } #g-pdf .linhas i { display: block; height: 11.5mm; border-bottom: .3mm solid #B9AD96; }
+      #g-pdf blockquote { margin: 0; padding: 6mm 7mm; border-radius: 4mm; background: #15304D; color: #FBF7EE; font: italic 600 17pt/1.45 'Playfair Display', Georgia, serif; } #g-pdf .segundo { margin-top: 12mm; } #g-pdf .aviso-material { margin-top: 5mm; padding: 4mm 5mm; border-radius: 3mm; background: #F6ECD6; font-weight: 600; }
+      #g-pdf .tri { width: 84mm; margin: 0 auto 8mm; } #g-pdf .trimestre { margin: 5mm 0 0; } #g-pdf .linhas i { display: block; height: 11.5mm; border-bottom: .3mm solid #B9AD96; }
     }
   </style>
 </head>
@@ -93,15 +93,16 @@
   </main>
   <script type="module">
     // Guia que a pessoa comprou (supabase/131). O texto vem do banco e só chega para quem tem acesso.
-    import { supabase, sessaoAtual, meuCadastro, mapaProprio } from './js/portal.js?v=20261130-foto';
+    import { supabase, sessaoAtual, meuCadastro, mapaProprio, admBuscarCliente } from './js/portal.js?v=20261130-foto';
     const $ = (s) => document.querySelector(s);
     const slug = (new URLSearchParams(location.search).get('g') || '').replace(/[^a-z0-9-]/g, '');
     const FOTOS = { talisma: 'images/guias/talisma.jpg' };
+    const alvo = new URLSearchParams(location.search).get('cliente'); // a administração gera para outra pessoa (Painel → Clientes → Talismã)
     const chave = `ee-guia-${slug}`;
-    const FERRAMENTAS = { talisma: './js/guia-talisma.js?v=20261229d' }; // escolhas e PDF com o nome
+    const FERRAMENTAS = { talisma: './js/guia-talisma.js?v=20261229e' }; // escolhas e PDF com o nome
     let guia, escrito = {}, ferramenta = null, extra = {};
-    const guardar = () => { try { localStorage.setItem(chave, JSON.stringify(escrito)); } catch { /* sem localStorage */ } };
-    try { escrito = JSON.parse(localStorage.getItem(chave)) || {}; } catch { /* sem localStorage */ }
+    const guardar = () => { if (alvo) return; try { localStorage.setItem(chave, JSON.stringify(escrito)); } catch { /* sem localStorage */ } };
+    if (!alvo) try { escrito = JSON.parse(localStorage.getItem(chave)) || {}; } catch { /* sem localStorage */ }
 
     function mostrarGrupo() {
       $('#g-grupo').hidden = !guia.grupo;
@@ -132,6 +133,7 @@
         if (!await sessaoAtual()) { location.replace(`entrar.html?voltar=${encodeURIComponent(`guia.html?g=${slug}`)}`); return; }
         const { data, error } = await supabase.rpc('meu_guia', { p_slug: slug });
         if (error) throw error;
+        if (alvo && data && !data.admin) { location.replace(`guia.html?g=${slug}`); return; }
         if (!data) { aviso.innerHTML = `Este guia é de quem já faz parte desta vivência. Se você comprou, entre com o mesmo e-mail da compra. <a href="produto.html?p=${slug}">Conhecer a vivência</a>`; return; }
         guia = data;
         document.title = `Entre Estrelas: ${guia.nome}`;
@@ -141,13 +143,15 @@
         $('#g-equipe').hidden = !guia.admin; $('#g-equipe').link.value = guia.grupo || '';
         if (FERRAMENTAS[slug]) {
           ferramenta = await import(FERRAMENTAS[slug]);
-          const eu = await meuCadastro();
+          const eu = alvo ? await admBuscarCliente(alvo) : await meuCadastro();
+          if (!eu) throw new Error('Cliente não encontrado.');
           const mapa = await mapaProprio(eu.id).catch(() => null);
           extra = { nome: mapa?.nome || eu.nome || '', area: null, motivo: !mapa ? 'dados' : mapa.hora_desconhecida ? 'hora' : 'calculo' };
           extra.area = await ferramenta.areaIluminada(mapa).catch((e) => { console.warn(e); return null; });
         }
         mostrarGrupo(); ler('todos');
-        aviso.hidden = true; $('#guia').hidden = false;
+        if (alvo) aviso.textContent = `Guia de ${extra.nome || 'outra pessoa'}, como ela vai ver. As escolhas feitas aqui não ficam guardadas: gere o PDF antes de sair.`;
+        aviso.hidden = !alvo; $('#guia').hidden = false;
       } catch (e) { console.warn(e); aviso.textContent = 'Não foi possível abrir o guia agora. Tente de novo em instantes.'; }
     })();
   </script>

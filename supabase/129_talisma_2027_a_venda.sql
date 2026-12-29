@@ -18,6 +18,16 @@ Desde os tempos mais antigos, o ser humano usa símbolos para se lembrar do que 
 
 > Você não está apenas moldando uma matéria. Está dando forma a um desejo e assumindo um compromisso com a sua própria evolução.
 
+## Antes de comprar: você vai precisar do material
+
+Você recebe o guia, e **o material não vem junto**. Compre em uma papelaria ou loja de artesanato até o dia 31, porque no dia 1º muitas lojas estão fechadas.
+
+- **Massa de biscuit ou argila**: um pacote pequeno basta. Se for argila, prefira a que seca ao ar, sem forno
+- **Um lápis com ponta ou um palito de dentes**, que você já deve ter em casa
+- **Um cordão ou fita**, se quiser pendurar
+
+Não precisa ter jeito para artesanato. O que vale é a sua intenção.
+
 ## O que você recebe
 
 - **O guia do talismã**, com texto da Mara Muniz, para abrir no celular ou no computador
@@ -34,14 +44,6 @@ O guia tem duas leituras: uma para todos, em linguagem simples, e outra para ast
 No dia **1º de janeiro de 2027, da meia-noite ao meio-dia**. Você faz em casa, no seu tempo, sozinho, sozinha ou com a família.
 
 O guia fica na sua Minha área assim que o pagamento é confirmado. Abra antes, confira os seus dados de nascimento, entre no grupo, separe o material e escolha as suas palavras com calma no dia 31.
-
-## O que você vai precisar
-
-- Um pedaço de massa de biscuit ou de argila
-- Um lápis com ponta ou um palito de dentes
-- Um cordão ou fita, se quiser pendurar
-
-Não precisa ter jeito para artesanato. O que vale é a sua intenção.
 
 ## Para quem é
 
