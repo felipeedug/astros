@@ -7,7 +7,7 @@ const DESTAQUES = [
   { id: 'membro-fundador', nome: 'Membro Fundador', frase: 'Acesso a tudo, valor único', href: 'index.html#fundador', imagem: 'images/ofertas/mini/membro-fundador.jpg' },
   { id: 'mapa-da-vida', nome: 'Mapa da Vida', frase: ehNatal ? '🎁 Para você ou para dar no Natal' : 'Quem você é desde sempre', href: 'produto.html?p=mapa-da-vida', imagem: 'images/ofertas/mini/mapa-da-vida.jpg' },
   { id: 'mapa-do-ano', nome: 'Mapa do Ano', frase: 'Novo: o seu ano, mês a mês', href: 'produto.html?p=mapa-do-ano', imagem: 'images/ofertas/mini/mapa-do-ano.jpg' }
-];
+].filter((d) => d.id !== 'membro-fundador' || new Date() < new Date('2026-12-30T00:00:00-03:00')); // depois, só por convite
 
 function desenhar(alvo) {
   const atual = alvo.dataset.emDestaque || '';

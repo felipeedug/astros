@@ -8,7 +8,11 @@
   const lugar = script && script.previousElementSibling;
   if (!lugar || !lugar.matches('[data-vitrine]')) return;
 
-  const destaque = {
+  const destaque = new Date() >= new Date('2026-12-30T00:00:00-03:00') ? {
+    selo: 'Faça parte', titulo: 'A comunidade Entre Estrelas', imagem: 'images/ofertas/mini/constelacao.jpg',
+    texto: 'Uma comunidade de autoconhecimento: você descobre como está, acompanha o seu caminho e tem gente por perto.',
+    acao: 'Conhecer a comunidade →', link: 'comunidade/'
+  } : {
     selo: 'Últimos dias', titulo: 'Membro Fundador', imagem: 'images/ofertas/mini/membro-fundador.jpg',
     texto: 'Entre na comunidade de autoconhecimento contínuo do Entre Estrelas desde o começo. Valor único de R$ 49,85: o seu Mapa da Vida, mais um para presentear, as vivências e tudo o que vem pela frente.',
     acao: 'Quero ser Membro Fundador →', link: '#fundador', view: 'fundador'

@@ -99,6 +99,12 @@ Deno.serve(async (req) => {
     .select('id, slug, nome, preco_centavos, preco_membro_centavos, preco_presente_membro_centavos, permite_presente, ativo, concede_plano, venda_ate')
     .in('slug', escolhidos.map((i) => i.slug)).eq('ativo', true);
 
+  // Desde 30/12/2026, Membro Fundador só por convite: a pessoa precisa ter sido indicada por alguém
+  if (new Date() >= new Date('2026-12-30T00:00:00-03:00') && (produtos || []).some((p) => p.concede_plano === 'fundador')) {
+    const { data: quem } = await servidor.from('clientes').select('indicado_por').eq('id', cliente.id).single();
+    if (!quem?.indicado_por) return resposta({ erro: 'Membro Fundador agora é só por convite. Use o link de quem te convidou ou conheça a comunidade em entreestrelas.com/comunidade.' }, 400);
+  }
+
   // Membro = plano ativo (Fundador/Comunidade): paga o preço de membro nos presentes
   const { data: planos } = await servidor.from('assinaturas')
     .select('id, fim, plano_id').eq('cliente_id', cliente.id).eq('status', 'ativa');

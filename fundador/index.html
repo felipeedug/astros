@@ -17,10 +17,17 @@
   <meta name="twitter:card" content="summary_large_image">
   <link rel="canonical" href="https://entreestrelas.com/#fundador">
   <!-- Link curto: entreestrelas.com/fundador leva para a seção Membro Fundador (mantém ?indicacao=) -->
-  <meta http-equiv="refresh" content="0; url=/#fundador">
-  <script>location.replace('/' + location.search + '#fundador');</script>
+  <!-- Desde 30/12/2026, só por convite: vai para /convite/, com o código de quem indicou (se houver) -->
+  <script>
+    (function () {
+      if (new Date() < new Date('2026-12-30T00:00:00-03:00')) return location.replace('/' + location.search + '#fundador');
+      var codigo = new URLSearchParams(location.search).get('indicacao') || '';
+      try { codigo = codigo || localStorage.getItem('ee-indicacao') || ''; } catch (e) { /* sem localStorage */ }
+      location.replace('/convite/' + (codigo ? '?de=' + encodeURIComponent(codigo) : ''));
+    })();
+  </script>
 </head>
 <body style="font-family:sans-serif;background:#16304D;color:#FAF8F5;text-align:center;padding:40px">
-  <p><a href="/#fundador" style="color:#F0C75E">Ir para a página do Membro Fundador</a></p>
+  <p><a href="/convite/" style="color:#F0C75E">Ir para a página do Membro Fundador</a></p>
 </body>
 </html>

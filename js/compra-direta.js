@@ -7,6 +7,22 @@ import * as portal from './portal.js';
 
 const FUNDADOR = 'membro-fundador';
 const SELETOR = `[data-compra-direta], [data-founder-checkout], a[href*="comprar=${FUNDADOR}"]`;
+// Desde 30/12/2026, Membro Fundador só por convite: quem tem o código de quem indicou vai para o convite
+// dessa pessoa; quem não tem vê que agora é só por convite. O servidor (criar-pagamento) confere também.
+const soPorConvite = () => new Date() >= new Date('2026-12-30T00:00:00-03:00');
+function irParaConvite() {
+  let codigo = '';
+  try { codigo = localStorage.getItem('ee-indicacao') || ''; } catch { /* sem localStorage */ }
+  window.location.href = new URL(`../convite/${codigo ? `?de=${encodeURIComponent(codigo)}` : ''}`, import.meta.url).href;
+}
+const fecharTelaFundador = () => { if (soPorConvite() && location.hash === '#fundador') irParaConvite(); };
+fecharTelaFundador();
+addEventListener('hashchange', fecharTelaFundador);
+document.addEventListener('click', (evento) => {
+  if (!soPorConvite() || !evento.target.closest('[data-view="fundador"]')) return;
+  evento.preventDefault(); evento.stopImmediatePropagation(); irParaConvite();
+}, true);
+
 let pedido = { slug: FUNDADOR, presente: false };
 let linkAtual = null;
 
@@ -119,6 +135,7 @@ document.addEventListener('click', async (evento) => {
   const link = evento.target.closest(SELETOR);
   if (!link || !portal.configurado || !portal.comprarSemLogin || evento.ctrlKey || evento.metaKey || evento.shiftKey) return;
   evento.preventDefault();
+  if ((link.dataset.compraDireta || FUNDADOR) === FUNDADOR && soPorConvite()) { irParaConvite(); return; }
   // Já entrou: a Minha área abre o pedido direto (com preço de membro, se houver)
   if (await portal.sessaoAtual().catch(() => null)) { window.location.href = link.href; return; }
   let email = '';

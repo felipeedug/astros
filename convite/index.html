@@ -1,0 +1,195 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Entre Estrelas: Um convite para você</title>
+  <meta name="description" content="Tudo o que você recebe como Membro Fundador, explicado item por item, e as respostas para as dúvidas mais comuns.">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Entre Estrelas">
+  <meta property="og:title" content="Você recebeu um convite ⭐">
+  <meta property="og:description" content="Membro Fundador do Entre Estrelas, agora só por convite. Veja tudo o que você recebe.">
+  <meta property="og:url" content="https://entreestrelas.com/convite/">
+  <meta property="og:image" content="https://entreestrelas.com/images/compartilhar/fundador-ultimos-dias.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="canonical" href="https://entreestrelas.com/convite/">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+  <script src="../js/pixel.js?v=20261125-pixel"></script>
+  <style>
+    * { box-sizing: border-box; }
+    body { margin: 0; background: #FAF7F0; color: #3A4A5E; font: 400 1rem/1.6 Montserrat, sans-serif; }
+    header { background: linear-gradient(160deg, #1B3A5C, #0F2238 60%, #0A1626); color: #FAF7F0; text-align: center; padding: 1.4rem 1.2rem 2.4rem; }
+    header .marca { color: #F0C75E; font-weight: 700; font-size: .9rem; text-decoration: none; }
+    h1, h2 { font-family: 'Playfair Display', Georgia, serif; line-height: 1.18; }
+    h1 { max-width: 620px; margin: 1.6rem auto .8rem; font-size: clamp(1.75rem, 6vw, 2.6rem); }
+    header p { max-width: 560px; margin: 0 auto 1.4rem; }
+    header .preco { margin: .9rem auto 0; font-size: .92rem; }
+    .botao { display: inline-block; padding: .95rem 1.5rem; border-radius: 999px; background: #F0C75E; color: #0F2238; font-weight: 700; text-decoration: none; }
+    .botao:hover { background: #E5B843; }
+    a:focus-visible, summary:focus-visible { outline: 3px solid #C9A227; outline-offset: 3px; }
+    .foto { display: block; margin: 1.3rem auto 0; width: 112px; height: 112px; border-radius: 50%; object-fit: cover; object-position: 50% 20%; box-shadow: 0 0 0 4px #0F2238, 0 0 0 6px #F0C75E; }
+    .foto + h1 { margin-top: 1rem; }
+    header .chamada { margin-bottom: .5rem; color: #F0C75E; font: 600 1.2rem/1.4 'Playfair Display', Georgia, serif; }
+    [hidden] { display: none !important; }
+    header .mais { margin: 1.1rem 0 0; } header .mais a { color: #F0C75E; font-weight: 600; }
+    header .preco { margin-bottom: 1rem; }
+    form { max-width: 440px; margin: 0 auto; padding: 1.2rem; border-radius: 18px; background: #fff; color: #0F2238; text-align: left; }
+    label { display: block; margin-bottom: .85rem; font-size: .88rem; font-weight: 600; }
+    input:not([type=checkbox]) { display: block; width: 100%; margin-top: .3rem; padding: .8rem; border: 1px solid #8494A6; border-radius: 10px; color: #0F2238; font: 400 1rem Montserrat, sans-serif; }
+    input:focus-visible, button:focus-visible { outline: 3px solid #C9A227; outline-offset: 2px; }
+    .check { display: flex; gap: .6rem; align-items: flex-start; font-weight: 400; }
+    .check input { margin-top: .3rem; }
+    form .botao { width: 100%; min-height: 52px; border: 0; font: 700 1rem Montserrat, sans-serif; cursor: pointer; }
+    form .botao:disabled { opacity: .65; cursor: wait; }
+    form .erro { margin: .8rem 0 0; color: #9B2C1D; font-weight: 600; font-size: .92rem; }
+    form .nota { margin: .9rem 0 0; font-size: .84rem; }
+    .fechado { min-height: 100svh; }
+    main { width: min(720px, 100%); margin: 0 auto; padding: 2rem 1.1rem 1rem; }
+    h2 { margin: 0 0 .3rem; color: #0F2238; font-size: 1.6rem; }
+    main > section { margin-bottom: 2.6rem; }
+    .dica { margin: 0 0 1rem; font-size: .92rem; }
+    details { margin-bottom: .7rem; border: 1px solid #E6DCC8; border-radius: 16px; background: #fff; }
+    details[open] { border-color: #F0C75E; }
+    summary { display: flex; align-items: center; gap: .9rem; padding: .8rem 1rem; color: #0F2238; cursor: pointer; list-style: none; }
+    summary::-webkit-details-marker { display: none; }
+    summary::after { content: '+'; flex: none; margin-left: auto; color: #8A6410; font: 600 1.5rem/1 Montserrat, sans-serif; }
+    details[open] > summary::after { content: '−'; }
+    summary img, summary i { flex: none; width: 56px; height: 56px; border-radius: 12px; object-fit: cover; }
+    summary i { display: grid; place-items: center; background: #EAF0F6; font-style: normal; font-size: 1.6rem; }
+    summary strong, summary small { display: block; line-height: 1.35; }
+    summary small { color: #5F6E80; font-size: .88rem; }
+    details ul { margin: 0; padding: 0 1.2rem 1rem 2.2rem; }
+    details li { margin-bottom: .45rem; }
+    .faq summary { padding: 1rem; font-weight: 600; }
+    .faq details p { margin: 0; padding: 0 1rem 1rem; }
+    .faq a, .ajuda a { color: #1B3A5C; font-weight: 600; }
+    .fim { padding: 2rem 1.2rem; border-radius: 22px; background: linear-gradient(160deg, #1B3A5C, #0F2238); color: #FAF7F0; text-align: center; }
+    .fim h2 { color: #FAF7F0; }
+    .fim p { margin: .4rem 0 1.2rem; }
+    .ajuda { text-align: center; font-size: .92rem; }
+    @media (prefers-reduced-motion: no-preference) { .botao { transition: background .2s; } }
+  </style>
+</head>
+<body>
+  <header class="fechado" id="fechado" hidden>
+    <a class="marca" href="../">★ Entre Estrelas</a>
+    <h1>Membro Fundador, agora só por convite</h1>
+    <p>Para entrar, use o link de quem te convidou. Se você conhece alguém da nossa equipe, peça o seu.</p>
+    <p>Quer fazer parte hoje? A comunidade está aberta para todo mundo.</p>
+    <a class="botao" href="../comunidade/">Conhecer a comunidade</a>
+  </header>
+  <div id="convite" hidden>
+  <header>
+    <a class="marca" href="../">★ Entre Estrelas</a>
+    <img class="foto" alt="" width="112" height="112" hidden>
+    <h1>Um convite <span data-quem></span>para você</h1>
+    <p class="chamada">Este ano você cuidou de tudo. E de você?</p>
+    <p>Agora, para ser Membro Fundador, só com convite. E você recebeu o seu.</p>
+    <p class="preco"><strong>R$ 49,85</strong>, valor único, sem mensalidade. Pix ou cartão.</p>
+    <form id="entrar">
+      <label>Seu nome <input name="nome" type="text" autocomplete="name" placeholder="Nome e sobrenome" minlength="2" maxlength="120" required></label>
+      <label>Seu e-mail <input name="email" type="email" autocomplete="email" placeholder="seu@email.com" required></label>
+      <label>Seu celular (WhatsApp) <input name="telefone" type="tel" inputmode="tel" autocomplete="tel-national" placeholder="(11) 99999-9999" maxlength="20" required></label>
+      <label class="check"><input name="novidades" type="checkbox" checked> <span>Quero receber novidades e conteúdos do Entre Estrelas.</span></label>
+      <button class="botao" type="submit">Ir para o pagamento</button>
+      <p class="erro" role="alert" hidden></p>
+      <p class="nota">Depois de pagar, entre no site com este mesmo e-mail: o seu acesso já vai estar lá.</p>
+    </form>
+    <p class="mais"><a href="#recebe">Ver tudo o que você recebe ↓</a></p>
+  </header>
+  <main>
+    <section id="recebe">
+      <h2>O que você recebe</h2>
+      <p class="dica">Toque em cada item para ver como funciona.</p>
+      <details><summary><img src="../images/ofertas/mini/sintonia.jpg" alt="" width="64" height="64" loading="lazy"><span><strong>Sintonia</strong><small>O quanto você tem se escutado</small></span></summary><ul><li>Uma avaliação com 12 situações do dia a dia. Você diz o que faria em cada uma.</li><li>No fim, recebe o seu Índice de Sintonia e vê as áreas que ainda pode explorar.</li><li>Leva até 17 minutos. A cada 3 meses você refaz e compara.</li></ul></details>
+      <details><summary><i aria-hidden="true">📍</i><span><strong>Jornada</strong><small>O seu caminho, mês a mês</small></span></summary><ul><li>Tudo o que você faz aqui vale pontos: assistir a um vídeo, participar de um encontro, comentar, indicar alguém.</li><li>A Jornada mostra como você está caminhando e avisa quando é hora de retomar.</li><li>Todo mês, quem mais se dedicou ganha presentes.</li></ul></details>
+      <details><summary><img src="../images/ofertas/mini/mapa-da-vida.jpg" alt="" width="64" height="64" loading="lazy"><span><strong>O seu Mapa da Vida</strong><small>Uma análise completa sobre você</small></span></summary><ul><li>Fala do seu jeito de sentir, pensar, amar, trabalhar e se relacionar, em linguagem simples.</li><li>É feito com a sua data, hora e cidade de nascimento.</li><li>Fica na sua área, para ler quando quiser, e você pode baixar em PDF.</li></ul></details>
+      <details><summary><img src="../images/ofertas/mini/mapa-do-ano.jpg" alt="" width="64" height="64" loading="lazy"><span><strong>O seu Mapa do Ano</strong><small>Os temas do seu novo ciclo</small></span></summary><ul><li>Mostra o que pede a sua atenção no ano que começa para você, no seu aniversário.</li><li>Chega para os Membros Fundadores antes de todo mundo.</li></ul></details>
+      <details><summary><i aria-hidden="true">🎁</i><span><strong>Um Mapa da Vida para presentear</strong><small>Para quem você quiser</small></span></summary><ul><li>Você recebe um link para enviar a quem escolher: alguém da família, uma amizade, quem você ama.</li><li>A pessoa abre, preenche os dados dela e recebe a análise completa.</li></ul></details>
+      <details><summary><i aria-hidden="true">🎥</i><span><strong>Encontros ao vivo e vídeos</strong><small>Gente por perto o ano inteiro</small></span></summary><ul><li>Lives com a equipe, com espaço para as suas perguntas. Se não puder ir, a gravação fica na sua área.</li><li>Toda semana, vídeos curtos da Mara e do Felipe para levar para a vida real.</li></ul></details>
+      <details><summary><i aria-hidden="true">🗳️</i><span><strong>A sua voz</strong><small>Você ajuda a decidir</small></span></summary><ul><li>Você vota no que quer ver primeiro e experimenta os lançamentos antes de todo mundo.</li><li>Também entra no grupo dos Fundadores no WhatsApp.</li></ul></details>
+    </section>
+    <section class="faq">
+      <h2>Perguntas frequentes</h2>
+      <p class="dica">As dúvidas mais comuns de quem está decidindo.</p>
+      <details><summary>É uma mensalidade?</summary><p>Não. São R$ 49,85, valor único. Nada é cobrado depois.</p></details>
+      <details><summary>Como eu pago?</summary><p>Por Pix ou cartão. Você preenche nome, e-mail e celular, e o pagamento abre em seguida.</p></details>
+      <details><summary>Quando eu recebo o acesso?</summary><p>Logo depois que o pagamento é confirmado. Entre no site com o mesmo e-mail da compra: tudo já vai estar na sua área.</p></details>
+      <details><summary>Preciso instalar alguma coisa?</summary><p>Não. Funciona no navegador do celular ou do computador. Para entrar, você usa só o seu e-mail.</p></details>
+      <details><summary>Preciso entender do assunto?</summary><p>Não. Os textos são escritos para quem nunca leu nada sobre isso.</p></details>
+      <details><summary>E se eu não souber a hora em que nasci?</summary><p>Você recebe uma versão mais curta do Mapa da Vida, só com o que não depende da hora. O Mapa do Ano precisa da hora. Dica: ela costuma estar na certidão de nascimento.</p></details>
+      <details><summary>Não tenho muito tempo. Vale a pena?</summary><p>Os vídeos são curtos e as gravações ficam guardadas. Você participa no seu ritmo, um pouco por vez.</p></details>
+      <details><summary>Eu preciso participar?</summary><p>A gente pede que você faça o Sintonia e participe do seu jeito. A comunidade é feita de quem está nela, e é participando que você percebe a diferença.</p></details>
+      <details><summary>E se eu achar que não me conheço o suficiente para começar?</summary><p>É justamente para isso que ele existe. Aqui não tem nota nem comparação: cada pessoa tem o seu caminho.</p></details>
+      <details><summary>Isso substitui terapia ou médico?</summary><p>Não. É autoconhecimento, e pode caminhar junto com qualquer acompanhamento que você já faça.</p></details>
+      <details><summary>Os meus dados ficam protegidos?</summary><p>Sim. Os seus dados de nascimento servem só para fazer as suas análises. A sua foto só aparece no site se você autorizar.</p></details>
+      <details><summary>E se eu me arrepender?</summary><p>Você pode desistir em até 7 dias depois da compra e receber o valor de volta. É só escrever para <a href="mailto:contato@entreestrelas.com">contato@entreestrelas.com</a>.</p></details>
+    </section>
+    <section class="fim">
+      <h2>Comece o ano com você na lista</h2>
+      <p><strong>R$ 49,85</strong>, valor único, sem mensalidade. Pix ou cartão.</p>
+      <a class="botao" href="#entrar">⭐ Aceitar o convite</a>
+    </section>
+    <p class="ajuda">Ficou alguma dúvida? <a href="https://wa.me/5511959386070" target="_blank" rel="noopener noreferrer">Fale com a gente no WhatsApp</a></p>
+  </main>
+  </div>
+  <noscript><p style="padding:2rem;text-align:center">Para abrir o convite, ligue o JavaScript do navegador.</p></noscript>
+  <script type="module">
+    import * as portal from '../js/portal.js?v=20261130-foto';
+    const tela = (id) => document.querySelector(id);
+    const codigo = new URLSearchParams(location.search).get('de') || '';
+    const form = tela('form'), erro = form.querySelector('.erro'), botao = form.querySelector('button');
+
+    // Quem convida: nome e foto públicos (supabase/127). Sem resposta do banco, o convite abre sem o nome
+    // e o servidor confere o código na hora de pagar.
+    async function abrir() {
+      let quem = null;
+      if (/^[\w-]{2,40}$/.test(codigo)) {
+        try {
+          const { data, error } = await portal.supabase.rpc('convite_de', { p_codigo: codigo });
+          quem = error ? {} : data;
+        } catch { quem = {}; }
+      }
+      if (!quem) { tela('#fechado').hidden = false; return; }
+      try { localStorage.setItem('ee-indicacao', codigo); } catch { /* sem localStorage */ }
+      if (quem.nome) tela('[data-quem]').textContent = `de ${quem.nome} `;
+      if (/^https:\/\//.test(quem.foto_url || '')) {
+        const foto = tela('.foto');
+        foto.src = quem.foto_url; foto.alt = `Foto de ${quem.nome}`; foto.hidden = false;
+      }
+      tela('#convite').hidden = false;
+    }
+    abrir();
+
+    const mostrar = (texto, campo) => { erro.textContent = texto; erro.hidden = false; campo?.focus(); };
+    form.telefone.addEventListener('input', () => {
+      let d = form.telefone.value.replace(/\D/g, '');
+      if (d.length > 11 && d.startsWith('55')) d = d.slice(2); // colou com +55: fica só DDD e número
+      d = d.slice(0, 11);
+      form.telefone.value = d.length > 6 ? `(${d.slice(0, 2)}) ${d.slice(2, d.length - 4)}-${d.slice(-4)}` : d.length > 2 ? `(${d.slice(0, 2)}) ${d.slice(2)}` : d;
+    });
+    const liberar = () => { botao.disabled = false; botao.textContent = 'Ir para o pagamento'; };
+    addEventListener('pageshow', liberar); // voltou da tela de pagamento
+
+    form.addEventListener('submit', async (evento) => {
+      evento.preventDefault();
+      erro.hidden = true;
+      if (form.nome.value.trim().length < 2) return mostrar('Digite o seu nome.', form.nome);
+      if (form.telefone.value.replace(/\D/g, '').length < 10) return mostrar('Digite o seu celular com DDD.', form.telefone);
+      botao.disabled = true;
+      botao.textContent = 'Abrindo o pagamento…';
+      try {
+        // Quem já entrou no site: liga a indicação ao cadastro antes de pagar
+        if (await portal.sessaoAtual().catch(() => null)) await portal.registrarIndicacaoPendente().catch(() => {});
+        await portal.comprarSemLogin([{ slug: 'membro-fundador', presente: false }], {
+          email: form.email.value, nome: form.nome.value, telefone: form.telefone.value, aceita_novidades: form.novidades.checked
+        });
+      } catch (e) { liberar(); mostrar(e.message); }
+    });
+  </script>
+</body>
+</html>
