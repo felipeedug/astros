@@ -25,8 +25,8 @@
     #tx-extras fieldset { min-width: 0; margin: 0 0 1.2rem; padding: 1rem 1.1rem; border: 1px solid var(--linha); border-radius: 12px; }
     #tx-extras input[type="file"] { box-sizing: border-box; width: 100%; }
     #tx-extras legend { padding: 0 .4rem; font-weight: 700; }
-    #tx-imagem-ver { display: block; max-width: 100%; max-height: 260px; margin-bottom: .8rem; border-radius: 10px; }
-    #tx-imagem-ver[hidden] { display: none; }
+    #tx-imagem-ver, #tx-imagem2-ver { display: block; max-width: 100%; max-height: 260px; margin-bottom: .8rem; border-radius: 10px; }
+    #tx-imagem-ver[hidden], #tx-imagem2-ver[hidden] { display: none; }
     #tx-extras .tx-check { display: flex; align-items: center; gap: .6rem; margin-top: .9rem; }
     #tx-extras .tx-check input { flex: none; width: auto; margin: 0; }
     #tx-data { max-width: 220px; }
@@ -79,6 +79,12 @@
               <p class="suave">O mesmo recado, sem termos de astrologia. Com ela, a sua página mostra um botão para a pessoa escolher como quer ler.</p>
               <label>Título <small>Em branco, usa o mesmo título.</small> <input id="tx-titulo-dia" type="text" maxlength="160"></label>
               <label>Texto <textarea id="tx-texto-dia" rows="9" maxlength="8000"></textarea></label>
+              <div id="tx-imagem2-caixa" hidden>
+                <p class="suave" style="margin-bottom:.4rem">Imagem só desta versão (opcional). Sem ela, vale a escolha feita na imagem de cima.</p>
+                <img id="tx-imagem2-ver" alt="Imagem escolhida para a versão para todos" hidden>
+                <input type="file" id="tx-imagem2" accept="image/*" aria-label="Escolher a imagem da versão para todos">
+                <button class="botao botao-leve botao-pequeno" type="button" id="tx-imagem2-tirar" hidden>Tirar a imagem</button>
+              </div>
               <div id="tx-aprovar" hidden>
                 <p class="suave" id="tx-aprovar-texto"></p>
                 <label class="tx-check"><input type="checkbox" id="tx-dia-ok"> Já tenho o ok: pode publicar sem mandar o e-mail</label>
@@ -188,7 +194,7 @@
     // ---- Artigos (supabase/119 a 123)
     const TEMAS = ['Autoconhecimento', 'Metas e planos', 'Relacionamentos', 'Trabalho e dinheiro', 'Emoções', 'Ciclos do ano']; // sugestões; vale qualquer outro
     const SITUACAO_DIA = { aprovado: ' aprovada', esperando: ' esperando aprovação', ajuste: ' com ajuste pedido', guardado: ' ainda não enviada para aprovação' };
-    let textos = [], editando = null, completo = false, imagemNova = null, imagemUrl = null;
+    let textos = [], editando = null, completo = false, imagemNova = null, imagemUrl = null, imagem2Nova = null, imagem2Url = null;
     const avisarTexto = (texto, tipo = 'ok') => { $('#aviso-texto').textContent = texto; $('#aviso-texto').className = `aviso aviso-${tipo}`; };
     const dia = (iso) => new Date(iso).toLocaleDateString('pt-BR', { timeZone: 'America/Sao_Paulo' });
     async function listarTextos() {
@@ -196,6 +202,7 @@
       textos = r.textos || []; completo = r.completo;
       $('#tx-extras').hidden = !completo; // sem o SQL 120: só título e texto
       $('#tx-tema-caixa').hidden = textos.length > 0 && !('tema' in textos[0]); // sem o SQL 123
+      $('#tx-imagem2-caixa').hidden = !textos.length || !('imagem_dia_url' in textos[0]); // sem o SQL 132 (ou no primeiro artigo)
       $('#tx-temas').innerHTML = [...new Set([...textos.map((t) => t.tema).filter(Boolean), ...TEMAS])].map((t) => `<option value="${escapar(t)}"></option>`).join('');
       const reacoes = await reacoesDosArtigos(pagina.endereco).catch(() => new Map()); // sem o SQL 125
       const curtidas = (t) => { const r = t.publicado_em && resumoDasReacoes(reacoes.get(t.id)); return r ? `<br><a href="${escapar(enderecoDaPagina(pagina.endereco))}#texto-${t.id}" target="_blank" rel="noopener">${r}</a>` : ''; };
@@ -203,9 +210,9 @@
         <span><button class="botao botao-leve botao-pequeno" type="button" data-editar="${t.id}">Editar</button>
         <button class="botao botao-leve botao-pequeno" type="button" data-apagar="${t.id}">Apagar</button></span></li>`).join('') || '<li class="suave">Nenhum artigo ainda. O primeiro aparece aqui.</li>';
     }
-    function mostrarImagem(endereco) {
-      $('#tx-imagem-ver').hidden = $('#tx-imagem-tirar').hidden = !endereco;
-      if (endereco) $('#tx-imagem-ver').src = endereco; else $('#tx-imagem-ver').removeAttribute('src');
+    function mostrarImagem(endereco, campo = '#tx-imagem') {
+      $(`${campo}-ver`).hidden = $(`${campo}-tirar`).hidden = !endereco;
+      if (endereco) $(`${campo}-ver`).src = endereco; else $(`${campo}-ver`).removeAttribute('src');
     }
     $('#tx-imagem').addEventListener('change', async (ev) => {
       const arquivo = ev.target.files?.[0];
@@ -214,11 +221,22 @@
       catch { ev.target.value = ''; avisarTexto('Não foi possível ler esta imagem. Tente outra (JPG ou PNG).', 'erro'); }
     });
     $('#tx-imagem-tirar').addEventListener('click', () => { imagemNova = imagemUrl = null; $('#tx-imagem').value = ''; mostrarImagem(null); });
+    // Imagem só da versão para todos (supabase/132)
+    $('#tx-imagem2').addEventListener('change', async (ev) => {
+      const arquivo = ev.target.files?.[0];
+      if (!arquivo) return;
+      try { imagem2Nova = await prepararImagem(arquivo); mostrarImagem(URL.createObjectURL(imagem2Nova), '#tx-imagem2'); avisarTexto('Imagem da versão para todos escolhida. Ela vai junto quando você publicar ou guardar.', 'info'); }
+      catch { ev.target.value = ''; avisarTexto('Não foi possível ler esta imagem. Tente outra (JPG ou PNG).', 'erro'); }
+    });
+    $('#tx-imagem2-tirar').addEventListener('click', () => { imagem2Nova = imagem2Url = null; $('#tx-imagem2').value = ''; mostrarImagem(null, '#tx-imagem2'); });
     function abrirTexto(t = null) {
       editando = t;
       imagemNova = null; imagemUrl = t?.imagem_url || null;
       $('#tx-imagem').value = '';
       mostrarImagem(imagemUrl);
+      imagem2Nova = null; imagem2Url = t?.imagem_dia_url || null;
+      $('#tx-imagem2').value = '';
+      mostrarImagem(imagem2Url, '#tx-imagem2');
       $('#tx-imagem-dia').checked = !!t?.imagem_no_dia;
       $('#tx-dia-ok').checked = false;
       $('#tx-titulo-dia').value = t?.titulo_dia || '';
@@ -239,8 +257,9 @@
       botoes.forEach((b) => { b.disabled = true; });
       try {
         if (imagemNova && completo) { imagemUrl = await enviarFotoDaPagina(imagemNova, pagina.cliente_id); imagemNova = null; }
+        if (imagem2Nova && completo) { imagem2Url = await enviarFotoDaPagina(imagem2Nova, pagina.cliente_id); imagem2Nova = null; }
         const salvo = await salvarMeuTexto({ id: editando?.id, publicar, titulo: $('#tx-titulo').value, texto: $('#tx-texto').value, titulo_dia: $('#tx-titulo-dia').value, texto_dia: $('#tx-texto-dia').value,
-          imagem_url: imagemUrl, imagem_no_dia: $('#tx-imagem-dia').checked, dia_ok: !!de && $('#tx-dia-ok').checked, data: $('#tx-data').value, tema: $('#tx-tema').value }, de, completo);
+          imagem_url: imagemUrl, imagem_dia_url: imagem2Url, imagem_no_dia: $('#tx-imagem-dia').checked, dia_ok: !!de && $('#tx-dia-ok').checked, data: $('#tx-data').value, tema: $('#tx-tema').value }, de, completo);
         abrirTexto();
         avisarTexto(!publicar ? 'Guardado como rascunho.' : 'Publicado! Clique em "Ver a página" para conferir.' + (!salvo?.pedido ? ''
           : salvo.avisada ? ` ${pagina.nome} recebeu um e-mail para aprovar a versão para todos.`
