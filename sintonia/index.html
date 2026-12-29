@@ -476,6 +476,10 @@
     $('#sem-hora').addEventListener('change', (e) => { const h = $('#form-dados').hora; h.disabled = e.target.checked; if (e.target.checked) h.value = ''; });
 
     // De onde a pessoa veio (?origem= do link ou QR Code, ex.: multimusic). Fica guardado na aba, mesmo se ela recarregar.
+    // Veio pelo link de alguém (?indicacao=CODIGO): fica "de-codigo" na origem, e a indicação vale também em outro aparelho (SQL 128)
+    const indicadoPor = () => {
+      try { const c = (localStorage.getItem('ee-indicacao') || '').toLowerCase(); return /^[a-z0-9-]{2,36}$/.test(c) ? `de-${c}` : null; } catch { return null; }
+    };
     const ORIGEM = (() => {
       const limpa = (v) => (/^[a-z0-9-]{1,40}$/.test(v || '') ? v : null);
       const daUrl = limpa((new URLSearchParams(location.search).get('origem') || '').toLowerCase());
@@ -710,7 +714,7 @@
         const detalhe = Object.fromEntries(linhas.map((l) => [l.q.id, { escolhido: l.escolhido, possiveis: l.q.possiveis, valor: l.valor, pontos: l.pontos, sintonia: l.sintonia }]));
         detalhe._v = { versao: 2, lugar: pessoa.lugar, semHora: !pessoa.hora };
         supabase.rpc('registrar_sintonia', { p_nome: pessoa.nome, p_email: pessoa.email, p_nascimento: pessoa.nascimento, p_hora: pessoa.hora || null,
-          p_respostas: detalhe, p_pontos: pontos, p_aceita_emails: pessoa.aceita, p_segundos: segundos, p_tempo_esgotado: esgotou, p_origem: ORIGEM }).then(({ data: id, error }) => {
+          p_respostas: detalhe, p_pontos: pontos, p_aceita_emails: pessoa.aceita, p_segundos: segundos, p_tempo_esgotado: esgotou, p_origem: ORIGEM || indicadoPor() }).then(({ data: id, error }) => {
           if (error) return console.warn('Sintonia não registrada:', error.message);
           // Manda o resultado para o e-mail da pessoa
           if (id) supabase.functions.invoke('email-sintonia', { body: { id } })
