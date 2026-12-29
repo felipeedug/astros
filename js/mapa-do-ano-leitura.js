@@ -58,7 +58,7 @@ export function montarLeitura(r, { textos, resumos, nomesDaVida, chaves }) {
   const ajudado = (t) => A(P(t.regente), C(t.ajuda));
   const ascDoAno = A(P('Ascendant'), S(r.energia.doAno));
   const limpos = (lista) => lista.filter(Boolean);
-  const vida = (casa) => `No seu Mapa da Vida: ${nomesDaVida[casa]}`;
+  const vida = (casa) => (nomesDaVida[casa] === area(casa) ? '' : `No seu Mapa da Vida: ${nomesDaVida[casa]}`); // nome igual não se repete
   let portaAberta = false;
   const alerta = (lida) => {
     if (lida.confirmacao.tom !== 'mal') return [];

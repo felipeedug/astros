@@ -1,6 +1,6 @@
 // Mapa do Ano: mostra a leitura na tela e prepara o PDF. Usada por js/mapa-conta.js.
 import { montarMapaDoAno, divisasDoHorario, mod360, PLANETAS } from './mapa-do-ano-calculo.js?v=20261221o';
-import { montarLeitura } from './mapa-do-ano-leitura.js?v=20261221o';
+import { montarLeitura } from './mapa-do-ano-leitura.js?v=20261229a';
 import { criarCeu } from './mapa-do-ano-ceu.js?v=20261221o';
 import { criarNotacoes, tabelasEmHTML, NOMES } from './mapa-do-ano-tabelas.js?v=20261221o';
 

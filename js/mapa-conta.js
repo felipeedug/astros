@@ -384,7 +384,7 @@ async function abrirLeituraDoAno(eu, salvo, periodo, local, cidadeSuposta = fals
   }
   if (!window.astroWasm) throw new Error('O cálculo não carregou. Atualize a página para tentar de novo.');
   if (!(await preencherEGerar(salvo, true))) throw new Error('Não encontramos a sua cidade de nascimento no catálogo.');
-  const { mostrarMapaDoAno } = await import('./mapa-do-ano-tela.js?v=20261221o');
+  const { mostrarMapaDoAno } = await import('./mapa-do-ano-tela.js?v=20261229a');
   // Outra cidade ou outro ano: sai da leitura, pergunta o que faltar e abre de novo
   const reabrir = async (escolher) => {
     try {
@@ -462,7 +462,7 @@ async function abrirMensagemDeAnoNovo(eu, salvo) {
   if (!window.astroWasm) throw new Error('O cálculo não carregou. Atualize a página para tentar de novo.');
   if (!(await preencherEGerar(salvo, true))) throw new Error('Não encontramos a sua cidade de nascimento no catálogo.');
   if (mapa.natalChart()?.houses?.length !== 12) throw new Error('O cálculo não terminou. Atualize a página para tentar de novo.');
-  const { mostrarMensagem } = await import('./mensagem-ano-novo.js?v=20261221d');
+  const { mostrarMensagem } = await import('./mensagem-ano-novo.js?v=20261229a');
   await mostrarMensagem({ casas: mapa.natalChart().houses, nome: salvo.nome || eu.nome, voltar: linkVoltar });
   fecharTela();
 }

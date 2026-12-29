@@ -3,7 +3,7 @@
 // Textos: conteudo/produtos/tema-do-ano-2027/mensagem-de-ano-novo.md → tools/gerar_mensagem_ano_novo.mjs
 import { casaDe } from './mapa-do-ano-calculo.js?v=20261221o';
 
-const VERSAO = '20261221d';
+const VERSAO = '20261229a';
 export const SOL_DE_ANO_NOVO = 280.45; // 10°27 de Capricórnio
 // Orbe de 2 graus, e não os 5 do mapa de nascimento: aqui é o céu de um dia só (Felipe, 21/12/2026)
 const ORBE = 2;

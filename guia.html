@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="only light">
+  <meta name="robots" content="noindex">
+  <title>Entre Estrelas: Guia</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,600;0,700;1,600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/portal.css?v=20261126-presente-enviado">
+  <style>
+    .guia { width: min(720px, 100%); margin: 0 auto; color: #2B3B4F; font-size: 1.05rem; line-height: 1.7; }
+    .guia h1, .guia h2, .guia h3 { color: #0F2238; font-family: 'Playfair Display', Georgia, serif; line-height: 1.2; }
+    .guia h1 { margin: .4rem 0 1rem; font-size: clamp(1.9rem, 7vw, 2.7rem); text-align: center; }
+    .guia h2 { margin: 0 0 .7rem; font-size: 1.55rem; } .guia h3 { margin: 0; font-size: 1.15rem; }
+    .g-foto { display: block; width: 100%; max-height: 380px; object-fit: cover; border-radius: 18px; }
+    .g-leitura { display: flex; gap: .5rem; margin: 1.2rem 0; padding: .35rem; border-radius: 999px; background: #E6EDF4; }
+    .g-leitura button { flex: 1; min-height: 46px; padding: .4rem .8rem; border: 0; border-radius: 999px; background: none; color: #1B3A5C; font: 600 .92rem/1.25 Montserrat, sans-serif; cursor: pointer; }
+    .g-leitura button[aria-pressed=true] { background: #1B3A5C; color: #FAF7F0; }
+    .guia button:focus-visible, .guia a:focus-visible, .guia textarea:focus-visible, .guia input:focus-visible { outline: 3px solid #C9A227; outline-offset: 2px; }
+    .g-grupo { margin: 1.4rem 0; padding: 1.3rem 1.2rem; border-radius: 18px; background: linear-gradient(160deg, #1B3A5C, #0F2238); color: #FAF7F0; text-align: center; }
+    .g-grupo h2 { color: #F0C75E; } .g-grupo p { margin: 0 0 1rem; }
+    .g-grupo a { display: inline-block; padding: .85rem 1.4rem; border-radius: 999px; background: #1F7A4D; color: #fff; font-weight: 700; text-decoration: none; }
+    .g-equipe { margin: 1rem 0; padding: 1rem; border: 1px dashed #8494A6; border-radius: 14px; font-size: .92rem; }
+    .g-equipe input { width: 100%; margin: .4rem 0; padding: .7rem; border: 1px solid #8494A6; border-radius: 10px; font: inherit; }
+    #g-texto > section { margin: 0 0 1.2rem; padding: 1.4rem 1.2rem; border: 1px solid #E6DCC8; border-radius: 18px; background: #fff; }
+    #g-texto p { margin: 0 0 .9rem; } #g-texto li { margin-bottom: .5rem; } #g-texto ul, #g-texto ol { padding-left: 1.4rem; }
+    #g-texto blockquote { margin: 1rem 0; padding: .9rem 1.1rem; border-left: 4px solid #F0C75E; border-radius: 0 12px 12px 0; background: #FFF9E8; font: italic 600 1.12rem/1.5 'Playfair Display', Georgia, serif; color: #0F2238; }
+    .g-nota { padding: .8rem 1rem; border-radius: 12px; background: #F1E7D2; }
+    .g-simbolo { display: grid; grid-template-columns: 58px 1fr; gap: 1rem; align-items: center; padding: 1rem 0; border-bottom: 1px solid #E6DCC8; } .g-simbolo svg { width: 58px; color: #1B3A5C; } #g-texto .g-simbolo p { margin: .2rem 0 0; }
+    .g-parte { margin: 0 0 1.1rem; padding: 1rem; border: 1px solid #D5DCE4; border-radius: 16px; min-width: 0; }
+    .g-parte legend { padding: 0 .4rem; color: #0F2238; font: 700 1.15rem 'Playfair Display', Georgia, serif; }
+    .g-parte label { display: block; margin-bottom: .7rem; font-size: .92rem; font-weight: 600; }
+    .g-parte select, .g-parte input { display: block; width: 100%; margin-top: .3rem; padding: .75rem; border: 1px solid #8494A6; border-radius: 10px; background: #fff; color: #0F2238; font: 400 1rem Montserrat, sans-serif; }
+    #g-texto .g-indica { padding: .9rem 1rem; border: 2px solid #F0C75E; border-radius: 14px; background: #FFF8E3; } .g-indica b { display: block; color: #0F2238; }
+    #g-texto .g-orienta { padding-left: .9rem; border-left: 3px solid #3D86A8; }
+    .g-palavras { display: flex; flex-wrap: wrap; gap: .45rem; } .g-palavras button { min-height: 40px; padding: .3rem .85rem; border: 1px solid #3D86A8; border-radius: 999px; background: #fff; color: #1B3A5C; font: 500 .9rem Montserrat, sans-serif; cursor: pointer; }
+    .g-palavras button[aria-pressed=true] { background: #3D86A8; color: #fff; }
+    .g-gerar { display: block; width: 100%; min-height: 54px; margin-bottom: .8rem; border: 0; border-radius: 999px; background: #F0C75E; color: #0F2238; font: 700 1.02rem Montserrat, sans-serif; cursor: pointer; }
+    #g-texto .g-falta { color: #9B2C1D; font-weight: 600; }
+    .g-campo { display: block; margin-bottom: .9rem; } .g-campo textarea { display: block; width: 100%; margin-top: .3rem; padding: .7rem; border: 1px solid #8494A6; border-radius: 10px; color: #0F2238; font: inherit; resize: vertical; }
+    .g-dica { font-size: .88rem; color: #5F6E80; } .g-autora { text-align: right; font-weight: 600; }
+    .tri { display: block; width: min(240px, 70%); margin: 0 auto 1.2rem; }
+    [hidden] { display: none !important; }
+    #g-pdf { display: none; }
+    @page { size: A4; margin: 0; }
+    @media print {
+      html, body { margin: 0; background: #fff; } body > *:not(#g-pdf) { display: none !important; }
+      #g-pdf { display: block; color: #1B3A5C; font: 500 14pt/1.45 Montserrat, sans-serif; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+      #g-pdf section { position: relative; box-sizing: border-box; width: 210mm; height: 296.5mm; padding: 17mm 18mm 18mm; overflow: hidden; background: #FBF7EE; break-after: page; } #g-pdf section:last-child { break-after: auto; }
+      #g-pdf h1, #g-pdf h2, #g-pdf h3 { margin: 0 0 5mm; color: inherit; font-family: 'Playfair Display', Georgia, serif; line-height: 1.15; } #g-pdf h2 { font-size: 27pt; } #g-pdf h3 { margin: 0; font-size: 16pt; }
+      #g-pdf p { margin: 0 0 3mm; } #g-pdf li { margin-bottom: 2mm; } #g-pdf ol { margin: 0; padding-left: 8mm; }
+      #g-pdf footer { position: absolute; left: 12mm; right: 12mm; bottom: 7mm; font-size: 10pt; text-align: center; color: #6B5A33; }
+      #g-pdf .capa { display: flex; flex-direction: column; align-items: center; justify-content: space-between; padding: 22mm 15mm 26mm; background: #15304D; color: #FBF7EE; text-align: center; } #g-pdf .capa footer { color: #F0C75E; }
+      #g-pdf .capa h1 { margin: 0; font-size: 38pt; } #g-pdf .marca { height: 21mm; } #g-pdf .foto { width: 158mm; height: 102mm; object-fit: cover; border: 1mm solid #F0C75E; border-radius: 5mm; } #g-pdf .capa p { margin: 0; } #g-pdf .ouro { color: #F0C75E; }
+      #g-pdf .corrido { font-size: 15.5pt; line-height: 1.55; } #g-pdf .corrido p { margin-bottom: 5mm; } #g-pdf .autora { margin-top: 3mm; text-align: right; font-weight: 600; }
+      #g-pdf .escolha { margin-bottom: 7mm; padding: 5mm 6mm 6mm; border: .4mm solid #DDD3C0; border-radius: 4mm; background: #fff; } #g-pdf .escolha p { margin: 0 0 3mm; } #g-pdf .escolha .junto { margin: 0; padding: 4mm 5mm; border-radius: 3mm; background: #15304D; color: #FBF7EE; } #g-pdf .junto b { color: #F0C75E; }
+      #g-pdf .simbolo { display: grid; grid-template-columns: 17mm 1fr; gap: 5mm; align-items: center; margin-bottom: 3mm; } #g-pdf .simbolo svg { width: 17mm; } #g-pdf .escolha h3 { font-size: 19pt; } #g-pdf .escolha .qual { margin: .5mm 0 0; font-weight: 700; color: #8A5A12; }
+      #g-pdf .tabela p { margin: 0 0 1.8mm; padding: 2.2mm 5mm; border-radius: 2mm; background: #F6ECD6; font-size: 13pt; line-height: 1.35; } #g-pdf .tabela .minha { box-shadow: inset 0 0 0 .8mm #C9A227; background: #FFF8E3; }
+      #g-pdf blockquote { margin: 0; padding: 6mm 7mm; border-radius: 4mm; background: #15304D; color: #FBF7EE; font: italic 600 17pt/1.45 'Playfair Display', Georgia, serif; } #g-pdf .segundo { margin-top: 9mm; }
+      #g-pdf .tri { width: 62mm; margin: 0 auto 5mm; } #g-pdf .trimestre { margin: 5mm 0 0; } #g-pdf .linhas i { display: block; height: 11.5mm; border-bottom: .3mm solid #B9AD96; }
+    }
+  </style>
+</head>
+<body>
+  <header class="portal-topo">
+    <a href="index.html" aria-label="Entre Estrelas, início"><img src="fonts/Logo%20Estrelas%20Novo.png" alt="Entre Estrelas"></a>
+    <nav><a href="index.html">Site</a><a href="minha-area.html">Minha área</a></nav>
+  </header>
+  <main class="portal-principal">
+    <p class="aviso aviso-info" id="g-aviso" role="status">Abrindo o seu guia…</p>
+    <article class="guia" id="guia" hidden>
+      <img class="g-foto" id="g-foto" alt="">
+      <h1 id="g-nome"></h1>
+      <section class="g-grupo">
+        <h2>Vamos fazer juntos</h2>
+        <p id="g-grupo-texto"></p>
+        <a id="g-grupo" target="_blank" rel="noopener noreferrer" hidden>Entrar no grupo do WhatsApp</a>
+      </section>
+      <form class="g-equipe" id="g-equipe" hidden>
+        <b>Só a administração vê isto.</b>
+        <label>Link de convite do grupo <input name="link" type="url" placeholder="https://chat.whatsapp.com/..."></label>
+        <button class="botao botao-pequeno" type="submit">Salvar o grupo</button> <span role="status"></span>
+      </form>
+      <div class="g-leitura" role="group" aria-label="Escolha a leitura">
+        <button type="button" data-leitura="todos">Para todos</button>
+        <button type="button" data-leitura="astrologia">Para astrólogos ou estudantes de astrologia</button>
+      </div>
+      <div id="g-texto"></div>
+    </article>
+  </main>
+  <script type="module">
+    // Guia que a pessoa comprou (supabase/131). O texto vem do banco e só chega para quem tem acesso.
+    import { supabase, sessaoAtual, meuCadastro, mapaProprio } from './js/portal.js?v=20261130-foto';
+    const $ = (s) => document.querySelector(s);
+    const slug = (new URLSearchParams(location.search).get('g') || '').replace(/[^a-z0-9-]/g, '');
+    const FOTOS = { talisma: 'images/guias/talisma.jpg' };
+    const chave = `ee-guia-${slug}`;
+    const FERRAMENTAS = { talisma: './js/guia-talisma.js?v=20261229d' }; // escolhas e PDF com o nome
+    let guia, escrito = {}, ferramenta = null, extra = {};
+    const guardar = () => { try { localStorage.setItem(chave, JSON.stringify(escrito)); } catch { /* sem localStorage */ } };
+    try { escrito = JSON.parse(localStorage.getItem(chave)) || {}; } catch { /* sem localStorage */ }
+
+    function mostrarGrupo() {
+      $('#g-grupo').hidden = !guia.grupo;
+      if (guia.grupo) $('#g-grupo').href = guia.grupo;
+      $('#g-grupo-texto').textContent = guia.grupo
+        ? 'Entre no grupo de quem está fazendo também. É lá que a nossa equipe tira dúvidas e acompanha você no dia. O seu número fica visível para quem está no grupo.'
+        : 'O grupo de quem está fazendo também vai abrir em breve. O botão para entrar aparece aqui.';
+    }
+    function ler(qual) {
+      const astro = qual === 'astrologia' && guia.para_astrologia;
+      $('#g-texto').innerHTML = astro ? guia.para_astrologia : guia.para_todos;
+      document.querySelectorAll('[data-leitura]').forEach((b) => b.setAttribute('aria-pressed', String((b.dataset.leitura === 'astrologia') === Boolean(astro))));
+      const alvo = $('#g-texto [data-escolhas]'), dados = $('#g-texto [data-areas]');
+      if (ferramenta && alvo && dados) ferramenta.montar({ alvo, ...JSON.parse(dados.textContent), escrito, guardar, astro: Boolean(astro), ...extra });
+    }
+    $('.g-leitura').addEventListener('click', (e) => { const b = e.target.closest('[data-leitura]'); if (b) ler(b.dataset.leitura); });
+    $('#g-equipe').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const aviso = $('#g-equipe [role=status]'), link = e.target.link.value.trim();
+      const { error } = await supabase.rpc('definir_grupo_do_guia', { p_slug: slug, p_link: link });
+      aviso.textContent = error ? error.message : '✓ Salvo';
+      if (!error) { guia.grupo = link || null; mostrarGrupo(); }
+    });
+
+    (async () => {
+      const aviso = $('#g-aviso');
+      try {
+        if (!await sessaoAtual()) { location.replace(`entrar.html?voltar=${encodeURIComponent(`guia.html?g=${slug}`)}`); return; }
+        const { data, error } = await supabase.rpc('meu_guia', { p_slug: slug });
+        if (error) throw error;
+        if (!data) { aviso.innerHTML = `Este guia é de quem já faz parte desta vivência. Se você comprou, entre com o mesmo e-mail da compra. <a href="produto.html?p=${slug}">Conhecer a vivência</a>`; return; }
+        guia = data;
+        document.title = `Entre Estrelas: ${guia.nome}`;
+        $('#g-nome').textContent = guia.nome;
+        if (FOTOS[slug]) $('#g-foto').src = FOTOS[slug]; else $('#g-foto').remove();
+        $('.g-leitura').hidden = !guia.para_astrologia;
+        $('#g-equipe').hidden = !guia.admin; $('#g-equipe').link.value = guia.grupo || '';
+        if (FERRAMENTAS[slug]) {
+          ferramenta = await import(FERRAMENTAS[slug]);
+          const eu = await meuCadastro();
+          const mapa = await mapaProprio(eu.id).catch(() => null);
+          extra = { nome: mapa?.nome || eu.nome || '', area: null, motivo: !mapa ? 'dados' : mapa.hora_desconhecida ? 'hora' : 'calculo' };
+          extra.area = await ferramenta.areaIluminada(mapa).catch((e) => { console.warn(e); return null; });
+        }
+        mostrarGrupo(); ler('todos');
+        aviso.hidden = true; $('#guia').hidden = false;
+      } catch (e) { console.warn(e); aviso.textContent = 'Não foi possível abrir o guia agora. Tente de novo em instantes.'; }
+    })();
+  </script>
+</body>
+</html>

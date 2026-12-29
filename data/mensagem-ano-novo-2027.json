@@ -44,7 +44,7 @@
  ],
  "areas": {
   "1": {
-   "nome": "Presença e novos começos",
+   "nome": "Corpo, comportamentos e atitudes",
    "blocos": [
     {
      "t": "p",
@@ -69,7 +69,7 @@
    ]
   },
   "2": {
-   "nome": "Dinheiro, autonomia e valores pessoais",
+   "nome": "Valores e dinheiro",
    "blocos": [
     {
      "t": "p",
@@ -94,7 +94,7 @@
    ]
   },
   "3": {
-   "nome": "Comunicação, estudos e o dia a dia",
+   "nome": "Aprendizados, forma de pensar e viagens curtas",
    "blocos": [
     {
      "t": "p",
@@ -119,7 +119,7 @@
    ]
   },
   "4": {
-   "nome": "Casa, família e suas raízes",
+   "nome": "Casa, família e emocional",
    "blocos": [
     {
      "t": "p",
@@ -144,7 +144,7 @@
    ]
   },
   "5": {
-   "nome": "Criatividade, amor e prazer",
+   "nome": "Afetos, criatividade e filhos",
    "blocos": [
     {
      "t": "p",
@@ -169,7 +169,7 @@
    ]
   },
   "6": {
-   "nome": "Trabalho, rotina e saúde",
+   "nome": "Rotina, saúde e trabalho do dia a dia",
    "blocos": [
     {
      "t": "p",
@@ -194,7 +194,7 @@
    ]
   },
   "7": {
-   "nome": "Parcerias, relações e acordos",
+   "nome": "Relacionamentos, parcerias e autoestima",
    "blocos": [
     {
      "t": "p",
@@ -219,7 +219,7 @@
    ]
   },
   "8": {
-   "nome": "Mudanças profundas e recursos compartilhados",
+   "nome": "Crises, sexualidade e renascimentos",
    "blocos": [
     {
      "t": "p",
@@ -244,7 +244,7 @@
    ]
   },
   "9": {
-   "nome": "Propósito, estudos e novos horizontes",
+   "nome": "Fé, estudos e viagens longas",
    "blocos": [
     {
      "t": "p",
@@ -269,7 +269,7 @@
    ]
   },
   "10": {
-   "nome": "Carreira, reconhecimento e direção",
+   "nome": "Carreira e realizações",
    "blocos": [
     {
      "t": "p",
@@ -294,7 +294,7 @@
    ]
   },
   "11": {
-   "nome": "Amizades, grupos e projetos coletivos",
+   "nome": "Amizades, grupos e nível de consciência",
    "blocos": [
     {
      "t": "p",
@@ -319,7 +319,7 @@
    ]
   },
   "12": {
-   "nome": "Interior, silêncio e bastidores",
+   "nome": "Interior e autoconhecimento",
    "blocos": [
     {
      "t": "p",
