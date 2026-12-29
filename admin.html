@@ -269,6 +269,8 @@
           </select>
           <button class="botao botao-leve botao-pequeno" id="baixar-contatos" type="button">📱 Baixar contatos para o celular (WhatsApp)</button>
           <span class="suave" style="font-size:.85rem">Planilha com nome, e-mail e telefone de quem tem WhatsApp, pronta para importar no Google Contatos.</span></p>
+        <!-- Fizeram o Sintonia e estão sem o nascimento no cadastro (supabase/136) -->
+        <p class="aviso" id="nascimento-sintonia" role="status" hidden></p>
         <p class="aviso" id="aviso-lista" role="status"></p>
         <div class="tabela-wrap">
           <table>
@@ -726,6 +728,7 @@ Ele tem os primeiros passos. O link do grupo fica só na Minha área.`)) return 
       desenhar();
       desenharAniversarios();
       carregarSintonia();
+      mostrarNascimentosDoSintonia();
       carregarIndicados();
       await desenharLancamentos();
       await desenharEventos();
@@ -771,6 +774,45 @@ Ele tem os primeiros passos. O link do grupo fica só na Minha área.`)) return 
         </table></div>`;
     }
     document.querySelector('#indicados-busca').addEventListener('input', desenharIndicados);
+
+    // Leva para o cadastro o nascimento que a pessoa informou no Sintonia. Só quem está sem os dados (supabase/136).
+    const lerJson = (caminho) => fetch(caminho).then((r) => { if (!r.ok) throw new Error(caminho); return r.json(); });
+    async function coordenadasDe(lugar) {
+      const partes = String(lugar || '').split(', ');
+      if (partes.length < 3) return null;
+      const pais = partes.pop(), uf = partes.pop(), cidade = partes.join(', ');
+      const registro = (await lerJson('data/cities/index.json')).countries.find((x) => x.name === pais);
+      if (!registro) return null;
+      const iguais = ((await lerJson(`data/cities/${registro.file}`)).cities || []).filter((x) => x[0] === cidade && (x[1] || '') === uf);
+      return iguais.length === 1 ? [iguais[0][2], iguais[0][3]] : null; // duas com o mesmo nome: melhor conferir à mão
+    }
+    let recadoDoNascimento = '';
+    async function mostrarNascimentosDoSintonia() {
+      const recado = recadoDoNascimento;
+      const quadro = document.querySelector('#nascimento-sintonia');
+      const { data, error } = await supabase.rpc('adm_nascimentos_no_sintonia');
+      const lista = error ? [] : data || [];
+      quadro.hidden = !lista.length && !recado;
+      quadro.innerHTML = `${recado ? `${recado} ` : ''}${lista.length ? `🧭 <strong>${lista.length}</strong> ${lista.length === 1 ? 'pessoa fez' : 'pessoas fizeram'} o Sintonia e ${lista.length === 1 ? 'está' : 'estão'} sem o nascimento no cadastro.
+        <button type="button" class="botao botao-dourado botao-pequeno" style="margin-left:.4rem">Trazer do Sintonia</button>` : ''}`;
+      quadro.querySelector('button')?.addEventListener('click', async (evento) => {
+        evento.target.disabled = true;
+        evento.target.textContent = 'Trazendo…';
+        let feitas = 0;
+        const aMao = [];
+        for (const p of lista) {
+          try {
+            const onde = p.latitude != null && p.longitude != null ? [p.latitude, p.longitude] : await coordenadasDe(p.lugar);
+            if (!onde) { aMao.push(p.nome); continue; }
+            const { data: ok, error: erro } = await supabase.rpc('adm_trazer_nascimento', { p_cliente: p.cliente_id, p_latitude: onde[0], p_longitude: onde[1] });
+            if (erro) throw erro;
+            if (ok) feitas += 1;
+          } catch (e) { console.warn('Nascimento não trazido', e); aMao.push(p.nome); }
+        }
+        recadoDoNascimento = `✅ ${feitas} ${feitas === 1 ? 'cadastro completado' : 'cadastros completados'}.${aMao.length ? ` Para cadastrar à mão: ${aMao.map((n) => escapar(n || 'sem nome')).join(', ')}.` : ''}`;
+        await recarregar(); // já desenha este quadro de novo, com o recado
+      });
+    }
 
     async function carregarSintonia() {
       const { data, error } = await supabase.rpc('adm_listar_sintonia');

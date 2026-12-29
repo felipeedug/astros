@@ -752,9 +752,26 @@
         nascimentoConteudo.innerHTML = `
           <span class="nascimento-rotulo">Seus dados de nascimento</span>
           <span class="nascimento-dados">
-            <span>📅 ${data}</span><span>🕐 ${escapar(nascimento.hora_nascimento.slice(0, 5))}</span><span>📍 ${local}</span>
+            <span>📅 ${data}</span><span>🕐 ${nascimento.hora_desconhecida ? 'hora não informada' : escapar(nascimento.hora_nascimento.slice(0, 5))}</span><span>📍 ${local}</span>
           </span>
-          <span class="nascimento-nota">Estes dados são essenciais para muitas das análises que fazemos para você. Algum dado errado? Fale com a gente pelo WhatsApp que corrigimos.</span>`;
+          ${nascimento.origem === 'sintonia' && !nascimento.conferido_em ? `
+          <span class="nascimento-nota" id="nascimento-conferir"><strong>Trouxemos estes dados do seu Sintonia.</strong> Está tudo certo?
+            <span style="display:flex;gap:.5rem;flex-wrap:wrap;margin-top:.45rem">
+              <button type="button" class="botao botao-dourado botao-pequeno" data-nascimento-certo="1">Está certo</button>
+              <button type="button" class="botao botao-leve botao-pequeno" data-nascimento-certo="0">Corrigir</button>
+            </span></span>` : `
+          <span class="nascimento-nota">Estes dados são essenciais para muitas das análises que fazemos para você. Algum dado errado? Fale com a gente pelo WhatsApp que corrigimos.</span>`}`;
+        // Dados que vieram do Sintonia (supabase/136): a pessoa confirma ou preenche de novo
+        nascimentoConteudo.querySelectorAll('[data-nascimento-certo]').forEach((botao) => botao.addEventListener('click', async () => {
+          const certo = botao.dataset.nascimentoCerto === '1';
+          if (!certo && !confirm('Vamos abrir o formulário para você preencher a data, a hora e a cidade de novo. Continuar?')) return;
+          const botoes = nascimentoConteudo.querySelectorAll('[data-nascimento-certo]');
+          botoes.forEach((b) => { b.disabled = true; });
+          const { error } = await supabase.rpc('conferir_meu_nascimento', { p_certo: certo });
+          if (error) { botoes.forEach((b) => { b.disabled = false; }); alert('Não conseguimos salvar agora. Tente de novo em instantes.'); return; }
+          if (certo) nascimentoConteudo.querySelector('#nascimento-conferir').textContent = '✓ Obrigado por conferir! Se precisar mudar algo depois, fale com a gente pelo WhatsApp.';
+          else location.href = 'index.html?meu-mapa=1#mapa';
+        }));
       } else if (contaSimples && !produtos.some((p) => p.liberado && (p.nivel || 'pago') === 'pago' && p.status !== 'em_breve')) {
         nascimentoConteudo.hidden = true; // ainda não tem nada que precise desses dados
       } else {

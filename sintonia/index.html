@@ -197,7 +197,7 @@
           <input id="s-place" type="hidden" value="">
         </div>
         <label class="marcar"><input type="checkbox" name="aceita"> Quero receber também as novidades do Entre Estrelas por e-mail.</label>
-        <p class="privacidade">Assim que você terminar, o seu resultado chega neste e-mail. Seus dados ficam só com a equipe do Entre Estrelas, para guardar o seu resultado e mostrar a sua evolução quando você refizer a avaliação. Responda pensando em como você <em>é</em> no dia a dia, e não em como gostaria de ser.</p>
+        <p class="privacidade">Assim que você terminar, o seu resultado chega neste e-mail. Seus dados ficam só com a equipe do Entre Estrelas, para guardar o seu resultado, mostrar a sua evolução quando você refizer a avaliação e, se você tiver cadastro no site, deixar os seus dados de nascimento prontos nele. Responda pensando em como você <em>é</em> no dia a dia, e não em como gostaria de ser.</p>
         <p class="aviso-s" id="aviso-dados" role="alert"></p>
         <button class="btn-s" type="submit" id="botao-comecar">Continuar →</button>
       </form>
@@ -508,7 +508,7 @@
       try {
         banco = await bancoPromessa;
         const mapa = await mapaDaPessoa(nascimento, hora, { nome: lugarNome, lat: coords[0], lon: coords[1], fuso: coords[2] });
-        pessoa = { nome, email, nascimento, hora, lugar: lugarNome, aceita: f.aceita.checked, mapa };
+        pessoa = { nome, email, nascimento, hora, lugar: lugarNome, lat: Number(coords[0]), lon: Number(coords[1]), aceita: f.aceita.checked, mapa };
         // Ordem das situações sorteada a cada vez (não segue a ordem do banco)
         perguntas = embaralhar(banco.perguntas).map((q) => { const val = valoresDaPergunta(q.planeta, mapa); return { ...q, possiveis: mapa.signos[q.planeta], val, opcoes: montarOpcoes(mapa.signos[q.planeta], val, identidadeDe(mapa)) }; });
         $('#etapa-dados').hidden = true; $('#etapa-regras').hidden = false;
@@ -712,7 +712,7 @@
       // Guarda a avaliação (se falhar, a pessoa vê o resultado do mesmo jeito)
       if (configurado && supabase) {
         const detalhe = Object.fromEntries(linhas.map((l) => [l.q.id, { escolhido: l.escolhido, possiveis: l.q.possiveis, valor: l.valor, pontos: l.pontos, sintonia: l.sintonia }]));
-        detalhe._v = { versao: 2, lugar: pessoa.lugar, semHora: !pessoa.hora };
+        detalhe._v = { versao: 2, lugar: pessoa.lugar, lat: pessoa.lat, lon: pessoa.lon, semHora: !pessoa.hora }; // o banco leva o nascimento para o cadastro (supabase/136)
         supabase.rpc('registrar_sintonia', { p_nome: pessoa.nome, p_email: pessoa.email, p_nascimento: pessoa.nascimento, p_hora: pessoa.hora || null,
           p_respostas: detalhe, p_pontos: pontos, p_aceita_emails: pessoa.aceita, p_segundos: segundos, p_tempo_esgotado: esgotou, p_origem: ORIGEM || indicadoPor() }).then(({ data: id, error }) => {
           if (error) return console.warn('Sintonia não registrada:', error.message);
