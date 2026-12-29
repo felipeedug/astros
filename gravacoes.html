@@ -239,7 +239,7 @@
         <div class="dia-info" id="info-dia" hidden></div>
         <details class="ceu-do-dia" id="ceu-form" hidden><summary id="ceu-form-titulo">🌙 Mandala do dia</summary>
           <canvas width="840" height="840" aria-label="Mandala do céu do dia"></canvas><p class="ceu-resumo"></p></details>
-        <label><span id="rotulo-roteiro">Roteiro</span> <textarea class="roteiro" name="roteiro" maxlength="8000" placeholder="Escreva, use um modelo pronto ou o sugerido do dia."></textarea></label>
+        <label><span id="rotulo-roteiro">Roteiro</span> <textarea class="roteiro" name="roteiro" maxlength="20000" placeholder="Escreva, use um modelo pronto ou o sugerido do dia."></textarea></label>
         <div class="acoes">
           <button type="button" class="botao botao-leve" id="sugerir">✨ Sugerir roteiro do dia</button>
           <button type="button" class="botao botao-leve" data-copiar="tudo">📋 Copiar</button>
@@ -466,7 +466,7 @@
       return `<article class="video"><form class="f" data-video="${v.id}">${cabeca(v, v.prazo_roteiro || v.prazo, false)}
         ${v.comentario_revisao ? `<div class="devolvido"><strong>Pedido de ajuste:</strong> ${escapar(v.comentario_revisao)}</div>` : ''}
         <div class="lado-a-lado"><div class="f">
-        <label>${ehTexto(v) ? '📝 Texto' : 'Roteiro'}<textarea class="roteiro" name="roteiro" maxlength="8000">${escapar(v.roteiro)}</textarea></label>
+        <label>${ehTexto(v) ? '📝 Texto' : 'Roteiro'}<textarea class="roteiro" name="roteiro" maxlength="20000">${escapar(v.roteiro)}</textarea></label>
         <div class="acoes">${ehTexto(v) ? '<button type="button" class="botao botao-leve" data-copiar="tudo">📋 Copiar texto</button>' : botoesCopiar}${v.dia && !ehTexto(v) && (v.coluna || series.find((x) => x.id === v.serie_id)?.modelo) ? '<button type="button" class="botao botao-leve" data-resugerir>✨ Sugerir de novo</button>' : ''}
           <button type="button" class="botao botao-leve" data-acao="salvar">Salvar</button>
           <button type="button" class="botao botao-dourado" data-acao="enviar">✓ ${v.aprovador_roteiro_id ? `Enviar para aprovação${v.aprovador_roteiro ? ` (${escapar(nomePessoa(v.aprovador_roteiro))})` : ''}` : ehTexto(v) ? 'Concluir' : `Enviar para gravar${v.responsavel ? ` (${escapar(nomePessoa(v.responsavel))})` : ''}`}</button></div>
@@ -476,7 +476,7 @@
     function cartaoAprovar(v) {
       return `<article class="video"><form class="f" data-video="${v.id}">${cabeca(v, v.prazo_roteiro || v.prazo, false)}
         <div class="lado-a-lado"><div class="f">
-        <label>${ehTexto(v) ? '📝 Texto' : '🎬 Roteiro'} <small>(pode ajustar antes de aprovar)</small><textarea class="roteiro" name="roteiro" maxlength="8000">${escapar(v.roteiro)}</textarea></label>
+        <label>${ehTexto(v) ? '📝 Texto' : '🎬 Roteiro'} <small>(pode ajustar antes de aprovar)</small><textarea class="roteiro" name="roteiro" maxlength="20000">${escapar(v.roteiro)}</textarea></label>
         <div class="acoes">${ehTexto(v) ? '<button type="button" class="botao botao-leve" data-copiar="tudo">📋 Copiar texto</button>' : botoesCopiar}</div>
         <label>Comentário <small>(obrigatório para pedir ajuste)</small><textarea name="comentario" rows="2" maxlength="1000"></textarea></label>
         <div class="acoes"><button type="button" class="botao botao-dourado" data-acao="aprovar_roteiro">✓ Aprovar ${ehTexto(v) ? 'texto' : 'roteiro'}</button>
@@ -487,7 +487,7 @@
     function cartaoGravar(v) {
       return `<article class="video"><form class="f" data-video="${v.id}">${cabeca(v, v.prazo)}
         ${v.comentario_revisao ? `<div class="devolvido"><strong>Voltou da revisão:</strong> ${escapar(v.comentario_revisao)}</div>` : ''}
-        <label>Roteiro <small>(pode ajustar do seu jeito)</small><textarea class="roteiro" name="roteiro" maxlength="8000">${escapar(v.roteiro)}</textarea></label>
+        <label>Roteiro <small>(pode ajustar do seu jeito)</small><textarea class="roteiro" name="roteiro" maxlength="20000">${escapar(v.roteiro)}</textarea></label>
         <div class="acoes">${botoesCopiar}<button type="button" class="botao botao-leve" data-acao="salvar">Salvar roteiro</button></div>
         <details ${v.youtube || v.instagram || v.tiktok ? 'open' : ''}><summary style="cursor:pointer;font-weight:700;color:var(--azul-marca)">Postei: colar os links</summary>
           <div class="f" style="margin-top:.6rem">
