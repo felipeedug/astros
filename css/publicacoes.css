@@ -43,7 +43,54 @@ body { background: #F5F1EA; color: #23303D; }
   .n-cartao.maior .n-quem { margin-top: .6rem; }
 }
 .n-corpo { margin-top: -3.4rem; position: relative; }
-.n-mais { display: block; margin: 1.6rem auto 0; }
+/* Capa de jornal: a manchete e as seções à esquerda, a coluna Hoje à direita (no celular, logo depois da manchete) */
+.n-edicao { margin: 0; color: #F0C75E; font: 600 .85rem Montserrat, sans-serif; }
+.n-capa { display: grid; gap: 1.5rem; grid-template-columns: minmax(0, 1fr); }
+@media (min-width: 900px) {
+  .n-capa { grid-template: "manchete hoje" auto "secoes hoje" 1fr / minmax(0, 1fr) 290px; align-items: start; }
+  .n-manchete { grid-area: manchete; } .n-capa > .n-hoje { grid-area: hoje; } .n-secoes { grid-area: secoes; }
+}
+.n-manchete .n-cartao.maior { flex-direction: column; }
+.n-manchete .n-cartao.maior .n-foto, .n-manchete .n-cartao.maior .n-info { flex: none; }
+.n-manchete .n-cartao.maior h2 { font-size: clamp(1.6rem, 3.6vw, 2.3rem); line-height: 1.15; }
+.n-manchete .n-info > p { font-size: 1rem; }
+.n-secao + .n-secao { margin-top: 2.2rem; }
+.n-secao-topo { display: flex; align-items: center; gap: .8rem; margin-bottom: 1rem; padding-top: .9rem; border-top: 3px solid #16304D; }
+.n-secao-topo img { width: 46px; height: 46px; border-radius: 50%; object-fit: cover; }
+.n-secao-topo h2 { margin: 0; color: #16304D; font: 800 1.4rem/1.2 'Playfair Display', serif; }
+.n-secao-topo span { font-size: .85rem; }
+.n-secao-topo a { margin-left: auto; color: #1E5A8A; font: 700 .85rem Montserrat, sans-serif; text-decoration: none; white-space: nowrap; }
+.n-secoes .n-grade { grid-template-columns: repeat(auto-fill, minmax(min(100%, 250px), 1fr)); }
+/* Coluna Hoje */
+.n-hoje { padding: 1.1rem 1.1rem 1.2rem; border-radius: 16px; background: linear-gradient(160deg, #1B3A5C, #0F2238); border: 1px solid rgba(240,199,94,.45); color: #F5F1EA; box-shadow: 0 6px 18px rgba(22,48,77,.18); }
+.n-hoje[hidden] { display: none; }
+.n-hoje a { color: #F5F1EA; text-decoration: none; }
+.n-hoje-topo { display: flex; align-items: center; gap: .8rem; margin-bottom: 1rem; }
+.n-hoje-topo img { width: 50px; height: 50px; border: 2px solid #F0C75E; border-radius: 50%; object-fit: cover; }
+.n-hoje-topo h2 { margin: 0; color: #F5F1EA; font: 800 1.4rem/1.1 'Playfair Display', serif; }
+.n-hoje-topo span { font-size: .88rem; }
+.n-hoje-video iframe { display: block; width: 100%; aspect-ratio: 9 / 16; border: 0; border-radius: 12px; background: #16304D; }
+.n-hoje-video.deitado iframe { aspect-ratio: 16 / 9; }
+.n-hoje-video p { margin: .6rem 0 1.1rem; font-size: .92rem; line-height: 1.4; }
+.n-hoje-video small { display: block; margin-top: .2rem; color: rgba(245,241,234,.8); }
+.n-hoje-quadros { display: grid; gap: 1rem; }
+.n-hoje-quadros a { display: flex; flex-direction: column; gap: .1rem; padding-left: .8rem; border-left: 2px solid rgba(240,199,94,.5); }
+.n-hoje a:hover strong, .n-hoje-mais:hover { text-decoration: underline; text-underline-offset: 3px; }
+.n-hoje-quadros small { color: rgba(245,241,234,.8); font: 600 .74rem Montserrat, sans-serif; }
+.n-hoje-quadros strong { color: #F0C75E; font: 800 1.12rem 'Playfair Display', serif; }
+.n-hoje-quadros span { font-size: .84rem; line-height: 1.45; }
+.n-hoje-quadros time { font: 600 .76rem/1.4 Montserrat, sans-serif; }
+.n-hoje .n-hoje-mais { display: inline-block; margin-top: 1.1rem; color: #F0C75E; font: 700 .88rem Montserrat, sans-serif; }
+@media (max-width: 899px) {
+  /* No celular: o vídeo de um lado e os três quadros do outro */
+  .n-hoje { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 0 1rem; }
+  .n-hoje-topo, .n-hoje-mais, .n-hoje-video.deitado { grid-column: 1 / -1; }
+  .n-hoje-video { max-width: 260px; }
+  .n-hoje-video.deitado { max-width: none; }
+  .n-hoje-video p { margin-bottom: 0; }
+  .n-hoje-quadros { align-content: start; }
+  .n-hoje-quadros span { display: none; }
+}
 .n-voltar { display: inline-block; margin-bottom: 1rem; padding: .55rem 1.1rem; border-radius: 999px; background: #F0C75E; color: #16304D; font: 700 .85rem Montserrat, sans-serif; text-decoration: none; }
 .n-artigo { max-width: 820px; margin: 0 auto; }
 .n-folha { overflow: hidden; border: 1px solid rgba(22,48,77,.1); border-radius: 16px; background: #FFFDF8; box-shadow: 0 6px 18px rgba(22,48,77,.07); }

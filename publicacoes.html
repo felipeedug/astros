@@ -6,8 +6,9 @@
   <meta name="color-scheme" content="only light">
   <meta name="theme-color" content="#16304D">
   <title>Entre Estrelas: Novidades</title>
-  <!-- Tudo o que o Entre Estrelas publica, do mais novo para o mais antigo: os artigos das especialistas (sempre a leitura
-       "Para todos", já aprovada pela dona) e os vídeos do Inspira·Ação. Atualiza sozinha. A novidades.html é outra coisa:
+  <!-- Tudo o que o Entre Estrelas publica, como a capa de um jornal (Felipe, 29/12/2026): o mais novo em destaque, a coluna
+       Hoje (Ana Lia) à direita e um espaço para cada colunista, que nasce sozinho no primeiro artigo. Os artigos são sempre
+       na leitura "Para todos", já aprovada pela dona. Atualiza sozinha. A novidades.html é outra coisa:
        o histórico do site, só para quem entrou. -->
   <meta name="description" content="Artigos e vídeos de autoconhecimento das pessoas do Entre Estrelas, do mais novo para o mais antigo.">
   <meta property="og:type" content="website">
@@ -24,7 +25,7 @@
   <link rel="stylesheet" href="css/portal.css?v=20261126-presente-enviado">
   <script src="js/pixel.js?v=20261125-pixel"></script>
   <link rel="stylesheet" href="css/vitrine.css?v=20261206-menu">
-  <link rel="stylesheet" href="css/publicacoes.css?v=20261229-artigos">
+  <link rel="stylesheet" href="css/publicacoes.css?v=20261229-jornal">
 </head>
 <body>
   <header class="v-topo">
@@ -33,20 +34,30 @@
       <nav class="menu-site" aria-label="Navegação principal" data-menu-site></nav><script src="js/menu-site.js?v=20261206-menu" data-base="" data-atual="publicacoes"></script>
     </div>
     <div class="v-chamada">
+      <p class="n-edicao" id="edicao"></p>
       <h1>Novidades</h1>
       <p class="explica">O que as pessoas do Entre Estrelas estão escrevendo e gravando para ajudar você a se conhecer melhor.</p>
     </div>
   </header>
 
-  <main class="v-corpo"><div class="n-corpo" id="lugar"><p class="n-folha n-texto" role="status">Carregando…</p></div></main>
+  <main class="v-corpo"><div class="n-corpo n-capa">
+    <div class="n-manchete" id="manchete"><p class="n-folha n-texto" role="status">Carregando…</p></div>
+    <!-- Coluna Hoje: o vídeo mais novo da colunista e o que vale agora (filtro, fase do ciclo e Janela de Pausa) -->
+    <aside class="n-hoje" id="hoje" aria-labelledby="hoje-titulo" hidden></aside>
+    <div class="n-secoes" id="secoes"></div>
+  </div></main>
 
   <script type="module">
-    import { videosPublicados } from './js/portal.js?v=20261130-foto';
+    import { videosPublicados, textosDosFiltros, postsDasColunas } from './js/portal.js?v=20261130-foto';
     import { supabase, escapar, textosDaEspecialista, idYoutube } from './js/paginas-especialistas.js?v=20261229-artigos';
-    import { COLUNAS } from './js/hoje.js';
+    import { configurarVideos, ligarVideos } from './js/video-comunidade.js?v=20261228-curtir';
+    import { COLUNAS, RECARGA, aplicarAjustes, carregarCeu, filtroEm, faseEm, recargaEm, diaHora } from './js/hoje.js?v=20261206-astrovida';
 
-    const lugar = document.querySelector('#lugar');
-    const dia = (data) => `<time class="n-data" datetime="${data.toISOString()}">${data.toLocaleDateString('pt-BR', { timeZone: 'America/Sao_Paulo', day: 'numeric', month: 'long', year: 'numeric' })}</time>`;
+    configurarVideos({ supabase, base: '', voltar: 'publicacoes.html' });
+    const $ = (s) => document.querySelector(s);
+    const porExtenso = (d, extra = {}) => d.toLocaleDateString('pt-BR', { timeZone: 'America/Sao_Paulo', day: 'numeric', month: 'long', ...extra });
+    $('#edicao').textContent = porExtenso(new Date(), { weekday: 'long', year: 'numeric' }).replace(/^./, (c) => c.toUpperCase());
+    const dia = (data) => `<time class="n-data" datetime="${data.toISOString()}">${porExtenso(data, { year: 'numeric' })}</time>`;
     const trecho = (t) => { const x = t.replace(/\[([^\]]+)\]\([^)]*\)/g, '$1').replace(/^#+ .*$/gm, '').replace(/[*]/g, '').replace(/\s+/g, ' ').trim(); return x.length > 170 ? `${x.slice(0, 170).replace(/\s\S*$/, '').replace(/[.,;:!?]+$/, '')}…` : x; };
     // Cada artigo tem a sua página em artigos/ (feita de hora em hora por tools/gerar_artigos.mjs).
     // Enquanto a de um artigo novo não fica pronta, ele abre na página da especialista.
@@ -69,27 +80,64 @@
           aba: ['produto', 'convite', 'reflexao'].includes(v.modelo) ? 'inspira' : v.serie_id ? `serie:${v.serie_id}` : 'acao' }));
     }
 
+    // Página Hoje: sai do mesmo calendário e dos mesmos textos dela, e troca sozinha. ?agora=2027-01-07T10:00 simula outro momento
+    async function mostrarHoje() {
+      const [ceu, ajustes, posts] = await Promise.all([carregarCeu(), textosDosFiltros().catch(() => null), postsDasColunas().catch(() => null)]);
+      aplicarAjustes(ajustes);
+      const simulado = new URLSearchParams(location.search).get('agora'), agora = simulado ? new Date(simulado) : new Date();
+      const { atual, proxima } = filtroEm(ceu.mudancas, agora), fase = faseEm(ceu.fases, agora), recarga = recargaEm(ceu.fases, agora);
+      const pausa = ceu.mudancas.find((m) => m.entra > agora), emPausa = pausa?.pausa <= agora;
+      const quadros = [
+        atual && ['Filtro do dia', atual.filtro.voce, atual.filtro.comoEsta, `${proxima ? `Até ${diaHora(proxima.entra)}` : ''}`],
+        recarga ? ['Fase do ciclo', RECARGA.titulo, 'É dia de descansar: não comece nada e não decida nada importante.', `Até ${diaHora(recarga.ate)}`]
+          : fase && ['Fase do ciclo', fase.titulo, `Favorece: ${fase.favorece.charAt(0).toLowerCase()}${fase.favorece.slice(1)}`, fase.ate ? `Até ${diaHora(fase.ate)}` : ''],
+        pausa && ['Janela de Pausa', emPausa ? 'Agora é pausa' : 'Próxima pausa', 'Um intervalo curto para descansar e terminar o que já começou.',
+          emPausa ? `Até ${diaHora(pausa.entra)}` : `De ${diaHora(pausa.pausa)}, até ${diaHora(pausa.entra)}`]
+      ].filter(Boolean);
+      // O vídeo mais novo da coluna do dia; por enquanto, só a da Ana Lia tem colunista
+      const coluna = COLUNAS.find((c) => c.colunista), hojeISO = agora.toLocaleDateString('sv-SE', { timeZone: 'America/Sao_Paulo' });
+      const post = (posts || []).find((x) => x.coluna === coluna.id && x.dia <= hojeISO && idYoutube(x.youtube));
+      const titulo = post && (post.titulo && !post.titulo.startsWith(coluna.nome) ? post.titulo : coluna.nome);
+      const deitado = post && !/shorts\//i.test(post.youtube);
+      const lugarHoje = $('#hoje');
+      lugarHoje.innerHTML = `<div class="n-hoje-topo"><img src="${coluna.foto}" alt=""><div><h2 id="hoje-titulo">Hoje</h2><span>com ${escapar(coluna.colunista)}</span></div></div>
+        ${post ? `<div class="n-hoje-video${deitado ? ' deitado' : ''}"><iframe src="https://www.youtube-nocookie.com/embed/${idYoutube(post.youtube)}?rel=0&modestbranding=1&enablejsapi=1" data-video="hoje-${escapar(post.coluna)}-${escapar(post.dia)}" title="${escapar(titulo)}" loading="lazy" allow="accelerometer; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe>
+          <p><strong>${escapar(titulo)}</strong><small>Vídeo de ${porExtenso(new Date(`${post.dia}T12:00:00-03:00`))}</small></p></div>` : ''}
+        <div class="n-hoje-quadros">${quadros.map(([rotulo, nome, texto, quando]) => `<a href="hoje/"><small>${rotulo}</small><strong>${escapar(nome)}</strong><span>${escapar(texto)}</span><time>${escapar(quando)}</time></a>`).join('')}</div>
+        <a class="n-hoje-mais" href="hoje/">Ver a página Hoje →</a>`;
+      lugarHoje.hidden = false;
+      ligarVideos(lugarHoje);
+    }
+    mostrarHoje().catch(() => {});
+
     const [escritos, gravados, nomes] = await Promise.all([artigos().catch(() => null), videos().catch(() => []),
       fetch('artigos/lista.json', { cache: 'no-cache' }).then((r) => (r.ok ? r.json() : {})).catch(() => ({}))]);
     const tudo = [...(escritos || []), ...gravados].sort((a, b) => b.data - a.data);
-    const POR_VEZ = 13;
-    let aVista = POR_VEZ;
+    const NA_CAPA = 4; // quantos aparecem em cada seção; o resto está na página da pessoa
 
     const cartao = (x, i) => `<a class="n-cartao${i ? '' : ' maior'}" href="${x.video ? `inspiracao/?aba=${encodeURIComponent(x.aba)}` : enderecoDo(x)}">
       <span class="n-foto">${x.imagem ? `<img src="${escapar(x.imagem)}" alt=""${i ? ' loading="lazy"' : ''}>` : ''}${x.video ? '<i></i>' : ''}</span>
       <span class="n-info">${dia(x.data)}<h2>${escapar(x.titulo)}</h2>${x.video ? '' : `<p>${escapar(trecho(x.texto))}</p>`}
         <span class="n-quem">${x.video ? '<span>Inspira·Ação</span><span>Assistir →</span>' : `${x.pessoa.foto_url ? `<img src="${escapar(x.pessoa.foto_url)}" alt="">` : ''}<span>${escapar(x.pessoa.nome)}</span><span>Ler →</span>`}</span></span></a>`;
 
-    function mostrarLista() {
-      lugar.innerHTML = tudo.length ? `<div class="n-grade">${tudo.slice(0, aVista).map(cartao).join('')}</div>
-        ${tudo.length > aVista ? '<button class="botao n-mais" type="button" data-mais>Ver mais</button>' : ''}`
+    // Uma seção para cada colunista, a de quem publicou por último primeiro, e a do Inspira·Ação no fim
+    const secao = ({ titulo, sub, foto, link, chamar, itens }) => `<section class="n-secao"><div class="n-secao-topo">${foto ? `<img src="${escapar(foto)}" alt="">` : ''}
+        <div><h2>${escapar(titulo)}</h2>${sub ? `<span>${escapar(sub)}</span>` : ''}</div><a href="${escapar(link)}">${chamar} →</a></div>
+      <div class="n-grade">${itens.slice(0, NA_CAPA).map((x) => cartao(x, 1)).join('')}</div></section>`;
+    function mostrarCapa() {
+      const [manchete, ...resto] = tudo;
+      $('#manchete').innerHTML = manchete ? cartao(manchete, 0)
         : `<p class="n-folha n-texto">${escritos ? 'As primeiras publicações chegam em breve. ✨' : 'Não foi possível carregar agora. Tente de novo daqui a pouco.'}</p>`;
+      const colunistas = [...new Set(resto.filter((x) => x.pessoa).map((x) => x.pessoa))];
+      const filmes = resto.filter((x) => x.video);
+      $('#secoes').innerHTML = colunistas.map((p) => secao({ titulo: p.nome, sub: p.cargo, foto: p.foto_url, chamar: 'Ver a página',
+        link: p.endereco === 'mara' ? 'mara/?leitura=todos' : `especialista.html?e=${encodeURIComponent(p.endereco)}&leitura=todos`, itens: resto.filter((x) => x.pessoa === p) })).join('')
+        + (filmes.length ? secao({ titulo: 'Inspira·Ação', sub: 'Os vídeos da Mara e do Felipe', link: 'inspiracao/', chamar: 'Ver todos', itens: filmes }) : '');
     }
 
-    lugar.addEventListener('click', (e) => { if (e.target.closest('[data-mais]')) { aVista += 12; mostrarLista(); } });
     // #texto-<id>: a volta do login (o entrar.html só aceita página da raiz) cai no artigo
     const pedido = (escritos || []).find((x) => `#texto-${x.id}` === location.hash);
-    if (pedido) location.replace(enderecoDo(pedido)); else mostrarLista();
+    if (pedido) location.replace(enderecoDo(pedido)); else mostrarCapa();
     window.eePixel?.('ViewContent', { content_name: 'Novidades', content_type: 'article', content_ids: ['publicacoes'] });
   </script>
   <script type="module" src="js/suporte.js?v=20261130-duvida"></script>
