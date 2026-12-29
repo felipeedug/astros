@@ -105,6 +105,7 @@
     .leitura button { padding: .55rem 1.1rem; border: 0; background: transparent; color: var(--forte); font: 700 .88rem Montserrat, sans-serif; cursor: pointer; }
     .leitura button[aria-pressed="true"] { background: var(--forte); color: #fff; }
     .leitura button:focus-visible { outline-offset: -5px; }
+    .so-astro { margin: 0; font-size: .88rem; font-weight: 600; color: var(--escuro); }
     .aberto > img { display: block; width: 100%; max-height: 560px; object-fit: cover; }
     .aberto .corpo { padding: clamp(1.2rem, 3vw, 2.2rem); font-size: 1.04rem; }
     .aberto .corpo > h2 { margin: .3rem 0 1.1rem; color: var(--forte); font-size: clamp(1.7rem, 3.4vw, 2.5rem); }
@@ -320,7 +321,7 @@
     // Artigos: o mais novo fica aberto, com a imagem; os outros, em cartões. Tocar num cartão abre aquele texto no lugar principal.
     function mostrarTextos(p, todos, reacoes, entrou) {
       // Duas leituras: "astro" (o original, o padrão) e "dia" (Para todos: sem termos técnicos, a que o Entre Estrelas divulga).
-      // O filtro só aparece se algum texto tiver as duas. Link direto: ?leitura=todos (o antigo, ?leitura=dia, continua valendo)
+      // Os botões só aparecem no artigo que tem as duas: trocar de leitura nunca troca de artigo. Link direto: ?leitura=todos (o antigo, ?leitura=dia, continua valendo)
       const doDia = todos.filter((t) => t.texto_dia).map((t) => ({ ...t, titulo: t.titulo_dia || t.titulo, texto: t.texto_dia, imagem_url: t.imagem_no_dia ? t.imagem_url : null }));
       const doLink = () => (/^#texto-[0-9a-f-]{36}$/.test(location.hash) ? location.hash.slice(7) : null);
       let leitura = ['dia', 'todos'].includes(new URLSearchParams(location.search).get('leitura')) && doDia.length ? 'dia' : 'astro';
@@ -334,12 +335,13 @@
         if (aberto && leitura === 'dia' && !doDia.some((t) => t.id === aberto)) leitura = 'astro';
         const lista = leitura === 'dia' ? doDia : todos;
         const t = lista.find((x) => x.id === aberto) || lista[0];
+        const temAsDuas = doDia.some((x) => x.id === t.id);
         const link = linkPublico(p.endereco);
         if (leitura === 'dia') link.searchParams.set('leitura', 'todos');
         link.hash = `texto-${t.id}`;
         compartilhar = { title: t.titulo, text: t.titulo, url: link.href };
-        secao.innerHTML = `<div class="textos-topo"><h2>${t === lista[0] ? 'Artigo mais recente' : 'Artigos'}</h2>
-          ${doDia.length ? `<div class="leitura" role="group" aria-label="Como você quer ler">${opcao('astro', 'Para astrólogos')}${opcao('dia', 'Para todos')}</div>` : ''}</div>
+        secao.innerHTML = `<div class="textos-topo"><h2>${t.id === todos[0].id ? 'Artigo mais recente' : 'Artigos'}</h2>
+          ${temAsDuas ? `<div class="leitura" role="group" aria-label="Como você quer ler">${opcao('astro', 'Para astrólogos')}${opcao('dia', 'Para todos')}</div>` : doDia.length ? '<p class="so-astro">Leitura para astrólogos</p>' : ''}</div>
           <article class="cartao aberto" id="texto-${t.id}">${t.imagem_url ? `<img src="${escapar(t.imagem_url)}" alt="Imagem do artigo ${escapar(t.titulo)}">` : ''}
             <div class="corpo">${dia(t.publicado_em)}${t.tema ? `<span class="tema">${escapar(t.tema)}</span>` : ''}<h2>${escapar(t.titulo)}</h2>${textoFormatado(t.texto)}
               <button class="botao botao--contorno compartilhar" type="button" data-compartilhar><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/></svg><span role="status">Compartilhar</span></button>
@@ -423,8 +425,8 @@
         if (botao) { enviar(botao); return; }
         const nova = ev.target.closest('[data-leitura]')?.dataset.leitura;
         if (!nova || nova === leitura) return;
+        aberto = secao.querySelector('.aberto').id.slice(6); // continua no mesmo artigo
         leitura = nova;
-        if (nova === 'dia' && !doDia.some((t) => t.id === aberto)) aberto = null;
         mostrar();
         secao.querySelector(`[data-leitura="${leitura}"]`).focus({ preventScroll: true });
       });
