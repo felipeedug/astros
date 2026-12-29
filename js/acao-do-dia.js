@@ -1,10 +1,11 @@
 // Vídeos na Minha área, lado a lado, na ordem do nome Inspira·Ação (Inspira à esquerda, Ação à direita):
-// - "Ação do dia" (Felipe): o vídeo de Ação mais recente, de hoje ou de até 5 dias atrás
+// - "Ação do dia": o vídeo de Ação mais recente, de hoje ou de até 5 dias atrás
 //   (quem entra no fim de semana ou num feriado ainda vê a última ação);
-// - "Inspira" (Mara): o último vídeo do Inspira publicado, de qualquer data (nunca uma data futura).
+// - "Inspira": o último vídeo do Inspira publicado, de qualquer data (nunca uma data futura).
 // Os anteriores continuam no Inspira·Ação (inspiracao/).
-const MODELOS_ACAO = ['bom-dia', 'semana']; // os mesmos da aba Ação em inspiracao/index.html
-const MODELOS_INSPIRA = ['produto', 'convite', 'reflexao']; // os mesmos da aba Inspira em inspiracao/index.html
+// Qualquer colunista pode gravar as duas: quem diz o que é cada vídeo é o js/inspira-acao.js
+import { MODELOS, grupoDoVideo } from './inspira-acao.js?v=20261229-cores';
+const ordemAcao = (v) => (MODELOS.acao.includes(v.modelo) ? MODELOS.acao.indexOf(v.modelo) : 9); // sem modelo, por último
 
 const escapar = (t) => String(t ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const idYoutube = (v) => (v ? (v.match(/(?:shorts\/|v=|youtu\.be\/|embed\/)([\w-]{11})/)?.[1] || (/^[\w-]{11}$/.test(v) ? v : '')) : '');
@@ -24,16 +25,16 @@ const diasEntre = (de, ate) => Math.round((Date.parse(`${ate}T00:00:00Z`) - Date
 // No mesmo dia, o "Bom dia" vem antes do "Semana".
 export function escolherAcao(videos, hoje = hojeEmBrasilia()) {
   return (videos || [])
-    .filter((v) => MODELOS_ACAO.includes(v.modelo) && /^\d{4}-\d{2}-\d{2}$/.test(v.dia || '')
+    .filter((v) => grupoDoVideo(v) === 'acao' && /^\d{4}-\d{2}-\d{2}$/.test(v.dia || '')
       && diasEntre(v.dia, hoje) >= 0 && diasEntre(v.dia, hoje) <= DIAS_NA_MINHA_AREA
       && (idYoutube(v.youtube) || linkSeguro(v.instagram) || linkSeguro(v.tiktok)))
-    .sort((a, b) => b.dia.localeCompare(a.dia) || MODELOS_ACAO.indexOf(a.modelo) - MODELOS_ACAO.indexOf(b.modelo))[0] || null;
+    .sort((a, b) => b.dia.localeCompare(a.dia) || ordemAcao(a) - ordemAcao(b))[0] || null;
 }
 
 // O último Inspira publicado, com data de hoje ou anterior
 export function escolherInspira(videos, hoje = hojeEmBrasilia()) {
   return (videos || [])
-    .filter((v) => MODELOS_INSPIRA.includes(v.modelo) && /^\d{4}-\d{2}-\d{2}$/.test(v.dia || '') && diasEntre(v.dia, hoje) >= 0
+    .filter((v) => grupoDoVideo(v) === 'inspira' && /^\d{4}-\d{2}-\d{2}$/.test(v.dia || '') && diasEntre(v.dia, hoje) >= 0
       && (idYoutube(v.youtube) || linkSeguro(v.instagram) || linkSeguro(v.tiktok)))
     .sort((a, b) => b.dia.localeCompare(a.dia))[0] || null;
 }
@@ -69,8 +70,8 @@ export function mostrarAcaoDoDia(cartao, videos, hoje = hojeEmBrasilia()) {
   const acao = escolherAcao(videos, hoje);
   const inspira = escolherInspira(videos, hoje);
   const paineis = [
-    inspira && painel(inspira, hoje, { rotulo: '✨ Inspira', padrao: 'Um convite para você', prefixo: /^inspira\s*:\s*/i, sub: 'Com a Mara, um convite para olhar para dentro.', aba: 'inspira' }),
-    acao && painel(acao, hoje, { rotulo: '✅ Ação do dia', padrao: 'O recado de hoje', prefixo: /^ação do dia\s*:\s*/i, sub: 'Com o Felipe, para você não ficar de fora.', aba: 'acao' })
+    inspira && painel(inspira, hoje, { rotulo: '✨ Inspira', padrao: 'Um convite para você', prefixo: /^inspira\s*:\s*/i, sub: inspira.autor ? `Com ${escapar(inspira.autor)}, um convite para olhar para dentro.` : 'Um convite para olhar para dentro.', aba: 'inspira' }),
+    acao && painel(acao, hoje, { rotulo: '✅ Ação do dia', padrao: 'O recado de hoje', prefixo: /^ação do dia\s*:\s*/i, sub: acao.autor ? `Com ${escapar(acao.autor)}, para você não ficar de fora.` : 'Para você não ficar de fora.', aba: 'acao' })
   ].filter(Boolean);
   cartao.hidden = !paineis.length;
   cartao.classList.toggle('acao-dia--dois', paineis.length > 1);

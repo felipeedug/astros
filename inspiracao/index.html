@@ -6,11 +6,11 @@
   <meta name="color-scheme" content="only light">
   <meta name="theme-color" content="#16304D">
   <title>Inspira·Ação | Entre Estrelas</title>
-  <meta name="description" content="Inspira·Ação: os convites da Mara para olhar para dentro e os recados do Felipe para você não ficar de fora. Vídeos de autoconhecimento toda semana.">
+  <meta name="description" content="Inspira·Ação: convites para olhar para dentro e passos para fazer agora. Vídeos de autoconhecimento toda semana, com as pessoas do Entre Estrelas.">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Entre Estrelas">
   <meta property="og:title" content="Inspira·Ação ✨ Entre Estrelas">
-  <meta property="og:description" content="A Mara inspira, o Felipe chama para a ação. Vídeos de autoconhecimento toda semana.">
+  <meta property="og:description" content="Um convite para olhar para dentro, um passo para fazer agora. Vídeos de autoconhecimento toda semana.">
   <meta property="og:url" content="https://entreestrelas.com/inspiracao/">
   <meta property="og:image" content="https://entreestrelas.com/images/compartilhar/hoje-publico.jpg">
   <meta name="twitter:card" content="summary_large_image">
@@ -86,7 +86,7 @@
     <div class="v-chamada">
       <p class="rotulo">Vídeos toda semana</p>
       <h1>Inspira<span class="ponto">·</span><span class="acao">Ação</span></h1>
-      <p class="explica"><strong>Inspira:</strong> os convites da Mara para você olhar para dentro. <strong>Ação:</strong> os recados do Felipe para você não ficar de fora. Escolha e assista quando quiser.</p>
+      <p class="explica"><strong>Inspira:</strong> convites para você olhar para dentro. <strong>Ação:</strong> um passo para fazer agora. Escolha e assista quando quiser.</p>
     </div>
   </header>
 
@@ -110,6 +110,7 @@
     import { videosPublicados, supabase } from '../js/portal.js?v=20261130-videos';
     import { configurarVideos, ligarVideos } from '../js/video-comunidade.js?v=20261220-valores';
     configurarVideos({ supabase, base: '../', voltar: 'inspiracao/' });
+    import { grupoDoVideo } from '../js/inspira-acao.js?v=20261229-cores';
     import { COLUNAS } from '../js/hoje.js';
     const $ = (s) => document.querySelector(s);
     const escapar = (t) => String(t ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -120,20 +121,20 @@
     // Os vídeos das colunas (ex.: "Esteja pronto para o seu cliente") ficam na página Hoje, não aqui
     const daColuna = (v) => COLUNAS.some((c) => String(v.serie || '').startsWith(c.nome));
     const videos = ((await videosPublicados().catch(() => null)) || []).filter((v) => !daColuna(v));
-    // Inspira (Mara) e Ação (Felipe). Outras séries viram abas próprias.
+    // Inspira e Ação, de qualquer colunista (js/inspira-acao.js). Outras séries viram abas próprias.
     const GRUPOS = {
-      inspira: { nome: 'Inspira', sub: 'com a Mara · convites para olhar para dentro', foto: '../fonts/Participante-Mara.jpeg', modelos: ['produto', 'convite', 'reflexao'] },
-      acao: { nome: 'Ação', sub: 'com o Felipe · para você não ficar de fora', foto: '../fonts/Participante-Felipe.jpeg', modelos: ['bom-dia', 'semana'] }
+      inspira: { nome: 'Inspira', sub: 'convites para olhar para dentro', simbolo: '✨' },
+      acao: { nome: 'Ação', sub: 'um passo para fazer agora', simbolo: '✅' }
     };
-    const grupoDe = (v) => Object.keys(GRUPOS).find((g) => GRUPOS[g].modelos.includes(v.modelo)) || `serie:${v.serie_id}`;
+    const grupoDe = (v) => grupoDoVideo(v) || `serie:${v.serie_id}`;
     const extras = [...new Map(videos.filter((v) => grupoDe(v).startsWith('serie:')).map((v) => [grupoDe(v), v.serie])).entries()];
-    const abas = [['inspira', GRUPOS.inspira], ['acao', GRUPOS.acao], ...extras.map(([id, nome]) => [id, { nome, sub: '', foto: '' }])];
+    const abas = [['inspira', GRUPOS.inspira], ['acao', GRUPOS.acao], ...extras.map(([id, nome]) => [id, { nome, sub: '', simbolo: '✦' }])];
     const pedida = new URLSearchParams(location.search).get('aba');
     let aba = abas.some(([id]) => id === pedida) ? pedida : (videos.length ? grupoDe(videos[0]) : 'inspira');
 
     function desenhar() {
       $('#abas').innerHTML = abas.map(([id, g]) => `<button type="button" role="tab" data-serie="${id}" aria-selected="${id === aba}">
-        ${g.foto ? `<img src="${g.foto}" alt="">` : '<span class="sem-foto">✦</span>'}<span><b>${escapar(g.nome)}</b><small>${escapar(g.sub)}</small></span></button>`).join('');
+        <span class="sem-foto" aria-hidden="true">${g.simbolo}</span><span><b>${escapar(g.nome)}</b><small>${escapar(g.sub)}</small></span></button>`).join('');
       const lista = videos.filter((v) => grupoDe(v) === aba);
       $('#vazio').hidden = lista.length > 0;
       $('#grade').innerHTML = lista.map((v) => {
@@ -142,7 +143,7 @@
         return `<article class="video${deitado(v.youtube) ? ' deitado' : ''}">
           <div class="quadro">${yt ? `<iframe src="https://www.youtube-nocookie.com/embed/${escapar(yt)}?rel=0&modestbranding=1${v.id ? '&enablejsapi=1' : ''}"${v.id ? ` data-video="video-${escapar(v.id)}"` : ''} title="${escapar(v.titulo)}" loading="lazy" allow="accelerometer; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe>`
             : `<a class="sem-video" href="${escapar(redes[0]?.[1] || '#')}" target="_blank" rel="noopener noreferrer">▶ Assistir no ${escapar(redes[0]?.[0] || '')}</a>`}</div>
-          <div class="info"><p class="data">${escapar(dataBR(v.dia))}</p><h3>${escapar(v.titulo.replace(/ · .*$/, ''))}</h3>
+          <div class="info"><p class="data">${escapar(dataBR(v.dia))}${v.autor ? ` · com ${escapar(v.autor)}` : ''}</p><h3>${escapar(v.titulo.replace(/ · .*$/, ''))}</h3>
             <div class="redes">${redes.map(([n, u]) => `<a href="${escapar(u)}" target="_blank" rel="noopener noreferrer">${n}</a>`).join('')}</div>
             ${v.id ? `<div data-comentarios="video-${escapar(v.id)}"></div>` : ''}</div>
         </article>`;

@@ -65,7 +65,7 @@ const cabeca = (titulo, extra) => `<!doctype html>
   <!-- Feita por tools/gerar_artigos.mjs: não edite aqui. O texto se muda em Minha página. -->
 ${extra}`;
 
-const cartao = (a) => `<a class="n-cartao" href="../${lista[a.id]}/">
+const cartao = (a) => `<a class="n-cartao" data-cor="${escapar(a.pessoa.endereco)}" href="../${lista[a.id]}/">
           <span class="n-foto">${a.imagem ? `<img src="${escapar(a.imagem)}" alt="" loading="lazy">` : ''}</span>
           <span class="n-info"><time class="n-data" datetime="${a.data}">${dia(a.data)}</time><h2>${escapar(a.titulo)}</h2><p>${escapar(cortar(limpo(a.texto), 130))}</p>
             <span class="n-quem"><span>${escapar(a.pessoa.nome)}</span><span>Ler →</span></span></span></a>`;
@@ -94,10 +94,10 @@ function pagina(a) {
   <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&family=Playfair+Display:wght@700;800&family=Lora:wght@400;500&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="../../css/portal.css?v=20261126-presente-enviado">
   <link rel="stylesheet" href="../../css/vitrine.css?v=20261206-menu">
-  <link rel="stylesheet" href="../../css/publicacoes.css?v=20261229-artigos">
+  <link rel="stylesheet" href="../../css/publicacoes.css?v=20261229-cores">
   <script src="../../js/pixel.js?v=20261125-pixel"></script>
 </head>`)}
-<body>
+<body data-cor="${escapar(p.endereco)}">
   <header class="v-topo">
     <div class="v-barra">
       <a href="../../comunidade/" aria-label="Entre Estrelas, início"><img src="../../fonts/Logo%20Estrelas%20Novo%20Horizontal.png" alt="Entre Estrelas"></a>

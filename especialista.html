@@ -15,9 +15,15 @@
     /* Página modelo das especialistas: a estrutura é a mesma, a identidade (cor, letra, moldura da foto) é de cada uma.
        De propósito, não usa o visual do Entre Estrelas. Para criar uma identidade nova, copie um bloco [data-tema]. */
     :root { --forte: #5A5048; --escuro: #39322C; --claro: #F7F3EE; --medio: #E6DCD1; --realce: #A0704A; --sobre-forte: #FFF; --tinta: #453E38; --titulo: 'Fraunces', Georgia, serif; --peso: 600; --italico: italic; --canto: 14px; }
-    /* Jussara (terracota) e Ana Lia (azul-petróleo claro, longe do azul-noite do Entre Estrelas), escolhidas pelo Felipe em 20/12/2026. Por enquanto só a cor; letra e moldura da foto vêm depois. */
+    /* Jussara: terracota (Felipe, 20/12/2026). Ana Lia: a cartela dela, outono quente (pedido dela, 29/12/2026): as cores vivas, na faixa listrada (como o lenço da Mara) e nos botões.
+       No banco, o tema dela continua com o nome antigo, petroleo-claro. Letra e moldura da foto vêm depois. */
     [data-tema="terracota"] { --forte: #A4472C; --escuro: #5E2416; --claro: #FBF4EE; --medio: #F2DDD0; --realce: #A4472C; --tinta: #4A3530; }
-    [data-tema="petroleo-claro"] { --forte: #2A7891; --escuro: #164A5A; --claro: #F1F7F9; --medio: #D2E7EE; --realce: #236A80; --tinta: #2C3C42; }
+    [data-tema="petroleo-claro"] { --forte: #A91B20; --escuro: #5A322B; --claro: #FFF9F0; --medio: #FAE0CA; --realce: #B84305; --tinta: #4A3530;
+      --hora: #FBC014; --hora-tinta: #5A322B; --hora-fundo: #FFF1C9; --recado: #007C95; --obra: #C4143F; --curso: #A91B20;
+      --listras: #963705 0 26px, #E4570C 26px 50px, #FBC014 50px 74px, #FAE0CA 74px 80px, #A91B20 80px 108px, #EC7F2C 108px 128px, #7A7B22 128px 152px, #FFD400 152px 160px, #008CA8 160px 182px, #C4143F 182px 206px, #F0A508 206px 226px, #FAE0CA 226px 232px; }
+    [data-tema="petroleo-claro"] .capa { background: linear-gradient(170deg, #FFF1DE, #FAE0CA 60%, #F9D5A2); }
+    [data-tema="petroleo-claro"] .capa h1 { color: var(--forte); }
+    [data-tema="petroleo-claro"] .capa h1 span:last-child { color: #D04A05; }
     /* Mara: o bege e o mostarda do post que ela escolheu, com uma segunda cor (--forte, --escuro). Sem azul e sem vermelho. */
     [data-tema="lenco"] { --forte: #6A2F4B; --escuro: #3F1B2D; --vivo: #94506F; --claro: #FCF7EC; --medio: #F3EAD5; --realce: #856210; --mostarda: #B98B1C; --sobre-forte: #F3D58A; --tinta: #4A3D38; --canto: 999px;
       --listras: var(--escuro) 0 14px, var(--forte) 14px 46px, var(--mostarda) 46px 62px, #E3C67E 62px 68px, var(--mostarda) 68px 78px, var(--vivo) 78px 102px, #F5E7C4 102px 108px, var(--forte) 108px 126px; }
@@ -72,7 +78,7 @@
     [data-tema="lenco"] .capa { background: linear-gradient(170deg, #FCF6E9, #F3EAD5 60%, #EBDDBE); }
     [data-tema="lenco"] .capa h1 { color: var(--forte); }
     [data-tema="lenco"] .capa h1 span + span { color: var(--mostarda); font-style: italic; }
-    [data-tema="lenco"] .franja, [data-tema="lenco"] .sem-foto { background: repeating-linear-gradient(90deg, var(--listras)); }
+    [data-tema="lenco"] .franja, [data-tema="lenco"] .sem-foto, [data-tema="petroleo-claro"] .franja { background: repeating-linear-gradient(90deg, var(--listras)); }
 
     /* Atalhos */
     .atalhos { background: #fff; border-bottom: 1px solid var(--medio); }
@@ -241,6 +247,7 @@
         ${grupos.length ? `<div class="grade">${grupos.map((g) => `<div class="cartao"><h3>${g}</div>`).join('')}</div>` : ''}`;
     }
 
+    const COLUNA_DELA = { 'ana-lia': { nome: 'Hoje', link: 'hoje/', texto: 'Todo dia, uma dica para receber bem o seu público: o filtro do dia, a fase do ciclo e as Janelas de Pausa.' } };
     const REDES = { 'instagram.com': ['instagram', 'Instagram'], 'linkedin.com': ['linkedin', 'LinkedIn'], 'tiktok.com': ['tiktok', 'TikTok'] };
     function desenhar(p, textos, reacoes, entrou) {
       if (p.tema) document.body.dataset.tema = p.tema;
@@ -257,7 +264,10 @@
       const ev = p.proximo;
       const videos = (p.mensagens || []).map(idYoutube).filter(Boolean);
       const livros = obras(p.vitrine);
+      // Quem tem uma coluna no site: a página dela leva para lá
+      const col = COLUNA_DELA[p.endereco];
       const lado = [
+        col && `<section class="cartao"><p class="data">Minha coluna</p><h2>${col.nome}</h2><p>${col.texto}</p><a class="botao" href="${col.link}">Ver a coluna</a></section>`,
         textos.length && '<nav class="cartao indice" id="indice" aria-label="Todos os artigos"></nav>',
         ev && `<section class="cartao evento"><p class="data">${escapar(quandoEvento(ev.inicio))}</p><h2>${escapar(ev.titulo)}</h2>
           ${ev.slogan || ev.descricao ? `<p>${escapar(ev.slogan || ev.descricao)}</p>` : '<p></p>'}

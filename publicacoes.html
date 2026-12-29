@@ -25,7 +25,7 @@
   <link rel="stylesheet" href="css/portal.css?v=20261126-presente-enviado">
   <script src="js/pixel.js?v=20261125-pixel"></script>
   <link rel="stylesheet" href="css/vitrine.css?v=20261206-menu">
-  <link rel="stylesheet" href="css/publicacoes.css?v=20261229-jornal">
+  <link rel="stylesheet" href="css/publicacoes.css?v=20261229-cores">
 </head>
 <body>
   <header class="v-topo">
@@ -43,7 +43,7 @@
   <main class="v-corpo"><div class="n-corpo n-capa">
     <div class="n-manchete" id="manchete"><p class="n-folha n-texto" role="status">Carregando…</p></div>
     <!-- Coluna Hoje: o vídeo mais novo da colunista e o que vale agora (filtro, fase do ciclo e Janela de Pausa) -->
-    <aside class="n-hoje" id="hoje" aria-labelledby="hoje-titulo" hidden></aside>
+    <aside class="n-hoje" id="hoje" data-cor="ana-lia" aria-labelledby="hoje-titulo" hidden></aside>
     <div class="n-secoes" id="secoes"></div>
   </div></main>
 
@@ -51,6 +51,7 @@
     import { videosPublicados, textosDosFiltros, postsDasColunas } from './js/portal.js?v=20261130-foto';
     import { supabase, escapar, textosDaEspecialista, idYoutube } from './js/paginas-especialistas.js?v=20261229-artigos';
     import { configurarVideos, ligarVideos } from './js/video-comunidade.js?v=20261228-curtir';
+    import { grupoDoVideo } from './js/inspira-acao.js?v=20261229-cores';
     import { COLUNAS, RECARGA, aplicarAjustes, carregarCeu, filtroEm, faseEm, recargaEm, diaHora } from './js/hoje.js?v=20261206-astrovida';
 
     configurarVideos({ supabase, base: '', voltar: 'publicacoes.html' });
@@ -77,7 +78,7 @@
     async function videos() {
       return (await videosPublicados() || []).filter((v) => idYoutube(v.youtube) && !['bom-dia', 'semana'].includes(v.modelo) && !COLUNAS.some((c) => String(v.serie || '').startsWith(c.nome)))
         .map((v) => ({ video: v, data: new Date(`${v.dia}T12:00:00-03:00`), titulo: v.titulo.replace(/ · .*$/, ''), imagem: `https://i.ytimg.com/vi/${idYoutube(v.youtube)}/mqdefault.jpg`,
-          aba: ['produto', 'convite', 'reflexao'].includes(v.modelo) ? 'inspira' : v.serie_id ? `serie:${v.serie_id}` : 'acao' }));
+          aba: grupoDoVideo(v) || `serie:${v.serie_id}` }));
     }
 
     // Página Hoje: sai do mesmo calendário e dos mesmos textos dela, e troca sozinha. ?agora=2027-01-07T10:00 simula outro momento
@@ -113,15 +114,17 @@
     const [escritos, gravados, nomes] = await Promise.all([artigos().catch(() => null), videos().catch(() => []),
       fetch('artigos/lista.json', { cache: 'no-cache' }).then((r) => (r.ok ? r.json() : {})).catch(() => ({}))]);
     const tudo = [...(escritos || []), ...gravados].sort((a, b) => b.data - a.data);
+    // Inspira e Ação: qualquer colunista pode gravar. Outras séries ganham uma seção com o nome delas
+    const NOMES = { inspira: ['Inspira', 'Convites para olhar para dentro'], acao: ['Ação', 'Um passo para fazer agora'] };
     const NA_CAPA = 4; // quantos aparecem em cada seção; o resto está na página da pessoa
 
-    const cartao = (x, i) => `<a class="n-cartao${i ? '' : ' maior'}" href="${x.video ? `inspiracao/?aba=${encodeURIComponent(x.aba)}` : enderecoDo(x)}">
+    const cartao = (x, i) => `<a class="n-cartao${i ? '' : ' maior'}" data-cor="${x.video ? x.aba : escapar(x.pessoa.endereco)}" href="${x.video ? `inspiracao/?aba=${encodeURIComponent(x.aba)}` : enderecoDo(x)}">
       <span class="n-foto">${x.imagem ? `<img src="${escapar(x.imagem)}" alt=""${i ? ' loading="lazy"' : ''}>` : ''}${x.video ? '<i></i>' : ''}</span>
       <span class="n-info">${dia(x.data)}<h2>${escapar(x.titulo)}</h2>${x.video ? '' : `<p>${escapar(trecho(x.texto))}</p>`}
-        <span class="n-quem">${x.video ? '<span>Inspira·Ação</span><span>Assistir →</span>' : `${x.pessoa.foto_url ? `<img src="${escapar(x.pessoa.foto_url)}" alt="">` : ''}<span>${escapar(x.pessoa.nome)}</span><span>Ler →</span>`}</span></span></a>`;
+        <span class="n-quem">${x.video ? `${x.video.autor_foto ? `<img src="${escapar(x.video.autor_foto)}" alt="">` : ''}<span>${escapar(x.video.autor || NOMES[x.aba]?.[0] || x.video.serie)}</span><span>Assistir →</span>` : `${x.pessoa.foto_url ? `<img src="${escapar(x.pessoa.foto_url)}" alt="">` : ''}<span>${escapar(x.pessoa.nome)}</span><span>Ler →</span>`}</span></span></a>`;
 
-    // Uma seção para cada colunista, a de quem publicou por último primeiro, e a do Inspira·Ação no fim
-    const secao = ({ titulo, sub, foto, link, chamar, itens }) => `<section class="n-secao"><div class="n-secao-topo">${foto ? `<img src="${escapar(foto)}" alt="">` : ''}
+    // Uma seção para cada colunista, a de quem publicou por último primeiro, cada uma com a cor da página dela; depois, Inspira e Ação
+    const secao = ({ titulo, sub, foto, link, chamar, itens, cor }) => `<section class="n-secao" data-cor="${escapar(cor)}"><div class="n-secao-topo">${foto ? `<img src="${escapar(foto)}" alt="">` : ''}
         <div><h2>${escapar(titulo)}</h2>${sub ? `<span>${escapar(sub)}</span>` : ''}</div><a href="${escapar(link)}">${chamar} →</a></div>
       <div class="n-grade">${itens.slice(0, NA_CAPA).map((x) => cartao(x, 1)).join('')}</div></section>`;
     function mostrarCapa() {
@@ -130,9 +133,10 @@
         : `<p class="n-folha n-texto">${escritos ? 'As primeiras publicações chegam em breve. ✨' : 'Não foi possível carregar agora. Tente de novo daqui a pouco.'}</p>`;
       const colunistas = [...new Set(resto.filter((x) => x.pessoa).map((x) => x.pessoa))];
       const filmes = resto.filter((x) => x.video);
-      $('#secoes').innerHTML = colunistas.map((p) => secao({ titulo: p.nome, sub: p.cargo, foto: p.foto_url, chamar: 'Ver a página',
+      $('#secoes').innerHTML = colunistas.map((p) => secao({ titulo: p.nome, sub: p.cargo, foto: p.foto_url, chamar: 'Ver a página', cor: p.endereco,
         link: p.endereco === 'mara' ? 'mara/?leitura=todos' : `especialista.html?e=${encodeURIComponent(p.endereco)}&leitura=todos`, itens: resto.filter((x) => x.pessoa === p) })).join('')
-        + (filmes.length ? secao({ titulo: 'Inspira·Ação', sub: 'Os vídeos da Mara e do Felipe', link: 'inspiracao/', chamar: 'Ver todos', itens: filmes }) : '');
+        + [...new Set(filmes.map((x) => x.aba))].map((aba) => { const itens = filmes.filter((x) => x.aba === aba), [titulo, sub] = NOMES[aba] || [itens[0].video.serie, ''];
+          return secao({ titulo, sub, link: `inspiracao/?aba=${encodeURIComponent(aba)}`, chamar: 'Ver todos', itens, cor: aba }); }).join('');
     }
 
     // #texto-<id>: a volta do login (o entrar.html só aceita página da raiz) cai no artigo
