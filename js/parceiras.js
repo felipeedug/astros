@@ -26,7 +26,7 @@ export function textoDasRegras(regras = []) {
   const r = Object.fromEntries(regras.map((x) => [x.categoria, x]));
   const parte = (x, nome) => (x ? `${Number(x.percentual).toLocaleString('pt-BR')}% ${nome}${x.vale_desde ? ` (compras desde ${dataBR(x.vale_desde)})` : ''}` : '');
   return [parte(r.fundador, 'da associação de Membro Fundador'), parte(r.outras, 'das outras compras'),
-    r.comunidade ? `${parte(r.comunidade, 'da comunidade')}: no anual, sobre o valor pago; no mensal, sobre as 10 primeiras mensalidades` : ''].filter(Boolean).join(' · ');
+    r.comunidade ? `${parte(r.comunidade, 'da comunidade')}: no anual, sobre o valor pago; no mensal, todo mês em que a pessoa renovar` : '', 'Horas de Acompanhamento não entram na indicação'].filter(Boolean).join(' · ');
 }
 
 export function textoFalta(falta) {
