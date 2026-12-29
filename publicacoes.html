@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="color-scheme" content="only light">
+  <meta name="theme-color" content="#16304D">
+  <title>Entre Estrelas: Novidades</title>
+  <!-- Tudo o que o Entre Estrelas publica, do mais novo para o mais antigo: os artigos das especialistas (sempre a leitura
+       "Para todos", já aprovada pela dona) e os vídeos do Inspira·Ação. Atualiza sozinha. A novidades.html é outra coisa:
+       o histórico do site, só para quem entrou. -->
+  <meta name="description" content="Artigos e vídeos de autoconhecimento das pessoas do Entre Estrelas, do mais novo para o mais antigo.">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Entre Estrelas">
+  <meta property="og:title" content="Novidades do Entre Estrelas">
+  <meta property="og:description" content="Artigos e vídeos de autoconhecimento, sempre atualizados.">
+  <meta property="og:url" content="https://entreestrelas.com/publicacoes">
+  <meta property="og:image" content="https://entreestrelas.com/images/compartilhar/hoje-publico.jpg">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="canonical" href="https://entreestrelas.com/publicacoes">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&family=Playfair+Display:wght@700;800&family=Lora:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/portal.css?v=20261126-presente-enviado">
+  <script src="js/pixel.js?v=20261125-pixel"></script>
+  <link rel="stylesheet" href="css/vitrine.css?v=20261206-menu">
+  <link rel="stylesheet" href="css/publicacoes.css?v=20261229-artigos">
+</head>
+<body>
+  <header class="v-topo">
+    <div class="v-barra">
+      <a href="comunidade/" aria-label="Entre Estrelas, início"><img src="fonts/Logo%20Estrelas%20Novo%20Horizontal.png" alt="Entre Estrelas"></a>
+      <nav class="menu-site" aria-label="Navegação principal" data-menu-site></nav><script src="js/menu-site.js?v=20261206-menu" data-base="" data-atual="publicacoes"></script>
+    </div>
+    <div class="v-chamada">
+      <h1>Novidades</h1>
+      <p class="explica">O que as pessoas do Entre Estrelas estão escrevendo e gravando para ajudar você a se conhecer melhor.</p>
+    </div>
+  </header>
+
+  <main class="v-corpo"><div class="n-corpo" id="lugar"><p class="n-folha n-texto" role="status">Carregando…</p></div></main>
+
+  <script type="module">
+    import { videosPublicados } from './js/portal.js?v=20261130-foto';
+    import { supabase, escapar, textosDaEspecialista, idYoutube } from './js/paginas-especialistas.js?v=20261229-artigos';
+    import { COLUNAS } from './js/hoje.js';
+
+    const lugar = document.querySelector('#lugar');
+    const dia = (data) => `<time class="n-data" datetime="${data.toISOString()}">${data.toLocaleDateString('pt-BR', { timeZone: 'America/Sao_Paulo', day: 'numeric', month: 'long', year: 'numeric' })}</time>`;
+    const trecho = (t) => { const x = t.replace(/\[([^\]]+)\]\([^)]*\)/g, '$1').replace(/^#+ .*$/gm, '').replace(/[*]/g, '').replace(/\s+/g, ' ').trim(); return x.length > 170 ? `${x.slice(0, 170).replace(/\s\S*$/, '').replace(/[.,;:!?]+$/, '')}…` : x; };
+    // Cada artigo tem a sua página em artigos/ (feita de hora em hora por tools/gerar_artigos.mjs).
+    // Enquanto a de um artigo novo não fica pronta, ele abre na página da especialista.
+    const enderecoDo = (x) => (nomes[x.id] ? `artigos/${nomes[x.id]}/` : `especialista.html?e=${encodeURIComponent(x.pessoa.endereco)}&leitura=todos#texto-${x.id}`);
+
+    // Artigos: só a leitura "Para todos". Sem ela (ou enquanto a dona não aprova), o artigo fica só na página da pessoa.
+    async function artigos() {
+      const { data, error } = await supabase.rpc('paginas_das_especialistas');
+      if (error) throw error;
+      const listas = await Promise.all((data || []).map(async (pessoa) => (await textosDaEspecialista(pessoa.endereco) || [])
+        .filter((t) => t.texto_dia)
+        .map((t) => ({ id: t.id, pessoa, data: new Date(t.publicado_em), titulo: t.titulo_dia || t.titulo, texto: t.texto_dia, tema: t.tema,
+          imagem: t.imagem_dia_url || (t.imagem_no_dia ? t.imagem_url : null) }))));
+      return listas.flat();
+    }
+    // Vídeos: os do Inspira·Ação. Ficam de fora os das colunas do dia (página Hoje) e os recados "bom dia" e "da semana", que perdem a data
+    async function videos() {
+      return (await videosPublicados() || []).filter((v) => idYoutube(v.youtube) && !['bom-dia', 'semana'].includes(v.modelo) && !COLUNAS.some((c) => String(v.serie || '').startsWith(c.nome)))
+        .map((v) => ({ video: v, data: new Date(`${v.dia}T12:00:00-03:00`), titulo: v.titulo.replace(/ · .*$/, ''), imagem: `https://i.ytimg.com/vi/${idYoutube(v.youtube)}/mqdefault.jpg`,
+          aba: ['produto', 'convite', 'reflexao'].includes(v.modelo) ? 'inspira' : v.serie_id ? `serie:${v.serie_id}` : 'acao' }));
+    }
+
+    const [escritos, gravados, nomes] = await Promise.all([artigos().catch(() => null), videos().catch(() => []),
+      fetch('artigos/lista.json', { cache: 'no-cache' }).then((r) => (r.ok ? r.json() : {})).catch(() => ({}))]);
+    const tudo = [...(escritos || []), ...gravados].sort((a, b) => b.data - a.data);
+    const POR_VEZ = 13;
+    let aVista = POR_VEZ;
+
+    const cartao = (x, i) => `<a class="n-cartao${i ? '' : ' maior'}" href="${x.video ? `inspiracao/?aba=${encodeURIComponent(x.aba)}` : enderecoDo(x)}">
+      <span class="n-foto">${x.imagem ? `<img src="${escapar(x.imagem)}" alt=""${i ? ' loading="lazy"' : ''}>` : ''}${x.video ? '<i></i>' : ''}</span>
+      <span class="n-info">${dia(x.data)}<h2>${escapar(x.titulo)}</h2>${x.video ? '' : `<p>${escapar(trecho(x.texto))}</p>`}
+        <span class="n-quem">${x.video ? '<span>Inspira·Ação</span><span>Assistir →</span>' : `${x.pessoa.foto_url ? `<img src="${escapar(x.pessoa.foto_url)}" alt="">` : ''}<span>${escapar(x.pessoa.nome)}</span><span>Ler →</span>`}</span></span></a>`;
+
+    function mostrarLista() {
+      lugar.innerHTML = tudo.length ? `<div class="n-grade">${tudo.slice(0, aVista).map(cartao).join('')}</div>
+        ${tudo.length > aVista ? '<button class="botao n-mais" type="button" data-mais>Ver mais</button>' : ''}`
+        : `<p class="n-folha n-texto">${escritos ? 'As primeiras publicações chegam em breve. ✨' : 'Não foi possível carregar agora. Tente de novo daqui a pouco.'}</p>`;
+    }
+
+    lugar.addEventListener('click', (e) => { if (e.target.closest('[data-mais]')) { aVista += 12; mostrarLista(); } });
+    // #texto-<id>: a volta do login (o entrar.html só aceita página da raiz) cai no artigo
+    const pedido = (escritos || []).find((x) => `#texto-${x.id}` === location.hash);
+    if (pedido) location.replace(enderecoDo(pedido)); else mostrarLista();
+    window.eePixel?.('ViewContent', { content_name: 'Novidades', content_type: 'article', content_ids: ['publicacoes'] });
+  </script>
+  <script type="module" src="js/suporte.js?v=20261130-duvida"></script>
+</body>
+</html>

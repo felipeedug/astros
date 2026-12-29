@@ -1,0 +1,34 @@
+# De hora em hora: faz a página de cada artigo novo (tools/gerar_artigos.mjs) e publica.
+# Usa só dados que já são públicos no site. Para rodar na hora: aba Actions, "Páginas dos artigos", "Run workflow".
+name: Páginas dos artigos
+on:
+  schedule:
+    - cron: '17 * * * *'
+  workflow_dispatch:
+permissions:
+  contents: write
+  pages: write
+concurrency: artigos
+jobs:
+  gerar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: node tools/gerar_artigos.mjs
+      - name: Publicar o que mudou
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git add artigos sitemap.xml
+          if git diff --cached --quiet; then exit 0; fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Páginas dos artigos: atualização automática"
+          git pull --rebase
+          git push
+          # O envio feito por aqui pode não acordar o GitHub Pages: pede a publicação
+          gh api -X POST "repos/${{ github.repository }}/pages/builds"

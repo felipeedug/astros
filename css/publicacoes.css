@@ -1,0 +1,72 @@
+/* Novidades (publicacoes.html) e páginas dos artigos (artigos/) */
+body { background: #F5F1EA; color: #23303D; }
+.v-topo { background: #16304D; color: #F5F1EA; padding: 1rem 1.2rem 5rem; }
+.v-barra { display: flex; justify-content: space-between; align-items: center; max-width: 1040px; margin: 0 auto 2rem; padding-bottom: .9rem; border-bottom: 1px solid rgba(245,241,234,.18); }
+.v-barra img { height: 42px; width: auto; }
+.v-barra nav { display: flex; gap: 1.2rem; }
+.v-barra a { color: #F5F1EA; font: 600 .88rem Montserrat, sans-serif; text-decoration: none; opacity: .85; }
+/* Menu do site (o mesmo da página inicial): a pessoa navega e volta para o site daqui */
+.menu-site { display: flex; flex-wrap: wrap; justify-content: flex-end; align-items: center; gap: .2rem .3rem; }
+.menu-site a { padding: .5rem .55rem; border-radius: 8px; color: #F5F1EA; font: 700 .78rem Montserrat, sans-serif; text-decoration: none; opacity: 1; white-space: nowrap; }
+.menu-site a:hover, .menu-site a:focus-visible, .menu-site a[aria-current="page"] { color: #F0C75E; }
+.menu-site a[aria-current="page"] { background: rgba(240,199,94,.12); }
+.menu-site .menu-site-entrar { margin-left: .3rem; padding: .5rem 1.1rem; border-radius: 999px; background: #F0C75E; color: #16304D; }
+.menu-site .menu-site-entrar:hover, .menu-site .menu-site-entrar:focus-visible { background: #F5D57E; color: #16304D; }
+@media (max-width: 900px) { .menu-site { justify-content: center; } }
+.v-barra { gap: .8rem 1.2rem; }
+@media (max-width: 900px) { .v-barra { flex-direction: column; } }
+.v-chamada { max-width: 1040px; margin: 0 auto; }
+.v-chamada p.rotulo { margin: 0; font: 700 .72rem Montserrat, sans-serif; letter-spacing: .16em; text-transform: uppercase; color: #E2BF5A; }
+.v-chamada h1 { margin: .5rem 0 .6rem; color: #F5F1EA; font: 800 clamp(2rem, 5vw, 3rem)/1.08 'Playfair Display', serif; }
+.v-chamada .explica { margin: 0; max-width: 640px; font: 400 1.05rem/1.7 Lora, Georgia, serif; color: rgba(245,241,234,.88); }
+.v-corpo { max-width: 1040px; margin: 0 auto; padding: 1.6rem 1.2rem 3rem; }
+.n-grade { display: grid; gap: 1.3rem; grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr)); }
+.n-cartao { display: flex; flex-direction: column; overflow: hidden; border: 1px solid rgba(22,48,77,.1); border-radius: 16px; background: #FFFDF8; color: #23303D; text-decoration: none; box-shadow: 0 6px 18px rgba(22,48,77,.07); }
+.n-cartao:hover { box-shadow: 0 12px 28px rgba(22,48,77,.15); }
+.n-cartao:hover h2 { text-decoration: underline; text-underline-offset: 4px; }
+.n-foto { position: relative; display: block; aspect-ratio: 3 / 2; background: linear-gradient(160deg, #1B3A5C, #0F2238); }
+.n-foto img { position: absolute; inset: 0; display: block; width: 100%; height: 100%; object-fit: cover; }
+.n-foto i { position: absolute; inset: 0; display: grid; place-items: center; }
+.n-foto i::before { content: "▶"; display: grid; place-items: center; width: 58px; height: 58px; padding-left: 4px; border-radius: 50%; background: rgba(22,48,77,.85); color: #F0C75E; font: 1.3rem sans-serif; }
+.n-info { display: flex; flex: 1; flex-direction: column; padding: 1.1rem 1.2rem 1.2rem; }
+.n-info > p { margin: 0 0 1rem; font-size: .93rem; line-height: 1.6; }
+.n-cartao h2 { margin: .3rem 0 .5rem; color: #16304D; font: 800 1.28rem/1.25 'Playfair Display', serif; }
+.n-data { color: #7A5C12; font: 700 .76rem Montserrat, sans-serif; }
+.n-quem { display: flex; align-items: center; gap: .6rem; margin-top: auto; font: 600 .85rem Montserrat, sans-serif; color: #16304D; }
+.n-quem img { width: 36px; height: 36px; border-radius: 50%; object-fit: cover; }
+.n-quem span:last-child { margin-left: auto; white-space: nowrap; }
+@media (min-width: 760px) {
+  .n-cartao.maior { grid-column: 1 / -1; flex-direction: row; }
+  .n-cartao.maior .n-foto { flex: 1.15; }
+  .n-cartao.maior .n-info { flex: 1; justify-content: center; padding: 1.8rem 2rem; }
+  .n-cartao.maior h2 { font-size: 2rem; }
+  .n-cartao.maior .n-quem { margin-top: .6rem; }
+}
+.n-corpo { margin-top: -3.4rem; position: relative; }
+.n-mais { display: block; margin: 1.6rem auto 0; }
+.n-voltar { display: inline-block; margin-bottom: 1rem; padding: .55rem 1.1rem; border-radius: 999px; background: #F0C75E; color: #16304D; font: 700 .85rem Montserrat, sans-serif; text-decoration: none; }
+.n-artigo { max-width: 820px; margin: 0 auto; }
+.n-folha { overflow: hidden; border: 1px solid rgba(22,48,77,.1); border-radius: 16px; background: #FFFDF8; box-shadow: 0 6px 18px rgba(22,48,77,.07); }
+.n-folha > img { display: block; width: 100%; max-height: 520px; object-fit: cover; }
+.n-texto { padding: clamp(1.2rem, 4vw, 2.4rem); font-size: 1.04rem; line-height: 1.75; }
+.n-texto > h1 { margin: .4rem 0 1rem; color: #16304D; font: 800 clamp(1.7rem, 4vw, 2.5rem)/1.15 'Playfair Display', serif; }
+.n-texto h2, .n-texto h3 { margin: 1.8rem 0 .6rem; color: #16304D; font: 800 1.35rem/1.3 'Playfair Display', serif; }
+.n-texto p { margin: 0 0 1rem; }
+.n-texto ul { margin: 0 0 1rem; padding-left: 1.2rem; }
+.n-texto li { margin-bottom: .35rem; }
+.n-texto > p a, .n-texto > ul a { color: #1E5A8A; font-weight: 700; }
+.n-autoria { display: flex; flex-wrap: wrap; align-items: center; gap: .8rem 1rem; margin: 1.8rem 0 1.2rem; padding: 1rem 1.2rem; border-radius: 12px; background: #F2EADA; }
+.n-autoria img { width: 56px; height: 56px; border-radius: 50%; object-fit: cover; }
+.n-autoria div { flex: 1 1 180px; line-height: 1.4; }
+.n-autoria strong { display: block; color: #16304D; }
+.n-autoria small { font-size: .85rem; }
+.n-conversa { margin-top: 1.6rem; padding-top: 1.2rem; border-top: 1px solid rgba(22,48,77,.14); }
+.n-conversa > p:first-child { margin-bottom: .7rem; color: #16304D; font-weight: 700; }
+.n-reacoes { display: flex; flex-wrap: wrap; gap: .5rem; margin-bottom: 1rem; }
+.n-reacoes button { padding: .5rem .9rem; border: 2px solid #E0D6C2; border-radius: 999px; background: #fff; color: #23303D; font: 600 .88rem Montserrat, sans-serif; cursor: pointer; }
+.n-reacoes button[aria-pressed="true"] { border-color: #16304D; background: #F2EADA; }
+.n-dica { font-size: .88rem; }
+
+/* Página de um artigo (artigos/<nome>/, feita por tools/gerar_artigos.mjs) */
+.n-outros { max-width: 1010px; margin: 2.4rem auto 0; }
+.n-outros > h2 { margin: 0 0 1rem; color: #16304D; font: 800 1.5rem 'Playfair Display', serif; }
