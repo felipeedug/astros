@@ -17,6 +17,10 @@ let socioAntes = null;     // marcação Sócio(a) do Entre Estrelas (supabase/1
 let fotoNova = null;        // foto escolhida agora, enviada ao salvar
 let carregando = null;      // promessa do carregamento do perfil
 let pagina = null;          // página própria (supabase/104); null = nunca teve
+// O nome se digita uma vez só, no cadastro: "Nome no site" e "Quem disse a frase" acompanham
+// enquanto forem iguais. Quem escreve algo diferente em um deles fica com o que escreveu.
+let nomeSegue = false;      // "Nome no site" acompanha o "Nome completo"
+let autorSegue = false;     // "Quem disse a frase" acompanha o "Nome no site"
 
 const css = `
 .perfil-publico { margin: .4rem 0 1rem; padding: .7rem .9rem; border: 1px solid var(--linha); border-radius: 12px; background: #FBF7EE; }
@@ -52,6 +56,17 @@ function desenharFoto() {
   const url = fotoNova ? URL.createObjectURL(fotoNova) : perfil?.foto_url;
   $('#perfil-previa').innerHTML = fotoOuIniciais(url, $('#perfil-nome').value || '?');
 }
+const valor = (s) => $(s).value.trim();
+function verOQueAcompanha() {
+  nomeSegue = !valor('#perfil-nome') || valor('#perfil-nome') === valor('#editar-nome');
+  // Sem autor numa frase que já estava salva: pode ser de propósito, então não preenche
+  autorSegue = valor('#perfil-frase-autor') ? valor('#perfil-frase-autor') === valor('#perfil-nome') : !valor('#perfil-frase');
+}
+function acompanharNome() {
+  if (nomeSegue) $('#perfil-nome').value = valor('#editar-nome');
+  if (autorSegue) $('#perfil-frase-autor').value = valor('#perfil-frase') ? valor('#perfil-nome') : '';
+  if (!fotoNova && !perfil?.foto_url) desenharFoto();
+}
 function desenharPagina() {
   const ligada = $('#pagina-situacao').value !== 'desligada';
   $('#pagina-endereco-rotulo').hidden = !ligada;
@@ -66,7 +81,7 @@ function atualizarResumo() {
 }
 
 async function abrir(id) {
-  clienteId = id; perfil = null; fotoNova = null; aviso('');
+  clienteId = id; perfil = null; fotoNova = null; nomeSegue = false; autorSegue = false; aviso('');
   document.querySelectorAll('.perfil-publico .faltando').forEach((el) => el.classList.remove('faltando'));
   ['#perfil-nome', '#perfil-cargo', '#perfil-selo', '#perfil-sobre', '#perfil-frase', '#perfil-frase-autor', '#perfil-redes'].forEach((s) => { $(s).value = ''; });
   $('#perfil-ordem').value = 100; $('#perfil-quem-somos').checked = true; $('#perfil-foto').value = '';
@@ -93,6 +108,7 @@ async function abrir(id) {
     $('#perfil-sobre').value = perfil?.sobre || '';
     $('#perfil-frase').value = perfil?.frase || '';
     $('#perfil-frase-autor').value = perfil?.frase_autor || '';
+    verOQueAcompanha();
     $('#perfil-redes').value = redesParaTexto(perfil?.redes);
     $('#perfil-ordem').value = perfil?.ordem ?? 100;
     $('#perfil-quem-somos').checked = perfil ? perfil.no_quem_somos : true;
@@ -166,7 +182,10 @@ function iniciar() {
 
   ['#editar-parceiro', '#editar-tipo-parceiro', '#editar-especialista'].forEach((s) => $(s)?.addEventListener('change', atualizarResumo));
   $('#pagina-situacao').addEventListener('change', desenharPagina);
-  $('#perfil-nome').addEventListener('input', () => { if (!fotoNova && !perfil?.foto_url) desenharFoto(); });
+  $('#editar-nome').addEventListener('input', acompanharNome);
+  $('#perfil-frase').addEventListener('input', acompanharNome);
+  $('#perfil-nome').addEventListener('input', () => { nomeSegue = false; acompanharNome(); });
+  $('#perfil-frase-autor').addEventListener('input', () => { autorSegue = false; });
   $('#perfil-foto').addEventListener('change', async (ev) => {
     const arquivo = ev.target.files?.[0];
     if (!arquivo) return;
