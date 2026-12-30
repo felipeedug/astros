@@ -708,7 +708,7 @@
       $('#etapa-perguntas').hidden = true; $('#etapa-fim').hidden = true; $('#etapa-resultado').hidden = false;
       $('#r-areas').hidden = true; $('#r-ver-areas').parentElement.hidden = false;
       $('#etapa-resultado').scrollIntoView({ behavior: 'smooth', block: 'start' });
-      window.eePixel?.('CompleteRegistration', { content_name: 'Sintonia', value: pontos });
+      window.eePixel?.('CompleteRegistration', { content_name: 'Sintonia' });
       // Guarda a avaliação (se falhar, a pessoa vê o resultado do mesmo jeito)
       if (configurado && supabase) {
         const detalhe = Object.fromEntries(linhas.map((l) => [l.q.id, { escolhido: l.escolhido, possiveis: l.q.possiveis, valor: l.valor, pontos: l.pontos, sintonia: l.sintonia }]));
