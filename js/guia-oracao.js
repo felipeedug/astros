@@ -10,6 +10,8 @@ import { criarCeu } from './mapa-do-ano-ceu.js?v=20261221o';
 const seguro = (t) => String(t ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const simples = (t) => String(t || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
 const dataBR = (iso) => iso.split('-').reverse().join('/');
+// A oração do ano vale até um dia antes do próximo aniversário (Felipe, 30/12/2026)
+const vespera = (iso) => { const [a, m, d] = iso.split('-').map(Number); return new Date(Date.UTC(a, m - 1, d - 1)).toISOString().slice(0, 10); };
 const buscar = async (u) => { const r = await fetch(u); if (!r.ok) throw new Error(u); return r.json(); };
 
 // O que o método pede do mapa: { signo: 0 a 11, planetas: os que estão na casa 12, casa: 1 a 12 }
@@ -50,7 +52,7 @@ export function montar({ alvo, areas, signos, planetas, aberturas, modelo, orar,
   let qual = 'vida', ano = anos[0]?.ano || 0, indicado = daVida, e = escrito.vida, local = null, trocando = false;
   const anual = () => qual === 'ano';
   const periodo = () => anos.find((x) => x.ano === ano);
-  const doPeriodo = (p) => `do aniversário de ${dataBR(p.inicio)} ao de ${dataBR(p.fim)}`;
+  const doPeriodo = (p) => `de ${dataBR(p.inicio)} até ${dataBR(vespera(p.fim))}, um dia antes do próximo aniversário`;
   const nomeDoMapa = () => (anual() && indicado ? 'Mapa do Ano' : 'Mapa da Vida');
 
   // Enquanto a pessoa não troca, vale o mapa dela
@@ -76,7 +78,7 @@ export function montar({ alvo, areas, signos, planetas, aberturas, modelo, orar,
   const cabecalho = () => `<h2>A sua oração, passo a passo</h2>
     <p>Você pode fazer uma oração <b>para a sua vida</b>, uma <b>para o seu ano</b> ou as duas. Cada uma tem as suas palavras.</p>
     <div class="g-leitura" role="group" aria-label="Escolha a oração"><button type="button" data-versao="vida" aria-pressed="${!anual()}">Para a minha vida</button><button type="button" data-versao="ano" aria-pressed="${anual()}">Para o meu ano</button></div>
-    <p class="g-dica">${!anual() ? `Nasce do seu Mapa da Vida${astro ? ' (o Mapa Natal)' : ''} e vale para sempre.` : `Nasce do seu Mapa do Ano${astro ? ' (a Revolução Solar)' : ''} e vale ${periodo() ? doPeriodo(periodo()) : 'de um aniversário ao outro'}.`}</p>
+    <p class="g-dica">${!anual() ? `Nasce do seu Mapa da Vida${astro ? ' (o Mapa Natal)' : ''} e vale para sempre.` : `Nasce do seu Mapa do Ano${astro ? ' (a Revolução Solar)' : ''} e vale ${periodo() ? doPeriodo(periodo()) : 'até um dia antes do próximo aniversário'}.`}</p>
     ${anual() && anos.length ? `<label class="g-parte g-cidade">Qual ano? <select data-ano>${anos.map((x) => `<option value="${x.ano}"${x.ano === ano ? ' selected' : ''}>${x.ano} a ${x.ano + 1}${x.passou ? ' (atual)' : ' (próximo)'}</option>`).join('')}</select></label>` : ''}`;
 
   // A cidade do aniversário muda muito o Mapa do Ano: sempre confirmada pela pessoa, e guardada para os dois produtos
@@ -200,7 +202,7 @@ export function montar({ alvo, areas, signos, planetas, aberturas, modelo, orar,
     $('[data-refazer]').hidden = !e.oracaoMinha;
     $('[data-dica]').textContent = e.oracaoMinha ? 'Você mudou o texto, então ele não muda mais sozinho com as escolhas.' : falta() ? `${falta()} A oração aparece aqui.` : 'Montamos com as suas escolhas. Mude do seu jeito.';
     e.pronta = !falta() && Boolean(String(e.oracao || '').trim());
-    e.resumo = e.pronta ? { ano: anual(), periodo: anual() && periodo() ? doPeriodo(periodo()) : '', signo: signo(), planetas: deApoiar(), vazia: !dentro().length, casa: casa(), palavras: todas(), oracao: e.oracao } : null;
+    e.resumo = e.pronta ? { ano: anual(), periodo: anual() && periodo() ? doPeriodo(periodo()) : '', ate: anual() && periodo() ? dataBR(vespera(periodo().fim)) : '', signo: signo(), planetas: deApoiar(), vazia: !dentro().length, casa: casa(), palavras: todas(), oracao: e.oracao } : null;
     const vao = prontas();
     if ($('[data-quais]')) $('[data-quais]').textContent = vao.length === 2 ? 'Vão as suas duas orações: a da vida e a do ano.' : vao.length ? `Vai a sua oração ${vao[0].ano ? 'para o ano' : 'para a vida'}. Se fizer a outra também, vão as duas no mesmo PDF.` : '';
     guardar();
@@ -247,13 +249,13 @@ async function imprimir({ prontas, areas, signos, planetas, orar, cuidado, astro
   const caixa = (titulo, qual, texto) => `<div class="escolha"><h3>${titulo}</h3><p class="qual">${seguro(qual)}</p>${texto ? `<p style="margin:2mm 0 0">${seguro(texto)}</p>` : ''}</div>`;
   const daOracao = (v) => {
     const s = signos[v.signo], forcas = planetas.filter((x) => v.planetas.includes(x.id)), area = areas[v.casa - 1];
-    const validade = v.ano ? `<p>${v.periodo ? `Vale ${v.periodo}.` : 'Vale de um aniversário ao outro.'}</p>` : '';
+    const validade = v.ano ? `<p class="validade"><b>Validade:</b> ${seguro(v.periodo || 'até um dia antes do próximo aniversário')}.</p>` : '';
     return [`<h2>${v.ano ? 'As palavras do seu ano' : 'As palavras da sua vida'}</h2>${validade}
       ${s ? caixa('Palavras de conexão', astro ? `${s.nome} na casa 12` : s.jeito) : ''}
       ${forcas.length ? caixa('Palavras de apoio', astro ? (v.vazia ? `${forcas[0].nome}, regente de ${s.nome}` : `${juntar(forcas.map((x) => x.nome))} na casa 12`) : forcas.map((x) => x.forca).join('. ')) : ''}
       ${caixa('Para onde olhar', `${astro ? `Casa ${v.casa}, do regente do Ascendente: ` : ''}${area.nome}`, area.olhar)}
       <div class="escolha"><p class="junto"><b>As suas palavras:</b> ${seguro(juntar(v.palavras))}.</p></div>`,
-    `<h2>${v.ano ? 'A sua oração para o ano' : 'A sua oração para a vida'}</h2>${validade}<blockquote class="oracao${v.oracao.length > 850 ? ' longa' : ''}">${v.oracao.split(/\n+/).filter((x) => x.trim()).map((x) => `<p>${seguro(x)}</p>`).join('')}</blockquote>`];
+    `<h2>${v.ano ? 'Oração do Mapa do Ano' : 'Oração do Mapa da Vida'}</h2>${validade}<blockquote class="oracao${v.oracao.length > 850 ? ' longa' : ''}">${v.oracao.split(/\n+/).filter((x) => x.trim()).map((x) => `<p>${seguro(x)}</p>`).join('')}</blockquote>`];
   };
   const paginas = [
     `<h2>O que é orar</h2><div class="corrido">${orar.map((x) => `<p>${seguro(x[astro ? 0 : 1])}</p>`).join('')}</div><p class="autora">Mara Muniz</p>`,
@@ -263,11 +265,13 @@ async function imprimir({ prontas, areas, signos, planetas, orar, cuidado, astro
   ];
   let folha = document.querySelector('#g-pdf');
   if (!folha) { folha = document.createElement('article'); folha.id = 'g-pdf'; document.body.append(folha); }
-  folha.innerHTML = `<section class="capa"><img class="marca" src="images/logo-ee-dourado.webp" alt=""><h1>${duas ? 'As orações' : 'A oração'} de ${quem}</h1><img class="foto inteira" src="images/ofertas/oracao-do-mapa.webp" alt=""><p>${duas ? 'Uma para a vida e uma para o ano, com as suas palavras' : `Uma oração para ${prontas[0].ano ? 'o ano' : 'a vida'}, com as suas palavras`}</p><p class="ouro">Método de Mara Muniz</p><footer>Oração do Mapa da Vida de ${quem} · Entre Estrelas</footer></section>
-    ${paginas.map((h, i) => `<section>${h}<footer>Oração do Mapa da Vida de ${quem} · Entre Estrelas · ${i + 2}</footer></section>`).join('')}`;
+  folha.className = 'vivencia'; // goiaba, a cor das vivências (Felipe, 30/12/2026)
+  const doAno = prontas.find((v) => v.ano), produto = prontas.every((v) => v.ano) ? 'Oração do Mapa do Ano' : 'Oração do Mapa da Vida';
+  folha.innerHTML = `<section class="capa"><img class="marca" src="images/logo-ee-dourado.webp" alt=""><h1>${duas ? 'As orações' : 'A oração'} de ${quem}</h1><img class="foto inteira" src="images/ofertas/oracao-do-mapa.webp" alt=""><p>${duas ? 'Uma para a vida e uma para o ano, com as suas palavras' : `Uma oração para ${prontas[0].ano ? 'o ano' : 'a vida'}, com as suas palavras`}${doAno?.ate ? `<br>${duas ? 'A do ano vale' : 'Vale'} até ${seguro(doAno.ate)}` : ''}</p><p class="ouro">Método de Mara Muniz</p><footer>${produto} de ${quem} · Entre Estrelas</footer></section>
+    ${paginas.map((h, i) => `<section>${h}<footer>${produto} de ${quem} · Entre Estrelas · ${i + 2}</footer></section>`).join('')}`;
   await Promise.all([document.fonts.ready, ...[...folha.querySelectorAll('img')].map((i) => i.decode().catch(() => {}))]);
   const titulo = document.title;
-  document.title = `${(nome || 'Entre Estrelas').replace(/[<>:"/\\|?*]/g, '').trim()} - Oração do Mapa da Vida`;
+  document.title = `${(nome || 'Entre Estrelas').replace(/[<>:"/\\|?*]/g, '').trim()} - ${produto}`;
   addEventListener('afterprint', () => { document.title = titulo; }, { once: true });
   window.print();
 }

@@ -65,6 +65,10 @@
       #g-pdf blockquote { margin: 0; padding: 6mm 7mm; border-radius: 4mm; background: #15304D; color: #FBF7EE; font: italic 600 17pt/1.45 'Playfair Display', Georgia, serif; } #g-pdf .segundo { margin-top: 12mm; } #g-pdf .aviso-material { margin-top: 5mm; padding: 4mm 5mm; border-radius: 3mm; background: #F6ECD6; font-weight: 600; }
       #g-pdf .oracao { padding: 11mm 11mm 8mm; font-size: 19pt; line-height: 1.5; } #g-pdf .oracao p { margin: 0 0 6mm; } #g-pdf .oracao.longa { font-size: 15pt; }
       #g-pdf .capa .foto.inteira { width: 118mm; height: 118mm; }
+      /* Vivências: goiaba no lugar do azul-noite */
+      #g-pdf.vivencia .capa { background: #C23F49; } #g-pdf.vivencia .capa footer, #g-pdf.vivencia .ouro { color: #FFE9B8; } #g-pdf.vivencia .foto { border-color: #FBF7EE; } #g-pdf.vivencia .marca { filter: brightness(0) invert(1); }
+      #g-pdf.vivencia h2, #g-pdf.vivencia .escolha .qual { color: #B2353F; } #g-pdf.vivencia .escolha .junto { background: #C23F49; } #g-pdf.vivencia .junto b { color: #FFE9B8; }
+      #g-pdf.vivencia .oracao { border: .8mm solid #C23F49; background: #FDEDEA; color: #1B3A5C; } #g-pdf.vivencia .aviso-material { background: #FBE3DF; } #g-pdf .validade { font-size: 12.5pt; }
       #g-pdf .tri { width: 84mm; margin: 0 auto 8mm; } #g-pdf .trimestre { margin: 5mm 0 0; } #g-pdf .linhas i { display: block; height: 11.5mm; border-bottom: .3mm solid #B9AD96; }
     }
   </style>
@@ -111,7 +115,7 @@
     const alvo = new URLSearchParams(location.search).get('cliente'); // a administração gera para outra pessoa (Painel → Clientes)
     if (slug === 'oracao-do-mapa') document.documentElement.style.setProperty('--guia-cor', '#C23F49'); // vivência = goiaba
     const chave = `ee-guia-${slug}`;
-    const FERRAMENTAS = { talisma: './js/guia-talisma.js?v=20261230b', 'oracao-do-mapa': './js/guia-oracao.js?v=20261230b' }; // escolhas e PDF com o nome
+    const FERRAMENTAS = { talisma: './js/guia-talisma.js?v=20261230b', 'oracao-do-mapa': './js/guia-oracao.js?v=20261230c' }; // escolhas e PDF com o nome
     let guia, escrito = {}, ferramenta = null, extra = {};
     const guardar = () => { if (alvo) return; try { localStorage.setItem(chave, JSON.stringify(escrito)); } catch { /* sem localStorage */ } };
     if (!alvo) try { escrito = JSON.parse(localStorage.getItem(chave)) || {}; } catch { /* sem localStorage */ }
