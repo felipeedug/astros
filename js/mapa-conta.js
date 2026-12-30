@@ -7,8 +7,8 @@
 //                                 Se ainda não tem dados, preenche uma única vez.
 //   index.html?meu-mapa=1&modo=ano#mapa → cliente logado, Mapa do Ano: confirma a cidade
 //                                 onde passou o último aniversário (vem a de nascimento)
-//                                 e abre a leitura (js/mapa-do-ano-tela.js). Até o lançamento,
-//                                 só a equipe vê a leitura (LEITURA_DO_ANO_NO_AR).
+//                                 e abre a leitura (js/mapa-do-ano-tela.js). A equipe já vê;
+//                                 Fundadores e público, nas datas de LEITURA_DO_ANO.
 //   index.html?meu-mapa=1&modo=ano-novo#mapa → Mensagem de Ano Novo 2027 (js/mensagem-ano-novo.js), do produto
 //                                 tema-do-ano-2027. Com ?cliente=<id> no lugar de meu-mapa, a administração lê a de alguém.
 //   Sem dados salvos, o cliente vê uma tela própria (data, hora com "não sei" e cidade) e,
@@ -19,7 +19,7 @@
 //                                 no Painel). A cidade escolhida aqui não é gravada no cadastro.
 import {
   configurado, sessaoAtual, meuCadastro, mapaProprio, salvarMapaProprio, admBuscarCliente, escapar, meusProdutos,
-  localDoAniversario, salvarLocalDoAniversario
+  localDoAniversario, salvarLocalDoAniversario, minhasAssinaturas
 } from './portal.js?v=20261210-um-passo';
 
 const parametros = new URLSearchParams(location.search);
@@ -282,7 +282,8 @@ function anoPessoal(dataNascimento, ano = anoAtual(dataNascimento)) {
 // Quantos anos dá para escolher, além do atual. A equipe vê a vida toda, para estudo.
 const ANOS_DO_CLIENTE = { antes: 3, depois: 1 };
 const ANOS_DA_EQUIPE = { antes: 120, depois: 5 };
-const podeLerOAno = (eu) => LEITURA_DO_ANO_NO_AR || ehEquipe(eu);
+const hojeEmBrasilia = () => new Date().toLocaleDateString('en-CA', { timeZone: 'America/Sao_Paulo' });
+const podeLerOAno = (eu) => ehEquipe(eu) || hojeEmBrasilia() >= (souFundador ? LEITURA_DO_ANO.fundadores : LEITURA_DO_ANO.todos);
 const ehEquipe = (eu) => ['admin', 'astrologa'].includes(eu.papel);
 function anosPossiveis(eu, dataNascimento) {
   if (!podeLerOAno(eu)) return [];
@@ -369,8 +370,13 @@ function pedirLocalDoAniversario(eu, salvo, periodo, atual) {
   });
 }
 
-// Trocar para true no lançamento (Fundadores em 30/12/2026), depois da aprovação da Mara.
-const LEITURA_DO_ANO_NO_AR = false;
+// Lançamento da leitura: Membros Fundadores antes, depois todos que têm o produto
+const LEITURA_DO_ANO = { fundadores: '2026-12-30', todos: '2027-01-15' };
+let souFundador = false;
+async function conferirFundador(eu) {
+  const planos = await minhasAssinaturas(eu.id).catch(() => []);
+  souFundador = planos.some((a) => a.plano_id === 'fundador');
+}
 
 // cidadeSuposta: a equipe trocou o ano, e a leitura abriu com a cidade do ano que estava na tela
 async function abrirLeituraDoAno(eu, salvo, periodo, local, cidadeSuposta = false) {
@@ -422,6 +428,7 @@ async function abrirMapaDoAno(eu, salvo) {
       ${avisoEstudoHora.replace('<p><strong>Sem a hora, a leitura fica mais curta.</strong> Dá para mostrar o que te motiva e como você sente, pensa e ama, mas ficam de fora as partes que dependem da hora exata, como as áreas da vida e o jeito como você se apresenta ao mundo.</p>', '')}`);
     return;
   }
+  if (!ehEquipe(eu)) await conferirFundador(eu);
   let periodo = anoPessoal(salvo.data_nascimento);
   telaCarregando('Preparando o seu Mapa do Ano…');
   let local = await localDoAniversario(eu.id, periodo.ano).catch(() => null);
@@ -432,7 +439,7 @@ async function abrirMapaDoAno(eu, salvo) {
     const t = abrirTela(`<p class="tela-cliente-olho">Mapa do Ano · ${dataBR(periodo.inicio)} a ${dataBR(periodo.fim)}</p>
       <h1>Tudo pronto para o seu Mapa do Ano</h1>
       <p class="tela-cliente-intro">O seu ano pessoal começou no aniversário de <strong>${dataBR(periodo.inicio)}</strong>, em <strong>${escapar(local.cidade)}${local.regiao ? ` (${escapar(local.regiao)})` : ''}</strong>.</p>
-      <p class="tela-cliente-intro">A leitura do seu Mapa do Ano está nos últimos ajustes e chega aqui no lançamento, no fim de dezembro. Seus dados já estão guardados: quando ela for liberada, é só voltar e abrir.</p>
+      <p class="tela-cliente-intro">A leitura do seu Mapa do Ano está nos últimos ajustes e chega aqui em 15 de janeiro. Seus dados já estão guardados: quando ela for liberada, é só voltar e abrir.</p>
       <button class="tela-cliente-botao tela-cliente-botao--leve" type="button" data-trocar>Trocar a cidade do aniversário</button>`);
     t.querySelector('[data-trocar]').addEventListener('click', async () => {
       ({ local } = await pedirLocalDoAniversario(eu, salvo, periodo, local));
@@ -440,6 +447,51 @@ async function abrirMapaDoAno(eu, salvo) {
     });
   };
   mostrarPronto();
+}
+
+// Na ferramenta (só equipe): com o tipo "Mapa do ano", o botão de interpretação e o de PDF abrem a
+// leitura nova. O app.js ainda tem a interpretação antiga; aqui o clique chega antes dela.
+function ligarLeituraNaFerramenta(eu) {
+  const voltar = () => {
+    document.body.classList.remove('so-interpretacao', 'leitura-do-ano');
+    document.querySelector('#interpretation-panel').hidden = true;
+    faixa.hidden = true;
+    fecharTela();
+    window.scrollTo({ top: 0 });
+  };
+  faixa.addEventListener('click', (evento) => { if (evento.target.closest('[data-voltar-ferramenta]')) voltar(); });
+  const abrir = async (ano) => {
+    telaCarregando('Preparando o Mapa do Ano…');
+    try {
+      await mapa.render();
+      const dados = mapa.read();
+      if (!dados?.data_nascimento || !dados.hora_nascimento) throw new Error('Confira a data, a hora e a cidade de nascimento.');
+      if (!anosPossiveis(eu, dados.data_nascimento).some((a) => a.ano === ano)) throw new Error('Confira o ano: ele precisa ser depois do nascimento e, no máximo, 5 anos à frente.');
+      const { mostrarMapaDoAno } = await import('./mapa-do-ano-tela.js?v=20261229a');
+      document.body.classList.remove('so-interpretacao', 'leitura-do-ano');
+      await mostrarMapaDoAno({
+        mapa, nome: dados.nome, periodo: anoPessoal(dados.data_nascimento, ano), local: mapa.readPlace('solar') || mapa.readPlace('birth'),
+        anos: anosPossiveis(eu, dados.data_nascimento),
+        nascimento: { data_nascimento: dados.data_nascimento, ...mapa.readPlace('birth') },
+        aoTrocarCidade: voltar,
+        aoTrocarAno: abrir
+      });
+      fecharTela();
+      painelGrafico.prepend(faixa);
+      avisar('<button type="button" class="ano-trocar" data-voltar-ferramenta>← Voltar para a mandala</button>');
+      window.scrollTo({ top: 0 });
+    } catch (erro) {
+      voltar();
+      avisar(escapar(erro.message));
+    }
+  };
+  document.addEventListener('click', (evento) => {
+    if (!evento.target.closest('#interpret-button, #print-chart, #print-chart-footer')) return;
+    if (document.querySelector('#map-type').value !== 'solar') return;
+    evento.preventDefault();
+    evento.stopPropagation();
+    abrir(Number(document.querySelector('#solar-year').value));
+  }, true);
 }
 
 // Mensagem de Ano Novo: uma só área, a casa de nascimento onde cai o céu de 1º/01/2027
@@ -492,7 +544,8 @@ async function iniciar() {
 
   // ----- tela completa (?acesso-mapas): gera qualquer mapa. Só equipe (admin e astrólogas).
   if (modoAdmin && !clienteAlvoId && !modoProprio) {
-    if (!['admin', 'astrologa'].includes(eu.papel)) location.replace('minha-area.html');
+    if (!['admin', 'astrologa'].includes(eu.papel)) return location.replace('minha-area.html');
+    ligarLeituraNaFerramenta(eu);
     return;
   }
 
@@ -517,6 +570,7 @@ async function iniciar() {
       return abrirMapaDoAno({ ...cliente, papel: eu.papel }, salvo);
     }
     if (modoAnoNovo && salvo) return abrirMensagemDeAnoNovo(cliente, salvo);
+    ligarLeituraNaFerramenta(eu);
     if (salvo) {
       await preencherEGerar(salvo, false);
       avisar(`<strong>Mapa de ${quem}.</strong> Para corrigir os dados, altere e clique em "Gerar meu mapa": o cadastro será atualizado.`);

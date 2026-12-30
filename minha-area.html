@@ -543,7 +543,7 @@
     }
 
     // ---------- Para você agora: as poucas coisas do momento, no alto da coluna principal ----------
-    const paraVoce = { eventos: [], mensagem: null, novidades: [], sintonia: undefined, nascimentoFalta: false };
+    const paraVoce = { eventos: [], mensagem: null, mapaDoAno: null, novidades: [], sintonia: undefined, nascimentoFalta: false };
     function desenharParaVoce() {
       const itens = [];
       const agora = new Date();
@@ -561,6 +561,9 @@
       // 2. Mensagem de Ano Novo (Tema do Ano), para quem já tem e ainda não abriu: até 20/03/2027
       if (paraVoce.mensagem && chave(agora) <= '2027-03-20') itens.push({ icone: '🎆', titulo: 'A sua Mensagem de Ano Novo', sub: 'A área da sua vida que pede preparo agora',
         acao: `<a class="botao botao-dourado botao-pequeno" href="${escapar(paraVoce.mensagem.link_acesso)}" data-acesso="${escapar(paraVoce.mensagem.slug)}">Abrir</a>` });
+      // 2b. Mapa do Ano, para quem já tem acesso e ainda não abriu
+      if (paraVoce.mapaDoAno) itens.push({ icone: '★', titulo: 'O seu Mapa do Ano chegou', sub: 'O seu ano pessoal, de um aniversário ao outro',
+        acao: `<a class="botao botao-dourado botao-pequeno" href="${escapar(paraVoce.mapaDoAno.link_acesso)}" data-acesso="${escapar(paraVoce.mapaDoAno.slug)}">Abrir</a>` });
       // 3. Sintonia: nunca fez ou já passou dos 90 dias
       if (paraVoce.sintonia === null) itens.push({ icone: '✨', titulo: 'Faça a sua avaliação Sintonia', sub: '12 situações do dia a dia e o seu Índice de Sintonia', acao: '<a class="botao botao-leve botao-pequeno" href="sintonia/">Fazer agora</a>' });
       else if (paraVoce.sintonia && paraVoce.sintonia.dias >= 90) itens.push({ icone: '✨', titulo: 'Hora de refazer o Sintonia', sub: 'Já faz mais de 3 meses: veja a sua evolução', acao: '<a class="botao botao-leve botao-pequeno" href="sintonia/">Refazer</a>' });
@@ -933,6 +936,11 @@
       const paraProfissionais = (p) => p.tipo === 'formacao';
       // O que já passou da data (ex.: a live que já aconteceu) sai do "Em breve", mesmo antes de mudar o status no Painel
       const hojeISO = new Date().toLocaleDateString('en-CA', { timeZone: 'America/Sao_Paulo' });
+      // Mapa do Ano: na data dos Fundadores (previsao_fundadores), já é deles; para os outros, continua "em breve"
+      if (assinaturas.some((a) => a.plano_id === 'fundador')) produtos.forEach((p) => {
+        const antes = porSlug[p.slug]?.previsao_fundadores;
+        if (p.slug === 'mapa-do-ano' && p.status === 'em_breve' && p.liberado && p.link_acesso && antes && antes <= hojeISO) p.status = 'disponivel';
+      });
       const emBreve = produtos.filter((p) => p.status === 'em_breve' && !paraProfissionais(p) && !(p.previsao && p.previsao < hojeISO));
       // Membros Fundadores testam antes: usam a data antecipada, quando houver
       const souFundador = assinaturas.some((a) => a.plano_id === 'fundador');
@@ -1296,11 +1304,15 @@
         const pagina = `produto.html?p=${encodeURIComponent(escolha.value)}`;
         cartao.querySelectorAll('a.jornada-item-imagem').forEach((a) => { a.href = pagina; });
       });
-      const mensagem = pagos.find((p) => p.slug === 'tema-do-ano-2027' && p.liberado && p.link_acesso);
       // Só o acesso da própria pessoa: a administração enxerga o de todo mundo
-      if (mensagem) supabase.from('acessos_conteudo').select('produto_id').eq('cliente_id', cliente.id).eq('produto_id', mensagem.id).then(({ data }) => {
-        if (!data?.length) { paraVoce.mensagem = mensagem; desenharParaVoce(); }
-      });
+      const avisarSeNaoAbriu = (slug, campo) => {
+        const p = pagos.find((x) => x.slug === slug && x.liberado && x.link_acesso);
+        if (p) supabase.from('acessos_conteudo').select('produto_id').eq('cliente_id', cliente.id).eq('produto_id', p.id).then(({ data }) => {
+          if (!data?.length) { paraVoce[campo] = p; desenharParaVoce(); }
+        });
+      };
+      avisarSeNaoAbriu('tema-do-ano-2027', 'mensagem');
+      avisarSeNaoAbriu('mapa-do-ano', 'mapaDoAno');
       paraVoce.novidades = pagos.filter((p) => p.liberado && p.nova_versao);
       desenharParaVoce();
       if (gratuitos.length) {
