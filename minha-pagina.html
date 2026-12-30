@@ -159,11 +159,13 @@
       desligada: 'Desligada.'
     };
     let pagina = null, fotoNova = null;
+    // Páginas em que a versão para todos entra no ar antes da aprovação, com 7 dias de prazo (no banco: todos_direto, SQL 137)
+    const paraTodosDireto = () => pagina.endereco === 'mara';
 
     function desenhar() {
       $('#titulo').textContent = de ? `Página de ${pagina.nome}` : 'Minha página';
       $('#tx-aprovar').hidden = !de;
-      $('#tx-aprovar-texto').textContent = `Ao publicar, ${pagina.nome} recebe um e-mail para aprovar esta versão. O texto original entra na hora; esta entra quando ela for aprovada.`;
+      $('#tx-aprovar-texto').textContent = `Ao publicar, ${pagina.nome} recebe um e-mail para aprovar esta versão. ${paraTodosDireto() ? 'As duas entram no ar na hora. Sem a aprovação em 7 dias, esta sai.' : 'O texto original entra na hora; esta entra quando ela for aprovada.'}`;
       $('#situacao').textContent = SITUACAO[pagina.situacao];
       $('#ver').href = enderecoDaPagina(pagina.endereco);
       if (pagina.foto_url) $('#foto').src = pagina.foto_url;
@@ -206,7 +208,7 @@
       $('#tx-temas').innerHTML = [...new Set([...textos.map((t) => t.tema).filter(Boolean), ...TEMAS])].map((t) => `<option value="${escapar(t)}"></option>`).join('');
       const reacoes = await reacoesDosArtigos(pagina.endereco).catch(() => new Map()); // sem o SQL 125
       const curtidas = (t) => { const r = t.publicado_em && resumoDasReacoes(reacoes.get(t.id)); return r ? `<br><a href="${escapar(enderecoDaPagina(pagina.endereco))}#texto-${t.id}" target="_blank" rel="noopener">${r}</a>` : ''; };
-      $('#tx-lista').innerHTML = textos.map((t) => `<li><div><strong>${escapar(t.titulo)}</strong><br><span class="suave">${t.publicado_em ? `✓ Publicado em ${dia(t.publicado_em)}` : 'Rascunho: só você e a equipe veem'}${t.texto_dia ? ` · versão para todos${SITUACAO_DIA[t.dia_situacao] || ''}` : ''}${t.imagem_url ? ' · com imagem' : ''}${t.tema ? ` · tema: ${escapar(t.tema)}` : ''}</span>${curtidas(t)}${t.dia_comentario ? `<br><span class="suave">Ajuste pedido: “${escapar(t.dia_comentario)}”</span>` : ''}</div>
+      $('#tx-lista').innerHTML = textos.map((t) => `<li><div><strong>${escapar(t.titulo)}</strong><br><span class="suave">${t.publicado_em ? `✓ Publicado em ${dia(t.publicado_em)}` : 'Rascunho: só você e a equipe veem'}${t.texto_dia ? ` · versão para todos${t.dia_situacao === 'esperando' && new Date(t.dia_prazo || 0) > new Date() ? ` no ar, esperando aprovação até ${dia(new Date(t.dia_prazo) - 864e5)}` : SITUACAO_DIA[t.dia_situacao] || ''}` : ''}${t.imagem_url ? ' · com imagem' : ''}${t.tema ? ` · tema: ${escapar(t.tema)}` : ''}</span>${curtidas(t)}${t.dia_comentario ? `<br><span class="suave">Ajuste pedido: “${escapar(t.dia_comentario)}”</span>` : ''}</div>
         <span><button class="botao botao-leve botao-pequeno" type="button" data-editar="${t.id}">Editar</button>
         <button class="botao botao-leve botao-pequeno" type="button" data-apagar="${t.id}">Apagar</button></span></li>`).join('') || '<li class="suave">Nenhum artigo ainda. O primeiro aparece aqui.</li>';
     }

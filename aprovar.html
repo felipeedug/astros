@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="color-scheme" content="only light">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="referrer" content="no-referrer">
+  <meta name="theme-color" content="#16304D">
+  <title>Entre Estrelas: Seus textos para aprovar</title>
+  <!-- Aprovação por link, sem login (supabase/137). Feita para a Mara, que tem quase 80 anos (Felipe, 29/12/2026):
+       letra grande, um texto por vez e poucos botões. Não acrescentar menu nem outras opções aqui. -->
+  <style>
+    * { box-sizing: border-box; }
+    body { margin: 0; background: #F5F1EA; color: #23303D; font: 21px/1.6 Arial, Helvetica, sans-serif; padding-bottom: 190px; }
+    header { background: #16304D; color: #F0C75E; padding: 16px 20px; text-align: center; font: bold 22px Georgia, serif; }
+    main { max-width: 760px; margin: 0 auto; padding: 20px 16px; }
+    h1 { font: bold 32px/1.25 Georgia, serif; color: #16304D; margin: 6px 0 16px; }
+    h3 { font: bold 25px/1.3 Georgia, serif; color: #16304D; margin: 30px 0 8px; }
+    .folha { background: #FFFDF8; border: 1px solid #E6DFD2; border-radius: 16px; padding: 24px 22px; }
+    .conta { font-weight: bold; color: #16304D; margin: 0 0 12px; text-align: center; }
+    .data { color: #5A6270; margin: 0; }
+    li { margin-bottom: 8px; }
+    details { margin-top: 20px; }
+    summary { cursor: pointer; font-weight: bold; color: #16304D; text-decoration: underline; padding: 12px 0; }
+    .barra { position: fixed; inset: auto 0 0; background: #FFFDF8; border-top: 2px solid #E6DFD2; padding: 14px 16px calc(14px + env(safe-area-inset-bottom)); }
+    .barra > div { max-width: 760px; margin: 0 auto; display: grid; gap: 10px; }
+    button { font: bold 22px Arial, Helvetica, sans-serif; min-height: 62px; border-radius: 14px; cursor: pointer; width: 100%; padding: 10px 16px; }
+    button:disabled { opacity: .55; }
+    button:focus-visible, textarea:focus-visible, summary:focus-visible { outline: 4px solid #F0C75E; outline-offset: 2px; }
+    .sim { background: #1E6B45; color: #fff; border: 0; }
+    .nao { background: #fff; color: #16304D; border: 2px solid #16304D; }
+    .aviso { background: #E3F1E9; border-radius: 12px; padding: 12px 16px; margin: 0 0 16px; display: flex; flex-wrap: wrap; gap: 4px 16px; align-items: center; justify-content: space-between; }
+    .aviso button { width: auto; min-height: 48px; font-size: 19px; background: none; border: 0; text-decoration: underline; color: #16304D; padding: 4px; }
+    .erro { background: #FBE3E1; }
+    label { display: block; font-weight: bold; margin-bottom: 8px; }
+    textarea { width: 100%; font: 21px/1.5 Arial, Helvetica, sans-serif; padding: 14px; border: 2px solid #16304D; border-radius: 12px; min-height: 170px; }
+    .fim { text-align: center; padding: 40px 22px; }
+    [hidden] { display: none !important; }
+    @media (min-width: 620px) { .barra > div.dois { grid-template-columns: 1.4fr 1fr; } body { padding-bottom: 120px; } }
+  </style>
+</head>
+<body>
+  <header>✦ Entre Estrelas</header>
+  <main>
+    <div id="aviso" class="aviso" role="status" hidden></div>
+    <div id="tela"><p class="folha">Abrindo os seus textos…</p></div>
+  </main>
+  <div class="barra" id="barra" hidden></div>
+
+  <script type="module">
+    import { SUPABASE_URL, SUPABASE_ANON_KEY } from './js/supabase-config.js';
+    import { textoFormatado } from './js/texto-formatado.js?v=20261229-artigos';
+    const $ = (s) => document.querySelector(s);
+    const escapar = (v) => String(v ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+    const codigo = new URLSearchParams(location.search).get('c') || '';
+    let textos = [], feitos = 0, nome = '', ultimo = null;
+
+    async function chamar(funcao, dados) {
+      const r = await fetch(`${SUPABASE_URL}/rest/v1/rpc/${funcao}`, { method: 'POST', signal: AbortSignal.timeout(20000),
+        headers: { apikey: SUPABASE_ANON_KEY, Authorization: `Bearer ${SUPABASE_ANON_KEY}`, 'Content-Type': 'application/json' }, body: JSON.stringify(dados) });
+      const corpo = await r.json().catch(() => null);
+      if (!r.ok) throw Object.assign(new Error(corpo?.message || ''), { doSite: corpo?.code === 'P0001' });
+      return corpo;
+    }
+    const falhou = (e) => avisar(escapar(e.doSite ? e.message : 'Não consegui guardar agora. Veja se a internet está funcionando e toque de novo.'), { erro: true });
+    function avisar(html, { erro = false } = {}) {
+      $('#aviso').hidden = !html; $('#aviso').classList.toggle('erro', erro); $('#aviso').innerHTML = html || '';
+      if (erro) scrollTo({ top: 0 });
+    }
+    function mensagem(titulo, html) {
+      $('#barra').hidden = true;
+      $('#tela').innerHTML = `<div class="folha fim"><h1 tabindex="-1">${escapar(titulo)}</h1>${html}</div>`;
+    }
+
+    function mostrar() {
+      const t = textos[0];
+      if (!t) {
+        mensagem(feitos ? 'Pronto! Você viu todos.' : 'Não há nada para aprovar.', `<p>Muito obrigado${nome ? `, ${escapar(nome)}` : ''}! Pode fechar esta página.</p>`);
+        return scrollTo({ top: 0 });
+      }
+      const dia = new Date(t.data).toLocaleDateString('pt-BR', { timeZone: 'America/Sao_Paulo', day: 'numeric', month: 'long', year: 'numeric' });
+      $('#tela').innerHTML = `<p class="conta">${textos.length > 1 ? `Faltam ${textos.length} textos` : 'Este é o último texto'}</p>
+        <article class="folha"><p class="data">${dia}</p><h1>${escapar(t.titulo)}</h1>${textoFormatado(t.texto)}
+        <details><summary>Ver o seu texto original</summary><h3>${escapar(t.titulo_original)}</h3>${textoFormatado(t.original)}</details></article>
+        <p>Pode parar quando quiser. O que você já aprovou fica guardado. Para continuar, abra o mesmo link.</p>`;
+      botoes();
+      scrollTo({ top: 0 });
+    }
+    function botoes() {
+      $('#barra').hidden = false;
+      $('#barra').innerHTML = `<div class="dois"><button class="sim" data-faz="aprovar">✓ Aprovo este texto</button><button class="nao" data-faz="abrir">Quero mudar algo</button></div>`;
+    }
+    function pedirMudanca() {
+      $('#barra').hidden = true;
+      const lugar = document.createElement('form');
+      lugar.className = 'folha'; lugar.id = 'mudar'; lugar.style.marginTop = '20px';
+      lugar.innerHTML = `<label for="recado">O que você quer mudar?</label><textarea id="recado" maxlength="1000" required></textarea>
+        <p>O texto sai do ar até o Felipe ajustar.</p>
+        <p><button class="sim" type="submit">Enviar</button></p><button class="nao" type="button" data-faz="fechar">Voltar</button>`;
+      $('#tela').append(lugar);
+      lugar.scrollIntoView({ block: 'start' }); $('#recado').focus();
+    }
+
+    async function responder(acao, comentario) {
+      const t = textos[0];
+      document.querySelectorAll('button').forEach((b) => { b.disabled = true; });
+      try {
+        await chamar('responder_pelo_link', { p_codigo: codigo, p_id: t.id, p_acao: acao, p_comentario: comentario || null });
+        ultimo = textos.shift(); feitos += 1;
+        avisar(`<span>${acao === 'aprovar' ? '✓ Aprovado' : '✓ Recado enviado'}: ${escapar(ultimo.titulo)}</span><button data-faz="desfazer">Desfazer</button>`);
+        mostrar();
+      } catch (e) { falhou(e); document.querySelectorAll('button').forEach((b) => { b.disabled = false; }); }
+    }
+    async function desfazer() {
+      document.querySelectorAll('button').forEach((b) => { b.disabled = true; });
+      try {
+        await chamar('responder_pelo_link', { p_codigo: codigo, p_id: ultimo.id, p_acao: 'desfazer' });
+        textos.unshift(ultimo); ultimo = null; feitos -= 1; avisar(''); mostrar();
+      } catch (e) { falhou(e); document.querySelectorAll('button').forEach((b) => { b.disabled = false; }); }
+    }
+    document.addEventListener('click', (e) => {
+      const faz = e.target.closest('[data-faz]')?.dataset.faz;
+      if (faz === 'aprovar') responder('aprovar');
+      if (faz === 'abrir') pedirMudanca();
+      if (faz === 'fechar') { $('#mudar').remove(); botoes(); }
+      if (faz === 'desfazer') desfazer();
+      if (faz === 'recarregar') location.reload();
+    });
+    document.addEventListener('submit', (e) => { e.preventDefault(); const r = $('#recado').value.trim(); if (r) responder('mudar', r); });
+
+    try {
+      const d = /^[0-9a-f-]{36}$/i.test(codigo) ? await chamar('textos_do_link', { p_codigo: codigo }) : null;
+      if (!d) mensagem('Este link não está completo.', '<p>Abra de novo pelo e-mail ou peça outro link ao Felipe.</p>');
+      else { textos = d.textos; nome = d.nome; mostrar(); }
+    } catch {
+      mensagem('Não consegui abrir agora.', '<p>Veja se a internet está funcionando.</p><button class="sim" data-faz="recarregar">Tentar de novo</button>');
+    }
+  </script>
+</body>
+</html>
