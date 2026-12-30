@@ -9,8 +9,11 @@ const seguro = (t) => String(t ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;'
 const simples = (t) => String(t || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
 const ler = async (u) => { const r = await fetch(u); if (!r.ok) throw new Error(u); return r.json(); };
 
-// A área de nascimento (1 a 12) onde cai o céu da virada. null = sem dados ou sem a hora.
-export async function areaIluminada(salvo) {
+let nucleo; // carregado uma vez só
+export const carregarNucleo = () => (nucleo ||= import('../wasm/astro_legacy_wasm_v11_local.js').then(({ default: criar }) => criar({ locateFile: (a) => `./wasm/${a}` })));
+
+// O mapa de nascimento calculado (houses e longitudes). null = sem dados ou sem a hora. Usado também em guia-oracao.js.
+export async function mapaCalculado(salvo) {
   if (!salvo || salvo.hora_desconhecida) return null;
   const { countries } = await ler('data/cities/index.json');
   const pais = countries.find((c) => simples(c.name) === simples(salvo.pais));
@@ -20,12 +23,16 @@ export async function areaIluminada(salvo) {
   const mesmas = cities.filter((r) => simples(r[0]) === simples(salvo.cidade) && (!salvo.regiao || r[1] === salvo.regiao || pais.regions.length < 2));
   const cidade = mesmas.sort((a, b) => (salvo.latitude == null ? 0 : perto(a) - perto(b)))[0];
   if (!cidade) return null;
-  const { default: criar } = await import('../wasm/astro_legacy_wasm_v11_local.js');
-  const nucleo = await criar({ locateFile: (a) => `./wasm/${a}` });
   const lugar = `${cidade[0]}, ${cidade[1]}, ${pais.name}`;
   const verao = await hasHistoricalBrazilianDst(lugar, salvo.data_nascimento);
-  const { houses } = JSON.parse(nucleo.computeJsonApi('guia', salvo.data_nascimento, salvo.hora_nascimento.slice(0, 5), lugar, verao, cidade[2], cidade[3], cidade[4]));
-  return houses?.length === 12 ? areaDaMensagem(houses) : null;
+  const mapa = JSON.parse((await carregarNucleo()).computeJsonApi('guia', salvo.data_nascimento, salvo.hora_nascimento.slice(0, 5), lugar, verao, cidade[2], cidade[3], cidade[4]));
+  return mapa.houses?.length === 12 ? mapa : null;
+}
+
+// A área de nascimento (1 a 12) onde cai o céu da virada.
+export async function indicar(salvo) {
+  const mapa = await mapaCalculado(salvo);
+  return mapa && areaDaMensagem(mapa.houses);
 }
 
 const PARTES = [

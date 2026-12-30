@@ -35,9 +35,12 @@
     .g-parte label { display: block; margin-bottom: .7rem; font-size: .92rem; font-weight: 600; }
     .g-parte select, .g-parte input { display: block; width: 100%; margin-top: .3rem; padding: .75rem; border: 1px solid #8494A6; border-radius: 10px; background: #fff; color: #0F2238; font: 400 1rem Montserrat, sans-serif; }
     #g-texto .g-indica { padding: .9rem 1rem; border: 2px solid #F0C75E; border-radius: 14px; background: #FFF8E3; } .g-indica b { display: block; color: #0F2238; }
-    #g-texto .g-orienta { padding-left: .9rem; border-left: 3px solid #3D86A8; }
-    .g-palavras { display: flex; flex-wrap: wrap; gap: .45rem; } .g-palavras button { min-height: 40px; padding: .3rem .85rem; border: 1px solid #3D86A8; border-radius: 999px; background: #fff; color: #1B3A5C; font: 500 .9rem Montserrat, sans-serif; cursor: pointer; }
-    .g-palavras button[aria-pressed=true] { background: #3D86A8; color: #fff; }
+    #g-texto .g-orienta { padding-left: .9rem; border-left: 3px solid var(--guia-cor, #3D86A8); }
+    .g-palavras { display: flex; flex-wrap: wrap; gap: .45rem; } .g-palavras button { min-height: 40px; padding: .3rem .85rem; border: 1px solid var(--guia-cor, #3D86A8); border-radius: 999px; background: #fff; color: #1B3A5C; font: 500 .9rem Montserrat, sans-serif; cursor: pointer; }
+    .g-palavras button[aria-pressed=true] { background: var(--guia-cor, #3D86A8); color: #fff; }
+    .g-cidade { margin: 0 0 1.4rem; } .g-cidade .botao { margin-top: .2rem; }
+    .g-video { display: block; width: 100%; aspect-ratio: 16 / 9; margin: 1.4rem 0; border: 0; border-radius: 18px; background: #0F2238; }
+    #g-texto .g-oracao textarea { overflow: hidden; font: italic 600 1.12rem/1.6 'Playfair Display', Georgia, serif; }
     .g-gerar { display: block; width: 100%; min-height: 54px; margin-bottom: .8rem; border: 0; border-radius: 999px; background: #F0C75E; color: #0F2238; font: 700 1.02rem Montserrat, sans-serif; cursor: pointer; }
     #g-texto .g-falta { color: #9B2C1D; font-weight: 600; }
     .g-campo { display: block; margin-bottom: .9rem; } .g-campo textarea { display: block; width: 100%; margin-top: .3rem; padding: .7rem; border: 1px solid #8494A6; border-radius: 10px; color: #0F2238; font: inherit; resize: vertical; }
@@ -60,6 +63,8 @@
       #g-pdf .simbolo { display: grid; grid-template-columns: 17mm 1fr; gap: 5mm; align-items: center; margin-bottom: 3mm; } #g-pdf .simbolo svg { width: 17mm; } #g-pdf .escolha h3 { font-size: 19pt; } #g-pdf .escolha .qual { margin: .5mm 0 0; font-weight: 700; color: #8A5A12; }
       #g-pdf .tabela p { margin: 0 0 1.8mm; padding: 2.2mm 5mm; border-radius: 2mm; background: #F6ECD6; font-size: 13pt; line-height: 1.35; } #g-pdf .tabela .minha { box-shadow: inset 0 0 0 .8mm #C9A227; background: #FFF8E3; }
       #g-pdf blockquote { margin: 0; padding: 6mm 7mm; border-radius: 4mm; background: #15304D; color: #FBF7EE; font: italic 600 17pt/1.45 'Playfair Display', Georgia, serif; } #g-pdf .segundo { margin-top: 12mm; } #g-pdf .aviso-material { margin-top: 5mm; padding: 4mm 5mm; border-radius: 3mm; background: #F6ECD6; font-weight: 600; }
+      #g-pdf .oracao { padding: 11mm 11mm 8mm; font-size: 19pt; line-height: 1.5; } #g-pdf .oracao p { margin: 0 0 6mm; } #g-pdf .oracao.longa { font-size: 15pt; }
+      #g-pdf .capa .foto.inteira { width: 118mm; height: 118mm; }
       #g-pdf .tri { width: 84mm; margin: 0 auto 8mm; } #g-pdf .trimestre { margin: 5mm 0 0; } #g-pdf .linhas i { display: block; height: 11.5mm; border-bottom: .3mm solid #B9AD96; }
     }
   </style>
@@ -84,6 +89,12 @@
         <label>Link de convite do grupo <input name="link" type="url" placeholder="https://chat.whatsapp.com/..."></label>
         <button class="botao botao-pequeno" type="submit">Salvar o grupo</button> <span role="status"></span>
       </form>
+      <form class="g-equipe" id="g-equipe-video" hidden>
+        <b>Só a administração vê isto.</b>
+        <label>Link do vídeo no YouTube (deixe como “não listado”) <input name="link" type="url" placeholder="https://youtu.be/..."></label>
+        <button class="botao botao-pequeno" type="submit">Salvar o vídeo</button> <span role="status"></span>
+      </form>
+      <iframe class="g-video" id="g-video" title="Vídeo do guia" allow="encrypted-media; picture-in-picture; fullscreen" allowfullscreen hidden></iframe>
       <div class="g-leitura" role="group" aria-label="Escolha a leitura">
         <button type="button" data-leitura="todos">Para todos</button>
         <button type="button" data-leitura="astrologia">Para astrólogos ou estudantes de astrologia</button>
@@ -93,13 +104,14 @@
   </main>
   <script type="module">
     // Guia que a pessoa comprou (supabase/131). O texto vem do banco e só chega para quem tem acesso.
-    import { supabase, sessaoAtual, meuCadastro, mapaProprio, admBuscarCliente } from './js/portal.js?v=20261130-foto';
+    import { supabase, sessaoAtual, meuCadastro, mapaProprio, admBuscarCliente, localDoAniversario, salvarLocalDoAniversario } from './js/portal.js?v=20261210-um-passo';
     const $ = (s) => document.querySelector(s);
     const slug = (new URLSearchParams(location.search).get('g') || '').replace(/[^a-z0-9-]/g, '');
-    const FOTOS = { talisma: 'images/guias/talisma.jpg' };
-    const alvo = new URLSearchParams(location.search).get('cliente'); // a administração gera para outra pessoa (Painel → Clientes → Talismã)
+    const FOTOS = { talisma: 'images/guias/talisma.jpg', 'oracao-do-mapa': 'images/ofertas/oracao-do-mapa.webp' };
+    const alvo = new URLSearchParams(location.search).get('cliente'); // a administração gera para outra pessoa (Painel → Clientes)
+    if (slug === 'oracao-do-mapa') document.documentElement.style.setProperty('--guia-cor', '#C23F49'); // vivência = goiaba
     const chave = `ee-guia-${slug}`;
-    const FERRAMENTAS = { talisma: './js/guia-talisma.js?v=20261229e' }; // escolhas e PDF com o nome
+    const FERRAMENTAS = { talisma: './js/guia-talisma.js?v=20261230b', 'oracao-do-mapa': './js/guia-oracao.js?v=20261230b' }; // escolhas e PDF com o nome
     let guia, escrito = {}, ferramenta = null, extra = {};
     const guardar = () => { if (alvo) return; try { localStorage.setItem(chave, JSON.stringify(escrito)); } catch { /* sem localStorage */ } };
     if (!alvo) try { escrito = JSON.parse(localStorage.getItem(chave)) || {}; } catch { /* sem localStorage */ }
@@ -108,8 +120,13 @@
       $('#g-grupo').hidden = !guia.grupo;
       if (guia.grupo) $('#g-grupo').href = guia.grupo;
       $('#g-grupo-texto').textContent = guia.grupo
-        ? 'Entre no grupo de quem está fazendo também. É lá que a nossa equipe tira dúvidas e acompanha você no dia. O seu número fica visível para quem está no grupo.'
+        ? 'Entre no grupo de quem está fazendo também. É lá que a nossa equipe tira dúvidas e acompanha você. O seu número fica visível para quem está no grupo.'
         : 'O grupo de quem está fazendo também vai abrir em breve. O botão para entrar aparece aqui.';
+    }
+    const idDoVideo = (t) => (String(t).match(/(?:youtu\.be\/|v=|shorts\/|embed\/|live\/)([A-Za-z0-9_-]{11})/) || [])[1] || '';
+    function mostrarVideo() {
+      $('#g-video').hidden = !guia.video;
+      if (guia.video) $('#g-video').src = `https://www.youtube-nocookie.com/embed/${encodeURIComponent(guia.video)}?rel=0&modestbranding=1&playsinline=1`;
     }
     function ler(qual) {
       const astro = qual === 'astrologia' && guia.para_astrologia;
@@ -126,6 +143,14 @@
       aviso.textContent = error ? error.message : '✓ Salvo';
       if (!error) { guia.grupo = link || null; mostrarGrupo(); }
     });
+    $('#g-equipe-video').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const aviso = $('#g-equipe-video [role=status]'), link = e.target.link.value.trim(), id = idDoVideo(link);
+      if (link && !id) { aviso.textContent = 'Cole o link do vídeo no YouTube.'; return; }
+      const { error } = await supabase.rpc('definir_video_do_guia', { p_slug: slug, p_video: id });
+      aviso.textContent = error ? error.message : '✓ Salvo';
+      if (!error) { guia.video = id || null; mostrarVideo(); }
+    });
 
     (async () => {
       const aviso = $('#g-aviso');
@@ -134,22 +159,25 @@
         const { data, error } = await supabase.rpc('meu_guia', { p_slug: slug });
         if (error) throw error;
         if (alvo && data && !data.admin) { location.replace(`guia.html?g=${slug}`); return; }
-        if (!data) { aviso.innerHTML = `Este guia é de quem já faz parte desta vivência. Se você comprou, entre com o mesmo e-mail da compra. <a href="produto.html?p=${slug}">Conhecer a vivência</a>`; return; }
+        if (!data) { aviso.innerHTML = `Este guia é de quem já tem acesso. Se você comprou, entre com o mesmo e-mail da compra. <a href="produto.html?p=${slug}">Conhecer</a>`; return; }
         guia = data;
         document.title = `Entre Estrelas: ${guia.nome}`;
         $('#g-nome').textContent = guia.nome;
         if (FOTOS[slug]) $('#g-foto').src = FOTOS[slug]; else $('#g-foto').remove();
         $('.g-leitura').hidden = !guia.para_astrologia;
         $('#g-equipe').hidden = !guia.admin; $('#g-equipe').link.value = guia.grupo || '';
+        $('#g-equipe-video').hidden = !guia.admin || !('video' in guia); $('#g-equipe-video').link.value = guia.video ? `https://youtu.be/${guia.video}` : '';
         if (FERRAMENTAS[slug]) {
           ferramenta = await import(FERRAMENTAS[slug]);
           const eu = alvo ? await admBuscarCliente(alvo) : await meuCadastro();
           if (!eu) throw new Error('Cliente não encontrado.');
           const mapa = await mapaProprio(eu.id).catch(() => null);
           extra = { nome: mapa?.nome || eu.nome || '', area: null, motivo: !mapa ? 'dados' : mapa.hora_desconhecida ? 'hora' : 'calculo' };
-          extra.area = await ferramenta.areaIluminada(mapa).catch((e) => { console.warn(e); return null; });
+          // A cidade do aniversário (Mapa do Ano): a mesma já informada lá. A escolhida pela administração não é gravada.
+          Object.assign(extra, { mapa, localDoAno: (ano) => localDoAniversario(eu.id, ano), salvarLocal: (ano, lugar) => (alvo ? lugar : salvarLocalDoAniversario(eu.id, ano, lugar)) });
+          extra.area = await ferramenta.indicar(mapa).catch((e) => { console.warn(e); return null; });
         }
-        mostrarGrupo(); ler('todos');
+        mostrarGrupo(); mostrarVideo(); ler('todos');
         if (alvo) aviso.textContent = `Guia de ${extra.nome || 'outra pessoa'}, como ela vai ver. As escolhas feitas aqui não ficam guardadas: gere o PDF antes de sair.`;
         aviso.hidden = !alvo; $('#guia').hidden = false;
       } catch (e) { console.warn(e); aviso.textContent = 'Não foi possível abrir o guia agora. Tente de novo em instantes.'; }
