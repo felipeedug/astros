@@ -28,6 +28,10 @@
     [data-tema="lenco"] { --forte: #6A2F4B; --escuro: #3F1B2D; --vivo: #94506F; --claro: #FCF7EC; --medio: #F3EAD5; --realce: #856210; --mostarda: #B98B1C; --sobre-forte: #F3D58A; --tinta: #4A3D38; --canto: 999px;
       --listras: var(--escuro) 0 14px, var(--forte) 14px 46px, var(--mostarda) 46px 62px, #E3C67E 62px 68px, var(--mostarda) 68px 78px, var(--vivo) 78px 102px, #F5E7C4 102px 108px, var(--forte) 108px 126px; }
 
+    /* Ju do Carmo: turquesa, a pedra do colar dela. Maria de Fátima: vermelho do esmalte com o dourado do paetê (30/12/2026). */
+    [data-tema="turquesa"] { --forte: #0B6B78; --escuro: #0A3F4A; --claro: #FFFBF0; --medio: #DDF0EE; --realce: #0B6B78; --tinta: #33474B; }
+    [data-tema="paete"] { --forte: #A8152D; --escuro: #5B0F1E; --claro: #FFF9EC; --medio: #FBE8BF; --realce: #A8152D; --tinta: #4A3530; }
+
     /* Cada tipo de botão tem a sua cor: --hora (marcar, dourado), --recado (vídeo), --obra e --curso (comprar), contorno (compartilhar, ver mais).
        Tema sem estas cores usa a principal em tudo. */
     [data-tema="lenco"] { --hora: #E9BC4B; --hora-tinta: #3F1B2D; --hora-fundo: #FBEFCF; --recado: #A34A73; --recado-fundo: #F8E7EE; --obra: #A34A73; --curso: #6A2F4B; --ordem: #E9BC4B; --ordem-tinta: #3F1B2D; --rotulo: #F6DFA0; }
@@ -345,13 +349,14 @@
         if (aberto && leitura === 'dia' && !doDia.some((t) => t.id === aberto)) leitura = 'astro';
         const lista = leitura === 'dia' ? doDia : todos;
         const t = lista.find((x) => x.id === aberto) || lista[0];
-        const temAsDuas = doDia.some((x) => x.id === t.id);
+        const igual = doDia.some((x) => x.id === t.id && x.texto === todos.find((y) => y.id === x.id).texto); // um texto só, para todos
+        const temAsDuas = !igual && doDia.some((x) => x.id === t.id);
         const link = linkPublico(p.endereco);
         if (leitura === 'dia') link.searchParams.set('leitura', 'todos');
         link.hash = `texto-${t.id}`;
         compartilhar = { title: t.titulo, text: t.titulo, url: link.href };
         secao.innerHTML = `<div class="textos-topo"><h2>${t.id === todos[0].id ? 'Artigo mais recente' : 'Artigos'}</h2>
-          ${temAsDuas ? `<div class="leitura" role="group" aria-label="Como você quer ler">${opcao('astro', 'Para astrólogos')}${opcao('dia', 'Para todos')}</div>` : doDia.length ? '<p class="so-astro">Leitura para astrólogos</p>' : ''}</div>
+          ${temAsDuas ? `<div class="leitura" role="group" aria-label="Como você quer ler">${opcao('astro', 'Para astrólogos')}${opcao('dia', 'Para todos')}</div>` : doDia.length && !igual ? '<p class="so-astro">Leitura para astrólogos</p>' : ''}</div>
           <article class="cartao aberto" id="texto-${t.id}">${t.imagem_url ? `<img src="${escapar(t.imagem_url)}" alt="Imagem do artigo ${escapar(t.titulo)}">` : ''}
             <div class="corpo">${dia(t.publicado_em)}${t.tema ? `<span class="tema">${escapar(t.tema)}</span>` : ''}<h2>${escapar(t.titulo)}</h2>${textoFormatado(t.texto)}
               <button class="botao botao--contorno compartilhar" type="button" data-compartilhar><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/></svg><span role="status">Compartilhar</span></button>
