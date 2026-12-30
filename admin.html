@@ -265,10 +265,13 @@
         <p style="margin:0 0 .6rem;display:flex;flex-wrap:wrap;gap:.5rem;align-items:center">
           <select id="contatos-quem" aria-label="Quem entra na planilha de contatos" style="width:auto;margin:0">
             <option value="fundadores">Só Membros Fundadores</option>
+            <option value="leads">Quem ainda não é membro (leads)</option>
             <option value="todos">Todos os cadastros</option>
           </select>
           <button class="botao botao-leve botao-pequeno" id="baixar-contatos" type="button">📱 Baixar contatos para o celular (WhatsApp)</button>
-          <span class="suave" style="font-size:.85rem">Planilha com nome, e-mail e telefone de quem tem WhatsApp, pronta para importar no Google Contatos.</span></p>
+          <span class="suave" style="font-size:.85rem">Planilha com nome, e-mail e telefone de quem tem WhatsApp, pronta para importar no Google Contatos.</span>
+          <button class="botao botao-leve botao-pequeno" id="baixar-emails" type="button">✉️ Baixar e-mails (Resend)</button>
+          <span class="suave" style="font-size:.85rem">Planilha com e-mail e nome, pronta para importar no Resend. Em leads, entra também quem só fez o Sintonia. Fora os Fundadores, só entra quem aceitou receber e-mails.</span></p>
         <!-- Fizeram o Sintonia e estão sem o nascimento no cadastro (supabase/136) -->
         <p class="aviso" id="nascimento-sintonia" role="status" hidden></p>
         <p class="aviso" id="aviso-lista" role="status"></p>
@@ -962,11 +965,60 @@ Ele tem os primeiros passos. O link do grupo fica só na Minha área.`)) return 
       if (d.startsWith('55') && (d.length === 12 || d.length === 13)) return `+55 ${d.slice(2, 4)} ${d.slice(4)}`;
       return d.length >= 8 ? `+${d}` : '';
     }
+    // Lead: tem cadastro, mas nenhum plano valendo, e não é da equipe nem parceira
+    const comPlano = (c) => c.assinaturas.some((a) => a.status === 'ativa' && (!a.fim || new Date(a.fim) > new Date()));
+    const clientesDoGrupo = (quem) => (quem === 'fundadores' ? clientes.filter(fundadorAtivo)
+      : quem === 'leads' ? clientes.filter((c) => !comPlano(c) && !ehDaEquipe(c)) : clientes);
+
+    // E-mails para importar no Resend (Audience → Contacts → Import). Fundador recebe sempre (supabase/107);
+    // os outros, só quem aceitou receber e-mails, no cadastro ou no Sintonia.
+    document.querySelector('#baixar-emails').addEventListener('click', async (evento) => {
+      const botao = evento.currentTarget;
+      const quem = document.querySelector('#contatos-quem').value;
+      botao.disabled = true;
+      try {
+        const { data, error } = await supabase.from('clientes').select('id, aceita_novidades, aceita_novidades_em');
+        if (error) throw error;
+        const escolha = new Map((data || []).map((x) => [x.id, x]));
+        const cadastrados = new Set(clientes.map((c) => (c.email || '').trim().toLowerCase()));
+        const aceitouNoSintonia = new Set(sintonias.filter((x) => x.aceita_emails).map((x) => x.email.trim().toLowerCase()));
+        const pessoas = new Map();
+        let fora = 0;
+        const incluir = (email, nome, pode) => {
+          const chave = (email || '').trim().toLowerCase();
+          if (!chave || pessoas.has(chave)) return;
+          if (pode) pessoas.set(chave, (nome || '').trim().split(/\s+/)); else fora += 1;
+        };
+        clientesDoGrupo(quem).forEach((c) => {
+          const e = escolha.get(c.id) || {};
+          const saiu = !e.aceita_novidades && e.aceita_novidades_em; // disse não no site: vale mais do que o Sintonia
+          incluir(c.email, c.nome, fundadorAtivo(c) || e.aceita_novidades || (!saiu && aceitouNoSintonia.has((c.email || '').trim().toLowerCase())));
+        });
+        if (quem !== 'fundadores') {
+          const vistos = new Set();
+          sintonias.forEach((x) => {
+            const chave = x.email.trim().toLowerCase();
+            if (cadastrados.has(chave) || vistos.has(chave)) return;
+            vistos.add(chave);
+            incluir(chave, x.nome, aceitouNoSintonia.has(chave));
+          });
+        }
+        const celula = (v) => `"${String(v || '').replace(/"/g, '""')}"`;
+        const csv = ['email,first_name,last_name'].concat([...pessoas].map(([email, [primeiro, ...resto]]) => [email, primeiro, resto.join(' ')].map(celula).join(','))).join('\n');
+        const link = document.createElement('a');
+        link.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }));
+        link.download = `emails-entre-estrelas-${quem}-${new Date().toISOString().slice(0, 10)}.csv`;
+        link.click();
+        botao.textContent = `✓ ${pessoas.size} e-mails baixados${fora ? ` (${fora} não aceitaram receber)` : ''}`;
+      } catch (e) { botao.textContent = 'Não deu certo. Tente de novo.'; console.warn('E-mails não baixados', e); } finally { botao.disabled = false; }
+    });
+
     document.querySelector('#baixar-contatos').addEventListener('click', (evento) => {
       const botao = evento.currentTarget;
       const celula = (v) => `"${String(v || '').replace(/"/g, '""')}"`;
-      const soFundadores = document.querySelector('#contatos-quem').value === 'fundadores';
-      const escolhidos = soFundadores ? clientes.filter(fundadorAtivo) : clientes;
+      const quem = document.querySelector('#contatos-quem').value;
+      const soFundadores = quem === 'fundadores';
+      const escolhidos = clientesDoGrupo(quem);
       const linhas = escolhidos
         .map((c) => ({ c, telefone: telefoneParaContato(c.whatsapp) }))
         .filter((x) => x.telefone)
@@ -980,7 +1032,7 @@ Ele tem os primeiros passos. O link do grupo fica só na Minha área.`)) return 
         .concat(linhas).join('\n');
       const link = document.createElement('a');
       link.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }));
-      link.download = `contatos-entre-estrelas${soFundadores ? '-fundadores' : ''}-${new Date().toISOString().slice(0, 10)}.csv`;
+      link.download = `contatos-entre-estrelas${quem === 'todos' ? '' : `-${quem}`}-${new Date().toISOString().slice(0, 10)}.csv`;
       link.click();
       const semTelefone = escolhidos.length - linhas.length;
       botao.textContent = `✓ ${linhas.length} ${soFundadores ? 'Membros Fundadores' : 'contatos'} baixados${semTelefone ? ` (${semTelefone} sem telefone ficaram de fora)` : ''}`;
