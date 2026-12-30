@@ -4,7 +4,7 @@ import { configurarVideos, ligarVideos } from './video-comunidade.js?v=20261228-
 
 const artigo = document.querySelector('[data-artigo]');
 const { artigo: id, endereco } = artigo.dataset;
-const volta = `publicacoes.html#texto-${id}`;
+const volta = `nova.html#texto-${id}`;
 configurarVideos({ supabase, base: '../../', voltar: volta });
 
 // Abre a lista de aplicativos do celular; onde isso não existe, copia o link

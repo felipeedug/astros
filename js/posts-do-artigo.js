@@ -37,7 +37,9 @@ export function gruposDoArtigo({ titulo, texto }) {
     }
     fechar();
   }
-  return [{ nome: 'Capa do artigo', cartoes: [{ tipo: 'capa', secao: '', titulo, texto: '' }] },
+  // O aviso de que o artigo saiu: um com a capa e um para cada parte do texto (para a coluna da esquerda do feed)
+  const avisos = ['', ...secoes.map((s) => s.nome).filter((s) => s !== titulo && !/com intenção$/i.test(s))].map((parte) => ({ tipo: 'aviso', secao: '', titulo, texto: parte }));
+  return [{ nome: 'Artigo publicado', cartoes: avisos }, { nome: 'Capa do artigo', cartoes: [{ tipo: 'capa', secao: '', titulo, texto: '' }] },
     ...secoes.filter((s) => s.cartoes.length), { nome: 'Frases', cartoes: frases }].filter((g) => g.cartoes.length);
 }
 
@@ -45,29 +47,36 @@ export function gruposDoArtigo({ titulo, texto }) {
 export const falaDeSaude = (x) => /doenç|sintoma|enxaqueca|úlcera|bronquite|micose|coronari|depress|câncer de|mamas/i.test(`${x.titulo} ${x.texto}`);
 
 const PERGUNTAS = ['O que isto desperta em você?', 'Salve para reler quando precisar.', 'Mande para alguém que vai gostar de ler isto hoje.', 'Conte aqui: isto faz sentido para você agora?'];
+export const dataDoArtigo = (iso) => (iso ? new Date(iso).toLocaleDateString('pt-BR', { timeZone: 'America/Sao_Paulo', day: 'numeric', month: 'long', year: 'numeric' }) : '');
 export function legenda(cartao, artigo, n = 0) {
+  if (cartao.tipo === 'aviso') return `📰 Já está na Nova, o jornal do Entre Estrelas: ${cartao.titulo}\n\n${cartao.texto ? `Neste artigo, ${artigo.autora} fala sobre: ${cartao.texto}.\n\n` : ''}Publicado em ${dataDoArtigo(artigo.data)}, por ${artigo.autora}. Tem versão para todos e versão para astrólogos.\n\n👉 entreestrelas.com/nova, o link está na bio.\n\n#entreestrelas #autoconhecimento ${artigo.leitura === 'astrologos' ? '#astrologia #astrólogos' : '#desenvolvimentopessoal #reflexão'}`;
   const pontuado = (t) => (/[.!?…]$/.test(t) ? t : `${t}.`);
   const corpo = cartao.tipo === 'capa' ? `${cartao.titulo}\n\nUm texto para ler com calma e guardar com carinho.`
     : cartao.tipo === 'item' ? `${cartao.secao}\n\n${cartao.titulo}: ${pontuado(cartao.texto)}` : cartao.texto;
   const ano = (artigo.titulo + cartao.texto).match(/\b20\d\d\b/)?.[0];
   if (artigo.leitura === 'astrologos') return `${corpo}\n\n${['E na sua prática, como você vê isto?', 'Salve para consultar quando precisar.', 'Mande para um colega que estuda astrologia.'][n % 3]}\n\nO artigo completo de ${artigo.autora} está em entreestrelas.com/${artigo.endereco}, na leitura para astrólogos.\n\n#astrologia #astrólogos #estudodeastrologia #entreestrelas${ano ? ` #${ano}` : ''}`;
-  return `${corpo}\n\n${PERGUNTAS[n % PERGUNTAS.length]}\n\nO artigo completo de ${artigo.autora} está em entreestrelas.com, em Novidades.\n\n#autoconhecimento #desenvolvimentopessoal #reflexão #entreestrelas${ano ? ` #${ano} #anonovo` : ''}`;
+  return `${corpo}\n\n${PERGUNTAS[n % PERGUNTAS.length]}\n\nO artigo completo de ${artigo.autora} está na Nova, o nosso jornal: entreestrelas.com/nova\n\n#autoconhecimento #desenvolvimentopessoal #reflexão #entreestrelas${ano ? ` #${ano} #anonovo` : ''}`;
 }
 
 // ------------------------------------------------------------- desenho
-const CORES = [
-  { fundo: ['#1B3A5C', '#0F2238'], texto: '#FFFFFF', titulo: '#F0C75E', selo: '#F0C75E', noSelo: '#0F2238', estrelas: ['#F0C75E', '#E25C63', '#6FB3D2'] },
-  { fundo: ['#F8D875', '#F3C450'], texto: '#1B3A5C', titulo: '#1B3A5C', selo: '#E25C63', noSelo: '#FFFFFF', estrelas: ['#E25C63', '#FFFFFF', '#3D86A8'] },
-  { fundo: ['#E25C63', '#D34A53'], texto: '#FFFFFF', titulo: '#FFFFFF', selo: '#F6CF63', noSelo: '#1B3A5C', estrelas: ['#F6CF63', '#FFFFFF', '#FBD0B0'] },
-  { fundo: ['#FEF3E0', '#FBE6C6'], texto: '#1B3A5C', titulo: '#C9414B', selo: '#3D86A8', noSelo: '#FFFFFF', estrelas: ['#EDBE4F', '#E25C63', '#3D86A8'] },
-  { fundo: ['#34789A', '#27607F'], texto: '#FFFFFF', titulo: '#FDE7A6', selo: '#FFFFFF', noSelo: '#1B3A5C', estrelas: ['#F6CF63', '#FFFFFF', '#F2A0A0'] },
-];
-// Quando o assunto é uma cor, o post sai na cor dela
-const DO_ASSUNTO = [[/^(dourad|amarel|mostarda|citrino|pedra do sol|âmbar)/i, 1], [/^(vermelh|rosa)/i, 2], [/^branc/i, 3], [/^(azul|lilás|violeta)/i, 4], [/^(preto|marrom)/i, 0]];
-// Cada leitura tem a sua família de cores, para as colunas do feed ficarem diferentes: azuis para astrólogos, cores quentes para todos
-const daLeitura = (artigo, n) => (artigo?.leitura === 'astrologos' ? [0, 4] : [1, 3, 2])[n % (artigo?.leitura === 'astrologos' ? 2 : 3)];
-const corDe = (x, n, artigo) => x.cor ?? (artigo?.leitura === 'astrologos' ? daLeitura(artigo, n) : undefined) ?? (x.tipo === 'item' ? DO_ASSUNTO.find(([r]) => r.test(x.titulo))?.[1] : undefined) ?? daLeitura(artigo, n);
-export const outraCor = (x, n, artigo) => { x.cor = (corDe(x, n, artigo) + 1) % CORES.length; };
+// Padrão de cores (Felipe, 30/12/2026): a cor diz para quem é. Dourado = aberto para todos; lilás = para astrólogos;
+// azul-noite com dourado = a marca (o aviso de artigo publicado). Cada família tem tons, para o feed não ficar igual.
+const CORES = {
+  todos: [
+    { fundo: ['#F8D875', '#F3C450'], texto: '#1B3A5C', titulo: '#1B3A5C', selo: '#1B3A5C', noSelo: '#F8D875', estrelas: ['#FFFFFF', '#1B3A5C', '#FFF3CF'] },
+    { fundo: ['#FFF9EA', '#FBEBC0'], texto: '#1B3A5C', titulo: '#1B3A5C', selo: '#EDBE4F', noSelo: '#1B3A5C', estrelas: ['#EDBE4F', '#F3C450', '#1B3A5C'] },
+    { fundo: ['#EDBE4F', '#DFA836'], texto: '#1B3A5C', titulo: '#1B3A5C', selo: '#FFF9EA', noSelo: '#1B3A5C', estrelas: ['#FFF9EA', '#FFFFFF', '#1B3A5C'] }
+  ],
+  astrologos: [
+    { fundo: ['#CDBBEC', '#B9A1DF'], texto: '#1B3A5C', titulo: '#1B3A5C', selo: '#1B3A5C', noSelo: '#E3D8F5', estrelas: ['#FFFFFF', '#1B3A5C', '#F8D875'] },
+    { fundo: ['#FAF7FE', '#E9DFF7'], texto: '#1B3A5C', titulo: '#1B3A5C', selo: '#B9A1DF', noSelo: '#1B3A5C', estrelas: ['#B9A1DF', '#EDBE4F', '#1B3A5C'] },
+    { fundo: ['#B9A1DF', '#A58AD2'], texto: '#1B3A5C', titulo: '#1B3A5C', selo: '#FAF7FE', noSelo: '#1B3A5C', estrelas: ['#FAF7FE', '#F8D875', '#1B3A5C'] }
+  ],
+  marca: [{ fundo: ['#1B3A5C', '#0F2238'], texto: '#FFFFFF', titulo: '#F0C75E', selo: '#F0C75E', noSelo: '#0F2238', estrelas: ['#F0C75E', '#FFFFFF', '#6FB3D2'] }]
+};
+const familia = (x, artigo) => CORES[x.tipo === 'aviso' ? 'marca' : artigo?.leitura === 'astrologos' ? 'astrologos' : 'todos'];
+const corDe = (x, n, artigo) => { const f = familia(x, artigo); return f[(x.cor ?? n) % f.length]; };
+export const outraCor = (x, n) => { x.cor = (x.cor ?? n) + 1; };
 export const TAMANHOS = { post: [1080, 1350], story: [1080, 1920] };
 const SERIFA = (t, peso = 700) => `${peso} ${t}px "Playfair Display", Georgia, serif`;
 const TEXTO = (t, peso = 500) => `${peso} ${t}px Montserrat, Arial, sans-serif`;
@@ -110,7 +119,7 @@ function logoNaCor(logo, cor, altura) {
 
 // momento: null = imagem parada; 0 a 1 = ponto do vídeo
 export function desenhar(tela, cartao, artigo, { formato = 'post', n = 0, escala = 1, momento = null } = {}) {
-  const [L, A] = TAMANHOS[formato], cor = CORES[corDe(cartao, n, artigo) % CORES.length], story = formato === 'story';
+  const [L, A] = TAMANHOS[formato], cor = corDe(cartao, n, artigo), story = formato === 'story';
   if (tela.width !== Math.round(L * escala)) { tela.width = Math.round(L * escala); tela.height = Math.round(A * escala); }
   const c = tela.getContext('2d');
   c.setTransform(escala, 0, 0, escala, 0, 0);
@@ -126,8 +135,8 @@ export function desenhar(tela, cartao, artigo, { formato = 'post', n = 0, escala
   g.addColorStop(0, cor.fundo[0]); g.addColorStop(1, cor.fundo[1]);
   c.fillStyle = g; c.fillRect(0, 0, L, A);
 
-  const comFoto = Boolean(artigo.imagem) && (cartao.tipo === 'capa' || cartao.foto);
-  const altFoto = comFoto ? Math.round(A * (cartao.tipo === 'capa' ? .54 : .4)) : 0;
+  const comFoto = Boolean(artigo.imagem) && (['capa', 'aviso'].includes(cartao.tipo) || cartao.foto);
+  const altFoto = comFoto ? Math.round(A * (cartao.tipo === 'capa' ? .54 : cartao.tipo === 'aviso' ? .45 : .4)) : 0;
   if (comFoto) {
     const i = artigo.imagem, z = 1 + (momento ?? 0) * .08, e = Math.max(L / i.naturalWidth, altFoto / i.naturalHeight) * z;
     c.save(); c.beginPath(); c.rect(0, 0, L, altFoto); c.clip();
@@ -143,7 +152,7 @@ export function desenhar(tela, cartao, artigo, { formato = 'post', n = 0, escala
   const alturaLogo = 84, logo = logoNaCor(artigo.logo, cor.titulo, alturaLogo * 2);
   c.drawImage(logo, L - M - (logo.width / 2), base - alturaLogo, logo.width / 2, alturaLogo);
   c.fillStyle = cor.texto; c.textAlign = 'left'; c.font = TEXTO(33, 700); c.fillText(artigo.autora, M, base - 44);
-  c.font = TEXTO(28); c.fillText(artigo.leitura === 'astrologos' ? 'Para astrólogos' : 'entreestrelas.com', M, base - 4);
+  c.font = TEXTO(28); c.fillText(cartao.tipo === 'aviso' ? 'Link na bio' : artigo.leitura === 'astrologos' ? 'Para astrólogos' : 'entreestrelas.com', M, base - 4);
   const fim = base - alturaLogo - 60;
 
   const selo = (texto, y) => {
@@ -155,7 +164,15 @@ export function desenhar(tela, cartao, artigo, { formato = 'post', n = 0, escala
   const linhas = (b, y, tinta) => { c.font = b.fonte; c.fillStyle = tinta; b.linhas.forEach((l, k) => c.fillText(l, M, y + b.passo * (k + .8))); };
   const alto = comFoto ? altFoto + 62 : topo;
 
-  if (cartao.tipo === 'capa') {
+  if (cartao.tipo === 'aviso') {
+    entrar(.04, () => selo('ARTIGO PUBLICADO', alto));
+    const y0 = alto + 92, livre = fim - y0;
+    const a = caber(c, cartao.titulo, (t) => SERIFA(t, 800), 88, 46, larg, livre * .55, 1.12);
+    const b = caber(c, cartao.texto ? `Neste artigo: ${cartao.texto}` : 'Já está na Nova, o nosso jornal', (t) => TEXTO(t), 42, 30, larg, livre * .28, 1.35);
+    const y = y0 + (livre - a.altura - b.altura - 80) / 2;
+    entrar(.14, () => linhas(a, y, cor.titulo));
+    entrar(.3, () => { linhas(b, y + a.altura + 24, cor.texto); c.font = TEXTO(32, 700); c.fillStyle = cor.titulo; c.fillText(dataDoArtigo(artigo.data), M, y + a.altura + b.altura + 76); });
+  } else if (cartao.tipo === 'capa') {
     entrar(.04, () => selo(artigo.leitura === 'astrologos' ? 'PARA ASTRÓLOGOS' : 'PARA LER COM CALMA', alto));
     const b = caber(c, cartao.titulo, (t) => SERIFA(t, 800), 104, 50, larg, fim - alto - 90, 1.12);
     entrar(.14, () => linhas(b, alto + 90 + (fim - alto - 90 - b.altura) / 2, cor.titulo));

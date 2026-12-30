@@ -9,7 +9,7 @@ import { SUPABASE_URL, SUPABASE_ANON_KEY } from '../js/supabase-config.js';
 
 const SITE = 'https://entreestrelas.com/';
 const RAIZ = process.argv[2] ? `${process.argv[2].replace(/[\\/]$/, '')}/` : new URL('../', import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, '$1');
-const PAGINAS = ['comunidade/', 'publicacoes', 'inspiracao/', 'hoje/', 'sintonia/', 'empresas/', 'mara/'];
+const PAGINAS = ['comunidade/', 'nova', 'inspiracao/', 'hoje/', 'sintonia/', 'empresas/', 'mara/'];
 
 const escapar = (v) => String(v ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 const limpo = (t) => t.replace(/\[([^\]]+)\]\([^)]*\)/g, '$1').replace(/^#+ .*$/gm, '').replace(/[*]/g, '').replace(/^- /gm, '').replace(/\s+/g, ' ').trim();
@@ -101,12 +101,12 @@ function pagina(a) {
   <header class="v-topo">
     <div class="v-barra">
       <a href="../../comunidade/" aria-label="Entre Estrelas, início"><img src="../../fonts/Logo%20Estrelas%20Novo%20Horizontal.png" alt="Entre Estrelas"></a>
-      <nav class="menu-site" aria-label="Navegação principal" data-menu-site></nav><script src="../../js/menu-site.js?v=20261206-menu" data-base="../../" data-atual="publicacoes"></script>
+      <nav class="menu-site" aria-label="Navegação principal" data-menu-site></nav><script src="../../js/menu-site.js?v=20261206-menu" data-base="../../" data-atual="nova"></script>
     </div>
   </header>
 
   <main class="v-corpo"><div class="n-corpo">
-    <div class="n-artigo" data-artigo="${escapar(a.id)}" data-endereco="${escapar(p.endereco)}"><a class="n-voltar" href="../../publicacoes.html">← Todas as novidades</a>
+    <div class="n-artigo" data-artigo="${escapar(a.id)}" data-endereco="${escapar(p.endereco)}"><a class="n-voltar" href="../../nova.html">← Voltar para a Nova</a>
       <article class="n-folha">${a.imagem ? `<img src="${escapar(a.imagem)}" alt="Imagem do artigo ${escapar(a.titulo)}">` : ''}
         <div class="n-texto"><time class="n-data" datetime="${a.data}">${dia(a.data)}</time><h1>${escapar(a.titulo)}</h1>
           ${textoFormatado(a.texto).replace(/<(\/?)h3>/g, '<$1h2>')}
@@ -119,7 +119,7 @@ function pagina(a) {
     ${outros.length ? `<section class="n-outros"><h2>Leia também</h2><div class="n-grade">
         ${outros.map(cartao).join('\n        ')}</div></section>` : ''}
   </div></main>
-  <script type="module" src="../../js/artigo.js?v=20261229-artigos"></script>
+  <script type="module" src="../../js/artigo.js?v=20261230-nova"></script>
 </body>
 </html>
 `;
@@ -127,13 +127,13 @@ function pagina(a) {
 
 for (const a of artigos) await escrever(`artigos/${lista[a.id]}/index.html`, pagina(a));
 
-// Artigo que saiu do ar (apagado, ou a versão voltou para aprovação): o texto sai daqui também, e o link antigo leva para as Novidades
+// Artigo que saiu do ar (apagado, ou a versão voltou para aprovação): o texto sai daqui também, e o link antigo leva para a Nova
 const noAr = new Set(artigos.map((a) => a.id));
 for (const [id, nome] of Object.entries(lista)) {
-  if (!noAr.has(id)) await escrever(`artigos/${nome}/index.html`, `${cabeca('Novidades', `  <meta name="robots" content="noindex">
-  <meta http-equiv="refresh" content="0; url=../../publicacoes.html">
+  if (!noAr.has(id)) await escrever(`artigos/${nome}/index.html`, `${cabeca('Nova', `  <meta name="robots" content="noindex">
+  <meta http-equiv="refresh" content="0; url=../../nova.html">
 </head>`)}
-<body><p><a href="../../publicacoes.html">Ver as novidades</a></p></body>
+<body><p><a href="../../nova.html">Abrir a Nova, o nosso jornal</a></p></body>
 </html>
 `);
 }

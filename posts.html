@@ -55,7 +55,7 @@
   </main>
   <script type="module">
     import { supabase } from './js/portal.js?v=20261130-filtros';
-    import { gruposDoArtigo, legenda, outraCor, falaDeSaude, desenhar, carregarFontes, paraArquivo, paraVideo } from './js/posts-do-artigo.js?v=20261229-leituras';
+    import { gruposDoArtigo, legenda, outraCor, falaDeSaude, desenhar, carregarFontes, paraArquivo, paraVideo } from './js/posts-do-artigo.js?v=20261230-lilas';
     const $ = (s) => document.querySelector(s);
     const escapar = (v) => String(v ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
     const noCelular = matchMedia('(pointer: coarse)').matches && Boolean(navigator.canShare?.({ files: [new File(['x'], 'x.jpg', { type: 'image/jpeg' })] }));
@@ -76,7 +76,7 @@
     function mostrar() {
       let n = 0;
       const cartao = (x) => { const i = n++; return `<div class="p-cartao" data-cartao="${i}"><canvas data-tela="${i}" role="img" aria-label="${escapar([x.titulo, x.texto].filter(Boolean).join(': '))}"></canvas>
-        ${falaDeSaude(x) ? '<small>⚠️ Fala de saúde: releia antes de postar.</small>' : ''}<details class="p-editar"><summary>✏️ Mudar o texto ou a cor</summary>${x.titulo ? `<textarea data-campo="titulo" data-n="${i}" aria-label="Título">${escapar(x.titulo)}</textarea>` : ''}${x.tipo !== 'capa' ? `<textarea data-campo="texto" data-n="${i}" aria-label="Texto">${escapar(x.texto)}</textarea>` : ''}<button class="botao botao-leve botao-pequeno" type="button" data-cor="${i}">🎨 Outra cor</button></details>
+        ${falaDeSaude(x) ? '<small>⚠️ Fala de saúde: releia antes de postar.</small>' : ''}<details class="p-editar"><summary>✏️ Mudar o texto ou a cor</summary>${x.titulo ? `<textarea data-campo="titulo" data-n="${i}" aria-label="Título">${escapar(x.titulo)}</textarea>` : ''}${!['capa', 'aviso'].includes(x.tipo) ? `<textarea data-campo="texto" data-n="${i}" aria-label="Texto">${escapar(x.texto)}</textarea>` : ''}<button class="botao botao-leve botao-pequeno" type="button" data-cor="${i}">🎨 Outra cor</button></details>
         <div class="p-acoes"><button class="botao botao-pequeno p-largo" type="button" data-usar="${i}">${noCelular ? '📲 Compartilhar' : '⬇️ Baixar e copiar legenda'}</button>
         <button class="botao botao-leve botao-pequeno" type="button" data-legenda="${i}">Copiar legenda</button><button class="botao botao-leve botao-pequeno" type="button" data-video="${i}">🎬 Vídeo</button></div></div>`; };
       $('#grupos').innerHTML = grupos.map((g, k) => `<section class="p-grupo"><div class="p-titulo"><h2>${escapar(g.nome)}</h2>${g.cartoes.length > 1 ? `<button class="botao botao-leve botao-pequeno" type="button" data-grupo="${k}">${noCelular ? '📲 Compartilhar' : '⬇️ Baixar'} ${noCelular && g.cartoes.length > 10 ? 'as 10 primeiras' : `as ${g.cartoes.length}`}, para carrossel</button>` : ''}</div><div class="p-grade">${g.cartoes.map(cartao).join('')}</div></section>`).join('');
@@ -89,7 +89,7 @@
       $('#qual').value = a.id;
       history.replaceState(null, '', `?artigo=${a.id}`);
       const [foto, logo] = await Promise.all([imagem(a.imagem), imagem('fonts/Logo%20Estrelas%20Novo%20Horizontal.png')]);
-      artigo = { titulo: a.titulo, autora: a.autora, endereco: a.endereco, leitura, imagem: foto, logo };
+      artigo = { titulo: a.titulo, autora: a.autora, endereco: a.endereco, data: a.data, leitura, imagem: foto, logo };
       grupos = gruposDoArtigo(a);
       fila = grupos.flatMap((g) => g.cartoes);
       fila.filter((x) => x.tipo === 'frase').forEach((x, i) => { x.foto = i % 4 === 1; }); // de vez em quando, a imagem do artigo
