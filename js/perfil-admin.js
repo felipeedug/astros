@@ -4,7 +4,7 @@
 // Só a especialista (quem atende) precisa de foto, bio e frase, porque a pessoa escolhe com quem marcar; o banco também exige.
 // Para parceira é opcional: sem foto e bio, ela só não aparece no Quem somos.
 // Este módulo só acrescenta ao diálogo do Painel: quem salva o resto do cadastro continua sendo o admin.html.
-import { prepararFoto } from './portal.js?v=20261130-foto';
+import { ajustarFoto } from './ajustar-foto.js?v=20261230';
 import { supabase, escapar, fotoOuIniciais, admEspecialistas, admMarcarEspecialista } from './acompanhamento.js?v=20261217';
 import { admDefinirPagina, enderecoDaPagina, paraEndereco } from './paginas-especialistas.js?v=20261218';
 
@@ -15,6 +15,7 @@ let perfil = null;          // o que está no banco (null = ainda não tem)
 let especialistaAntes = false;
 let socioAntes = null;     // marcação Sócio(a) do Entre Estrelas (supabase/118); null = não deu para ler, então não mexe
 let fotoNova = null;        // foto escolhida agora, enviada ao salvar
+let fotoOriginal = null;    // { arquivo, posicao }: para reabrir o ajuste da foto escolhida agora
 let carregando = null;      // promessa do carregamento do perfil
 let pagina = null;          // página própria (supabase/104); null = nunca teve
 // O nome se digita uma vez só, no cadastro: "Nome no site" e "Quem disse a frase" acompanham
@@ -56,6 +57,19 @@ function desenharFoto() {
   const url = fotoNova ? URL.createObjectURL(fotoNova) : perfil?.foto_url;
   $('#perfil-previa').innerHTML = fotoOuIniciais(url, $('#perfil-nome').value || '?');
 }
+// Abre o ajuste (mover e aproximar). Cancelar mantém a foto que estava
+async function ajeitarFoto(arquivo, posicao) {
+  try {
+    const pronta = await ajustarFoto(arquivo, posicao);
+    if (!pronta) return;
+    fotoNova = pronta.blob;
+    fotoOriginal = { arquivo, posicao: pronta.posicao };
+    $('#perfil-ajeitar').hidden = false;
+    desenharFoto();
+    $('#perfil-previa').classList.remove('faltando');
+    aviso('');
+  } catch { aviso('Não foi possível ler esta imagem. Tente outra (JPG ou PNG).'); }
+}
 const valor = (s) => $(s).value.trim();
 function verOQueAcompanha() {
   nomeSegue = !valor('#perfil-nome') || valor('#perfil-nome') === valor('#editar-nome');
@@ -81,7 +95,7 @@ function atualizarResumo() {
 }
 
 async function abrir(id) {
-  clienteId = id; perfil = null; fotoNova = null; nomeSegue = false; autorSegue = false; aviso('');
+  clienteId = id; perfil = null; fotoNova = null; fotoOriginal = null; $('#perfil-ajeitar').hidden = true; nomeSegue = false; autorSegue = false; aviso('');
   document.querySelectorAll('.perfil-publico .faltando').forEach((el) => el.classList.remove('faltando'));
   ['#perfil-nome', '#perfil-cargo', '#perfil-selo', '#perfil-sobre', '#perfil-frase', '#perfil-frase-autor', '#perfil-redes'].forEach((s) => { $(s).value = ''; });
   $('#perfil-ordem').value = 100; $('#perfil-quem-somos').checked = true; $('#perfil-foto').value = '';
@@ -186,12 +200,12 @@ function iniciar() {
   $('#perfil-frase').addEventListener('input', acompanharNome);
   $('#perfil-nome').addEventListener('input', () => { nomeSegue = false; acompanharNome(); });
   $('#perfil-frase-autor').addEventListener('input', () => { autorSegue = false; });
-  $('#perfil-foto').addEventListener('change', async (ev) => {
+  $('#perfil-foto').addEventListener('change', (ev) => {
     const arquivo = ev.target.files?.[0];
-    if (!arquivo) return;
-    try { fotoNova = await prepararFoto(arquivo); desenharFoto(); $('#perfil-previa').classList.remove('faltando'); aviso(''); }
-    catch { aviso('Não foi possível ler esta imagem. Tente outra (JPG ou PNG).'); }
+    ev.target.value = ''; // deixa escolher o mesmo arquivo de novo
+    if (arquivo) ajeitarFoto(arquivo);
   });
+  $('#perfil-ajeitar').addEventListener('click', () => { if (fotoOriginal) ajeitarFoto(fotoOriginal.arquivo, fotoOriginal.posicao); });
 
   // "Salvar": confere o perfil antes de o diálogo fechar (se faltar algo, não fecha e não salva nada)
   dialogo.querySelector('form').addEventListener('submit', (ev) => {
