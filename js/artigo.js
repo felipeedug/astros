@@ -47,3 +47,10 @@ if (reacoes) {
     salvando = false;
   });
 }
+
+// Só para a equipe: o atalho que transforma este artigo em posts
+const { data: entrada } = await supabase.auth.getSession();
+if (entrada?.session) {
+  const { data: eu } = await supabase.from('clientes').select('papel, parceiro').eq('user_id', entrada.session.user.id).maybeSingle();
+  if (eu?.papel === 'admin' || eu?.parceiro) artigo.querySelector('[data-compartilhar]').insertAdjacentHTML('afterend', ` <a class="botao" href="../../posts.html?artigo=${encodeURIComponent(id)}">✨ Transformar em posts</a>`);
+}
