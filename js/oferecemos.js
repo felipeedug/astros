@@ -343,8 +343,8 @@ function desenhar() {
     return;
   }
   const conteudo = { comunidade: conteudoComunidade, vivencias: conteudoVivencias, avulsos: conteudoAvulsos, profissionais: conteudoProfissionais, gratuitos: conteudoGratuitos }[aba]();
-  // Cor de cada trilha (ligada aos elementos): goiaba (comece agora), azul-água (Constelação),
-  // amarelo-sol (vivências), bege-areia (passo a passo), roxo (profissionais). Azul-noite com dourado fica para a marca.
+  // A cor de cada trilha diz para quem é: dourado (comece agora), azul-água (Constelação),
+  // goiaba (vivências), areia (passo a passo), lilás (profissionais). Azul-noite com dourado fica para a marca.
   raiz.dataset.catalogo = { comunidade: 'constelacao', vivencias: 'vivencias', avulsos: 'jornada', profissionais: 'profissionais', gratuitos: 'comecar' }[aba];
   const imagem = aba === 'comunidade' && imagemProduto('constelacao')
     ? `<img class="trilha-capa-imagem" src="${miniaturaProduto('constelacao')}" alt="Comunidade Constelação">` : '';

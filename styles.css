@@ -1014,18 +1014,18 @@ body.cliente-etapa #mapa > :not(.tela-cliente) { display:none !important; }
 .tela-cliente label.tela-cliente-naosei { text-transform:none; letter-spacing:0; font-size:15px; }
 .tela-cliente-rotulo { color:#F0C75E !important; font-size:15px !important; text-transform:none; letter-spacing:0; }
 
-/* ===== Trilhas do "O que oferecemos" (cores ligadas aos elementos) =====
-   Comece agora = goiaba · Constelação = azul-água · Vivências = amarelo-sol · Passo a passo = bege-areia · Profissionais = roxo.
+/* ===== Trilhas do "O que oferecemos" (a cor diz para quem é; Felipe, 30/12/2026) =====
+   Comece agora = dourado · Constelação = azul-água · Vivências = goiaba · Passo a passo = areia · Profissionais = lilás.
    O azul-noite com dourado fica para a marca. */
-.trilha--comecar,.oferecemos[data-catalogo="comecar"] { --catalogo:#D9505A; --catalogo-cab:#E25C63; --catalogo-claro:#FDEAE3; --catalogo-texto:#FFF8F0; --catalogo-escuro:#7A1F3D; }
+.trilha--comecar,.oferecemos[data-catalogo="comecar"] { --catalogo:#8A650A; --catalogo-cab:#EDBE4F; --catalogo-claro:#FDF4DC; --catalogo-texto:#1B3A5C; --catalogo-escuro:#5E4306; }
 .trilha--constelacao,.oferecemos[data-catalogo="constelacao"] { --catalogo:#2F7899; --catalogo-cab:#3D86A8; --catalogo-claro:#E6F1F6; --catalogo-texto:#FFFFFF; --catalogo-escuro:#123A50; }
-.trilha--vivencias,.oferecemos[data-catalogo="vivencias"] { --catalogo:#B8860B; --catalogo-cab:#EDBE4F; --catalogo-claro:#FDF4DC; --catalogo-texto:#3E2A05; --catalogo-escuro:#6B4708; }
-.trilha--jornada,.oferecemos[data-catalogo="jornada"] { --catalogo:#A0623A; --catalogo-cab:#E9DCC6; --catalogo-claro:#F8F3EA; --catalogo-texto:#4A3220; --catalogo-escuro:#5A3B22; }
-.trilha--profissionais,.oferecemos[data-catalogo="profissionais"] { --catalogo:#7E5BB5; --catalogo-cab:#7E5BB5; --catalogo-claro:#F2EDFA; --catalogo-texto:#FFF8F0; --catalogo-escuro:#3A2366; }
+.trilha--vivencias,.oferecemos[data-catalogo="vivencias"] { --catalogo:#C23F49; --catalogo-cab:#E25C63; --catalogo-claro:#FDECEA; --catalogo-texto:#FFFFFF; --catalogo-escuro:#7A1F3D; }
+.trilha--jornada,.oferecemos[data-catalogo="jornada"] { --catalogo:#A0623A; --catalogo-cab:#E9DCC6; --catalogo-claro:#F8F3EA; --catalogo-texto:#1B3A5C; --catalogo-escuro:#5A3B22; }
+.trilha--profissionais,.oferecemos[data-catalogo="profissionais"] { --catalogo:#7E5BB5; --catalogo-cab:#B9A1DF; --catalogo-claro:#F2EDFA; --catalogo-texto:#1B3A5C; --catalogo-escuro:#3A2366; }
 .oferecemos[data-catalogo="constelacao"] .oferta--destaque,.oferecemos[data-catalogo="constelacao"] .oferta--disponivel,.oferecemos[data-catalogo="constelacao"] .oferta--marcada { border:1px solid var(--catalogo); }
-.oferecemos-abas button[data-aba="gratuitos"] { --cor-aba:#D9505A; }
+.oferecemos-abas button[data-aba="gratuitos"] { --cor-aba:#8A650A; }
 .oferecemos-abas button[data-aba="comunidade"] { --cor-aba:#2F7899; }
-.oferecemos-abas button[data-aba="vivencias"] { --cor-aba:#B8860B; }
+.oferecemos-abas button[data-aba="vivencias"] { --cor-aba:#C23F49; }
 .oferecemos-abas button[data-aba="avulsos"] { --cor-aba:#A0623A; }
 .oferecemos-abas button[data-aba="profissionais"] { --cor-aba:#7E5BB5; }
 
