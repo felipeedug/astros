@@ -70,7 +70,7 @@
     .pb-imagens label:has(:checked) { border-color: #1E3A5F; box-shadow: inset 0 0 0 1px #1E3A5F; }
     .pb-imagens img { width: 110px; height: 80px; object-fit: cover; border-radius: 8px; }
     .bib form fieldset.pb-parte { margin: 0; padding: 1rem; border: 1px solid var(--linha); border-radius: 14px; display: grid; gap: .8rem; }
-    #form-publicar { display: grid; gap: 1.2rem; }
+    #form-publicar, #form-produto { display: grid; gap: 1.2rem; }
     .pb-parte legend { padding: 0 .4rem; color: var(--azul-marca); font-weight: 700; }
     .bib-filtros { display: grid; gap: .9rem; grid-template-columns: 1fr 1fr; margin-top: .9rem; }
     @media (min-width: 700px) { .bib-filtros { grid-template-columns: repeat(4, 1fr); } }
@@ -139,6 +139,22 @@
           <button type="button" class="botao botao-leve" id="cancelar">Cancelar</button>
         </div>
         <p class="aviso" id="aviso-form" role="status"></p>
+      </form>
+    </section>
+
+    <section class="cartao" id="cartao-produto" hidden>
+      <h2 style="margin-top:0">Corrigir a página do produto</h2>
+      <p class="suave">A mudança entra no site na hora. Preço, datas e venda não mudam por aqui.</p>
+      <form id="form-produto">
+        <label>Nome <input name="nome" required maxlength="160"></label>
+        <label>Frase de destaque <input name="slogan" maxlength="200"></label>
+        <label>Resumo <small class="suave">Aparece no cartão, em O que oferecemos, e no alto da página.</small> <textarea name="descricao" rows="3" maxlength="600"></textarea></label>
+        <label id="produto-pagina">Texto da página <small class="suave">Uma linha em branco separa os parágrafos. Título: “## ”. Item de lista: “- ”. Destaque: “&gt; ”. Negrito: **assim**.</small> <textarea name="pagina" rows="14" maxlength="20000"></textarea></label>
+        <div class="bib-acoes">
+          <button type="submit" class="botao botao-dourado" id="produto-salvar">Salvar no site</button>
+          <button type="button" class="botao botao-leve" id="produto-cancelar">Cancelar</button>
+        </div>
+        <p class="aviso" id="aviso-produto" role="status"></p>
       </form>
     </section>
 
@@ -216,9 +232,10 @@
     import { prepararImagem, enviarFotoDaPagina, enderecoDaPagina, meusTextos, salvarMeuTexto } from './js/paginas-especialistas.js?v=20261229-artigos';
 
     import { carregarHojePublicado } from './js/hoje-publicado.js?v=20261231-hoje';
+    import { carregarProdutos, salvarProduto, CAMPOS_DO_PRODUTO } from './js/produtos-biblioteca.js?v=20261231-produtos';
 
     const $ = (s) => document.querySelector(s);
-    const TODOS_TIPOS = { ...TIPOS, hoje: '☀️ Página Hoje' }; // estes vêm da própria página, por data (supabase/147): não se editam aqui
+    const TODOS_TIPOS = { ...TIPOS, produto: '🛍️ Produto', hoje: '☀️ Página Hoje' }, DO_SITE = ['produto', 'hoje']; // estes vêm da própria página, por data (supabase/147): não se editam aqui
     const escapar = (t) => String(t ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
     const semAcento = (t) => String(t ?? '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
     const avisar = (alvo, texto, tipo = '') => { alvo.textContent = texto; alvo.className = tipo ? `aviso aviso-${tipo}` : 'aviso'; };
@@ -264,7 +281,7 @@
     }
     function cartao(i) {
       const link = /^https?:\/\//i.test(i.link) ? i.link : '';
-      const art = artigoDo(i), doSite = art ? [art.imagem_url, art.imagem_dia_url].filter(Boolean) : [], pagina = art && ligadas.paginas.find((p) => p.cliente_id === art.cliente_id);
+      const art = artigoDo(i), doSite = art ? [art.imagem_url, art.imagem_dia_url].filter(Boolean) : i.imagens || [], pagina = art && ligadas.paginas.find((p) => p.cliente_id === art.cliente_id);
       return `<li class="bib-item" data-id="${escapar(i.id)}">
         <h3>${escapar(i.nome)}</h3>
         <div class="bib-etiquetas"><span>${escapar(TODOS_TIPOS[i.tipo] || i.tipo)}</span>${i.tema ? `<span>${escapar(i.tema)}</span>` : ''}
@@ -273,6 +290,7 @@
         ${art ? `<div class="bib-onde">${art.no_ar ? `<a href="${escapar(enderecoDaPagina(art.endereco))}#texto-${escapar(art.id)}" target="_blank" rel="noopener">📰 No ar na página de ${escapar(art.nome)} ↗</a>
           ${art.na_nova ? '<span>★ Está na NOVA</span>' : `<span class="suave">Fora da NOVA: ${art.texto_dia ? 'a versão “Para todos” espera aprovação' : 'falta a versão “Para todos”'}</span>`}` : `<span class="suave">Está fora do ar, na página de ${escapar(art.nome)}</span>`}</div>` : ''}
         ${i.tipo === 'hoje' ? `<div class="bib-onde"><a href="hoje/" target="_blank" rel="noopener">☀️ Página Hoje ↗</a>${i.desde ? `<span>No ar ${escapar(quando(i))}</span>` : ''}${i.mudouDepois ? '<span class="suave">Este é o texto que saiu nesta data. Depois, ele foi melhorado.</span>' : ''}</div>` : ''}
+        ${i.tipo === 'produto' ? `<div class="bib-onde">${i.pagina ? `<a href="${escapar(i.pagina)}" target="_blank" rel="noopener">🛍️ Ver a página ↗</a>` : '<span class="suave">Está fora do ar</span>'}<span>${escapar(i.rotulo)}</span>${i.propria ? '<span class="suave">A página é desenhada à parte: aqui só se corrigem o nome, a frase e o resumo.</span>' : ''}</div>` : ''}
         ${i.fotos.length || doSite.length ? `<div class="bib-fotos">${doSite.map((u) => `<a href="${escapar(u)}" target="_blank" rel="noopener noreferrer"><img src="${escapar(u)}" alt="Imagem de ${escapar(i.nome)} no site" loading="lazy"></a>`).join('')}${i.fotos.map((f, n) => `<a target="_blank" rel="noopener noreferrer"><img data-foto="${escapar(f)}" alt="Foto ${n + 1} de ${escapar(i.nome)}" loading="lazy"></a>`).join('')}</div>` : ''}
         ${i.texto ? `<details data-texto><summary>Ler o texto</summary><div class="bib-texto"></div></details>` : ''}
         ${art?.texto_dia ? '<details data-texto="todos"><summary>Ler a versão “Para todos”</summary><div class="bib-texto"></div></details>' : ''}
@@ -280,8 +298,8 @@
         <div class="bib-acoes">
           ${i.texto ? '<button type="button" class="botao botao-leve botao-pequeno" data-fazer="copiar">📋 Copiar texto</button>' : ''}
           ${i.arquivo_caminho ? `<button type="button" class="botao botao-leve botao-pequeno" data-fazer="baixar" title="${escapar(i.arquivo_nome)}">⬇️ Baixar arquivo</button>` : ''}
-          ${i.tipo !== 'hoje' ? '<button type="button" class="botao botao-leve botao-pequeno" data-fazer="editar">✏️ Editar</button>' : i.video ? '' : '<a href="filtros.html" target="_blank" rel="noopener">✏️ Melhorar daqui para a frente ↗</a>'}
-          ${i.tipo !== 'hoje' && !i.texto_id && i.texto && ligadas?.paginas.length ? '<button type="button" class="botao botao-leve botao-pequeno" data-fazer="publicar">📰 Publicar</button>' : ''}
+          ${i.tipo === 'produto' ? (editaProdutos ? '<button type="button" class="botao botao-leve botao-pequeno" data-fazer="produto">✏️ Corrigir o texto</button>' : '') : i.tipo !== 'hoje' ? '<button type="button" class="botao botao-leve botao-pequeno" data-fazer="editar">✏️ Editar</button>' : i.video ? '' : '<a href="filtros.html" target="_blank" rel="noopener">✏️ Melhorar daqui para a frente ↗</a>'}
+          ${!DO_SITE.includes(i.tipo) && !i.texto_id && i.texto && ligadas?.paginas.length ? '<button type="button" class="botao botao-leve botao-pequeno" data-fazer="publicar">📰 Publicar</button>' : ''}
           ${pagina ? `<button type="button" class="botao botao-leve botao-pequeno" data-fazer="publicar">📰 ${i.situacao === 'usado' ? 'Editar a publicação' : 'Publicar de novo'}</button>` : ''}
           ${link ? `<a href="${escapar(link)}" target="_blank" rel="noopener noreferrer">Abrir link ↗</a>` : ''}
         </div></li>`;
@@ -297,7 +315,7 @@
       painel.desenhar(filtrados(), filtrados(false, true));
       const semTipo = filtrados(true);
       const conta = (t) => semTipo.filter((i) => i.tipo === t).length;
-      $('#tipos').innerHTML = [['', 'Todos', semTipo.length], ...Object.entries(TODOS_TIPOS).filter(([id]) => id !== 'hoje' || itens.some((i) => i.tipo === 'hoje')).map(([id, nome]) => [id, nome, conta(id)])]
+      $('#tipos').innerHTML = [['', 'Todos', semTipo.length], ...Object.entries(TODOS_TIPOS).filter(([id]) => !DO_SITE.includes(id) || itens.some((i) => i.tipo === id)).map(([id, nome]) => [id, nome, conta(id)])]
         .map(([id, nome, n]) => `<button type="button" data-tipo="${id}" aria-pressed="${id === tipoAtivo}">${escapar(nome)} (${n})</button>`).join('');
       const lista = filtrados();
       $('#total').textContent = !itens.length ? '' : lista.length === 1 ? '1 item' : `${lista.length} itens`;
@@ -323,10 +341,13 @@
       desenharFiltros(); desenhar();
       return novo;
     }
-    // Os textos guardados e, junto, o que já saiu na página Hoje. Se ela não responder, a Biblioteca abre do mesmo jeito
+    // Os textos guardados e, junto, os produtos e o que já saiu na página Hoje. Se um deles não responder, a Biblioteca abre do mesmo jeito
+    let editaProdutos = false;
     async function carregar() {
-      const [guardados, hoje] = await Promise.all([listarItens(), carregarHojePublicado().catch((e) => { console.error(e); return null; })]);
-      itens = [...guardados, ...(hoje || [])].map(preparar);
+      const semDerrubar = (e) => { console.error(e); return null; };
+      const [guardados, hoje, produtos] = await Promise.all([listarItens(), carregarHojePublicado().catch(semDerrubar), carregarProdutos().catch(semDerrubar)]);
+      editaProdutos = !!produtos?.podeEditar;
+      itens = [...guardados, ...(produtos?.itens || []), ...(hoje || [])].map(preparar);
     }
     const recomecar = () => { visiveis = POR_VEZ; desenhar(); };
     $('#filtros-marcas').innerHTML = Object.entries(MARCAS).map(([g, vs]) => `<label>${NOMES[g]} <select id="filtro-${g}"><option value="">Todos</option>${vs.map((v) => `<option value="${v}">${nomeDaMarca(g, v)}</option>`).join('')}</select></label>`).join('') + '<label>Autor <select id="filtro-autoria"></select></label>';
@@ -359,11 +380,11 @@
     const ler = () => Object.fromEntries(CAMPOS.map((c) => [c, form.elements[c].value]));
     const retrato = () => JSON.stringify([ler(), form.elements.arquivo.files[0]?.name || '', lerMarcas(), fotosFicam, form.elements.fotos.files.length]);
     const mudou = () => !$('#cartao-form').hidden && retrato() !== inicial;
-    const podeSair = () => !salvando && ((!mudou() && !mudouPub()) || confirm('Você tem mudanças que ainda não foram salvas. Quer sair sem salvar?'));
+    const podeSair = () => !salvando && ((!mudou() && !mudouPub() && !mudouProduto()) || confirm('Você tem mudanças que ainda não foram salvas. Quer sair sem salvar?'));
     function abrirForm(item, tipoNovo = '') {
       editando = item;
       form.reset();
-      const valores = item || { tipo: tipoNovo || (tipoAtivo !== 'hoje' && tipoAtivo) || 'publicacao', situacao: 'guardado', autoria: 'Mara Muniz' };
+      const valores = item || { tipo: tipoNovo || (!DO_SITE.includes(tipoAtivo) && tipoAtivo) || 'publicacao', situacao: 'guardado', autoria: 'Mara Muniz' };
       CAMPOS.forEach((c) => { form.elements[c].value = valores[c] ?? ''; });
       document.querySelectorAll('#marcas-campos input').forEach((c) => { c.checked = !!item?.[c.dataset.grupo].includes(c.value); });
       // "Publicado" vem do site: não se escolhe à mão (sem o SQL 144, continua como era)
@@ -470,9 +491,9 @@
     formPub.addEventListener('submit', (ev) => { ev.preventDefault(); gravarPub(true); });
     $('#tirar-do-ar').addEventListener('click', () => gravarPub(false));
     function fecharForm() { $('#cartao-form').hidden = true; editando = null; inicial = ''; form.reset(); }
-    $('#novo').addEventListener('click', () => { if (podeSair()) { avisar($('#aviso'), ''); fecharPub(); abrirForm(null); } });
+    $('#novo').addEventListener('click', () => { if (podeSair()) { avisar($('#aviso'), ''); fecharTudo(); abrirForm(null); } });
     $('#cancelar').addEventListener('click', () => { if (podeSair()) fecharForm(); });
-    window.addEventListener('beforeunload', (e) => { if (salvando || mudou() || mudouPub()) e.preventDefault(); });
+    window.addEventListener('beforeunload', (e) => { if (salvando || mudou() || mudouPub() || mudouProduto()) e.preventDefault(); });
 
     form.addEventListener('submit', async (e) => {
       e.preventDefault();
@@ -514,8 +535,9 @@
       const b = e.target.closest('[data-fazer]');
       const item = b && itens.find((i) => i.id === b.closest('[data-id]').dataset.id);
       if (!item) return;
-      if (b.dataset.fazer === 'editar') { if (podeSair()) { avisar($('#aviso'), ''); fecharPub(); abrirForm(item); } return; }
-      if (b.dataset.fazer === 'publicar') { if (podeSair()) { avisar($('#aviso'), ''); fecharForm(); b.disabled = true; abrirPub(item).catch((erro) => { avisar($('#aviso'), erro.message, 'erro'); $('#aviso').scrollIntoView({ block: 'center' }); }).finally(() => { b.disabled = false; }); } return; }
+      if (b.dataset.fazer === 'editar') { if (podeSair()) { avisar($('#aviso'), ''); fecharTudo(); abrirForm(item); } return; }
+      if (b.dataset.fazer === 'produto') { if (podeSair()) { avisar($('#aviso'), ''); fecharTudo(); abrirProduto(item); } return; }
+      if (b.dataset.fazer === 'publicar') { if (podeSair()) { avisar($('#aviso'), ''); fecharTudo(); b.disabled = true; abrirPub(item).catch((erro) => { avisar($('#aviso'), erro.message, 'erro'); $('#aviso').scrollIntoView({ block: 'center' }); }).finally(() => { b.disabled = false; }); } return; }
       const antes = b.textContent; b.disabled = true;
       try {
         if (b.dataset.fazer === 'copiar') { await navigator.clipboard.writeText(item.texto); b.textContent = '✓ Copiado'; }
@@ -524,6 +546,39 @@
         avisar($('#aviso'), b.dataset.fazer === 'copiar' ? 'Não foi possível copiar. Abra “Ler o texto” e copie por lá.' : erro.message, 'erro');
         $('#aviso').scrollIntoView({ block: 'center' });
       } finally { b.disabled = false; setTimeout(() => { b.textContent = antes; }, 1800); }
+    });
+
+    // ---------- Corrigir a página de um produto (js/produtos-biblioteca.js)
+    const formProduto = $('#form-produto');
+    let produto = null, inicialProduto = '';
+    const valoresProduto = () => Object.fromEntries(Object.keys(CAMPOS_DO_PRODUTO).filter((c) => c !== 'pagina' || !produto?.propria).map((c) => [c, formProduto.elements[c].value]));
+    function mudouProduto() { return !!produto && JSON.stringify(valoresProduto()) !== inicialProduto; }
+    function fecharProduto() { produto = null; $('#cartao-produto').hidden = true; }
+    function fecharTudo() { fecharForm(); fecharPub(); fecharProduto(); }
+    function abrirProduto(item) {
+      produto = item;
+      for (const c of Object.keys(CAMPOS_DO_PRODUTO)) formProduto.elements[c].value = item.produto[c] || '';
+      $('#produto-pagina').hidden = item.propria;
+      avisar($('#aviso-produto'), '');
+      inicialProduto = JSON.stringify(valoresProduto());
+      $('#cartao-produto').hidden = false;
+      $('#cartao-produto').scrollIntoView({ block: 'start' }); formProduto.elements.nome.focus({ preventScroll: true });
+    }
+    $('#produto-cancelar').addEventListener('click', () => { if (podeSair()) fecharProduto(); });
+    formProduto.addEventListener('submit', async (ev) => {
+      ev.preventDefault();
+      if (salvando || !produto) return;
+      const v = valoresProduto(), alvo = $('#aviso-produto');
+      if (!mudouProduto()) return avisar(alvo, 'Nada mudou.', 'info');
+      if (!v.nome.trim()) return avisar(alvo, 'Falta o nome.', 'erro');
+      if (!confirm(`Salvar no site as mudanças de “${v.nome.trim()}”?${produto.produto.pagina && 'pagina' in v && !v.pagina.trim() ? ' O texto da página vai ficar vazio.' : ''}`)) return;
+      const botoes = ['#produto-salvar', '#produto-cancelar'].map($);
+      salvando = true; botoes.forEach((b) => { b.disabled = true; }); avisar(alvo, 'Salvando…', 'info');
+      try {
+        guardar(await salvarProduto(produto, v)); fecharProduto();
+        avisar($('#aviso'), `✓ Salvo no site: ${v.nome.trim()}`, 'ok'); $('#aviso').scrollIntoView({ block: 'center' });
+      } catch (erro) { console.error(erro); avisar(alvo, erro.message, 'erro'); }
+      finally { salvando = false; botoes.forEach((b) => { b.disabled = false; }); }
     });
 
     // ---------- Trazer muitos de uma vez
