@@ -1,6 +1,6 @@
 // Faz uma página para cada artigo publicado, com o texto já dentro do HTML, para o Google e as IAs lerem.
 // Só entra a leitura "Para todos" (aprovada pela dona), das especialistas com página no ar.
-// Escreve: artigos/<nome>/index.html, artigos/lista.json (id → nome, para o endereço nunca mudar) e sitemap.xml.
+// Escreve: o cartão do endereço curto (mara/index.html), artigos/<nome>/index.html, artigos/lista.json (id → nome, para o endereço nunca mudar) e sitemap.xml.
 // Usa só o que já é público no site. Roda sozinho de hora em hora: .github/workflows/artigos.yml
 //   node tools/gerar_artigos.mjs [pasta de saída]
 import { readFile, writeFile, mkdir } from 'node:fs/promises';
@@ -126,6 +126,17 @@ function pagina(a) {
 }
 
 for (const a of artigos) await escrever(`artigos/${lista[a.id]}/index.html`, pagina(a));
+
+// Endereço curto (entreestrelas.com/mara): o cartão do WhatsApp mostra o artigo mais novo da pessoa (Felipe, 31/12/2026).
+// Só troca as linhas og: do arquivo que já existe. Artigo sem imagem: fica a foto do cartão anterior.
+for (const pessoa of pessoas) {
+  const novo = artigos.find((a) => a.pessoa === pessoa), arquivo = `${pessoa.endereco}/index.html`;
+  const antes = novo && /^[a-z0-9-]+$/.test(pessoa.endereco) && await ler(arquivo);
+  if (!antes || !antes.includes('property="og:title"')) continue;
+  const trocas = { 'og:title': novo.titulo, 'og:description': cortar(`Artigo de ${pessoa.nome}. ${novo.texto.split(/\n\s*\n/).map(limpo).find((x) => x.length > 60) || ''}`.trim(), 155), ...(novo.imagem && { 'og:image': novo.imagem }) };
+  await escrever(arquivo, Object.entries(trocas).reduce((t, [chave, valor]) =>
+    t.replace(new RegExp(`(<meta property="${chave}" content=")[^"]*`), (_, inicio) => inicio + escapar(valor)), antes));
+}
 
 // Artigo que saiu do ar (apagado, ou a versão voltou para aprovação): o texto sai daqui também, e o link antigo leva para a Nova
 const noAr = new Set(artigos.map((a) => a.id));
