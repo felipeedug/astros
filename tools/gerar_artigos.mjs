@@ -68,7 +68,7 @@ const cabeca = (titulo, extra) => `<!doctype html>
   <meta name="color-scheme" content="only light">
   <meta name="theme-color" content="#16304D">
   <title>${escapar(titulo)} | Entre Estrelas</title>
-  <!-- Feita por tools/gerar_artigos.mjs: não edite aqui. O texto se muda em Minha página. -->
+  <!-- Feita por tools/gerar_artigos.mjs: não edite aqui. O texto se muda na Biblioteca. -->
 ${extra}`;
 
 const cartao = (a) => `<a class="n-cartao" data-cor="${escapar(a.pessoa.endereco)}" href="../${lista[a.id]}/">

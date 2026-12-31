@@ -143,13 +143,13 @@
     </section>
 
     <section class="cartao" id="cartao-publicar" hidden>
-      <h2 style="margin-top:0">Publicar no site</h2>
+      <h2 style="margin-top:0" id="titulo-publicar">Publicar no site</h2>
       <p class="suave">O texto entra na hora na página escolhida. Com a versão “Para todos”, ele entra também na NOVA, o nosso jornal.</p>
       <form id="form-publicar">
         <label>Página de <select name="pagina" required></select></label>
         <fieldset class="pb-parte"><legend>Para astrólogos (o texto original)</legend>
           <label>Título <input name="titulo" required maxlength="160"></label>
-          <label>Texto <textarea name="texto" required maxlength="20000" rows="12"></textarea></label>
+          <label>Texto <small class="suave">Uma linha em branco separa os parágrafos. Para título no meio do texto, “## ”. Para negrito, **assim**.</small> <textarea name="texto" required maxlength="20000" rows="12"></textarea></label>
           <div><strong>Imagem</strong><div class="pb-imagens" data-imagens="imagem"></div>
             <label>Ou escolha outra <input name="arquivo-imagem" type="file" accept=".jpg,.jpeg,.png,.webp"></label></div>
         </fieldset>
@@ -159,10 +159,18 @@
           <label>Texto <textarea name="texto_dia" maxlength="20000" rows="8"></textarea></label>
           <div><strong>Imagem</strong><div class="pb-imagens" data-imagens="imagem_dia"></div>
             <label>Ou escolha outra <input name="arquivo-imagem_dia" type="file" accept=".jpg,.jpeg,.png,.webp"></label></div>
+          <p class="suave" id="pub-aprovacao" style="margin:0" hidden></p>
+          <label id="pub-ok" style="display:flex;gap:.5rem;align-items:center" hidden><input type="checkbox" name="dia_ok" style="width:auto"> Já tenho o ok: pode publicar sem mandar o e-mail</label>
         </fieldset>
+        <div class="bib-campos duas">
+          <label>Data do artigo <input name="data" type="date"><small class="suave">Em branco, vale o dia em que você publicar.</small></label>
+          <label>Tema na página da pessoa <input name="tema" maxlength="40" list="temas-da-pagina" autocomplete="off"><small class="suave">Opcional. O público procura os artigos por ele.</small></label>
+        </div>
+        <datalist id="temas-da-pagina"></datalist>
         <p class="suave" style="margin:0">Algumas fotos do livro foram feitas por outras pessoas. Use só as que são nossas ou que temos autorização para publicar.</p>
         <div class="bib-acoes">
           <button type="submit" class="botao botao-dourado" id="publicar-agora">Publicar agora</button>
+          <button type="button" class="botao botao-leve" id="tirar-do-ar" hidden>Tirar do ar</button>
           <button type="button" class="botao botao-leve" id="publicar-cancelar">Cancelar</button>
         </div>
         <p class="aviso" id="aviso-publicar" role="status"></p>
@@ -205,7 +213,7 @@
       MARCAS, TEMAS, conferirFoto, linksDasFotos, salvarFotos, lerPacote, trazerPacote, ligacoes, publicarItem, buscarItem, baixarFoto } from './js/biblioteca.js?v=20261231-unica';
     import { criarPainel } from './js/biblioteca-painel.js?v=20261231-unica';
 
-    import { prepararImagem, enviarFotoDaPagina, enderecoDaPagina } from './js/paginas-especialistas.js?v=20261229-artigos';
+    import { prepararImagem, enviarFotoDaPagina, enderecoDaPagina, meusTextos, salvarMeuTexto } from './js/paginas-especialistas.js?v=20261229-artigos';
 
     import { carregarHojePublicado } from './js/hoje-publicado.js?v=20261231-hoje';
 
@@ -274,7 +282,7 @@
           ${i.arquivo_caminho ? `<button type="button" class="botao botao-leve botao-pequeno" data-fazer="baixar" title="${escapar(i.arquivo_nome)}">⬇️ Baixar arquivo</button>` : ''}
           ${i.tipo !== 'hoje' ? '<button type="button" class="botao botao-leve botao-pequeno" data-fazer="editar">✏️ Editar</button>' : i.video ? '' : '<a href="filtros.html" target="_blank" rel="noopener">✏️ Melhorar daqui para a frente ↗</a>'}
           ${i.tipo !== 'hoje' && !i.texto_id && i.texto && ligadas?.paginas.length ? '<button type="button" class="botao botao-leve botao-pequeno" data-fazer="publicar">📰 Publicar</button>' : ''}
-          ${pagina ? `<a href="minha-pagina.html${pagina.minha ? '' : `?de=${escapar(pagina.cliente_id)}`}#cartao-textos">Imagem, data e versão “Para todos” ↗</a>` : ''}
+          ${pagina ? `<button type="button" class="botao botao-leve botao-pequeno" data-fazer="publicar">📰 ${i.situacao === 'usado' ? 'Editar a publicação' : 'Publicar de novo'}</button>` : ''}
           ${link ? `<a href="${escapar(link)}" target="_blank" rel="noopener noreferrer">Abrir link ↗</a>` : ''}
         </div></li>`;
     }
@@ -378,47 +386,89 @@
     const retratoPub = () => JSON.stringify([...new FormData(formPub)].map(([k, v]) => [k, v instanceof File ? v.name : v]));
     const mudouPub = () => !$('#cartao-publicar').hidden && retratoPub() !== inicialPub;
     const fecharPub = () => { $('#cartao-publicar').hidden = true; publicando = null; formPub.reset(); };
-    function abrirPub(item) {
+    let artigo = null; // o artigo que já existe na página (null = publicação nova)
+    const TEMAS_DA_PAGINA = ['Autoconhecimento', 'Metas e planos', 'Relacionamentos', 'Trabalho e dinheiro', 'Emoções', 'Ciclos do ano']; // sugestões; vale qualquer outro
+    const diaBR = (iso, menos = 0) => new Date(new Date(iso) - menos).toLocaleDateString('pt-BR', { timeZone: 'America/Sao_Paulo' });
+    const diaISOde = (d) => new Date(d).toLocaleDateString('en-CA', { timeZone: 'America/Sao_Paulo' });
+    const paginaEscolhida = () => ligadas.paginas.find((p) => p.cliente_id === formPub.elements.pagina.value);
+    // Quem não é dono da página: a versão "Para todos" vai para aprovação
+    function mostrarAprovacao() {
+      const p = paginaEscolhida(), daOutra = !!p && !p.minha;
+      $('#pub-aprovacao').hidden = $('#pub-ok').hidden = !daOutra;
+      if (!daOutra) { formPub.elements.dia_ok.checked = false; return; }
+      const s = artigo?.dia_situacao;
+      $('#pub-aprovacao').textContent = (s === 'aprovado' ? 'Esta versão já foi aprovada. ' : s === 'esperando' ? `Esta versão espera aprovação${artigo.dia_prazo ? ` até ${diaBR(artigo.dia_prazo, 864e5)}` : ''}. ` : s === 'ajuste' ? `Ajuste pedido: “${artigo.dia_comentario || ''}” ` : '')
+        + `Quando ela ${artigo ? 'muda' : 'é publicada'}, ${p.nome} recebe um e-mail para aprovar. ${p.direto ? 'Ela entra no ar na hora e, sem a aprovação em 7 dias, sai.' : 'Ela entra no ar quando for aprovada.'}`;
+    }
+    formPub.elements.pagina.addEventListener('change', mostrarAprovacao);
+    async function abrirPub(item) {
+      const art = artigoDo(item);
+      artigo = null;
+      if (art) {
+        artigo = (await meusTextos(art.cliente_id)).textos.find((x) => x.id === art.id);
+        if (!artigo) throw new Error('Não achei este artigo na página. Recarregue a Biblioteca.');
+      }
       publicando = item; formPub.reset();
-      const e = formPub.elements, dono = ligadas.paginas.find((p) => p.nome === item.autoria.trim());
+      const e = formPub.elements, dono = art ? ligadas.paginas.find((p) => p.cliente_id === art.cliente_id) : ligadas.paginas.find((p) => p.nome === item.autoria.trim());
       e.pagina.innerHTML = `${dono ? '' : '<option value="">Escolha…</option>'}${ligadas.paginas.map((p) => `<option value="${escapar(p.cliente_id)}">${escapar(p.nome)}${p.no_ar ? '' : ' (página ainda fora do ar)'}</option>`).join('')}`;
       if (dono) e.pagina.value = dono.cliente_id;
-      e.titulo.value = item.nome.slice(0, 160); e.texto.value = item.texto;
+      e.pagina.disabled = !!artigo;
+      e.titulo.value = artigo?.titulo ?? item.nome.slice(0, 160); e.texto.value = artigo?.texto ?? item.texto;
+      e.titulo_dia.value = artigo?.titulo_dia || ''; e.texto_dia.value = artigo?.texto_dia || ''; e.tema.value = artigo?.tema || '';
+      e.data.max = diaISOde(Date.now()); e.data.value = artigo?.publicado_em ? diaISOde(artigo.publicado_em) : '';
+      $('#temas-da-pagina').innerHTML = TEMAS_DA_PAGINA.map((x) => `<option value="${x}"></option>`).join('');
       for (const alvo of formPub.querySelectorAll('[data-imagens]')) {
-        const n = alvo.dataset.imagens;
-        alvo.innerHTML = `<label><input type="radio" name="${n}" value="" checked>Sem imagem</label>${item.fotos.map((f, k) => `<label><img data-foto="${escapar(f)}" alt="Foto ${k + 1}"><span><input type="radio" name="${n}" value="${escapar(f)}"> Foto ${k + 1}</span></label>`).join('')}`;
+        const n = alvo.dataset.imagens, atual = artigo?.[`${n}_url`], mesma = n === 'imagem_dia' && !atual && !!artigo?.imagem_no_dia;
+        alvo.innerHTML = `<label><input type="radio" name="${n}" value=""${atual || mesma ? '' : ' checked'}>Sem imagem</label>
+          ${n === 'imagem_dia' ? `<label><input type="radio" name="${n}" value="=mesma"${mesma ? ' checked' : ''}>A mesma de cima</label>` : ''}
+          ${atual ? `<label><img src="${escapar(atual)}" alt="Imagem que está no site"><span><input type="radio" name="${n}" value="=atual" checked> A que está no site</span></label>` : ''}
+          ${item.fotos.map((f, k) => `<label><img data-foto="${escapar(f)}" alt="Foto ${k + 1}"><span><input type="radio" name="${n}" value="${escapar(f)}"> Foto ${k + 1}</span></label>`).join('')}`;
         mostrarFotos(alvo);
       }
-      avisar($('#aviso-publicar'), item.texto.trim().length > 20000 ? 'Este texto passa de 20.000 letras, o limite de um artigo. Encurte antes de publicar.' : '', item.texto.trim().length > 20000 ? 'erro' : '');
+      const longo = e.texto.value.trim().length > 20000;
+      avisar($('#aviso-publicar'), longo ? 'Este texto passa de 20.000 letras, o limite de um artigo. Encurte antes de publicar.' : '', longo ? 'erro' : '');
+      $('#titulo-publicar').textContent = !artigo ? 'Publicar no site' : artigo.publicado_em ? 'Editar a publicação' : 'Publicar de novo';
+      $('#publicar-agora').textContent = artigo?.publicado_em ? 'Salvar no site' : 'Publicar agora';
+      $('#tirar-do-ar').hidden = !artigo?.publicado_em;
+      mostrarAprovacao();
       $('#cartao-publicar').hidden = false; inicialPub = retratoPub();
-      $('#cartao-publicar').scrollIntoView({ block: 'start' }); e.pagina.focus({ preventScroll: true });
+      $('#cartao-publicar').scrollIntoView({ block: 'start' }); (artigo ? e.titulo : e.pagina).focus({ preventScroll: true });
     }
     $('#publicar-cancelar').addEventListener('click', () => { if (podeSair()) fecharPub(); });
-    formPub.addEventListener('submit', async (ev) => {
-      ev.preventDefault();
+    async function gravarPub(publicar) {
       if (salvando || !publicando) return;
-      const e = formPub.elements, pagina = ligadas.paginas.find((p) => p.cliente_id === e.pagina.value), alvo = $('#aviso-publicar');
-      const v = Object.fromEntries(['titulo', 'texto', 'titulo_dia', 'texto_dia'].map((c) => [c, e[c].value.trim()]));
+      const e = formPub.elements, pagina = paginaEscolhida(), alvo = $('#aviso-publicar'), novo = !artigo;
+      const v = Object.fromEntries(['titulo', 'texto', 'titulo_dia', 'texto_dia', 'tema', 'data'].map((c) => [c, e[c].value.trim()]));
+      // O que a pessoa não mudou vai igual ao que está no site: uma linha em branco a menos pediria outra aprovação
+      if (artigo) for (const c of ['titulo', 'texto', 'titulo_dia', 'texto_dia']) if (v[c] === (artigo[c] || '').replace(/\r\n?/g, '\n').trim()) v[c] = artigo[c] || '';
+      v.dia_ok = e.dia_ok.checked;
       const arquivos = ['arquivo-imagem', 'arquivo-imagem_dia'].map((n) => e[n].files[0]).filter(Boolean);
       const problema = !pagina ? 'Escolha a página.' : !v.titulo || !v.texto ? 'Falta o título ou o texto.' : v.texto.length > 20000 ? 'O texto pode ter até 20.000 letras.'
-        : v.titulo_dia && !v.texto_dia ? 'Falta o texto da versão “Para todos”.' : arquivos.map(conferirFoto).find(Boolean) || '';
+        : v.titulo_dia && !v.texto_dia ? 'Falta o texto da versão “Para todos”.' : v.data > e.data.max ? 'A data não pode ser depois de hoje.' : arquivos.map(conferirFoto).find(Boolean) || '';
       if (problema) return avisar(alvo, problema, 'erro');
-      if (!confirm(`Publicar “${v.titulo}” na página de ${pagina.nome}${v.texto_dia ? '' : ', sem a versão “Para todos”'}?`)) return;
-      salvando = true; $('#publicar-agora').disabled = $('#publicar-cancelar').disabled = true; avisar(alvo, 'Publicando…', 'info');
+      if (!confirm(!publicar ? `Tirar “${v.titulo}” do ar? O texto continua guardado na Biblioteca, e dá para publicar de novo.`
+        : artigo?.publicado_em ? `Salvar no site as mudanças de “${v.titulo}”?${artigo.texto_dia && !v.texto_dia ? ' A versão “Para todos” vai ser apagada, e ele sai da NOVA.' : ''}`
+          : `Publicar “${v.titulo}” na página de ${pagina.nome}${v.texto_dia ? '' : ', sem a versão “Para todos”'}?`)) return;
+      const botoes = ['#publicar-agora', '#publicar-cancelar', '#tirar-do-ar'].map($);
+      salvando = true; botoes.forEach((b) => { b.disabled = true; }); avisar(alvo, publicar ? 'Publicando…' : 'Tirando do ar…', 'info');
       try {
         for (const n of ['imagem', 'imagem_dia']) {
-          const arquivo = e[`arquivo-${n}`].files[0], foto = n === 'imagem_dia' && !v.texto_dia ? null : arquivo || (e[n].value && await baixarFoto(e[n].value));
-          v[`${n}_url`] = foto ? await enviarFotoDaPagina(await prepararImagem(foto), pagina.cliente_id) : '';
+          const arquivo = e[`arquivo-${n}`].files[0], escolha = e[n].value;
+          if (n === 'imagem_dia') v.imagem_no_dia = !arquivo && escolha === '=mesma';
+          const foto = n === 'imagem_dia' && !v.texto_dia ? null : arquivo || (escolha && !escolha.startsWith('=') && await baixarFoto(escolha));
+          v[`${n}_url`] = foto ? await enviarFotoDaPagina(await prepararImagem(foto), pagina.cliente_id) : !arquivo && escolha === '=atual' ? artigo[`${n}_url`] : '';
         }
-        const id = publicando.id, r = await publicarItem(id, pagina.cliente_id, v);
+        const id = publicando.id, r = novo ? await publicarItem(id, pagina.cliente_id, v) : await salvarMeuTexto({ id: artigo.id, publicar, ...v }, pagina.cliente_id);
         fecharPub();
         const nova = await Promise.all([buscarItem(id), ligacoes()]).catch(() => null);
         if (nova) { ligadas = nova[1]; guardar(nova[0]); }
-        avisar($('#aviso'), `✓ Publicado na página de ${pagina.nome}: ${v.titulo}.${!nova ? ' Recarregue a página para ver a mudança.' : ''}${r.pedido ? ` A versão “Para todos” ${pagina.direto ? 'já está no ar e tem 7 dias para ser aprovada' : 'entra quando for aprovada'}.${r.avisada ? '' : ' O e-mail de aviso não saiu: avise pelo WhatsApp.'}` : ''}`, 'ok');
+        avisar($('#aviso'), `✓ ${publicar ? `No ar na página de ${pagina.nome}` : 'Saiu do ar. O texto continua guardado aqui'}: ${v.titulo}.${!nova ? ' Recarregue a página para ver a mudança.' : ''}${r?.pedido ? ` A versão “Para todos” ${pagina.direto ? 'já está no ar e tem 7 dias para ser aprovada' : 'entra quando for aprovada'}.${r.avisada ? '' : ' O e-mail de aviso não saiu: avise pelo WhatsApp.'}` : ''}`, 'ok');
         $('#aviso').scrollIntoView({ block: 'center' });
       } catch (erro) { console.error(erro); avisar(alvo, erro.message, 'erro'); }
-      finally { salvando = false; $('#publicar-agora').disabled = $('#publicar-cancelar').disabled = false; }
-    });
+      finally { salvando = false; botoes.forEach((b) => { b.disabled = false; }); }
+    }
+    formPub.addEventListener('submit', (ev) => { ev.preventDefault(); gravarPub(true); });
+    $('#tirar-do-ar').addEventListener('click', () => gravarPub(false));
     function fecharForm() { $('#cartao-form').hidden = true; editando = null; inicial = ''; form.reset(); }
     $('#novo').addEventListener('click', () => { if (podeSair()) { avisar($('#aviso'), ''); fecharPub(); abrirForm(null); } });
     $('#cancelar').addEventListener('click', () => { if (podeSair()) fecharForm(); });
@@ -465,7 +515,7 @@
       const item = b && itens.find((i) => i.id === b.closest('[data-id]').dataset.id);
       if (!item) return;
       if (b.dataset.fazer === 'editar') { if (podeSair()) { avisar($('#aviso'), ''); fecharPub(); abrirForm(item); } return; }
-      if (b.dataset.fazer === 'publicar') { if (podeSair()) { avisar($('#aviso'), ''); fecharForm(); abrirPub(item); } return; }
+      if (b.dataset.fazer === 'publicar') { if (podeSair()) { avisar($('#aviso'), ''); fecharForm(); b.disabled = true; abrirPub(item).catch((erro) => { avisar($('#aviso'), erro.message, 'erro'); $('#aviso').scrollIntoView({ block: 'center' }); }).finally(() => { b.disabled = false; }); } return; }
       const antes = b.textContent; b.disabled = true;
       try {
         if (b.dataset.fazer === 'copiar') { await navigator.clipboard.writeText(item.texto); b.textContent = '✓ Copiado'; }
