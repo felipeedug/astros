@@ -43,6 +43,7 @@
       <div class="p-formato p-rede" role="group" aria-label="Onde vai postar">
         <button class="botao botao-leve" type="button" data-rede="instagram" aria-pressed="true">Instagram</button>
         <button class="botao botao-leve" type="button" data-rede="facebook" aria-pressed="false">Facebook</button>
+        <button class="botao botao-leve" type="button" data-rede="tiktok" aria-pressed="false">TikTok</button>
       </div>
       <label>Artigo <select id="qual"><option>Carregando…</option></select></label>
       <div class="p-formato" role="group" aria-label="Leitura">
@@ -51,7 +52,7 @@
       </div>
       <div class="p-formato" role="group" aria-label="Formato">
         <button class="botao botao-leve" type="button" data-formato="post" aria-pressed="true">Post</button>
-        <button class="botao botao-leve" type="button" data-formato="story" aria-pressed="false">Story e Reel</button>
+        <button class="botao botao-leve" type="button" data-formato="story" aria-pressed="false">Em pé: Story, Reel e TikTok</button>
       </div>
     </div>
     <p class="suave" id="resumo" role="status"></p>
@@ -60,7 +61,7 @@
   </main>
   <script type="module">
     import { supabase } from './js/portal.js?v=20261130-filtros';
-    import { gruposDoArtigo, legenda, outraCor, falaDeSaude, desenhar, carregarFontes, paraArquivo, paraVideo } from './js/posts-do-artigo.js?v=20261231-facebook';
+    import { gruposDoArtigo, legenda, outraCor, falaDeSaude, desenhar, carregarFontes, paraArquivo, paraVideo } from './js/posts-do-artigo.js?v=20261231-tiktok';
     const $ = (s) => document.querySelector(s);
     const escapar = (v) => String(v ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
     const noCelular = matchMedia('(pointer: coarse)').matches && Boolean(navigator.canShare?.({ files: [new File(['x'], 'x.jpg', { type: 'image/jpeg' })] }));
@@ -77,7 +78,7 @@
       setTimeout(() => URL.revokeObjectURL(a.href), 30000);
     }
 
-    const nomeDaRede = () => (rede === 'facebook' ? 'Facebook' : 'Instagram');
+    const nomeDaRede = () => ({ facebook: 'Facebook', tiktok: 'TikTok' }[rede] || 'Instagram');
     // O endereço do próprio artigo, na leitura escolhida (tools/gerar_artigos.mjs). Recém-publicado ainda não tem: vai a página da pessoa, já nele
     function linkDo(a) {
       const pasta = leitura === 'todos' ? 'artigos' : a.endereco, nome = nomes[pasta]?.[a.id];
@@ -139,21 +140,25 @@
       } catch (erro) { avisar(erro.message || 'Não deu certo. Tente de novo.', 9000); } finally { ocupado = false; }
     });
     $('#grupos').addEventListener('input', (e) => { const { campo, n } = e.target.dataset; if (campo) { fila[+n][campo] = e.target.value.replace(/\s+/g, ' ').trim(); pintar(+n); } });
-    document.querySelectorAll('[data-formato]').forEach((b) => b.addEventListener('click', () => {
-      formato = b.dataset.formato;
-      document.querySelectorAll('[data-formato]').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+    function escolherFormato(qual) {
+      formato = qual;
+      document.querySelectorAll('[data-formato]').forEach((x) => x.setAttribute('aria-pressed', String(x.dataset.formato === formato)));
       if (artigo) mostrar();
-    }));
+    }
+    document.querySelectorAll('[data-formato]').forEach((b) => b.addEventListener('click', () => escolherFormato(b.dataset.formato)));
     function escolherRede(qual) {
+      const antes = rede;
       rede = qual;
       document.querySelectorAll('[data-rede]').forEach((x) => x.setAttribute('aria-pressed', String(x.dataset.rede === rede)));
       if (artigo) { artigo.rede = rede; fila.forEach((_, i) => pintar(i)); } // não refaz os cartões: o que a pessoa já mudou no texto fica
+      if (rede === 'tiktok' && antes !== 'tiktok') escolherFormato('story'); // no TikTok a tela é em pé
+      else if (antes === 'tiktok' && rede !== 'tiktok') escolherFormato('post');
     }
     document.querySelectorAll('[data-rede]').forEach((b) => b.addEventListener('click', () => {
       escolherRede(b.dataset.rede);
       try { localStorage.setItem('posts-rede', rede); } catch { /* sem guardar */ }
     }));
-    try { if (localStorage.getItem('posts-rede') === 'facebook') escolherRede('facebook'); } catch { /* fica no Instagram */ }
+    try { const guardada = localStorage.getItem('posts-rede'); if (['facebook', 'tiktok'].includes(guardada)) escolherRede(guardada); } catch { /* fica no Instagram */ }
     document.querySelectorAll('[data-leitura]').forEach((b) => b.addEventListener('click', () => {
       leitura = b.dataset.leitura;
       document.querySelectorAll('[data-leitura]').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));

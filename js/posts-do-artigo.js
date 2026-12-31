@@ -49,15 +49,22 @@ export const falaDeSaude = (x) => /doenç|sintoma|enxaqueca|úlcera|bronquite|mi
 const PERGUNTAS = ['O que isto desperta em você?', 'Salve para reler quando precisar.', 'Mande para alguém que vai gostar de ler isto hoje.', 'Conte aqui: isto faz sentido para você agora?'];
 export const dataDoArtigo = (iso) => (iso ? new Date(iso).toLocaleDateString('pt-BR', { timeZone: 'America/Sao_Paulo', day: 'numeric', month: 'long', year: 'numeric' }) : '');
 // artigo.rede 'facebook': o link abre com um toque, então vai o endereço do próprio artigo (artigo.link), sem "link na bio" (Felipe, 31/12/2026)
+// artigo.rede 'tiktok': link na legenda não abre com um toque, então vai o endereço curto, para a pessoa escrever; e no máximo 5 hashtags
 export function legenda(cartao, artigo, n = 0) {
-  const noFacebook = artigo.rede === 'facebook';
-  if (cartao.tipo === 'aviso') return `📰 Já está na Nova, o jornal do Entre Estrelas: ${cartao.titulo}\n\n${cartao.texto ? `Neste artigo, ${artigo.autora} fala sobre: ${cartao.texto}.\n\n` : ''}Publicado em ${dataDoArtigo(artigo.data)}, por ${artigo.autora}. Tem versão para todos e versão para astrólogos.\n\n👉 ${noFacebook ? `Leia aqui: ${artigo.link}` : 'entreestrelas.com/nova, o link está na bio.'}\n\n#entreestrelas #autoconhecimento ${artigo.leitura === 'astrologos' ? '#astrologia #astrólogos' : '#desenvolvimentopessoal #reflexão'}`;
+  const texto = textoDaLegenda(cartao, artigo, n);
+  if (artigo.rede !== 'tiktok') return texto;
+  let quantas = 0;
+  return texto.replace(/ ?#[^\s#]+/g, (h) => (++quantas <= 5 ? h : ''));
+}
+function textoDaLegenda(cartao, artigo, n) {
+  const noFacebook = artigo.rede === 'facebook', noTikTok = artigo.rede === 'tiktok';
+  if (cartao.tipo === 'aviso') return `📰 Já está na Nova, o jornal do Entre Estrelas: ${cartao.titulo}\n\n${cartao.texto ? `Neste artigo, ${artigo.autora} fala sobre: ${cartao.texto}.\n\n` : ''}Publicado em ${dataDoArtigo(artigo.data)}, por ${artigo.autora}. Tem versão para todos e versão para astrólogos.\n\n👉 ${noFacebook ? `Leia aqui: ${artigo.link}` : noTikTok ? 'Para ler, escreva no navegador: entreestrelas.com/nova' : 'entreestrelas.com/nova, o link está na bio.'}\n\n#entreestrelas #autoconhecimento ${artigo.leitura === 'astrologos' ? '#astrologia #astrólogos' : '#desenvolvimentopessoal #reflexão'}`;
   const pontuado = (t) => (/[.!?…]$/.test(t) ? t : `${t}.`);
   const corpo = cartao.tipo === 'capa' ? `${cartao.titulo}\n\nUm texto para ler com calma e guardar com carinho.`
     : cartao.tipo === 'item' ? `${cartao.secao}\n\n${cartao.titulo}: ${pontuado(cartao.texto)}` : cartao.texto;
   const ano = (artigo.titulo + cartao.texto).match(/\b20\d\d\b/)?.[0];
-  if (artigo.leitura === 'astrologos') return `${corpo}\n\n${['E na sua prática, como você vê isto?', 'Salve para consultar quando precisar.', 'Mande para um colega que estuda astrologia.'][n % 3]}\n\n${noFacebook ? `Leia o artigo completo de ${artigo.autora}: ${artigo.link}` : `O artigo completo de ${artigo.autora} está em entreestrelas.com/${artigo.endereco}, na leitura para astrólogos.`}\n\n#astrologia #astrólogos #estudodeastrologia #entreestrelas${ano ? ` #${ano}` : ''}`;
-  return `${corpo}\n\n${PERGUNTAS[n % PERGUNTAS.length]}\n\n${noFacebook ? `Leia o artigo completo de ${artigo.autora}: ${artigo.link}` : `O artigo completo de ${artigo.autora} está na Nova, o nosso jornal: entreestrelas.com/nova`}\n\n#autoconhecimento #desenvolvimentopessoal #reflexão #entreestrelas${ano ? ` #${ano} #anonovo` : ''}`;
+  if (artigo.leitura === 'astrologos') return `${corpo}\n\n${['E na sua prática, como você vê isto?', 'Salve para consultar quando precisar.', 'Mande para um colega que estuda astrologia.'][n % 3]}\n\n${noFacebook ? `Leia o artigo completo de ${artigo.autora}: ${artigo.link}` : `O artigo completo de ${artigo.autora} está em entreestrelas.com/${artigo.endereco}, na leitura para astrólogos.${noTikTok ? ' É só escrever o endereço no navegador.' : ''}`}\n\n#astrologia #astrólogos #estudodeastrologia #entreestrelas${ano ? ` #${ano}` : ''}`;
+  return `${corpo}\n\n${PERGUNTAS[n % PERGUNTAS.length]}\n\n${noFacebook ? `Leia o artigo completo de ${artigo.autora}: ${artigo.link}` : `O artigo completo de ${artigo.autora} está na Nova, o nosso jornal: entreestrelas.com/nova${noTikTok ? ' (escreva no navegador)' : ''}`}\n\n#autoconhecimento #desenvolvimentopessoal #reflexão #entreestrelas${ano ? ` #${ano} #anonovo` : ''}`;
 }
 
 // ------------------------------------------------------------- desenho
@@ -126,7 +133,9 @@ export function desenhar(tela, cartao, artigo, { formato = 'post', n = 0, escala
   const c = tela.getContext('2d');
   c.setTransform(escala, 0, 0, escala, 0, 0);
   c.globalAlpha = 1; c.textBaseline = 'alphabetic';
-  const M = 90, topo = story ? 270 : 100, base = A - (story ? 350 : 90), larg = L - M * 2;
+  // No TikTok, os botões ficam por cima do lado direito e a legenda, embaixo: a parte escrita se afasta dos dois
+  const noTikTok = story && artigo.rede === 'tiktok';
+  const M = 90, direita = noTikTok ? 170 : M, topo = story ? 270 : 100, base = A - (noTikTok ? 430 : story ? 350 : 90), larg = L - M - direita;
   // No vídeo, cada parte entra na sua vez, subindo de leve
   const entrar = (inicio, fazer) => {
     const v = momento === null ? 1 : Math.max(0, Math.min(1, (momento - inicio) / .1)), s = 1 - (1 - v) ** 3;
@@ -152,9 +161,9 @@ export function desenhar(tela, cartao, artigo, { formato = 'post', n = 0, escala
 
   // Rodapé: quem escreveu e a marca
   const alturaLogo = 84, logo = logoNaCor(artigo.logo, cor.titulo, alturaLogo * 2);
-  c.drawImage(logo, L - M - (logo.width / 2), base - alturaLogo, logo.width / 2, alturaLogo);
+  c.drawImage(logo, L - direita - (logo.width / 2), base - alturaLogo, logo.width / 2, alturaLogo);
   c.fillStyle = cor.texto; c.textAlign = 'left'; c.font = TEXTO(33, 700); c.fillText(artigo.autora, M, base - 44);
-  c.font = TEXTO(28); c.fillText(cartao.tipo === 'aviso' ? (artigo.rede === 'facebook' ? 'entreestrelas.com/nova' : 'Link na bio') : artigo.leitura === 'astrologos' ? 'Para astrólogos' : 'entreestrelas.com', M, base - 4);
+  c.font = TEXTO(28); c.fillText(cartao.tipo === 'aviso' ? (['facebook', 'tiktok'].includes(artigo.rede) ? 'entreestrelas.com/nova' : 'Link na bio') : artigo.leitura === 'astrologos' ? 'Para astrólogos' : 'entreestrelas.com', M, base - 4);
   const fim = base - alturaLogo - 60;
 
   const selo = (texto, y) => {
@@ -200,7 +209,7 @@ export const paraArquivo = (cartao, artigo, opcoes, nome) => new Promise((ok, er
   tela.toBlob((b) => (b ? ok(new File([b], `${nome}.jpg`, { type: 'image/jpeg' })) : erro(new Error('A imagem não foi criada.'))), 'image/jpeg', .93);
 });
 
-// Vídeo em pé, sem som (a música se escolhe no Instagram). Leva o tempo do próprio vídeo.
+// Vídeo em pé, sem som (a música se escolhe no aplicativo). Leva o tempo do próprio vídeo.
 export async function paraVideo(cartao, artigo, n, nome, avisar = () => {}) {
   const tipo = ['video/mp4;codecs=avc1.640028', 'video/mp4;codecs=avc1.42E01F', 'video/mp4'].find((t) => window.MediaRecorder?.isTypeSupported(t));
   if (!tipo) throw new Error('Este navegador não grava vídeo em MP4. Use o Chrome atualizado, ou poste a imagem do story como reel.');
