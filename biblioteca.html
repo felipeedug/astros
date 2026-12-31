@@ -36,6 +36,33 @@
     .bib-texto { max-height: 26rem; margin: .6rem 0 0; padding: 1rem; overflow: auto; border-radius: 10px; background: #F7F3EE; color: #2C3E50; line-height: 1.6; white-space: pre-wrap; overflow-wrap: anywhere; }
     .bib-item .bib-acoes a { color: var(--azul-marca); font-weight: 600; overflow-wrap: anywhere; }
     #form-item:not([hidden]) { display: grid; gap: 1rem; }
+    #painel { position: relative; }
+    .bib #painel button { font-family: Montserrat, sans-serif; cursor: pointer; }
+    .pn-numeros { display: grid; gap: .6rem; grid-template-columns: 1fr 1fr; }
+    @media (min-width: 760px) { .pn-numeros { grid-template-columns: repeat(5, 1fr); } }
+    .pn-numeros button { display: grid; gap: .15rem; align-content: start; padding: .8rem .9rem; border: 1px solid var(--linha); border-radius: 14px; background: #fff; color: #2C3E50; text-align: left; }
+    .pn-numeros button:first-child { grid-row: span 1; }
+    .pn-numeros button[aria-pressed="true"] { border-color: #1E3A5F; box-shadow: inset 0 0 0 1px #1E3A5F; }
+    .pn-numeros b { color: var(--azul-marca); font-size: 1.9rem; font-weight: 700; line-height: 1.1; }
+    .pn-numeros span { display: flex; gap: .4rem; align-items: center; font-size: .86rem; font-weight: 600; }
+    .pn-numeros span i { flex: none; width: 12px; height: 12px; border-radius: 3px; }
+    .pn-numeros small { font-size: .82rem; }
+    .pn-geral { display: flex; gap: 2px; height: 16px; margin: .9rem 0 1.4rem; overflow: hidden; border-radius: 4px; }
+    .pn-caminho { display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; color: var(--azul-marca); }
+    .pn-elo { padding: .3rem .1rem; border: 0; background: none; color: var(--azul-marca); font-size: .95rem; text-decoration: underline; text-underline-offset: 3px; }
+    .pn-caminho [data-ver] { margin-left: auto; }
+    .pn-dividir { display: flex; flex-wrap: wrap; gap: .4rem; align-items: center; margin: .9rem 0; font-size: .86rem; }
+    .pn-dividir button { min-height: 40px; padding: .4rem .9rem; border: 1px solid var(--linha); border-radius: 999px; background: #fff; color: var(--azul-marca); font-weight: 700; }
+    .pn-dividir button[aria-pressed="true"] { background: #1E3A5F; border-color: #1E3A5F; color: #fff; }
+    .pn-barras { display: grid; }
+    .pn-barras button { display: grid; gap: .2rem .8rem; align-items: center; width: 100%; padding: .4rem .5rem; border: 0; border-radius: 8px; background: none; color: #2C3E50; font-size: .93rem; text-align: left; }
+    .pn-barras button:hover { background: #F2F5F8; }
+    .pn-trilho { display: flex; gap: .5rem; align-items: center; min-width: 0; padding-right: 2.6rem; }
+    .pn-barra { display: flex; flex: none; gap: 2px; min-width: 4px; height: 18px; overflow: hidden; border-radius: 0 4px 4px 0; }
+    .pn-trilho b { font-weight: 700; }
+    @media (min-width: 700px) { .pn-barras button { grid-template-columns: 15rem 1fr; } }
+    .pn-nota { margin: .5rem 0 0; font-size: .86rem; }
+    .pn-dica { position: absolute; z-index: 5; max-width: min(24rem, 100%); padding: .5rem .75rem; border-radius: 8px; background: #1E3A5F; color: #fff; font-size: .84rem; font-weight: 600; pointer-events: none; }
     .bib-filtros { display: grid; gap: .9rem; grid-template-columns: 1fr 1fr; margin-top: .9rem; }
     @media (min-width: 700px) { .bib-filtros { grid-template-columns: repeat(4, 1fr); } }
     .bib-fotos { display: flex; flex-wrap: wrap; gap: .6rem; margin: .2rem 0 .8rem; }
@@ -105,6 +132,12 @@
       </form>
     </section>
 
+    <section class="cartao" id="cartao-painel" hidden>
+      <h2 style="margin-top:0">Como está a biblioteca</h2>
+      <p class="suave">Clique em um número ou em uma barra para abrir os detalhes. A lista de textos, embaixo, acompanha.</p>
+      <div id="painel"></div>
+    </section>
+
     <section class="cartao" id="cartao-lista" hidden>
       <div class="bib-campos tres">
         <label>Buscar <input id="busca" type="search" placeholder="Nome, tema, texto, observação…"></label>
@@ -132,7 +165,8 @@
   <script type="module">
     import { sessaoAtual } from './js/portal.js?v=20261130-filtros';
     import { TIPOS, SITUACOES, tenhoBiblioteca, listarItens, criarItem, atualizarItem, conferirArquivo, enviarArquivo, linkDoItem,
-      MARCAS, TEMAS, conferirFoto, linksDasFotos, salvarFotos, lerPacote, trazerPacote } from './js/biblioteca.js?v=20261231-fotos';
+      MARCAS, TEMAS, conferirFoto, linksDasFotos, salvarFotos, lerPacote, trazerPacote } from './js/biblioteca.js?v=20261231-painel';
+    import { criarPainel } from './js/biblioteca-painel.js?v=20261231-painel';
 
     const $ = (s) => document.querySelector(s);
     const escapar = (t) => String(t ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -150,9 +184,9 @@
     let itens = [], editando = null, inicial = '', tipoAtivo = '', visiveis = POR_VEZ, salvando = false;
 
     // ---------- Lista, busca e filtros
-    function filtrados(semTipo = false) {
+    function filtrados(semTipo = false, semSituacao = false) {
       const palavras = semAcento($('#busca').value).split(/\s+/).filter(Boolean);
-      const tema = $('#filtro-tema').value, situacao = $('#filtro-situacao').value;
+      const tema = $('#filtro-tema').value, situacao = semSituacao ? '' : $('#filtro-situacao').value;
       const marcas = Object.keys(MARCAS).map((g) => [g, $(`#filtro-${g}`).value]).filter(([, v]) => v);
       // Com planeta, signo, casa ou aspecto escolhido, vem primeiro quem fala mais dele; na busca, quem tem a palavra no nome
       const peso = (i) => marcas.reduce((s, [g, v]) => { const termo = semAcento(nomeDaMarca(g, v)); return s + (semAcento(i.nome).includes(termo) ? 1000 : 0) + i.busca.split(termo).length; }, 0) + palavras.filter((p) => semAcento(i.nome).includes(p)).length * 1000;
@@ -192,7 +226,15 @@
           ${link ? `<a href="${escapar(link)}" target="_blank" rel="noopener noreferrer">Abrir link ↗</a>` : ''}
         </div></li>`;
     }
+    const filtroDo = (d) => $(`#filtro-${d}`);
+    const painel = criarPainel($('#painel'), {
+      // com "true", o nome como aparece na tela (o tema é guardado sem acento)
+      valor: (d, bonito) => (bonito && filtroDo(d).value ? (d === 'tema' ? filtroDo(d).selectedOptions[0].textContent : filtroDo(d).value) : filtroDo(d).value),
+      mudar: (m) => { for (const [d, v] of Object.entries(m)) filtroDo(d).value = d === 'tema' ? semAcento(v) : v; recomecar(); },
+      verLista: () => $('#cartao-lista').scrollIntoView({ block: 'start', behavior: 'smooth' })
+    });
     function desenhar() {
+      painel.desenhar(filtrados(), filtrados(false, true));
       const semTipo = filtrados(true);
       const conta = (t) => semTipo.filter((i) => i.tipo === t).length;
       $('#tipos').innerHTML = [['', 'Todos', semTipo.length], ...Object.entries(TIPOS).map(([id, nome]) => [id, nome, conta(id)])]
@@ -353,7 +395,7 @@
         else {
           itens = (await listarItens()).map(preparar);
           desenharFiltros(); desenhar();
-          $('#novo').hidden = false; $('#cartao-lista').hidden = false; $('#cartao-pacote').hidden = false;
+          $('#novo').hidden = false; $('#cartao-lista').hidden = false; $('#cartao-painel').hidden = false; $('#cartao-pacote').hidden = false;
           avisar($('#aviso'), '');
         }
       } catch (erro) { console.error(erro); avisar($('#aviso'), erro.message, 'erro'); }

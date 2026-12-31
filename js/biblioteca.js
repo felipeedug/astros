@@ -6,7 +6,7 @@ export const TIPOS = {
   vivencia: '🌿 Vivência', analise: '🔎 Análise', cartao: '💌 Cartão', publicacao: '📣 Publicação',
   aula: '🎓 Aula', livro: '📖 Livro', exercicio: '🧘 Exercício', outro: '📁 Outro'
 };
-export const SITUACOES = { guardado: 'Guardado', revisar: 'Para revisar', pronto: 'Pronto para usar', usado: 'Já usado', arquivado: 'Arquivado' };
+export const SITUACOES = { guardado: 'Guardado', revisar: 'Para revisar', pronto: 'Revisado', usado: 'Publicado', arquivado: 'Arquivado' };
 
 // O tipo vem da extensão: nem todo computador informa o tipo de um .doc, por exemplo
 export const ARQUIVOS = {
