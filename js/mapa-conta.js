@@ -594,6 +594,7 @@ async function iniciar() {
   const contar = () => { if (!document.referrer.includes('minha-area')) registrarAcesso(produtoNecessario); };
   if (modoAnoNovo) { contar(); return abrirMensagemDeAnoNovo(eu, salvo); }
   if (modoAno) { conferirFundador(eu).then(() => { if (podeLerOAno(eu)) contar(); }); return abrirMapaDoAno(eu, salvo); }
+  contar();
   await abrirLeituraDaVida(salvo);
 }
 

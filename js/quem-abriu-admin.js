@@ -1,4 +1,5 @@
-// Painel (admin.html), Indicadores: quem abriu o Tema do Ano, o Mapa do Ano, a Oração e o Talismã (supabase/146).
+// Painel (admin.html), Indicadores: quem abriu cada leitura ou guia já entregue (supabase/146 e 148).
+// A lista de produtos vem do banco: produto novo com link de acesso aparece sozinho.
 // O percentual é: quem abriu ÷ quem já pode abrir. Tocar num quadro mostra os nomes.
 import { supabase, escapar } from './portal.js?v=20261130-foto';
 
@@ -10,11 +11,11 @@ const contato = (p) => [
   zap(p.whatsapp) ? `<a href="https://wa.me/${zap(p.whatsapp)}" target="_blank" rel="noopener">WhatsApp</a>` : '',
   p.email ? `<a href="mailto:${escapar(p.email)}">${escapar(p.email)}</a>` : ''
 ].filter(Boolean).join(' · ') || '-';
-const PRODUTOS = [['tema-do-ano-2027', 'Tema do Ano de 2027'], ['mapa-do-ano', 'Mapa do Ano'], ['oracao-do-mapa', 'Oração do Mapa'], ['talisma', 'Talismã']];
 let linhas = [], aberto = '';
 
 function desenhar() {
-  lugar.innerHTML = `<div class="resumo-blocos">${PRODUTOS.map(([slug, nome]) => {
+  const produtos = [...new Map(linhas.map((l) => [l.slug, l])).values()];
+  const quadros = (lista) => `<div class="resumo-blocos">${lista.map(({ slug, produto: nome }) => {
     const todos = linhas.filter((l) => l.slug === slug), abriram = todos.filter((l) => l.abriu_em).length;
     return `<button type="button" class="resumo-bloco${aberto === slug ? ' ativo' : ''}" data-abriu="${slug}" aria-expanded="${aberto === slug}">
       <span class="resumo-rotulo">${escapar(nome)}</span>
@@ -23,13 +24,16 @@ function desenhar() {
       <span class="resumo-detalhe">${todos.length ? `${abriram} de ${todos.length} ${todos.length === 1 ? 'pessoa abriu' : 'pessoas abriram'} · ver quem` : 'ninguém com acesso ainda'}</span>
     </button>`;
   }).join('')}</div>`;
+  const pagos = produtos.filter((p) => !p.aberto), abertos = produtos.filter((p) => p.aberto);
+  lugar.innerHTML = (pagos.length ? quadros(pagos) : '<p class="suave">Ninguém com acesso ainda.</p>')
+    + (abertos.length ? `<h3 style="margin:1.2rem 0 .6rem">Abertos para quem tem cadastro</h3>${quadros(abertos)}` : '');
   const doProduto = linhas.filter((l) => l.slug === aberto);
   const tabela = (titulo, lista, comData) => `<h3>${titulo} (${lista.length})</h3>${lista.length
     ? `<div class="tabela-wrap"><table><thead><tr><th>Nome</th>${comData ? '<th>Abriu em</th>' : ''}<th>Contato</th></tr></thead><tbody>${lista.map((l) =>
       `<tr><td>${escapar(l.nome || '-')}</td>${comData ? `<td>${new Date(l.abriu_em).toLocaleDateString('pt-BR', { timeZone: 'America/Sao_Paulo' })}</td>` : ''}<td>${contato(l)}</td></tr>`).join('')}</tbody></table></div>`
     : '<p class="suave">Ninguém nesta lista.</p>'}`;
   detalhe.innerHTML = doProduto.length
-    ? tabela('Já abriram', doProduto.filter((l) => l.abriu_em), true) + tabela('Ainda não abriram', doProduto.filter((l) => !l.abriu_em), false) : '';
+    ? `<h3 style="margin-top:1.4rem">${escapar(doProduto[0].produto)}</h3>` + tabela('Já abriram', doProduto.filter((l) => l.abriu_em), true) + tabela('Ainda não abriram', doProduto.filter((l) => !l.abriu_em), false) : '';
 }
 
 async function iniciar() {
