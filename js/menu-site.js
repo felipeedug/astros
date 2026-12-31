@@ -1,11 +1,11 @@
 // Menu do site: o MESMO em todas as páginas públicas (index, produto, hoje, inspiracao).
 // Para mudar o menu, mude só aqui.
-// Três partes: ★ Para você (o catálogo, à venda) | o institucional | Entrar (quem já é da comunidade).
+// Três partes: ★ Comunidade (a página inicial; no lugar de Para você, que saiu em 31/12/2026) | o institucional | Entrar (quem já é da comunidade).
 //
 // Uso: logo depois de <nav ... data-menu-site></nav>, coloque
-//   <script src="js/menu-site.js?v=..." data-base="" data-atual="para-voce" data-inicial="sim"></script>
+//   <script src="js/menu-site.js?v=..." data-base="" data-atual="servicos" data-inicial="sim"></script>
 //   data-base: '' na raiz, '../' nas subpastas
-//   data-atual: nova | sintonia | para-voce | quem-somos | servicos (fica destacado)
+//   data-atual: nova | sintonia | quem-somos | servicos (fica destacado)
 //   data-inicial="sim": só na index.html. Os links viram data-view (o app.js troca a seção sem recarregar),
 //   por isso este script roda ANTES do app.js.
 (function () {
@@ -34,7 +34,7 @@
   // Quem já entrou vê "Minha área" no lugar de "Entrar" (a sessão do login fica guardada no navegador)
   const logado = (() => { try { return Object.keys(localStorage).some((k) => /^sb-.+-auth-token$/.test(k)); } catch { return false; } })();
   nav.innerHTML = [
-    a('para-voce', '<span aria-hidden="true">★</span> Para você', '#para-voce', 'menu-para-voce'),
+    a('comunidade', '<span aria-hidden="true">★</span> Comunidade', 'comunidade/', 'menu-para-voce'),
     `<span class="menu-institucional">${institucional.map(([id, texto, destino]) => a(id, texto, destino)).join('')}</span>`,
     a('entrar', logado ? 'Minha área' : 'Entrar', 'minha-area.html', naInicial ? 'nav-link--entrar' : 'menu-site-entrar')
   ].join('');

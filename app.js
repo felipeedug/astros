@@ -2226,6 +2226,8 @@ function initializeEphemerisControls() {
 function showView(viewId) {
   // Nome antigo da seção do Membro Fundador: links com #apoie continuam funcionando
   if (viewId === 'apoie') viewId = 'fundador';
+  // Para você saiu do site (Felipe, 31/12/2026): os links antigos abrem O que oferecemos
+  if (viewId === 'para-voce') viewId = 'servicos';
   // O Manifesto agora fica dentro de Quem somos: links antigos (#manifesto) levam até ele.
   if (viewId === 'manifesto') {
     showView('quem-somos');
@@ -2319,10 +2321,7 @@ document.querySelector('.text-link')?.addEventListener('click', (event) => {
   event.preventDefault();
   showView('ascendente');
 });
-document.querySelector('.brand')?.addEventListener('click', (event) => {
-  event.preventDefault();
-  showView('inicio');
-});
+// O logo é um link para a comunidade/, a página inicial (Felipe, 31/12/2026): não intercepta o clique.
 // O botão principal ("Entrar ou começar") é um link para entrar.html: não intercepta o clique.
 document.querySelector('#share-project')?.addEventListener('click', async () => {
   const status = document.querySelector('#share-status');
