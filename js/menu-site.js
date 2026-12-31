@@ -19,8 +19,8 @@
 
   // [id, texto, destino na index (seção) ou página]
   const institucional = [
-    // Hoje e Inspira·Ação saíram do menu (Felipe, 31/12/2026): as duas estão dentro da Nova
-    ['nova', 'Nova, o jornal', 'nova.html'],
+    // Hoje e Inspira·Ação saíram do menu (Felipe, 31/12/2026): as duas estão dentro da NOVA
+    ['nova', 'NOVA, o jornal', 'nova.html'],
     ['sintonia', 'Sintonia', 'sintonia/'],
     ['quem-somos', 'Quem somos', '#quem-somos'],
     ['servicos', 'O que oferecemos', '#servicos']

@@ -1,6 +1,6 @@
 // Biblioteca da Mara: leitura e gravação (página biblioteca.html, supabase/057).
 // Quem protege é o banco: só entra quem está em biblioteca_acessos.
-import { supabase } from './portal.js?v=20261130-filtros';
+import { supabase, avisarAprovacao } from './portal.js?v=20261130-foto';
 
 export const TIPOS = {
   vivencia: '🌿 Vivência', analise: '🔎 Análise', cartao: '💌 Cartão', publicacao: '📣 Publicação',
@@ -50,7 +50,7 @@ export async function criarItem(campos) {
 // Só salva se ninguém mudou o item desde que ele foi aberto
 export async function atualizarItem(id, versao, campos) {
   const { data, error } = await supabase.from('biblioteca_itens').update(campos).eq('id', id).eq('atualizado_em', versao).select();
-  if (error) { console.error(error); throw new Error('Não foi possível salvar. O seu texto continua na tela: tente de novo.'); }
+  if (error) { console.error(error); if (error.code === 'P0001') throw new Error(error.message); throw new Error('Não foi possível salvar. O seu texto continua na tela: tente de novo.'); }
   if (!data?.length) throw new Error('Este item foi alterado por outra pessoa depois que você abriu. Copie o que você escreveu, recarregue a página e tente de novo.');
   return data[0];
 }
@@ -169,4 +169,33 @@ export async function trazerPacote(pacote, existentes, aoAndar = () => {}) {
     }
   }));
   return conta;
+}
+
+// ---------- Biblioteca única: ligação com os artigos das páginas (supabase/144)
+// { paginas: onde esta pessoa pode publicar, artigos: Map(id do artigo → onde está, versão para todos e imagens) }; null = falta o SQL 144
+export async function ligacoes() {
+  const { data, error } = await supabase.rpc('biblioteca_ligacoes');
+  if (error) {
+    if (/biblioteca_ligacoes|schema cache|does not exist/i.test(error.message || '')) return null;
+    throw new Error('Não foi possível conferir o que já está publicado. Tente de novo.');
+  }
+  return { paginas: data?.paginas || [], artigos: new Map((data?.artigos || []).map((a) => [a.id, a])) };
+}
+
+// Põe o texto na página escolhida. Devolve { pedido, avisada }, como em Minha página
+export async function publicarItem(item, cliente, dados) {
+  const { data, error } = await supabase.rpc('biblioteca_publicar', { p_item: item, p_cliente: cliente, p_dados: dados });
+  if (error) { console.error(error); throw new Error(error.code === 'P0001' ? error.message : 'Não foi possível publicar. O que você escreveu continua na tela: tente de novo.'); }
+  const pedido = data?.pedido_id || null;
+  return { pedido, avisada: !!pedido && !!(await avisarAprovacao(pedido, 'enviado'))?.enviado };
+}
+export async function buscarItem(id) {
+  const { data, error } = await supabase.from('biblioteca_itens').select('*').eq('id', id).single();
+  if (error) throw new Error('Recarregue a página para ver a mudança.');
+  return data;
+}
+export async function baixarFoto(caminho) {
+  const { data, error } = await supabase.storage.from('biblioteca').download(caminho);
+  if (error) throw new Error('Não foi possível preparar a foto. Tente de novo.');
+  return data;
 }

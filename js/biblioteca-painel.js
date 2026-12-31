@@ -1,10 +1,10 @@
 // Painel da Biblioteca: gráficos que filtram a lista ao clicar (Felipe, 31/12/2026).
 // Não guarda nada: o caminho são os próprios filtros da página (tema, planeta, signo, casa, aspecto, situação).
-import { SITUACOES, MARCAS } from './biblioteca.js?v=20261231-painel';
+import { SITUACOES, MARCAS } from './biblioteca.js?v=20261231-unica';
 
 export const CORES = { guardado: '#3E86C8', revisar: '#C98500', pronto: '#6A4FB3', usado: '#1F8A5B' };
 const ORDEM = Object.keys(CORES);
-const DIMENSOES = { tema: 'Tema', planetas: 'Planeta', signos: 'Signo', casas: 'Casa', aspectos: 'Aspecto' };
+const DIMENSOES = { tema: 'Tema', planetas: 'Planeta', signos: 'Signo', casas: 'Casa', aspectos: 'Aspecto', autoria: 'Autor' };
 // Ao abrir um tema, o próximo gráfico que faz mais sentido
 const DEPOIS_DO_TEMA = { Signos: 'signos', Casas: 'casas', Lua: 'signos' };
 const escapar = (t) => String(t ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -41,7 +41,7 @@ export function criarPainel(alvo, { valor, mudar, verLista }) {
     if (dim) {
       const grupos = new Map();
       for (const i of lista) {
-        const vs = dim === 'tema' ? (i.tema.trim() ? [i.tema.trim()] : []) : i[dim];
+        const vs = dim === 'tema' || dim === 'autoria' ? [i[dim].trim()].filter(Boolean) : i[dim];
         if (!vs.length) sem++;
         for (const v of vs) { if (!grupos.has(v)) grupos.set(v, []); grupos.get(v).push(i); }
       }
@@ -69,8 +69,8 @@ export function criarPainel(alvo, { valor, mudar, verLista }) {
       <div class="pn-barras">${linhas.map((l) => `<button type="button" data-valor="${escapar(l.v)}" data-dica="${escapar(partes(l.c))}" aria-label="${escapar(`${nome(dim, l.v)}: ${textos(l.n)}. ${partes(l.c)}`)}">
         <span class="pn-nome">${escapar(nome(dim, l.v))}</span><span class="pn-trilho"><span class="pn-barra" style="width:${(l.n / maior) * 100}%">${pilha(l.c)}</span><b>${l.n}</b></span></button>`).join('')
         || '<p class="suave">Nenhum destes textos tem essa marca.</p>'}</div>
-      <p class="suave pn-nota">${[dim !== 'tema' && linhas.length > 1 ? 'Um texto pode aparecer em mais de uma barra.' : '',
-        sem && linhas.length ? `${textos(sem)} sem ${dim === 'tema' ? 'tema' : `${DIMENSOES[dim].toLowerCase()} marcad${dim === 'casas' ? 'a' : 'o'}`}.` : ''].filter(Boolean).join(' ')}</p>` : ''}
+      <p class="suave pn-nota">${[!['tema', 'autoria'].includes(dim) && linhas.length > 1 ? 'Um texto pode aparecer em mais de uma barra.' : '',
+        sem && linhas.length ? `${textos(sem)} sem ${dim === 'tema' ? 'tema' : dim === 'autoria' ? 'autor' : `${DIMENSOES[dim].toLowerCase()} marcad${dim === 'casas' ? 'a' : 'o'}`}.` : ''].filter(Boolean).join(' ')}</p>` : ''}
       <div class="pn-dica" hidden></div>`;
     dica = alvo.querySelector('.pn-dica');
     if (focado) alvo.querySelector(`[data-foco="${focado}"]`)?.focus({ preventScroll: true });

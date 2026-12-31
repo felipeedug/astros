@@ -58,13 +58,13 @@ export function legenda(cartao, artigo, n = 0) {
 }
 function textoDaLegenda(cartao, artigo, n) {
   const noFacebook = artigo.rede === 'facebook', noTikTok = artigo.rede === 'tiktok';
-  if (cartao.tipo === 'aviso') return `📰 Já está na Nova, o jornal do Entre Estrelas: ${cartao.titulo}\n\n${cartao.texto ? `Neste artigo, ${artigo.autora} fala sobre: ${cartao.texto}.\n\n` : ''}Publicado em ${dataDoArtigo(artigo.data)}, por ${artigo.autora}. Tem versão para todos e versão para astrólogos.\n\n👉 ${noFacebook ? `Leia aqui: ${artigo.link}` : noTikTok ? 'Para ler, escreva no navegador: entreestrelas.com/nova' : 'entreestrelas.com/nova, o link está na bio.'}\n\n#entreestrelas #autoconhecimento ${artigo.leitura === 'astrologos' ? '#astrologia #astrólogos' : '#desenvolvimentopessoal #reflexão'}`;
+  if (cartao.tipo === 'aviso') return `📰 Já está na NOVA, o jornal do Entre Estrelas: ${cartao.titulo}\n\n${cartao.texto ? `Neste artigo, ${artigo.autora} fala sobre: ${cartao.texto}.\n\n` : ''}Publicado em ${dataDoArtigo(artigo.data)}, por ${artigo.autora}. Tem versão para todos e versão para astrólogos.\n\n👉 ${noFacebook ? `Leia aqui: ${artigo.link}` : noTikTok ? 'Para ler, escreva no navegador: entreestrelas.com/nova' : 'entreestrelas.com/nova, o link está na bio.'}\n\n#entreestrelas #autoconhecimento ${artigo.leitura === 'astrologos' ? '#astrologia #astrólogos' : '#desenvolvimentopessoal #reflexão'}`;
   const pontuado = (t) => (/[.!?…]$/.test(t) ? t : `${t}.`);
   const corpo = cartao.tipo === 'capa' ? `${cartao.titulo}\n\nUm texto para ler com calma e guardar com carinho.`
     : cartao.tipo === 'item' ? `${cartao.secao}\n\n${cartao.titulo}: ${pontuado(cartao.texto)}` : cartao.texto;
   const ano = (artigo.titulo + cartao.texto).match(/\b20\d\d\b/)?.[0];
   if (artigo.leitura === 'astrologos') return `${corpo}\n\n${['E na sua prática, como você vê isto?', 'Salve para consultar quando precisar.', 'Mande para um colega que estuda astrologia.'][n % 3]}\n\n${noFacebook ? `Leia o artigo completo de ${artigo.autora}: ${artigo.link}` : `O artigo completo de ${artigo.autora} está em entreestrelas.com/${artigo.endereco}, na leitura para astrólogos.${noTikTok ? ' É só escrever o endereço no navegador.' : ''}`}\n\n#astrologia #astrólogos #estudodeastrologia #entreestrelas${ano ? ` #${ano}` : ''}`;
-  return `${corpo}\n\n${PERGUNTAS[n % PERGUNTAS.length]}\n\n${noFacebook ? `Leia o artigo completo de ${artigo.autora}: ${artigo.link}` : `O artigo completo de ${artigo.autora} está na Nova, o nosso jornal: entreestrelas.com/nova${noTikTok ? ' (escreva no navegador)' : ''}`}\n\n#autoconhecimento #desenvolvimentopessoal #reflexão #entreestrelas${ano ? ` #${ano} #anonovo` : ''}`;
+  return `${corpo}\n\n${PERGUNTAS[n % PERGUNTAS.length]}\n\n${noFacebook ? `Leia o artigo completo de ${artigo.autora}: ${artigo.link}` : `O artigo completo de ${artigo.autora} está na NOVA, o nosso jornal: entreestrelas.com/nova${noTikTok ? ' (escreva no navegador)' : ''}`}\n\n#autoconhecimento #desenvolvimentopessoal #reflexão #entreestrelas${ano ? ` #${ano} #anonovo` : ''}`;
 }
 
 // ------------------------------------------------------------- desenho
@@ -179,7 +179,7 @@ export function desenhar(tela, cartao, artigo, { formato = 'post', n = 0, escala
     entrar(.04, () => selo('ARTIGO PUBLICADO', alto));
     const y0 = alto + 92, livre = fim - y0;
     const a = caber(c, cartao.titulo, (t) => SERIFA(t, 800), 88, 46, larg, livre * .55, 1.12);
-    const b = caber(c, cartao.texto ? `Neste artigo: ${cartao.texto}` : 'Já está na Nova, o nosso jornal', (t) => TEXTO(t), 42, 30, larg, livre * .28, 1.35);
+    const b = caber(c, cartao.texto ? `Neste artigo: ${cartao.texto}` : 'Já está na NOVA, o nosso jornal', (t) => TEXTO(t), 42, 30, larg, livre * .28, 1.35);
     const y = y0 + (livre - a.altura - b.altura - 80) / 2;
     entrar(.14, () => linhas(a, y, cor.titulo));
     entrar(.3, () => { linhas(b, y + a.altura + 24, cor.texto); c.font = TEXTO(32, 700); c.fillStyle = cor.titulo; c.fillText(dataDoArtigo(artigo.data), M, y + a.altura + b.altura + 76); });

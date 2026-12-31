@@ -46,11 +46,12 @@
   <main class="portal-principal">
     <section class="cartao">
       <h1 style="margin-top:0">🏷️ Textos dos filtros</h1>
-      <p class="suave">Os nomes e textos que aparecem na página Hoje e nos roteiros sugeridos. Cada filtro tem a versão <strong>séria</strong> e a <strong>divertida</strong>. O que você mudar fica com a borda dourada; o original continua guardado, e dá para voltar a ele a qualquer momento.</p>
+      <p class="suave">Os nomes e textos que aparecem na página Hoje e nos roteiros sugeridos. Cada filtro tem a versão <strong>séria</strong> e a <strong>divertida</strong>. O que você mudar fica com a borda dourada; o original continua guardado, e dá para voltar a ele a qualquer momento. A mudança vale de agora em diante: na Biblioteca, cada data continua com o texto que saiu nela.</p>
       <div class="abas" id="abas" role="tablist">
         <button type="button" role="tab" data-aba="publico" aria-selected="true">Atendimento ao público</button>
         <button type="button" role="tab" data-aba="sala" aria-selected="false">Sala de aula</button>
         <button type="button" role="tab" data-aba="negociar" aria-selected="false">Vendas e negociações</button>
+        <button type="button" role="tab" data-aba="fases" aria-selected="false">Fases do ciclo</button>
       </div>
       <p class="aviso" id="aviso" role="status"></p>
     </section>
@@ -66,8 +67,8 @@
   </main>
 
   <script type="module">
-    import * as portal from './js/portal.js?v=20261130-filtros';
-    import { FILTROS, SALA, NEGOCIAR, FASES, ORIGINAL, aplicarAjustes } from './js/hoje.js?v=20261130-amostra';
+    import * as portal from './js/portal.js?v=20261231-hoje';
+    import { FILTROS, SALA, NEGOCIAR, FASES, RECARGA, ORIGINAL, aplicarAjustes, textosEmVigor } from './js/hoje.js?v=20261231-versoes';
 
     const $ = (s) => document.querySelector(s);
     const escapar = (t) => String(t ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -87,18 +88,25 @@
       negociar: {
         seria: [['titulo', 'Título (Hoje é dia de…)', 'linha'], ['porque', 'O momento', 'texto'], ['dica', 'O que fazer', 'texto'], ['espelho', 'Frase do espelho', 'linha']],
         divertida: [['divertido.titulo', 'Título divertido', 'linha'], ['divertido.dica', 'A dica', 'texto'], ['divertido.espelho', 'Frase do espelho', 'linha']]
-      }
+      },
+      fases: { seria: [['favorece', 'Favorece', 'texto'], ['dica', 'A dica da fase', 'texto']], divertida: [] },
+      recarga: { seria: [['texto', 'O texto do Dia de Recarga', 'texto']], divertida: [] }
     };
     const EXPLICA = {
       publico: 'Os 12 filtros de quem atende o público. O nome vira "Filtro do …" na página Hoje.',
       sala: 'Os 12 filtros de quem ensina, na mesma ordem. O nome vira "Filtro do …".',
-      negociar: 'Vendas seguem os 4 momentos do ciclo (e não os 12 filtros).'
+      negociar: 'Vendas seguem os 4 momentos do ciclo (e não os 12 filtros).',
+      fases: 'As quatro fases do ciclo e o Dia de Recarga, como aparecem na página Hoje.'
     };
 
     // Lista de itens de cada aba: { chave, titulo, interno, cor, atual, original }
     function itens(aba) {
       if (aba === 'negociar') {
         return Object.keys(NEGOCIAR).map((k) => ({ chave: k, titulo: FASES[k].periodo, interno: FASES[k].nome, cor: '#C9A227', atual: NEGOCIAR[k], original: ORIGINAL.negociar[k] }));
+      }
+      if (aba === 'fases') {
+        return [...Object.keys(FASES).map((k) => ({ chave: k, titulo: FASES[k].titulo, interno: FASES[k].nome, cor: FASES[k].cor, atual: FASES[k], original: ORIGINAL.fases[k], campos: CAMPOS.fases })),
+          { chave: 'recarga', titulo: RECARGA.titulo, interno: 'Primeiro dia da Lua nova', cor: RECARGA.cor, atual: RECARGA, original: ORIGINAL.recarga, campos: CAMPOS.recarga }];
       }
       const lista = aba === 'sala' ? SALA : FILTROS;
       const orig = aba === 'sala' ? ORIGINAL.sala : ORIGINAL.filtros;
@@ -122,8 +130,8 @@
             <span><span class="interno">${escapar(item.interno)}</span>
             <button type="button" class="botao botao-leve botao-pequeno" data-voltar="${escapar(item.chave)}" style="margin-left:.6rem">Voltar ao original</button></span></div>
           <div class="duas-versoes">
-            <div class="versao seria"><h4>Sério</h4>${CAMPOS[aba].seria.map((c) => campo(item, c)).join('')}</div>
-            <div class="versao divertida"><h4>Divertido</h4>${CAMPOS[aba].divertida.map((c) => campo(item, c)).join('')}</div>
+            <div class="versao seria">${item.campos ? '' : '<h4>Sério</h4>'}${(item.campos || CAMPOS[aba]).seria.map((c) => campo(item, c)).join('')}</div>
+            ${item.campos ? '' : `<div class="versao divertida"><h4>Divertido</h4>${CAMPOS[aba].divertida.map((c) => campo(item, c)).join('')}</div>`}
           </div>
         </article>`).join('');
       $('#status-salvar').textContent = '';
@@ -131,7 +139,7 @@
 
     // Monta o objeto só com o que é diferente do original
     function coletarAjustes() {
-      const ajustes = { filtros: {}, sala: {}, negociar: {} };
+      const ajustes = { filtros: {}, sala: {}, negociar: {}, fases: {}, recarga: {} };
       // começa pelo que já está salvo nas outras abas
       for (const [secao, lista, orig] of [['filtros', FILTROS, ORIGINAL.filtros], ['sala', SALA, ORIGINAL.sala]]) {
         lista.forEach((f, i) => {
@@ -144,6 +152,8 @@
           const v = pegar(NEGOCIAR[k], c), o = pegar(ORIGINAL.negociar[k], c); if (v && v !== o) definir(ajustes.negociar, `${k}.${c}`, v);
         });
       });
+      Object.keys(ORIGINAL.fases).forEach((k) => CAMPOS.fases.seria.forEach(([c]) => { if (FASES[k][c] !== ORIGINAL.fases[k][c]) definir(ajustes.fases, `${k}.${c}`, FASES[k][c]); }));
+      if (RECARGA.texto !== ORIGINAL.recarga.texto) ajustes.recarga.texto = RECARGA.texto;
       return ajustes;
     }
     function definir(obj, caminho, valor) {
@@ -187,6 +197,7 @@
       const botao = $('#salvar'); botao.disabled = true;
       try {
         await portal.salvarTextosDosFiltros(coletarAjustes());
+        await portal.guardarVersaoDeHoje(textosEmVigor());
         desenhar();
         $('#status-salvar').textContent = '✓ Salvo. Já vale na página Hoje e nos roteiros sugeridos.';
       } catch (erro) { $('#status-salvar').textContent = erro.message; }

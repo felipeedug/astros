@@ -66,7 +66,7 @@ async function montarEspecialistas() {
   const participantes = document.querySelector('.participants-section');
   if (!participantes || !supabase) return;
   const { data: todas, error } = await supabase.rpc('paginas_das_especialistas');
-  const data = (todas || []).filter((p) => !['ju', 'maria-de-fatima'].includes(p.endereco)); // colunistas da Nova, não são especialistas
+  const data = (todas || []).filter((p) => !['ju', 'maria-de-fatima'].includes(p.endereco)); // colunistas da NOVA, não são especialistas
   if (error || !data?.length) return;
   document.head.append(Object.assign(document.createElement('style'), { textContent: cssEspecialistas }));
   participantes.insertAdjacentHTML('beforebegin', `<section class="participants-section" aria-labelledby="especialistas-titulo">

@@ -363,7 +363,9 @@ const copia = (x) => JSON.parse(JSON.stringify(x));
 export const ORIGINAL = {
   filtros: copia(FILTROS.map(({ voce, comoEsta, dica, espelho, apelido, divertido }) => ({ voce, comoEsta, dica, espelho, apelido, divertido }))),
   sala: copia(SALA),
-  negociar: copia(NEGOCIAR)
+  negociar: copia(NEGOCIAR),
+  fases: Object.fromEntries(Object.entries(FASES).map(([k, { titulo, favorece, dica }]) => [k, { titulo, favorece, dica }])),
+  recarga: { titulo: RECARGA.titulo, texto: RECARGA.texto }
 };
 function mesclar(alvo, extra) {
   Object.entries(extra || {}).forEach(([chave, valor]) => {
@@ -381,4 +383,12 @@ export function aplicarAjustes(ajustes) {
   });
   Object.entries(ajustes.sala || {}).forEach(([i, a]) => { if (SALA[i]) mesclar(SALA[i], a); });
   Object.entries(ajustes.negociar || {}).forEach(([k, a]) => { if (NEGOCIAR[k]) mesclar(NEGOCIAR[k], a); });
+  Object.entries(ajustes.fases || {}).forEach(([k, a]) => { if (FASES[k]) mesclar(FASES[k], a); });
+  mesclar(RECARGA, ajustes.recarga);
 }
+// Todos os textos como estão agora, já com os ajustes: é o que fica guardado por data (supabase/147, js/hoje-publicado.js).
+// Para melhorar um texto, use a tela filtros.html, e não este arquivo: é ela que registra a data da mudança.
+const doFiltro = ({ voce, comoEsta, dica, espelho, apelido, divertido }) => ({ voce, comoEsta, dica, espelho, apelido, divertido });
+export const textosEmVigor = () => copia({ filtros: FILTROS.map(doFiltro), sala: SALA.map(doFiltro), negociar: NEGOCIAR,
+  fases: Object.fromEntries(Object.entries(FASES).map(([k, { titulo, favorece, dica }]) => [k, { titulo, favorece, dica }])),
+  recarga: { titulo: RECARGA.titulo, texto: RECARGA.texto } });

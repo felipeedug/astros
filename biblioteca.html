@@ -63,6 +63,15 @@
     @media (min-width: 700px) { .pn-barras button { grid-template-columns: 15rem 1fr; } }
     .pn-nota { margin: .5rem 0 0; font-size: .86rem; }
     .pn-dica { position: absolute; z-index: 5; max-width: min(24rem, 100%); padding: .5rem .75rem; border-radius: 8px; background: #1E3A5F; color: #fff; font-size: .84rem; font-weight: 600; pointer-events: none; }
+    .bib-onde { display: flex; flex-wrap: wrap; gap: .3rem .9rem; margin: .5rem 0 .8rem; font-size: .9rem; }
+    .bib-onde a { color: var(--azul-marca); font-weight: 600; }
+    .pb-imagens { display: flex; flex-wrap: wrap; gap: .6rem; margin: .5rem 0; }
+    .pb-imagens label { display: grid; gap: .3rem; justify-items: center; align-content: center; min-width: 96px; min-height: 96px; padding: .5rem; border: 1px solid var(--linha); border-radius: 12px; font-size: .84rem; cursor: pointer; }
+    .pb-imagens label:has(:checked) { border-color: #1E3A5F; box-shadow: inset 0 0 0 1px #1E3A5F; }
+    .pb-imagens img { width: 110px; height: 80px; object-fit: cover; border-radius: 8px; }
+    .bib form fieldset.pb-parte { margin: 0; padding: 1rem; border: 1px solid var(--linha); border-radius: 14px; display: grid; gap: .8rem; }
+    #form-publicar { display: grid; gap: 1.2rem; }
+    .pb-parte legend { padding: 0 .4rem; color: var(--azul-marca); font-weight: 700; }
     .bib-filtros { display: grid; gap: .9rem; grid-template-columns: 1fr 1fr; margin-top: .9rem; }
     @media (min-width: 700px) { .bib-filtros { grid-template-columns: repeat(4, 1fr); } }
     .bib-fotos { display: flex; flex-wrap: wrap; gap: .6rem; margin: .2rem 0 .8rem; }
@@ -100,6 +109,7 @@
 
     <section class="cartao" id="cartao-form" hidden>
       <h2 style="margin-top:0" id="titulo-form">Novo item</h2>
+      <p class="aviso aviso-info" id="no-site" hidden>Este texto está ligado a uma página do site. O que você mudar no nome e no texto muda lá também, na hora.</p>
       <form id="form-item">
         <label>Nome <input name="nome" required maxlength="200" placeholder="Ex.: Noites Santas, versão para enviar"></label>
         <div class="bib-campos tres">
@@ -129,6 +139,33 @@
           <button type="button" class="botao botao-leve" id="cancelar">Cancelar</button>
         </div>
         <p class="aviso" id="aviso-form" role="status"></p>
+      </form>
+    </section>
+
+    <section class="cartao" id="cartao-publicar" hidden>
+      <h2 style="margin-top:0">Publicar no site</h2>
+      <p class="suave">O texto entra na hora na página escolhida. Com a versão “Para todos”, ele entra também na NOVA, o nosso jornal.</p>
+      <form id="form-publicar">
+        <label>Página de <select name="pagina" required></select></label>
+        <fieldset class="pb-parte"><legend>Para astrólogos (o texto original)</legend>
+          <label>Título <input name="titulo" required maxlength="160"></label>
+          <label>Texto <textarea name="texto" required maxlength="20000" rows="12"></textarea></label>
+          <div><strong>Imagem</strong><div class="pb-imagens" data-imagens="imagem"></div>
+            <label>Ou escolha outra <input name="arquivo-imagem" type="file" accept=".jpg,.jpeg,.png,.webp"></label></div>
+        </fieldset>
+        <fieldset class="pb-parte"><legend>Para todos (sem termos técnicos)</legend>
+          <p class="suave" style="margin:0">Opcional. Sem esta versão, o texto aparece só na página da pessoa, e não na NOVA.</p>
+          <label>Título <input name="titulo_dia" maxlength="160"></label>
+          <label>Texto <textarea name="texto_dia" maxlength="20000" rows="8"></textarea></label>
+          <div><strong>Imagem</strong><div class="pb-imagens" data-imagens="imagem_dia"></div>
+            <label>Ou escolha outra <input name="arquivo-imagem_dia" type="file" accept=".jpg,.jpeg,.png,.webp"></label></div>
+        </fieldset>
+        <p class="suave" style="margin:0">Algumas fotos do livro foram feitas por outras pessoas. Use só as que são nossas ou que temos autorização para publicar.</p>
+        <div class="bib-acoes">
+          <button type="submit" class="botao botao-dourado" id="publicar-agora">Publicar agora</button>
+          <button type="button" class="botao botao-leve" id="publicar-cancelar">Cancelar</button>
+        </div>
+        <p class="aviso" id="aviso-publicar" role="status"></p>
       </form>
     </section>
 
@@ -163,16 +200,22 @@
   </main>
 
   <script type="module">
-    import { sessaoAtual } from './js/portal.js?v=20261130-filtros';
+    import { sessaoAtual } from './js/portal.js?v=20261130-foto';
     import { TIPOS, SITUACOES, tenhoBiblioteca, listarItens, criarItem, atualizarItem, conferirArquivo, enviarArquivo, linkDoItem,
-      MARCAS, TEMAS, conferirFoto, linksDasFotos, salvarFotos, lerPacote, trazerPacote } from './js/biblioteca.js?v=20261231-painel';
-    import { criarPainel } from './js/biblioteca-painel.js?v=20261231-painel';
+      MARCAS, TEMAS, conferirFoto, linksDasFotos, salvarFotos, lerPacote, trazerPacote, ligacoes, publicarItem, buscarItem, baixarFoto } from './js/biblioteca.js?v=20261231-unica';
+    import { criarPainel } from './js/biblioteca-painel.js?v=20261231-unica';
+
+    import { prepararImagem, enviarFotoDaPagina, enderecoDaPagina } from './js/paginas-especialistas.js?v=20261229-artigos';
+
+    import { carregarHojePublicado } from './js/hoje-publicado.js?v=20261231-hoje';
 
     const $ = (s) => document.querySelector(s);
+    const TODOS_TIPOS = { ...TIPOS, hoje: '☀️ Página Hoje' }; // estes vêm da própria página, por data (supabase/147): não se editam aqui
     const escapar = (t) => String(t ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
     const semAcento = (t) => String(t ?? '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
     const avisar = (alvo, texto, tipo = '') => { alvo.textContent = texto; alvo.className = tipo ? `aviso aviso-${tipo}` : 'aviso'; };
     const dataBR = (iso) => { const [a, m, d] = iso.split('-').map(Number); return new Date(a, m - 1, d).toLocaleDateString('pt-BR', { day: 'numeric', month: 'short', year: 'numeric' }); };
+    const quando = ({ desde, ate }) => { const f = (d) => d.toLocaleString('pt-BR', { day: 'numeric', month: 'numeric', hour: '2-digit', minute: '2-digit' }).replace(', ', ', às '); return `de ${f(desde)}, até ${f(ate)}`; };
     const opcoes = (obj) => Object.entries(obj).map(([id, nome]) => `<option value="${id}">${escapar(nome)}</option>`).join('');
     const CAMPOS = ['nome', 'tipo', 'tema', 'situacao', 'data', 'autoria', 'link', 'texto', 'observacao'];
     const POR_VEZ = 30;
@@ -180,13 +223,14 @@
     const form = $('#form-item');
     const NOMES = { planetas: 'Planeta ou ponto', signos: 'Signo', casas: 'Casa', aspectos: 'Aspecto' };
     const nomeDaMarca = (g, v) => (g === 'casas' ? `Casa ${v}` : v);
-    let fotosFicam = [];
+    let fotosFicam = [], ligadas = null; // ligadas = páginas e artigos (supabase/144)
+    const artigoDo = (i) => ligadas?.artigos.get(i?.texto_id);
     let itens = [], editando = null, inicial = '', tipoAtivo = '', visiveis = POR_VEZ, salvando = false;
 
     // ---------- Lista, busca e filtros
     function filtrados(semTipo = false, semSituacao = false) {
       const palavras = semAcento($('#busca').value).split(/\s+/).filter(Boolean);
-      const tema = $('#filtro-tema').value, situacao = semSituacao ? '' : $('#filtro-situacao').value;
+      const tema = $('#filtro-tema').value, situacao = semSituacao ? '' : $('#filtro-situacao').value, autoria = $('#filtro-autoria').value;
       const marcas = Object.keys(MARCAS).map((g) => [g, $(`#filtro-${g}`).value]).filter(([, v]) => v);
       // Com planeta, signo, casa ou aspecto escolhido, vem primeiro quem fala mais dele; na busca, quem tem a palavra no nome
       const peso = (i) => marcas.reduce((s, [g, v]) => { const termo = semAcento(nomeDaMarca(g, v)); return s + (semAcento(i.nome).includes(termo) ? 1000 : 0) + i.busca.split(termo).length; }, 0) + palavras.filter((p) => semAcento(i.nome).includes(p)).length * 1000;
@@ -194,12 +238,13 @@
       return itens.filter((i) => {
         if (marcas.some(([g, v]) => !i[g].includes(v))) return false;
         if (situacao ? i.situacao !== situacao : i.situacao === 'arquivado') return false;
+        if (autoria && i.autoria.trim() !== autoria) return false;
         if (tema && semAcento(i.tema.trim()) !== tema) return false;
         if (!semTipo && tipoAtivo && i.tipo !== tipoAtivo) return false;
         return palavras.every((p) => i.busca.includes(p));
       }).sort((a, b) => (pesos ? pesos.get(b.id) - pesos.get(a.id) : 0) || (b.data || b.criado_em.slice(0, 10)).localeCompare(a.data || a.criado_em.slice(0, 10)) || a.nome.localeCompare(b.nome, 'pt-BR'));
     }
-    const preparar = (i) => ({ ...i, fotos: i.fotos || [], ...Object.fromEntries(Object.keys(MARCAS).map((g) => [g, i[g] || []])), busca: semAcento([i.nome, TIPOS[i.tipo], i.tema, i.autoria, i.observacao, i.arquivo_nome, i.texto].join(' ')) });
+    const preparar = (i) => ({ ...i, fotos: i.fotos || [], ...Object.fromEntries(Object.keys(MARCAS).map((g) => [g, i[g] || []])), busca: semAcento([i.nome, TODOS_TIPOS[i.tipo], i.tema, i.autoria, i.observacao, i.arquivo_nome, i.texto, artigoDo(i)?.titulo_dia, artigoDo(i)?.texto_dia].join(' ')) });
     // "todos os signos" no lugar da lista inteira
     const resumoMarcas = (i) => Object.keys(MARCAS).filter((g) => i[g].length).map((g) =>
       g === 'signos' && i[g].length === 12 ? 'Todos os signos' : g === 'casas' && i[g].length === 12 ? 'Todas as casas'
@@ -211,18 +256,25 @@
     }
     function cartao(i) {
       const link = /^https?:\/\//i.test(i.link) ? i.link : '';
+      const art = artigoDo(i), doSite = art ? [art.imagem_url, art.imagem_dia_url].filter(Boolean) : [], pagina = art && ligadas.paginas.find((p) => p.cliente_id === art.cliente_id);
       return `<li class="bib-item" data-id="${escapar(i.id)}">
         <h3>${escapar(i.nome)}</h3>
-        <div class="bib-etiquetas"><span>${escapar(TIPOS[i.tipo] || i.tipo)}</span>${i.tema ? `<span>${escapar(i.tema)}</span>` : ''}
+        <div class="bib-etiquetas"><span>${escapar(TODOS_TIPOS[i.tipo] || i.tipo)}</span>${i.tema ? `<span>${escapar(i.tema)}</span>` : ''}
           <span class="st-${escapar(i.situacao)}">${escapar(SITUACOES[i.situacao] || i.situacao)}</span>${i.data ? `<span>${escapar(dataBR(i.data))}</span>` : ''}${i.autoria ? `<span>${escapar(i.autoria)}</span>` : ''}</div>
         ${resumoMarcas(i) ? `<p class="bib-marcas">${escapar(resumoMarcas(i))}</p>` : ''}
-        ${i.fotos.length ? `<div class="bib-fotos">${i.fotos.map((f, n) => `<a target="_blank" rel="noopener noreferrer"><img data-foto="${escapar(f)}" alt="Foto ${n + 1} de ${escapar(i.nome)}" loading="lazy"></a>`).join('')}</div>` : ''}
+        ${art ? `<div class="bib-onde">${art.no_ar ? `<a href="${escapar(enderecoDaPagina(art.endereco))}#texto-${escapar(art.id)}" target="_blank" rel="noopener">📰 No ar na página de ${escapar(art.nome)} ↗</a>
+          ${art.na_nova ? '<span>★ Está na NOVA</span>' : `<span class="suave">Fora da NOVA: ${art.texto_dia ? 'a versão “Para todos” espera aprovação' : 'falta a versão “Para todos”'}</span>`}` : `<span class="suave">Está fora do ar, na página de ${escapar(art.nome)}</span>`}</div>` : ''}
+        ${i.tipo === 'hoje' ? `<div class="bib-onde"><a href="hoje/" target="_blank" rel="noopener">☀️ Página Hoje ↗</a>${i.desde ? `<span>No ar ${escapar(quando(i))}</span>` : ''}${i.mudouDepois ? '<span class="suave">Este é o texto que saiu nesta data. Depois, ele foi melhorado.</span>' : ''}</div>` : ''}
+        ${i.fotos.length || doSite.length ? `<div class="bib-fotos">${doSite.map((u) => `<a href="${escapar(u)}" target="_blank" rel="noopener noreferrer"><img src="${escapar(u)}" alt="Imagem de ${escapar(i.nome)} no site" loading="lazy"></a>`).join('')}${i.fotos.map((f, n) => `<a target="_blank" rel="noopener noreferrer"><img data-foto="${escapar(f)}" alt="Foto ${n + 1} de ${escapar(i.nome)}" loading="lazy"></a>`).join('')}</div>` : ''}
         ${i.texto ? `<details data-texto><summary>Ler o texto</summary><div class="bib-texto"></div></details>` : ''}
+        ${art?.texto_dia ? '<details data-texto="todos"><summary>Ler a versão “Para todos”</summary><div class="bib-texto"></div></details>' : ''}
         ${i.observacao ? `<details><summary>Observações</summary><div class="bib-texto">${escapar(i.observacao)}</div></details>` : ''}
         <div class="bib-acoes">
           ${i.texto ? '<button type="button" class="botao botao-leve botao-pequeno" data-fazer="copiar">📋 Copiar texto</button>' : ''}
           ${i.arquivo_caminho ? `<button type="button" class="botao botao-leve botao-pequeno" data-fazer="baixar" title="${escapar(i.arquivo_nome)}">⬇️ Baixar arquivo</button>` : ''}
-          <button type="button" class="botao botao-leve botao-pequeno" data-fazer="editar">✏️ Editar</button>
+          ${i.tipo !== 'hoje' ? '<button type="button" class="botao botao-leve botao-pequeno" data-fazer="editar">✏️ Editar</button>' : i.video ? '' : '<a href="filtros.html" target="_blank" rel="noopener">✏️ Melhorar daqui para a frente ↗</a>'}
+          ${i.tipo !== 'hoje' && !i.texto_id && i.texto && ligadas?.paginas.length ? '<button type="button" class="botao botao-leve botao-pequeno" data-fazer="publicar">📰 Publicar</button>' : ''}
+          ${pagina ? `<a href="minha-pagina.html${pagina.minha ? '' : `?de=${escapar(pagina.cliente_id)}`}#cartao-textos">Imagem, data e versão “Para todos” ↗</a>` : ''}
           ${link ? `<a href="${escapar(link)}" target="_blank" rel="noopener noreferrer">Abrir link ↗</a>` : ''}
         </div></li>`;
     }
@@ -237,14 +289,14 @@
       painel.desenhar(filtrados(), filtrados(false, true));
       const semTipo = filtrados(true);
       const conta = (t) => semTipo.filter((i) => i.tipo === t).length;
-      $('#tipos').innerHTML = [['', 'Todos', semTipo.length], ...Object.entries(TIPOS).map(([id, nome]) => [id, nome, conta(id)])]
+      $('#tipos').innerHTML = [['', 'Todos', semTipo.length], ...Object.entries(TODOS_TIPOS).filter(([id]) => id !== 'hoje' || itens.some((i) => i.tipo === 'hoje')).map(([id, nome]) => [id, nome, conta(id)])]
         .map(([id, nome, n]) => `<button type="button" data-tipo="${id}" aria-pressed="${id === tipoAtivo}">${escapar(nome)} (${n})</button>`).join('');
       const lista = filtrados();
       $('#total').textContent = !itens.length ? '' : lista.length === 1 ? '1 item' : `${lista.length} itens`;
       $('#lista').innerHTML = lista.slice(0, visiveis).map(cartao).join('') || `<li class="suave">${itens.length
         ? 'Nada encontrado com esses filtros.' : 'A biblioteca ainda está vazia. Clique em “Novo item” para guardar o primeiro.'}</li>`;
       $('#mais').hidden = lista.length <= visiveis;
-      $('#limpar').hidden = !['#busca', '#filtro-tema', '#filtro-situacao', ...Object.keys(MARCAS).map((g) => `#filtro-${g}`)].some((s) => $(s).value) && !tipoAtivo;
+      $('#limpar').hidden = !['#busca', '#filtro-tema', '#filtro-situacao', '#filtro-autoria', ...Object.keys(MARCAS).map((g) => `#filtro-${g}`)].some((s) => $(s).value) && !tipoAtivo;
       mostrarFotos($('#lista'));
     }
     function desenharFiltros() {
@@ -252,6 +304,9 @@
       const atual = $('#filtro-tema').value;
       $('#filtro-tema').innerHTML = '<option value="">Todos</option>' + temas.map(([id, nome]) => `<option value="${escapar(id)}">${escapar(nome)}</option>`).join('');
       $('#filtro-tema').value = temas.some(([id]) => id === atual) ? atual : '';
+      const autores = [...new Set(itens.map((i) => i.autoria.trim()).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'pt-BR')), autor = $('#filtro-autoria').value;
+      $('#filtro-autoria').innerHTML = '<option value="">Todos</option>' + autores.map((a) => `<option value="${escapar(a)}">${escapar(a)}</option>`).join('');
+      $('#filtro-autoria').value = autores.includes(autor) ? autor : '';
       $('#temas').innerHTML = [...new Set([...TEMAS, ...temas.map(([, nome]) => nome)])].map((nome) => `<option value="${escapar(nome)}"></option>`).join('');
     }
     function guardar(item) {
@@ -260,8 +315,13 @@
       desenharFiltros(); desenhar();
       return novo;
     }
+    // Os textos guardados e, junto, o que já saiu na página Hoje. Se ela não responder, a Biblioteca abre do mesmo jeito
+    async function carregar() {
+      const [guardados, hoje] = await Promise.all([listarItens(), carregarHojePublicado().catch((e) => { console.error(e); return null; })]);
+      itens = [...guardados, ...(hoje || [])].map(preparar);
+    }
     const recomecar = () => { visiveis = POR_VEZ; desenhar(); };
-    $('#filtros-marcas').innerHTML = Object.entries(MARCAS).map(([g, vs]) => `<label>${NOMES[g]} <select id="filtro-${g}"><option value="">Todos</option>${vs.map((v) => `<option value="${v}">${nomeDaMarca(g, v)}</option>`).join('')}</select></label>`).join('');
+    $('#filtros-marcas').innerHTML = Object.entries(MARCAS).map(([g, vs]) => `<label>${NOMES[g]} <select id="filtro-${g}"><option value="">Todos</option>${vs.map((v) => `<option value="${v}">${nomeDaMarca(g, v)}</option>`).join('')}</select></label>`).join('') + '<label>Autor <select id="filtro-autoria"></select></label>';
     $('#filtros-marcas').addEventListener('change', recomecar);
     $('#limpar').addEventListener('click', () => { $('#busca').value = ''; tipoAtivo = ''; document.querySelectorAll('#cartao-lista select').forEach((s) => { s.value = ''; }); recomecar(); });
     $('#busca').addEventListener('input', recomecar);
@@ -273,7 +333,8 @@
     $('#lista').addEventListener('toggle', (e) => {
       const d = e.target;
       if (!d.matches?.('[data-texto]') || !d.open) return;
-      d.querySelector('.bib-texto').textContent = itens.find((i) => i.id === d.closest('[data-id]').dataset.id)?.texto || '';
+      const i = itens.find((x) => x.id === d.closest('[data-id]').dataset.id);
+      d.querySelector('.bib-texto').textContent = (d.dataset.texto ? `${artigoDo(i)?.titulo_dia || ''}\n\n${artigoDo(i)?.texto_dia || ''}`.trim() : i?.texto) || '';
     }, true);
 
     // ---------- Formulário
@@ -290,13 +351,17 @@
     const ler = () => Object.fromEntries(CAMPOS.map((c) => [c, form.elements[c].value]));
     const retrato = () => JSON.stringify([ler(), form.elements.arquivo.files[0]?.name || '', lerMarcas(), fotosFicam, form.elements.fotos.files.length]);
     const mudou = () => !$('#cartao-form').hidden && retrato() !== inicial;
-    const podeSair = () => !salvando && (!mudou() || confirm('Você tem mudanças que ainda não foram salvas. Quer sair sem salvar?'));
+    const podeSair = () => !salvando && ((!mudou() && !mudouPub()) || confirm('Você tem mudanças que ainda não foram salvas. Quer sair sem salvar?'));
     function abrirForm(item, tipoNovo = '') {
       editando = item;
       form.reset();
-      const valores = item || { tipo: tipoNovo || tipoAtivo || 'publicacao', situacao: 'guardado', autoria: 'Mara Muniz' };
+      const valores = item || { tipo: tipoNovo || (tipoAtivo !== 'hoje' && tipoAtivo) || 'publicacao', situacao: 'guardado', autoria: 'Mara Muniz' };
       CAMPOS.forEach((c) => { form.elements[c].value = valores[c] ?? ''; });
       document.querySelectorAll('#marcas-campos input').forEach((c) => { c.checked = !!item?.[c.dataset.grupo].includes(c.value); });
+      // "Publicado" vem do site: não se escolhe à mão (sem o SQL 144, continua como era)
+      const noSite = !!artigoDo(item) && item.situacao === 'usado', publicado = form.elements.situacao.querySelector('[value="usado"]');
+      form.elements.situacao.disabled = noSite; publicado.disabled = !!ligadas && !noSite && item?.situacao !== 'usado';
+      $('#no-site').hidden = !artigoDo(item);
       contarMarcas(); $('#marcas-form').open = false;
       fotosFicam = [...(item?.fotos || [])]; desenharFotosDoForm();
       $('#titulo-form').textContent = item ? 'Editar item' : 'Novo item';
@@ -307,10 +372,57 @@
       $('#cartao-form').scrollIntoView({ block: 'start' });
       form.elements.nome.focus({ preventScroll: true });
     }
+    // ---------- Publicar no site
+    const formPub = $('#form-publicar');
+    let publicando = null, inicialPub = '';
+    const retratoPub = () => JSON.stringify([...new FormData(formPub)].map(([k, v]) => [k, v instanceof File ? v.name : v]));
+    const mudouPub = () => !$('#cartao-publicar').hidden && retratoPub() !== inicialPub;
+    const fecharPub = () => { $('#cartao-publicar').hidden = true; publicando = null; formPub.reset(); };
+    function abrirPub(item) {
+      publicando = item; formPub.reset();
+      const e = formPub.elements, dono = ligadas.paginas.find((p) => p.nome === item.autoria.trim());
+      e.pagina.innerHTML = `${dono ? '' : '<option value="">Escolha…</option>'}${ligadas.paginas.map((p) => `<option value="${escapar(p.cliente_id)}">${escapar(p.nome)}${p.no_ar ? '' : ' (página ainda fora do ar)'}</option>`).join('')}`;
+      if (dono) e.pagina.value = dono.cliente_id;
+      e.titulo.value = item.nome.slice(0, 160); e.texto.value = item.texto;
+      for (const alvo of formPub.querySelectorAll('[data-imagens]')) {
+        const n = alvo.dataset.imagens;
+        alvo.innerHTML = `<label><input type="radio" name="${n}" value="" checked>Sem imagem</label>${item.fotos.map((f, k) => `<label><img data-foto="${escapar(f)}" alt="Foto ${k + 1}"><span><input type="radio" name="${n}" value="${escapar(f)}"> Foto ${k + 1}</span></label>`).join('')}`;
+        mostrarFotos(alvo);
+      }
+      avisar($('#aviso-publicar'), item.texto.trim().length > 20000 ? 'Este texto passa de 20.000 letras, o limite de um artigo. Encurte antes de publicar.' : '', item.texto.trim().length > 20000 ? 'erro' : '');
+      $('#cartao-publicar').hidden = false; inicialPub = retratoPub();
+      $('#cartao-publicar').scrollIntoView({ block: 'start' }); e.pagina.focus({ preventScroll: true });
+    }
+    $('#publicar-cancelar').addEventListener('click', () => { if (podeSair()) fecharPub(); });
+    formPub.addEventListener('submit', async (ev) => {
+      ev.preventDefault();
+      if (salvando || !publicando) return;
+      const e = formPub.elements, pagina = ligadas.paginas.find((p) => p.cliente_id === e.pagina.value), alvo = $('#aviso-publicar');
+      const v = Object.fromEntries(['titulo', 'texto', 'titulo_dia', 'texto_dia'].map((c) => [c, e[c].value.trim()]));
+      const arquivos = ['arquivo-imagem', 'arquivo-imagem_dia'].map((n) => e[n].files[0]).filter(Boolean);
+      const problema = !pagina ? 'Escolha a página.' : !v.titulo || !v.texto ? 'Falta o título ou o texto.' : v.texto.length > 20000 ? 'O texto pode ter até 20.000 letras.'
+        : v.titulo_dia && !v.texto_dia ? 'Falta o texto da versão “Para todos”.' : arquivos.map(conferirFoto).find(Boolean) || '';
+      if (problema) return avisar(alvo, problema, 'erro');
+      if (!confirm(`Publicar “${v.titulo}” na página de ${pagina.nome}${v.texto_dia ? '' : ', sem a versão “Para todos”'}?`)) return;
+      salvando = true; $('#publicar-agora').disabled = $('#publicar-cancelar').disabled = true; avisar(alvo, 'Publicando…', 'info');
+      try {
+        for (const n of ['imagem', 'imagem_dia']) {
+          const arquivo = e[`arquivo-${n}`].files[0], foto = n === 'imagem_dia' && !v.texto_dia ? null : arquivo || (e[n].value && await baixarFoto(e[n].value));
+          v[`${n}_url`] = foto ? await enviarFotoDaPagina(await prepararImagem(foto), pagina.cliente_id) : '';
+        }
+        const id = publicando.id, r = await publicarItem(id, pagina.cliente_id, v);
+        fecharPub();
+        const nova = await Promise.all([buscarItem(id), ligacoes()]).catch(() => null);
+        if (nova) { ligadas = nova[1]; guardar(nova[0]); }
+        avisar($('#aviso'), `✓ Publicado na página de ${pagina.nome}: ${v.titulo}.${!nova ? ' Recarregue a página para ver a mudança.' : ''}${r.pedido ? ` A versão “Para todos” ${pagina.direto ? 'já está no ar e tem 7 dias para ser aprovada' : 'entra quando for aprovada'}.${r.avisada ? '' : ' O e-mail de aviso não saiu: avise pelo WhatsApp.'}` : ''}`, 'ok');
+        $('#aviso').scrollIntoView({ block: 'center' });
+      } catch (erro) { console.error(erro); avisar(alvo, erro.message, 'erro'); }
+      finally { salvando = false; $('#publicar-agora').disabled = $('#publicar-cancelar').disabled = false; }
+    });
     function fecharForm() { $('#cartao-form').hidden = true; editando = null; inicial = ''; form.reset(); }
-    $('#novo').addEventListener('click', () => { if (podeSair()) { avisar($('#aviso'), ''); abrirForm(null); } });
+    $('#novo').addEventListener('click', () => { if (podeSair()) { avisar($('#aviso'), ''); fecharPub(); abrirForm(null); } });
     $('#cancelar').addEventListener('click', () => { if (podeSair()) fecharForm(); });
-    window.addEventListener('beforeunload', (e) => { if (salvando || mudou()) e.preventDefault(); });
+    window.addEventListener('beforeunload', (e) => { if (salvando || mudou() || mudouPub()) e.preventDefault(); });
 
     form.addEventListener('submit', async (e) => {
       e.preventDefault();
@@ -352,7 +464,8 @@
       const b = e.target.closest('[data-fazer]');
       const item = b && itens.find((i) => i.id === b.closest('[data-id]').dataset.id);
       if (!item) return;
-      if (b.dataset.fazer === 'editar') { if (podeSair()) { avisar($('#aviso'), ''); abrirForm(item); } return; }
+      if (b.dataset.fazer === 'editar') { if (podeSair()) { avisar($('#aviso'), ''); fecharPub(); abrirForm(item); } return; }
+      if (b.dataset.fazer === 'publicar') { if (podeSair()) { avisar($('#aviso'), ''); fecharForm(); abrirPub(item); } return; }
       const antes = b.textContent; b.disabled = true;
       try {
         if (b.dataset.fazer === 'copiar') { await navigator.clipboard.writeText(item.texto); b.textContent = '✓ Copiado'; }
@@ -373,7 +486,7 @@
       try {
         const pacote = lerPacote(await arquivo.text());
         const c = await trazerPacote(pacote, await listarItens(), (n, total) => avisar(alvo, `Trazendo: ${n} de ${total}. Deixe esta página aberta.`, 'info'));
-        itens = (await listarItens()).map(preparar);
+        await carregar();
         desenharFiltros(); recomecar();
         avisar(alvo, `${c.falhas.length ? '' : '✓ Pronto. '}${c.novos} textos novos e ${c.fotos} fotos.${c.repetidos ? ` ${c.repetidos} já estavam aqui.` : ''}${c.falhas.length
           ? ` Faltaram ${c.falhas.length}: clique de novo em “Trazer para a biblioteca”, que continua de onde parou.` : ''}`, c.falhas.length ? 'erro' : 'ok');
@@ -393,7 +506,8 @@
         if (acesso === null) avisar($('#aviso'), 'A biblioteca ainda não foi ativada: falta rodar o SQL 057.', 'info');
         else if (!acesso) avisar($('#aviso'), 'Esta página é só para o Felipe e a Mara.', 'erro');
         else {
-          itens = (await listarItens()).map(preparar);
+          ligadas = await ligacoes();
+          await carregar();
           desenharFiltros(); desenhar();
           $('#novo').hidden = false; $('#cartao-lista').hidden = false; $('#cartao-painel').hidden = false; $('#cartao-pacote').hidden = false;
           avisar($('#aviso'), '');

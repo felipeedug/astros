@@ -112,7 +112,7 @@ function pagina(a) {
   </header>
 
   <main class="v-corpo"><div class="n-corpo">
-    <div class="n-artigo" data-artigo="${escapar(a.id)}" data-endereco="${escapar(p.endereco)}"><a class="n-voltar" href="../../nova.html">← Voltar para a Nova</a>
+    <div class="n-artigo" data-artigo="${escapar(a.id)}" data-endereco="${escapar(p.endereco)}"><a class="n-voltar" href="../../nova.html">← Voltar para a NOVA</a>
       <article class="n-folha">${a.imagem ? `<img src="${escapar(a.imagem)}" alt="Imagem do artigo ${escapar(a.titulo)}">` : ''}
         <div class="n-texto"><time class="n-data" datetime="${a.data}">${dia(a.data)}</time><h1>${escapar(a.titulo)}</h1>
           ${textoFormatado(a.texto).replace(/<(\/?)h3>/g, '<$1h2>')}
@@ -177,10 +177,10 @@ ${cartao}  <script>location.replace(${JSON.stringify(destino)});</script>
 // Artigo que saiu do ar (apagado, ou a versão voltou para aprovação): o texto sai daqui também, e o link antigo leva para a Nova
 const noAr = new Set(artigos.map((a) => a.id));
 for (const [id, nome] of Object.entries(lista)) {
-  if (!noAr.has(id)) await escrever(`artigos/${nome}/index.html`, `${cabeca('Nova', `  <meta name="robots" content="noindex">
+  if (!noAr.has(id)) await escrever(`artigos/${nome}/index.html`, `${cabeca('NOVA', `  <meta name="robots" content="noindex">
   <meta http-equiv="refresh" content="0; url=../../nova.html">
 </head>`)}
-<body><p><a href="../../nova.html">Abrir a Nova, o nosso jornal</a></p></body>
+<body><p><a href="../../nova.html">Abrir a NOVA, o nosso jornal</a></p></body>
 </html>
 `);
 }

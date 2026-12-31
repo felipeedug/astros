@@ -1016,6 +1016,14 @@ export async function salvarTextosDosFiltros(valor) {
   falha(error, 'Não foi possível salvar os textos.');
 }
 
+// Guarda os textos da página Hoje como estão agora: cada data fica com o texto que saiu nela (supabase/147).
+// Sem mudança, o banco não guarda de novo. false = não guardou (a Biblioteca tenta de novo quando for aberta).
+export async function guardarVersaoDeHoje(textos) {
+  const { error } = await supabase.rpc('guardar_versao_de_hoje', { p_textos: textos });
+  if (error) console.warn('A versão dos textos de Hoje não foi guardada:', error);
+  return !error;
+}
+
 // Quem se cadastrou a partir de uma data (para as boas-vindas do vídeo "Bom dia"). Só a administração.
 export async function novosMembros(desde) {
   if (!configurado) return [];

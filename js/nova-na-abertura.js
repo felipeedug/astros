@@ -1,4 +1,4 @@
-// Nova na página da comunidade (Felipe, 31/12/2026): os três artigos mais novos, logo depois da abertura.
+// NOVA na página da comunidade (Felipe, 31/12/2026): os três artigos mais novos, logo depois da abertura.
 // O HTML já traz três artigos escritos; este arquivo troca pelos mais novos. Se o banco não responder, eles ficam.
 // O primeiro é o mais novo de todos; depois, o mais novo de cada outra pessoa, para a capa não ficar com uma só.
 import { supabase, escapar, textosDaEspecialista } from './paginas-especialistas.js?v=20261229-artigos';
