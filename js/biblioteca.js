@@ -88,3 +88,85 @@ export async function linkDoItem(item) {
   if (error) throw new Error('Não foi possível baixar o arquivo. Tente de novo.');
   return data.signedUrl;
 }
+
+// ---------- Fotos e filtros (supabase/142)
+export const MARCAS = {
+  planetas: ['Sol', 'Lua', 'Mercúrio', 'Vênus', 'Marte', 'Júpiter', 'Saturno', 'Urano', 'Netuno', 'Plutão', 'Quíron', 'Lilith', 'Asteroides', 'Nodos Lunares', 'Ascendente', 'Roda da Fortuna'],
+  signos: ['Áries', 'Touro', 'Gêmeos', 'Câncer', 'Leão', 'Virgem', 'Libra', 'Escorpião', 'Sagitário', 'Capricórnio', 'Aquário', 'Peixes'],
+  casas: ['1', '2', '3', '4', '5', '6', '7', '8', '9', '10', '11', '12'],
+  aspectos: ['Conjunção', 'Sextil', 'Quadratura', 'Trígono', 'Oposição', 'Quincúncio', 'Yod']
+};
+export const TEMAS = ['Fundamentos da Astrologia', 'Signos', 'Planetas', 'Planetas nos signos', 'Casas', 'Lua', 'Previsões e técnicas', 'Amor e família',
+  'Trabalho e dinheiro', 'Autoconhecimento', 'Espiritualidade', 'Saúde e bem-estar', 'Datas e festas', 'Mitos e deuses', 'Cultura e curiosidades'];
+const IMAGENS = ['jpg', 'jpeg', 'png', 'webp'];
+const pastaFotos = () => supabase.storage.from('biblioteca');
+
+export function conferirFoto(arquivo) {
+  return IMAGENS.includes(extensao(arquivo.name)) ? conferirArquivo(arquivo) : `“${arquivo.name}” não é uma foto aceita. Use JPG, PNG ou WebP.`;
+}
+
+// Endereços que valem por 1 hora, para mostrar na página: { caminho: endereço }
+export async function linksDasFotos(caminhos) {
+  if (!caminhos.length) return {};
+  const { data, error } = await pastaFotos().createSignedUrls(caminhos, 3600);
+  if (error) { console.error(error); return {}; }
+  return Object.fromEntries(data.filter((d) => d.signedUrl).map((d) => [d.path, d.signedUrl]));
+}
+
+// Envia as novas, grava a lista no item e só então apaga as que foram tiradas
+export async function salvarFotos(item, ficam, novas) {
+  const subiram = [];
+  try {
+    for (const arquivo of novas) {
+      const ext = extensao(arquivo.name), caminho = `${item.id}/${crypto.randomUUID()}.${ext}`;
+      const { error } = await pastaFotos().upload(caminho, arquivo, { contentType: ARQUIVOS[ext], upsert: false });
+      if (error) { console.error(error); throw new Error('A foto não foi enviada. Confira a internet e tente de novo.'); }
+      subiram.push(caminho);
+    }
+    const salvo = await atualizarItem(item.id, item.atualizado_em, { fotos: [...ficam, ...subiram] });
+    const sairam = (item.fotos || []).filter((c) => !ficam.includes(c));
+    if (sairam.length) await pastaFotos().remove(sairam).catch((e) => console.error(e));
+    return salvo;
+  } catch (erro) {
+    if (subiram.length) await pastaFotos().remove(subiram).catch(() => {});
+    throw erro;
+  }
+}
+
+// ---------- Trazer um arquivo com muitos textos e fotos de uma vez
+export function lerPacote(texto) {
+  let p;
+  try { p = JSON.parse(texto); } catch { throw new Error('Não consegui ler este arquivo. Confira se é o arquivo da coletânea.'); }
+  if (p?.formato !== 'biblioteca-entre-estrelas' || !Array.isArray(p.itens) || !p.itens.length) throw new Error('Este não é o arquivo da coletânea.');
+  return p;
+}
+const paraFoto = (b64) => new Blob([Uint8Array.from(atob(b64), (c) => c.charCodeAt(0))], { type: 'image/jpeg' });
+
+// Quem já está na biblioteca não muda. Se parar no meio, é só repetir: continua de onde parou
+export async function trazerPacote(pacote, existentes, aoAndar = () => {}) {
+  const jaTem = new Map(existentes.filter((i) => i.origem).map((i) => [i.origem, i]));
+  const fila = [...pacote.itens], conta = { novos: 0, repetidos: 0, fotos: 0, falhas: [] };
+  let feitos = 0;
+  async function um({ fotos = [], ...campos }) {
+    let item = jaTem.get(campos.origem);
+    if (item && (item.fotos?.length || !fotos.length)) { conta.repetidos++; return; }
+    if (!item) { item = await criarItem(campos); conta.novos++; } else conta.repetidos++;
+    if (!fotos.length) return;
+    const caminhos = [];
+    for (const [n, f] of fotos.entries()) {
+      const caminho = `${item.id}/livro-${n + 1}.jpg`;
+      const { error } = await pastaFotos().upload(caminho, paraFoto(f), { contentType: 'image/jpeg', upsert: false });
+      if (error && !/exists|duplicate/i.test(`${error.message} ${error.error || ''}`)) throw new Error(error.message);
+      caminhos.push(caminho);
+    }
+    await atualizarItem(item.id, item.atualizado_em, { fotos: caminhos });
+    conta.fotos += caminhos.length;
+  }
+  await Promise.all(Array.from({ length: 4 }, async () => {
+    for (let item; (item = fila.shift());) {
+      try { await um(item); } catch (e) { console.error(item.origem, e); conta.falhas.push(item.nome); }
+      aoAndar(++feitos, pacote.itens.length);
+    }
+  }));
+  return conta;
+}

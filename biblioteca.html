@@ -36,6 +36,20 @@
     .bib-texto { max-height: 26rem; margin: .6rem 0 0; padding: 1rem; overflow: auto; border-radius: 10px; background: #F7F3EE; color: #2C3E50; line-height: 1.6; white-space: pre-wrap; overflow-wrap: anywhere; }
     .bib-item .bib-acoes a { color: var(--azul-marca); font-weight: 600; overflow-wrap: anywhere; }
     #form-item:not([hidden]) { display: grid; gap: 1rem; }
+    .bib-filtros { display: grid; gap: .9rem; grid-template-columns: 1fr 1fr; margin-top: .9rem; }
+    @media (min-width: 700px) { .bib-filtros { grid-template-columns: repeat(4, 1fr); } }
+    .bib-fotos { display: flex; flex-wrap: wrap; gap: .6rem; margin: .2rem 0 .8rem; }
+    .bib-fotos a, .bib-fotos figure { display: block; margin: 0; }
+    .bib-fotos img { display: block; width: auto; max-width: 100%; height: 150px; border-radius: 10px; background: #EEF2F6; object-fit: contain; }
+    .bib-marcas { margin: 0 0 .7rem; color: #2C3E50; font-size: .88rem; line-height: 1.5; }
+    .bib-marcas-form { padding: .8rem 1rem; border: 1px solid var(--linha); border-radius: 12px; }
+    .bib-marcas-form summary { color: var(--azul-marca); font-weight: 700; cursor: pointer; }
+    .bib-marcas-form fieldset { margin: .9rem 0 0; padding: 0; border: 0; }
+    .bib-marcas-form legend { padding: 0; margin-bottom: .35rem; color: var(--azul-marca); font-size: .88rem; font-weight: 700; }
+    .bib-opcoes { display: flex; flex-wrap: wrap; gap: .4rem; }
+    .bib .bib-opcoes label { display: inline-flex; gap: .4rem; align-items: center; min-height: 40px; padding: .3rem .75rem; border: 1px solid rgba(44,62,80,.28); border-radius: 999px; font-weight: 500; cursor: pointer; }
+    .bib .bib-opcoes label:has(input:checked) { background: #E4EBF3; border-color: #1E3A5F; font-weight: 700; }
+    .bib .bib-opcoes input { width: auto; }
   </style>
 </head>
 <body>
@@ -72,8 +86,14 @@
           <label>De quem é <input name="autoria" maxlength="120"></label>
         </div>
         <label>Link <input name="link" type="url" maxlength="1000" placeholder="https://… (Instagram, YouTube, OneDrive)"></label>
+        <details class="bib-marcas-form" id="marcas-form"><summary id="marcas-resumo">Planetas, signos, casas e aspectos</summary><div id="marcas-campos"></div></details>
         <label>Texto <textarea name="texto" maxlength="200000" placeholder="Cole o texto aqui. Assim, ele também aparece na busca."></textarea></label>
         <label>Observações <textarea name="observacao" rows="3" maxlength="5000" placeholder="Ex.: onde já foi usado, fontes, direitos ou o que falta revisar"></textarea></label>
+        <div>
+          <div class="bib-fotos" id="fotos-atuais"></div>
+          <label>Colocar fotos <input name="fotos" type="file" accept=".jpg,.jpeg,.png,.webp" multiple>
+            <small class="suave">Elas aparecem junto do texto. Pode escolher mais de uma.</small></label>
+        </div>
         <label>Arquivo <small class="suave" id="arquivo-atual"></small>
           <input name="arquivo" type="file" accept=".pdf,.doc,.docx,.pptx,.txt,.jpg,.jpeg,.png,.webp,.mp3,.m4a,.ogg">
           <small class="suave">PDF, Word, PowerPoint, TXT, imagem ou áudio, até 25 MB. O conteúdo do arquivo não entra na busca.</small></label>
@@ -91,16 +111,28 @@
         <label>Tema <select id="filtro-tema"></select></label>
         <label>Situação <select id="filtro-situacao"></select></label>
       </div>
+      <div class="bib-filtros" id="filtros-marcas"></div>
       <div class="bib-tipos" id="tipos" role="group" aria-label="Filtrar por tipo"></div>
-      <p class="suave" id="total" role="status"></p>
+      <div class="bib-acoes"><p class="suave" id="total" role="status" style="margin:.4rem 0"></p>
+        <button type="button" class="botao botao-leve botao-pequeno" id="limpar" hidden>Limpar filtros</button></div>
       <ul class="bib-lista" id="lista"></ul>
       <button type="button" class="botao botao-leve" id="mais" hidden>Mostrar mais</button>
+    </section>
+
+    <section class="cartao" id="cartao-pacote" hidden>
+      <details><summary style="color:var(--azul-marca);font-weight:700;cursor:pointer">📦 Trazer muitos textos de uma vez</summary>
+        <p class="suave">Escolha o arquivo da coletânea. Os textos e as fotos entram juntos, e nada do que já está aqui é mudado.</p>
+        <div class="bib-acoes"><input type="file" id="pacote" accept=".json" aria-label="Arquivo da coletânea" style="max-width:26rem">
+          <button type="button" class="botao botao-dourado" id="trazer">Trazer para a biblioteca</button></div>
+        <p class="aviso" id="aviso-pacote" role="status"></p>
+      </details>
     </section>
   </main>
 
   <script type="module">
     import { sessaoAtual } from './js/portal.js?v=20261130-filtros';
-    import { TIPOS, SITUACOES, tenhoBiblioteca, listarItens, criarItem, atualizarItem, conferirArquivo, enviarArquivo, linkDoItem } from './js/biblioteca.js?v=20261130-biblioteca';
+    import { TIPOS, SITUACOES, tenhoBiblioteca, listarItens, criarItem, atualizarItem, conferirArquivo, enviarArquivo, linkDoItem,
+      MARCAS, TEMAS, conferirFoto, linksDasFotos, salvarFotos, lerPacote, trazerPacote } from './js/biblioteca.js?v=20261231-fotos';
 
     const $ = (s) => document.querySelector(s);
     const escapar = (t) => String(t ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -112,26 +144,45 @@
     const POR_VEZ = 30;
 
     const form = $('#form-item');
+    const NOMES = { planetas: 'Planeta ou ponto', signos: 'Signo', casas: 'Casa', aspectos: 'Aspecto' };
+    const nomeDaMarca = (g, v) => (g === 'casas' ? `Casa ${v}` : v);
+    let fotosFicam = [];
     let itens = [], editando = null, inicial = '', tipoAtivo = '', visiveis = POR_VEZ, salvando = false;
 
     // ---------- Lista, busca e filtros
     function filtrados(semTipo = false) {
       const palavras = semAcento($('#busca').value).split(/\s+/).filter(Boolean);
       const tema = $('#filtro-tema').value, situacao = $('#filtro-situacao').value;
+      const marcas = Object.keys(MARCAS).map((g) => [g, $(`#filtro-${g}`).value]).filter(([, v]) => v);
+      // Com planeta, signo, casa ou aspecto escolhido, vem primeiro quem fala mais dele; na busca, quem tem a palavra no nome
+      const peso = (i) => marcas.reduce((s, [g, v]) => { const termo = semAcento(nomeDaMarca(g, v)); return s + (semAcento(i.nome).includes(termo) ? 1000 : 0) + i.busca.split(termo).length; }, 0) + palavras.filter((p) => semAcento(i.nome).includes(p)).length * 1000;
+      const pesos = marcas.length || palavras.length ? new Map(itens.map((i) => [i.id, peso(i)])) : null;
       return itens.filter((i) => {
+        if (marcas.some(([g, v]) => !i[g].includes(v))) return false;
         if (situacao ? i.situacao !== situacao : i.situacao === 'arquivado') return false;
         if (tema && semAcento(i.tema.trim()) !== tema) return false;
         if (!semTipo && tipoAtivo && i.tipo !== tipoAtivo) return false;
         return palavras.every((p) => i.busca.includes(p));
-      }).sort((a, b) => (b.data || b.criado_em.slice(0, 10)).localeCompare(a.data || a.criado_em.slice(0, 10)) || a.nome.localeCompare(b.nome, 'pt-BR'));
+      }).sort((a, b) => (pesos ? pesos.get(b.id) - pesos.get(a.id) : 0) || (b.data || b.criado_em.slice(0, 10)).localeCompare(a.data || a.criado_em.slice(0, 10)) || a.nome.localeCompare(b.nome, 'pt-BR'));
     }
-    const preparar = (i) => ({ ...i, busca: semAcento([i.nome, TIPOS[i.tipo], i.tema, i.autoria, i.observacao, i.arquivo_nome, i.texto].join(' ')) });
+    const preparar = (i) => ({ ...i, fotos: i.fotos || [], ...Object.fromEntries(Object.keys(MARCAS).map((g) => [g, i[g] || []])), busca: semAcento([i.nome, TIPOS[i.tipo], i.tema, i.autoria, i.observacao, i.arquivo_nome, i.texto].join(' ')) });
+    // "todos os signos" no lugar da lista inteira
+    const resumoMarcas = (i) => Object.keys(MARCAS).filter((g) => i[g].length).map((g) =>
+      g === 'signos' && i[g].length === 12 ? 'Todos os signos' : g === 'casas' && i[g].length === 12 ? 'Todas as casas'
+        : g === 'planetas' && MARCAS.planetas.slice(0, 10).every((p) => i[g].includes(p)) ? 'Todos os planetas' : (g === 'casas' ? `Casa${i[g].length > 1 ? 's' : ''} ` : '') + i[g].join(', ')).join(' · ');
+    async function mostrarFotos(alvo) {
+      const imgs = [...alvo.querySelectorAll('img[data-foto]:not([src])')];
+      const links = await linksDasFotos(imgs.map((m) => m.dataset.foto));
+      for (const m of imgs) { const l = links[m.dataset.foto]; if (l) { m.src = l; if (m.parentElement.tagName === 'A') m.parentElement.href = l; } else m.alt = 'A foto não abriu'; }
+    }
     function cartao(i) {
       const link = /^https?:\/\//i.test(i.link) ? i.link : '';
       return `<li class="bib-item" data-id="${escapar(i.id)}">
         <h3>${escapar(i.nome)}</h3>
         <div class="bib-etiquetas"><span>${escapar(TIPOS[i.tipo] || i.tipo)}</span>${i.tema ? `<span>${escapar(i.tema)}</span>` : ''}
           <span class="st-${escapar(i.situacao)}">${escapar(SITUACOES[i.situacao] || i.situacao)}</span>${i.data ? `<span>${escapar(dataBR(i.data))}</span>` : ''}${i.autoria ? `<span>${escapar(i.autoria)}</span>` : ''}</div>
+        ${resumoMarcas(i) ? `<p class="bib-marcas">${escapar(resumoMarcas(i))}</p>` : ''}
+        ${i.fotos.length ? `<div class="bib-fotos">${i.fotos.map((f, n) => `<a target="_blank" rel="noopener noreferrer"><img data-foto="${escapar(f)}" alt="Foto ${n + 1} de ${escapar(i.nome)}" loading="lazy"></a>`).join('')}</div>` : ''}
         ${i.texto ? `<details data-texto><summary>Ler o texto</summary><div class="bib-texto"></div></details>` : ''}
         ${i.observacao ? `<details><summary>Observações</summary><div class="bib-texto">${escapar(i.observacao)}</div></details>` : ''}
         <div class="bib-acoes">
@@ -151,13 +202,15 @@
       $('#lista').innerHTML = lista.slice(0, visiveis).map(cartao).join('') || `<li class="suave">${itens.length
         ? 'Nada encontrado com esses filtros.' : 'A biblioteca ainda está vazia. Clique em “Novo item” para guardar o primeiro.'}</li>`;
       $('#mais').hidden = lista.length <= visiveis;
+      $('#limpar').hidden = !['#busca', '#filtro-tema', '#filtro-situacao', ...Object.keys(MARCAS).map((g) => `#filtro-${g}`)].some((s) => $(s).value) && !tipoAtivo;
+      mostrarFotos($('#lista'));
     }
     function desenharFiltros() {
       const temas = [...new Map(itens.filter((i) => i.tema.trim()).map((i) => [semAcento(i.tema.trim()), i.tema.trim()])).entries()].sort((a, b) => a[1].localeCompare(b[1], 'pt-BR'));
       const atual = $('#filtro-tema').value;
       $('#filtro-tema').innerHTML = '<option value="">Todos</option>' + temas.map(([id, nome]) => `<option value="${escapar(id)}">${escapar(nome)}</option>`).join('');
       $('#filtro-tema').value = temas.some(([id]) => id === atual) ? atual : '';
-      $('#temas').innerHTML = temas.map(([, nome]) => `<option value="${escapar(nome)}"></option>`).join('');
+      $('#temas').innerHTML = [...new Set([...TEMAS, ...temas.map(([, nome]) => nome)])].map((nome) => `<option value="${escapar(nome)}"></option>`).join('');
     }
     function guardar(item) {
       const novo = preparar(item), n = itens.findIndex((x) => x.id === item.id);
@@ -166,6 +219,9 @@
       return novo;
     }
     const recomecar = () => { visiveis = POR_VEZ; desenhar(); };
+    $('#filtros-marcas').innerHTML = Object.entries(MARCAS).map(([g, vs]) => `<label>${NOMES[g]} <select id="filtro-${g}"><option value="">Todos</option>${vs.map((v) => `<option value="${v}">${nomeDaMarca(g, v)}</option>`).join('')}</select></label>`).join('');
+    $('#filtros-marcas').addEventListener('change', recomecar);
+    $('#limpar').addEventListener('click', () => { $('#busca').value = ''; tipoAtivo = ''; document.querySelectorAll('#cartao-lista select').forEach((s) => { s.value = ''; }); recomecar(); });
     $('#busca').addEventListener('input', recomecar);
     $('#filtro-tema').addEventListener('change', recomecar);
     $('#filtro-situacao').addEventListener('change', recomecar);
@@ -179,8 +235,18 @@
     }, true);
 
     // ---------- Formulário
+    $('#marcas-campos').innerHTML = Object.entries(MARCAS).map(([g, vs]) => `<fieldset><legend>${NOMES[g]}</legend><div class="bib-opcoes">${vs.map((v) =>
+      `<label><input type="checkbox" data-grupo="${g}" value="${v}"> ${nomeDaMarca(g, v)}</label>`).join('')}</div></fieldset>`).join('');
+    const lerMarcas = () => Object.fromEntries(Object.keys(MARCAS).map((g) => [g, [...document.querySelectorAll(`#marcas-campos [data-grupo="${g}"]:checked`)].map((c) => c.value)]));
+    const contarMarcas = () => { const n = document.querySelectorAll('#marcas-campos :checked').length; $('#marcas-resumo').textContent = `Planetas, signos, casas e aspectos${n ? ` (${n})` : ''}`; };
+    $('#marcas-campos').addEventListener('change', contarMarcas);
+    function desenharFotosDoForm() {
+      $('#fotos-atuais').innerHTML = fotosFicam.map((f, n) => `<figure><img data-foto="${escapar(f)}" alt="Foto ${n + 1}"><button type="button" class="botao botao-leve botao-pequeno" data-tirar="${n}">Tirar foto ${n + 1}</button></figure>`).join('');
+      mostrarFotos($('#fotos-atuais'));
+    }
+    $('#fotos-atuais').addEventListener('click', (e) => { const b = e.target.closest('[data-tirar]'); if (b) { fotosFicam.splice(Number(b.dataset.tirar), 1); desenharFotosDoForm(); } });
     const ler = () => Object.fromEntries(CAMPOS.map((c) => [c, form.elements[c].value]));
-    const retrato = () => JSON.stringify([ler(), form.elements.arquivo.files[0]?.name || '']);
+    const retrato = () => JSON.stringify([ler(), form.elements.arquivo.files[0]?.name || '', lerMarcas(), fotosFicam, form.elements.fotos.files.length]);
     const mudou = () => !$('#cartao-form').hidden && retrato() !== inicial;
     const podeSair = () => !salvando && (!mudou() || confirm('Você tem mudanças que ainda não foram salvas. Quer sair sem salvar?'));
     function abrirForm(item, tipoNovo = '') {
@@ -188,6 +254,9 @@
       form.reset();
       const valores = item || { tipo: tipoNovo || tipoAtivo || 'publicacao', situacao: 'guardado', autoria: 'Mara Muniz' };
       CAMPOS.forEach((c) => { form.elements[c].value = valores[c] ?? ''; });
+      document.querySelectorAll('#marcas-campos input').forEach((c) => { c.checked = !!item?.[c.dataset.grupo].includes(c.value); });
+      contarMarcas(); $('#marcas-form').open = false;
+      fotosFicam = [...(item?.fotos || [])]; desenharFotosDoForm();
       $('#titulo-form').textContent = item ? 'Editar item' : 'Novo item';
       $('#arquivo-atual').textContent = item?.arquivo_caminho ? `Atual: ${item.arquivo_nome}. Escolha outro só se quiser trocar.` : '';
       avisar($('#aviso-form'), '');
@@ -207,19 +276,24 @@
       const campos = ler();
       for (const c of ['nome', 'tema', 'autoria', 'link']) campos[c] = campos[c].trim();
       campos.data = campos.data || null;
-      const arquivo = form.elements.arquivo.files[0];
+      Object.assign(campos, lerMarcas());
+      const arquivo = form.elements.arquivo.files[0], fotosNovas = [...form.elements.fotos.files];
       const problema = !campos.nome ? 'Dê um nome para o item.'
         : campos.link && !/^https?:\/\//i.test(campos.link) ? 'O link precisa começar com https://'
-          : arquivo ? conferirArquivo(arquivo) : '';
+          : (arquivo && conferirArquivo(arquivo)) || fotosNovas.map(conferirFoto).find(Boolean) || '';
       if (problema) return avisar($('#aviso-form'), problema, 'erro');
       if (arquivo && editando?.arquivo_caminho && !confirm(`Trocar o arquivo "${editando.arquivo_nome}"? O arquivo antigo será apagado.`)) return;
       salvando = true; $('#salvar').disabled = true; $('#cancelar').disabled = true;
-      avisar($('#aviso-form'), arquivo ? 'Salvando e enviando o arquivo…' : 'Salvando…', 'info');
+      avisar($('#aviso-form'), arquivo || fotosNovas.length ? 'Salvando e enviando…' : 'Salvando…', 'info');
       let itemSalvo = false;
       try {
         const eraNovo = !editando;
         editando = guardar(editando ? await atualizarItem(editando.id, editando.atualizado_em, campos) : await criarItem(campos));
         itemSalvo = true;
+        if (fotosNovas.length || fotosFicam.length !== editando.fotos.length) {
+          editando = guardar(await salvarFotos(editando, fotosFicam, fotosNovas));
+          fotosFicam = [...editando.fotos]; form.elements.fotos.value = ''; // se o arquivo falhar, a foto não sobe de novo
+        }
         if (arquivo) editando = guardar(await enviarArquivo(editando, arquivo));
         salvando = false;
         fecharForm();
@@ -228,7 +302,7 @@
       } catch (erro) {
         // O item já existe: tentar de novo atualiza o mesmo, sem criar uma cópia
         if (itemSalvo) $('#titulo-form').textContent = 'Editar item';
-        avisar($('#aviso-form'), itemSalvo ? `O texto foi salvo, mas o arquivo não. ${erro.message}` : erro.message, 'erro');
+        avisar($('#aviso-form'), itemSalvo ? `O texto foi salvo, mas a foto ou o arquivo não. ${erro.message}` : erro.message, 'erro');
       } finally { salvando = false; $('#salvar').disabled = false; $('#cancelar').disabled = false; }
     });
 
@@ -247,6 +321,24 @@
       } finally { b.disabled = false; setTimeout(() => { b.textContent = antes; }, 1800); }
     });
 
+    // ---------- Trazer muitos de uma vez
+    $('#trazer').addEventListener('click', async () => {
+      const arquivo = $('#pacote').files[0], alvo = $('#aviso-pacote');
+      if (!arquivo) return avisar(alvo, 'Escolha primeiro o arquivo da coletânea.', 'erro');
+      if (salvando || !podeSair()) return;
+      salvando = true; $('#trazer').disabled = true; $('#novo').disabled = true;
+      avisar(alvo, 'Lendo o arquivo…', 'info');
+      try {
+        const pacote = lerPacote(await arquivo.text());
+        const c = await trazerPacote(pacote, await listarItens(), (n, total) => avisar(alvo, `Trazendo: ${n} de ${total}. Deixe esta página aberta.`, 'info'));
+        itens = (await listarItens()).map(preparar);
+        desenharFiltros(); recomecar();
+        avisar(alvo, `${c.falhas.length ? '' : '✓ Pronto. '}${c.novos} textos novos e ${c.fotos} fotos.${c.repetidos ? ` ${c.repetidos} já estavam aqui.` : ''}${c.falhas.length
+          ? ` Faltaram ${c.falhas.length}: clique de novo em “Trazer para a biblioteca”, que continua de onde parou.` : ''}`, c.falhas.length ? 'erro' : 'ok');
+      } catch (erro) { console.error(erro); avisar(alvo, erro.message, 'erro'); }
+      finally { salvando = false; $('#trazer').disabled = false; $('#novo').disabled = false; }
+    });
+
     // ---------- Começa
     form.elements.tipo.innerHTML = opcoes(TIPOS);
     form.elements.situacao.innerHTML = opcoes(SITUACOES);
@@ -261,7 +353,7 @@
         else {
           itens = (await listarItens()).map(preparar);
           desenharFiltros(); desenhar();
-          $('#novo').hidden = false; $('#cartao-lista').hidden = false;
+          $('#novo').hidden = false; $('#cartao-lista').hidden = false; $('#cartao-pacote').hidden = false;
           avisar($('#aviso'), '');
         }
       } catch (erro) { console.error(erro); avisar($('#aviso'), erro.message, 'erro'); }
