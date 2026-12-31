@@ -1,6 +1,6 @@
 // Página da comunidade, "Quem acompanha você": as mesmas pessoas, fotos e ordem do Quem somos.
 // Vem do perfil público (Painel → Editar cadastro, "Aparece no Quem somos"): não editar pessoas na página.
-// Embaixo do nome, só o selo (ou o cargo, para quem não tem selo). O clique leva para a página da pessoa;
+// Embaixo do nome, só o cargo, para saber o que a pessoa faz (ou o selo, para quem não tem cargo). O clique leva para a página da pessoa;
 // quem ainda não tem página no ar vai para o cartão dela no Quem somos.
 // Se o banco não responder, fica a lista escrita na página (reserva), como no Quem somos.
 import { supabase } from './portal.js';
@@ -15,7 +15,7 @@ const css = `
 function pessoa(p, paginas) {
   const endereco = paginas.get(p.nome);
   const link = endereco ? `../especialista.html?e=${encodeURIComponent(endereco)}` : `../index.html?pessoa=${encodeURIComponent(p.nome)}#quem-somos`;
-  return `<li><a href="${escapar(link)}"><img src="${escapar(p.foto_url)}" alt="" loading="lazy" width="132" height="132"><strong>${escapar(p.nome)}</strong><span>${escapar(p.selo || p.cargo || '')}</span></a></li>`;
+  return `<li><a href="${escapar(link)}"><img src="${escapar(p.foto_url)}" alt="" loading="lazy" width="132" height="132"><strong>${escapar(p.nome)}</strong><span>${escapar(p.cargo || p.selo || '')}</span></a></li>`;
 }
 
 async function montar() {
