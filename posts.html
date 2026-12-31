@@ -172,7 +172,7 @@
       artigos = (await Promise.all(pessoas.map(async (p) => (await pedir('textos_da_pagina', { p_endereco: p.endereco })).filter((t) => t.texto_dia && t.publicado_em)
         .map((t) => ({ id: t.id, autora: p.nome, endereco: p.endereco, data: t.publicado_em, titulo: t.titulo_dia || t.titulo,
           todos: { titulo: t.titulo_dia || t.titulo, texto: t.texto_dia, imagem: t.imagem_dia_url || (t.imagem_no_dia ? t.imagem_url : null) },
-          astrologos: { titulo: t.titulo, texto: t.texto, imagem: t.imagem_url } }))))).flat()
+          astrologos: { titulo: t.titulo, texto: t.texto, imagem: t.imagem_url || t.imagem_dia_url } }))))).flat()
         .sort((a, b) => b.data.localeCompare(a.data));
       $('#qual').innerHTML = artigos.map((a) => `<option value="${escapar(a.id)}">${escapar(a.titulo)} (${escapar(a.autora)})</option>`).join('');
       await Promise.all([carregarFontes(), ...['artigos', ...new Set(artigos.map((a) => a.endereco))].map(async (pasta) => {

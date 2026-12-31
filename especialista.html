@@ -337,6 +337,8 @@
       // Duas leituras: "astro" (o original, o padrão) e "dia" (Para todos: sem termos técnicos, a que o Entre Estrelas divulga).
       // Os botões só aparecem no artigo que tem as duas: trocar de leitura nunca troca de artigo. Link direto: ?leitura=todos (o antigo, ?leitura=dia, continua valendo)
       const doDia = todos.filter((t) => t.texto_dia).map((t) => ({ ...t, titulo: t.titulo_dia || t.titulo, texto: t.texto_dia, imagem_url: t.imagem_dia_url || (t.imagem_no_dia ? t.imagem_url : null) }));
+      // Original sem imagem própria: usa a da versão para todos, até chegar a da pessoa (Felipe, 31/12/2026)
+      todos.forEach((t) => { t.imagem_url ||= t.imagem_dia_url; });
       const doLink = () => (/^#texto-[0-9a-f-]{36}$/.test(location.hash) ? location.hash.slice(7) : null);
       let leitura = ['dia', 'todos'].includes(new URLSearchParams(location.search).get('leitura')) && doDia.length ? 'dia' : 'astro';
       let aberto = null, tudo = false, ordem = 'data', compartilhar = null;

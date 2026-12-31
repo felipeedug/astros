@@ -166,7 +166,7 @@ ${cartao}  <script>location.replace(${JSON.stringify(destino)});</script>
   <meta property="og:title" content="${escapar(t.titulo)}">
   <meta property="og:description" content="${escapar(resumo)}">
   <meta property="og:url" content="${SITE}${endereco}/${nomes[t.id]}/">
-  <meta property="og:image" content="${escapar(t.imagem_url || pessoa.foto_url || `${SITE}images/compartilhar/hoje-publico.jpg`)}">
+  <meta property="og:image" content="${escapar(t.imagem_url || t.imagem_dia_url || pessoa.foto_url || `${SITE}images/compartilhar/hoje-publico.jpg`)}">
 `));
   }
   const publicados = new Set(originais.map((t) => t.id));
