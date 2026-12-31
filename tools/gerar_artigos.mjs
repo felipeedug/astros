@@ -1,5 +1,6 @@
 // Faz uma página para cada artigo publicado, com o texto já dentro do HTML, para o Google e as IAs lerem.
 // Só entra a leitura "Para todos" (aprovada pela dona), das especialistas com página no ar.
+// Do original (Para astrólogos) sai só o cartão do WhatsApp: mara/<nome>/index.html, que abre o artigo na página da dona, e mara/lista.json (id → nome).
 // Escreve: o cartão do endereço curto (mara/index.html), artigos/<nome>/index.html, artigos/lista.json (id → nome, para o endereço nunca mudar) e sitemap.xml.
 // Usa só o que já é público no site. Roda sozinho de hora em hora: .github/workflows/artigos.yml
 //   node tools/gerar_artigos.mjs [pasta de saída]
@@ -35,23 +36,28 @@ async function escrever(arquivo, texto) {
 
 // Se o banco falhar, para aqui e não mexe em nada
 const pessoas = await rpc('paginas_das_especialistas');
-const artigos = (await Promise.all(pessoas.map(async (pessoa) => (await rpc('textos_da_pagina', { p_endereco: pessoa.endereco }) || [])
-  .filter((t) => t.texto_dia && t.publicado_em)
+const textos = new Map(await Promise.all(pessoas.map(async (pessoa) => [pessoa, (await rpc('textos_da_pagina', { p_endereco: pessoa.endereco }) || []).filter((t) => t.publicado_em)])));
+const artigos = pessoas.flatMap((pessoa) => textos.get(pessoa)
+  .filter((t) => t.texto_dia)
   .map((t) => ({ id: t.id, pessoa, data: t.publicado_em, titulo: t.titulo_dia || t.titulo, texto: t.texto_dia, tema: t.tema,
-    imagem: t.imagem_dia_url || (t.imagem_no_dia ? t.imagem_url : null) }))))).flat()
+    imagem: t.imagem_dia_url || (t.imagem_no_dia ? t.imagem_url : null) })))
   .sort((a, b) => b.data.localeCompare(a.data) || a.id.localeCompare(b.id));
 
 const lista = JSON.parse(await ler('artigos/lista.json') || '{}');
 if (!artigos.length && Object.keys(lista).length) throw new Error('O banco não devolveu nenhum artigo: nada foi mudado.');
-const usados = new Set(Object.values(lista));
-for (const a of [...artigos].reverse()) {
-  if (lista[a.id]) continue;
-  const base = paraNome(a.titulo);
-  let nome = base;
-  for (let n = 2; usados.has(nome); n++) nome = `${base}-${n}`;
-  usados.add(nome);
-  lista[a.id] = nome;
+// Dá nome a quem ainda não tem, do mais antigo para o mais novo. O nome dado não muda mais, mesmo que o título mude
+function darNomes(nomes, itens, ocupados = []) {
+  const usados = new Set([...Object.values(nomes), ...ocupados]);
+  for (const a of itens) {
+    if (nomes[a.id]) continue;
+    const base = paraNome(a.titulo);
+    let nome = base;
+    for (let n = 2; usados.has(nome); n++) nome = `${base}-${n}`;
+    usados.add(nome);
+    nomes[a.id] = nome;
+  }
 }
+darNomes(lista, [...artigos].reverse());
 const urlDe = (a) => `${SITE}artigos/${lista[a.id]}/`;
 
 const cabeca = (titulo, extra) => `<!doctype html>
@@ -136,6 +142,36 @@ for (const pessoa of pessoas) {
   const trocas = { 'og:title': novo.titulo, 'og:description': cortar(`Artigo de ${pessoa.nome}. ${novo.texto.split(/\n\s*\n/).map(limpo).find((x) => x.length > 60) || ''}`.trim(), 155), ...(novo.imagem && { 'og:image': novo.imagem }) };
   await escrever(arquivo, Object.entries(trocas).reduce((t, [chave, valor]) =>
     t.replace(new RegExp(`(<meta property="${chave}" content=")[^"]*`), (_, inicio) => inicio + escapar(valor)), antes));
+}
+
+// Um link para cada artigo original (entreestrelas.com/mara/<nome>/): o cartão do WhatsApp mostra o título e a imagem dele (Felipe, 31/12/2026).
+// Só para quem tem endereço curto. Artigo sem imagem: vai a foto da pessoa.
+for (const pessoa of pessoas) {
+  const { endereco } = pessoa;
+  if (!/^[a-z0-9-]+$/.test(endereco) || !await ler(`${endereco}/index.html`)) continue;
+  const nomes = JSON.parse(await ler(`${endereco}/lista.json`) || '{}');
+  const originais = [...textos.get(pessoa)].sort((a, b) => a.publicado_em.localeCompare(b.publicado_em) || a.id.localeCompare(b.id));
+  darNomes(nomes, originais, ['convite']); // mara/convite/ é outra página
+  const abrir = (titulo, destino, cartao) => `${cabeca(titulo, `  <meta name="robots" content="noindex">
+${cartao}  <script>location.replace(${JSON.stringify(destino)});</script>
+  <noscript><meta http-equiv="refresh" content="0; url=${destino}"></noscript>
+</head>`)}
+<body><p><a href="${destino}">Abrir a página de ${escapar(pessoa.nome)}</a></p></body>
+</html>
+`;
+  for (const t of originais) {
+    const resumo = cortar(`Artigo de ${pessoa.nome}. ${t.texto.split(/\n\s*\n/).map(limpo).find((x) => x.length > 60) || ''}`.trim(), 155);
+    await escrever(`${endereco}/${nomes[t.id]}/index.html`, abrir(t.titulo, `/especialista.html?e=${endereco}#texto-${t.id}`, `  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="Entre Estrelas">
+  <meta property="og:title" content="${escapar(t.titulo)}">
+  <meta property="og:description" content="${escapar(resumo)}">
+  <meta property="og:url" content="${SITE}${endereco}/${nomes[t.id]}/">
+  <meta property="og:image" content="${escapar(t.imagem_url || pessoa.foto_url || `${SITE}images/compartilhar/hoje-publico.jpg`)}">
+`));
+  }
+  const publicados = new Set(originais.map((t) => t.id));
+  for (const [id, nome] of Object.entries(nomes)) if (!publicados.has(id)) await escrever(`${endereco}/${nome}/index.html`, abrir(pessoa.nome, `/especialista.html?e=${endereco}`, ''));
+  await escrever(`${endereco}/lista.json`, `${JSON.stringify(nomes, null, 2)}\n`);
 }
 
 // Artigo que saiu do ar (apagado, ou a versão voltou para aprovação): o texto sai daqui também, e o link antigo leva para a Nova

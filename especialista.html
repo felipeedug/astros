@@ -340,6 +340,11 @@
       const doLink = () => (/^#texto-[0-9a-f-]{36}$/.test(location.hash) ? location.hash.slice(7) : null);
       let leitura = ['dia', 'todos'].includes(new URLSearchParams(location.search).get('leitura')) && doDia.length ? 'dia' : 'astro';
       let aberto = null, tudo = false, ordem = 'data', compartilhar = null;
+      // id → nome do link de cada artigo (tools/gerar_artigos.mjs)
+      const nomes = { astro: {}, dia: {} };
+      const lerNomes = (qual, pasta) => fetch(`/${pasta}/lista.json`).then((r) => (r.ok ? r.json() : {})).then((l) => { nomes[qual] = l; }, () => {});
+      if (linkPublico(p.endereco).pathname === `/${p.endereco}`) lerNomes('astro', p.endereco);
+      if (doDia.length) lerNomes('dia', 'artigos');
       const secao = document.querySelector('#textos'), outros = document.querySelector('#outros-textos'), indice = document.querySelector('#indice');
       const dia = (iso) => `<time datetime="${escapar(iso)}">${new Date(iso).toLocaleDateString('pt-BR', { timeZone: 'America/Sao_Paulo', day: 'numeric', month: 'long', year: 'numeric' })}</time>`;
       const trecho = (t) => { const x = t.replace(/\[([^\]]+)\]\([^)]*\)/g, '$1').replace(/^#+ |[*]/gm, '').replace(/\s+/g, ' ').trim(); return x.length > 130 ? `${x.slice(0, 130).replace(/\s\S*$/, '').replace(/[.,;:!?]+$/, '')}…` : x; };
@@ -351,10 +356,14 @@
         const t = lista.find((x) => x.id === aberto) || lista[0];
         const igual = doDia.some((x) => x.id === t.id && x.texto === todos.find((y) => y.id === x.id).texto); // um texto só, para todos
         const temAsDuas = !igual && doDia.some((x) => x.id === t.id);
-        const link = linkPublico(p.endereco);
-        if (leitura === 'dia') link.searchParams.set('leitura', 'todos');
-        link.hash = `texto-${t.id}`;
-        compartilhar = { title: t.titulo, text: t.titulo, url: link.href };
+        const daLeitura = leitura;
+        // Cada artigo tem o seu link, com o próprio cartão no WhatsApp. Os recém-publicados ganham o deles em até 1 hora: até lá, vale o link da página
+        compartilhar = () => {
+          const nome = nomes[daLeitura][t.id];
+          const link = nome ? new URL(`/${daLeitura === 'dia' ? 'artigos' : p.endereco}/${nome}/`, 'https://entreestrelas.com') : linkPublico(p.endereco);
+          if (!nome) { if (daLeitura === 'dia') link.searchParams.set('leitura', 'todos'); link.hash = `texto-${t.id}`; }
+          return { title: t.titulo, text: t.titulo, url: link.href };
+        };
         secao.innerHTML = `<div class="textos-topo"><h2>${t.id === todos[0].id ? 'Artigo mais recente' : 'Artigos'}</h2>
           ${temAsDuas ? `<div class="leitura" role="group" aria-label="Como você quer ler">${opcao('astro', 'Para astrólogos')}${opcao('dia', 'Para todos')}</div>` : doDia.length && !igual ? '<p class="so-astro">Leitura para astrólogos</p>' : ''}</div>
           <article class="cartao aberto" id="texto-${t.id}">${t.imagem_url ? `<img src="${escapar(t.imagem_url)}" alt="Imagem do artigo ${escapar(t.titulo)}">` : ''}
@@ -414,12 +423,12 @@
       }
       // Compartilhar: abre a lista de aplicativos do celular; onde isso não existe, copia o link
       async function enviar(botao) {
-        const aviso = botao.querySelector('span');
+        const aviso = botao.querySelector('span'), dados = compartilhar();
         if (navigator.share) {
-          try { await navigator.share(compartilhar); return; } catch (e) { if (e.name === 'AbortError') return; }
+          try { await navigator.share(dados); return; } catch (e) { if (e.name === 'AbortError') return; }
         }
-        try { await navigator.clipboard.writeText(compartilhar.url); aviso.textContent = 'Link copiado: é só colar'; setTimeout(() => { aviso.textContent = 'Compartilhar'; }, 4000); }
-        catch { prompt('Copie o link do artigo:', compartilhar.url); }
+        try { await navigator.clipboard.writeText(dados.url); aviso.textContent = 'Link copiado: é só colar'; setTimeout(() => { aviso.textContent = 'Compartilhar'; }, 4000); }
+        catch { prompt('Copie o link do artigo:', dados.url); }
       }
       const descer = (modo) => (aberto ? secao.querySelector('.aberto') : secao).scrollIntoView({ behavior: modo });
 
