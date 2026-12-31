@@ -48,14 +48,16 @@ export const falaDeSaude = (x) => /doenç|sintoma|enxaqueca|úlcera|bronquite|mi
 
 const PERGUNTAS = ['O que isto desperta em você?', 'Salve para reler quando precisar.', 'Mande para alguém que vai gostar de ler isto hoje.', 'Conte aqui: isto faz sentido para você agora?'];
 export const dataDoArtigo = (iso) => (iso ? new Date(iso).toLocaleDateString('pt-BR', { timeZone: 'America/Sao_Paulo', day: 'numeric', month: 'long', year: 'numeric' }) : '');
+// artigo.rede 'facebook': o link abre com um toque, então vai o endereço do próprio artigo (artigo.link), sem "link na bio" (Felipe, 31/12/2026)
 export function legenda(cartao, artigo, n = 0) {
-  if (cartao.tipo === 'aviso') return `📰 Já está na Nova, o jornal do Entre Estrelas: ${cartao.titulo}\n\n${cartao.texto ? `Neste artigo, ${artigo.autora} fala sobre: ${cartao.texto}.\n\n` : ''}Publicado em ${dataDoArtigo(artigo.data)}, por ${artigo.autora}. Tem versão para todos e versão para astrólogos.\n\n👉 entreestrelas.com/nova, o link está na bio.\n\n#entreestrelas #autoconhecimento ${artigo.leitura === 'astrologos' ? '#astrologia #astrólogos' : '#desenvolvimentopessoal #reflexão'}`;
+  const noFacebook = artigo.rede === 'facebook';
+  if (cartao.tipo === 'aviso') return `📰 Já está na Nova, o jornal do Entre Estrelas: ${cartao.titulo}\n\n${cartao.texto ? `Neste artigo, ${artigo.autora} fala sobre: ${cartao.texto}.\n\n` : ''}Publicado em ${dataDoArtigo(artigo.data)}, por ${artigo.autora}. Tem versão para todos e versão para astrólogos.\n\n👉 ${noFacebook ? `Leia aqui: ${artigo.link}` : 'entreestrelas.com/nova, o link está na bio.'}\n\n#entreestrelas #autoconhecimento ${artigo.leitura === 'astrologos' ? '#astrologia #astrólogos' : '#desenvolvimentopessoal #reflexão'}`;
   const pontuado = (t) => (/[.!?…]$/.test(t) ? t : `${t}.`);
   const corpo = cartao.tipo === 'capa' ? `${cartao.titulo}\n\nUm texto para ler com calma e guardar com carinho.`
     : cartao.tipo === 'item' ? `${cartao.secao}\n\n${cartao.titulo}: ${pontuado(cartao.texto)}` : cartao.texto;
   const ano = (artigo.titulo + cartao.texto).match(/\b20\d\d\b/)?.[0];
-  if (artigo.leitura === 'astrologos') return `${corpo}\n\n${['E na sua prática, como você vê isto?', 'Salve para consultar quando precisar.', 'Mande para um colega que estuda astrologia.'][n % 3]}\n\nO artigo completo de ${artigo.autora} está em entreestrelas.com/${artigo.endereco}, na leitura para astrólogos.\n\n#astrologia #astrólogos #estudodeastrologia #entreestrelas${ano ? ` #${ano}` : ''}`;
-  return `${corpo}\n\n${PERGUNTAS[n % PERGUNTAS.length]}\n\nO artigo completo de ${artigo.autora} está na Nova, o nosso jornal: entreestrelas.com/nova\n\n#autoconhecimento #desenvolvimentopessoal #reflexão #entreestrelas${ano ? ` #${ano} #anonovo` : ''}`;
+  if (artigo.leitura === 'astrologos') return `${corpo}\n\n${['E na sua prática, como você vê isto?', 'Salve para consultar quando precisar.', 'Mande para um colega que estuda astrologia.'][n % 3]}\n\n${noFacebook ? `Leia o artigo completo de ${artigo.autora}: ${artigo.link}` : `O artigo completo de ${artigo.autora} está em entreestrelas.com/${artigo.endereco}, na leitura para astrólogos.`}\n\n#astrologia #astrólogos #estudodeastrologia #entreestrelas${ano ? ` #${ano}` : ''}`;
+  return `${corpo}\n\n${PERGUNTAS[n % PERGUNTAS.length]}\n\n${noFacebook ? `Leia o artigo completo de ${artigo.autora}: ${artigo.link}` : `O artigo completo de ${artigo.autora} está na Nova, o nosso jornal: entreestrelas.com/nova`}\n\n#autoconhecimento #desenvolvimentopessoal #reflexão #entreestrelas${ano ? ` #${ano} #anonovo` : ''}`;
 }
 
 // ------------------------------------------------------------- desenho
@@ -152,7 +154,7 @@ export function desenhar(tela, cartao, artigo, { formato = 'post', n = 0, escala
   const alturaLogo = 84, logo = logoNaCor(artigo.logo, cor.titulo, alturaLogo * 2);
   c.drawImage(logo, L - M - (logo.width / 2), base - alturaLogo, logo.width / 2, alturaLogo);
   c.fillStyle = cor.texto; c.textAlign = 'left'; c.font = TEXTO(33, 700); c.fillText(artigo.autora, M, base - 44);
-  c.font = TEXTO(28); c.fillText(cartao.tipo === 'aviso' ? 'Link na bio' : artigo.leitura === 'astrologos' ? 'Para astrólogos' : 'entreestrelas.com', M, base - 4);
+  c.font = TEXTO(28); c.fillText(cartao.tipo === 'aviso' ? (artigo.rede === 'facebook' ? 'entreestrelas.com/nova' : 'Link na bio') : artigo.leitura === 'astrologos' ? 'Para astrólogos' : 'entreestrelas.com', M, base - 4);
   const fim = base - alturaLogo - 60;
 
   const selo = (texto, y) => {

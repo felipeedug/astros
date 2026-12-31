@@ -13,6 +13,7 @@
   <style>
     .p-corpo { max-width: 1180px; margin: 0 auto; padding: 1.4rem 1rem 4rem; }
     .p-barra { display: flex; flex-wrap: wrap; gap: .8rem; align-items: end; margin: 1rem 0; }
+    .p-rede { flex: 1 1 100%; }
     .p-barra label { flex: 1 1 280px; min-width: 0; margin: 0; }
     .p-barra select { width: 100%; max-width: 100%; }
     .p-formato { display: flex; gap: .4rem; }
@@ -37,8 +38,12 @@
   <header class="portal-topo"><a class="marca" href="index.html">Entre Estrelas</a><nav aria-label="Navegação"><a href="minha-area.html">Minha área</a></nav></header>
   <main class="p-corpo">
     <h1>Artigo em posts</h1>
-    <p>Escolha o artigo e o formato. Ao baixar ou compartilhar, a <strong>legenda já vai copiada</strong>: no Instagram, é só colar.</p>
+    <p>Escolha onde vai postar, o artigo e o formato. Ao baixar ou compartilhar, a <strong>legenda já vai copiada</strong>: é só colar.</p>
     <div class="p-barra">
+      <div class="p-formato p-rede" role="group" aria-label="Onde vai postar">
+        <button class="botao botao-leve" type="button" data-rede="instagram" aria-pressed="true">Instagram</button>
+        <button class="botao botao-leve" type="button" data-rede="facebook" aria-pressed="false">Facebook</button>
+      </div>
       <label>Artigo <select id="qual"><option>Carregando…</option></select></label>
       <div class="p-formato" role="group" aria-label="Leitura">
         <button class="botao botao-leve" type="button" data-leitura="todos" aria-pressed="true">Para todos</button>
@@ -55,11 +60,11 @@
   </main>
   <script type="module">
     import { supabase } from './js/portal.js?v=20261130-filtros';
-    import { gruposDoArtigo, legenda, outraCor, falaDeSaude, desenhar, carregarFontes, paraArquivo, paraVideo } from './js/posts-do-artigo.js?v=20261230-lilas';
+    import { gruposDoArtigo, legenda, outraCor, falaDeSaude, desenhar, carregarFontes, paraArquivo, paraVideo } from './js/posts-do-artigo.js?v=20261231-facebook';
     const $ = (s) => document.querySelector(s);
     const escapar = (v) => String(v ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
     const noCelular = matchMedia('(pointer: coarse)').matches && Boolean(navigator.canShare?.({ files: [new File(['x'], 'x.jpg', { type: 'image/jpeg' })] }));
-    let artigos = [], artigo = null, grupos = [], formato = 'post', leitura = 'todos', fila = [], ocupado = false, relogio;
+    let artigos = [], artigo = null, grupos = [], formato = 'post', leitura = 'todos', rede = 'instagram', nomes = {}, fila = [], ocupado = false, relogio;
 
     const avisar = (t, some = 5000) => { const a = $('#aviso'); clearTimeout(relogio); a.textContent = t; a.hidden = !t; if (t && some) relogio = setTimeout(() => { a.hidden = true; }, some); };
     const imagem = (url) => new Promise((ok) => { if (!url) return ok(null); const i = new Image(); i.crossOrigin = 'anonymous'; i.onload = () => ok(i); i.onerror = () => ok(null); i.src = url; });
@@ -70,6 +75,14 @@
       const a = document.createElement('a');
       a.href = URL.createObjectURL(arquivo); a.download = arquivo.name; a.click();
       setTimeout(() => URL.revokeObjectURL(a.href), 30000);
+    }
+
+    const nomeDaRede = () => (rede === 'facebook' ? 'Facebook' : 'Instagram');
+    // O endereço do próprio artigo, na leitura escolhida (tools/gerar_artigos.mjs). Recém-publicado ainda não tem: vai a página da pessoa, já nele
+    function linkDo(a) {
+      const pasta = leitura === 'todos' ? 'artigos' : a.endereco, nome = nomes[pasta]?.[a.id];
+      if (nome) return `https://entreestrelas.com/${pasta}/${nome}/`;
+      return `https://entreestrelas.com/especialista.html?e=${encodeURIComponent(a.endereco)}${leitura === 'todos' ? '&leitura=todos' : ''}#texto-${a.id}`;
     }
 
     function pintar(n) { const tela = $(`[data-tela="${n}"]`); if (tela) desenhar(tela, fila[n], artigo, { formato, n, escala: .4 }); }
@@ -89,7 +102,7 @@
       $('#qual').value = a.id;
       history.replaceState(null, '', `?artigo=${a.id}`);
       const [foto, logo] = await Promise.all([imagem(a.imagem), imagem('fonts/Logo%20Estrelas%20Novo%20Horizontal.png')]);
-      artigo = { titulo: a.titulo, autora: a.autora, endereco: a.endereco, data: a.data, leitura, imagem: foto, logo };
+      artigo = { titulo: a.titulo, autora: a.autora, endereco: a.endereco, data: a.data, leitura, rede, link: linkDo(a), imagem: foto, logo };
       grupos = gruposDoArtigo(a);
       fila = grupos.flatMap((g) => g.cartoes);
       fila.filter((x) => x.tipo === 'frase').forEach((x, i) => { x.foto = i % 4 === 1; }); // de vez em quando, a imagem do artigo
@@ -116,12 +129,12 @@
           const g = grupos[+d.grupo], ns = g.cartoes.map((x) => fila.indexOf(x)).slice(0, noCelular ? 10 : undefined);
           avisar('Preparando as imagens…', 0);
           const arquivos = await Promise.all(ns.map((n) => paraArquivo(fila[n], artigo, { formato, n }, nomeDe(n))));
-          await entregar(arquivos, legenda({ tipo: 'frase', texto: `${g.nome === 'Frases' ? artigo.titulo : g.nome}\n\nPasse para o lado e veja qual fala com você.` }, artigo, 1), ns);
+          await entregar(arquivos, legenda({ tipo: 'frase', texto: `${g.nome === 'Frases' ? artigo.titulo : g.nome}\n\n${rede === 'facebook' ? 'Veja as imagens e conte qual fala com você.' : 'Passe para o lado e veja qual fala com você.'}` }, artigo, 1), ns);
         } else if (d.video !== undefined) {
           const n = +d.video;
           const v = await paraVideo(fila[n], artigo, n, nomeDe(n).replace('-post-', '-reel-').replace('-story-', '-reel-'), (p) => avisar(`Gravando o vídeo… ${p}%. Fique nesta página.`, 0));
           baixar(v); $(`[data-cartao="${n}"]`).classList.add('feito');
-          avisar(await copiar(legenda(fila[n], artigo, n)) ? 'Vídeo baixado e legenda copiada. A música você escolhe no Instagram.' : 'Vídeo baixado. A música você escolhe no Instagram.', 8000);
+          avisar(await copiar(legenda(fila[n], artigo, n)) ? `Vídeo baixado e legenda copiada. A música você escolhe no ${nomeDaRede()}.` : `Vídeo baixado. A música você escolhe no ${nomeDaRede()}.`, 8000);
         }
       } catch (erro) { avisar(erro.message || 'Não deu certo. Tente de novo.', 9000); } finally { ocupado = false; }
     });
@@ -131,6 +144,16 @@
       document.querySelectorAll('[data-formato]').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
       if (artigo) mostrar();
     }));
+    function escolherRede(qual) {
+      rede = qual;
+      document.querySelectorAll('[data-rede]').forEach((x) => x.setAttribute('aria-pressed', String(x.dataset.rede === rede)));
+      if (artigo) { artigo.rede = rede; fila.forEach((_, i) => pintar(i)); } // não refaz os cartões: o que a pessoa já mudou no texto fica
+    }
+    document.querySelectorAll('[data-rede]').forEach((b) => b.addEventListener('click', () => {
+      escolherRede(b.dataset.rede);
+      try { localStorage.setItem('posts-rede', rede); } catch { /* sem guardar */ }
+    }));
+    try { if (localStorage.getItem('posts-rede') === 'facebook') escolherRede('facebook'); } catch { /* fica no Instagram */ }
     document.querySelectorAll('[data-leitura]').forEach((b) => b.addEventListener('click', () => {
       leitura = b.dataset.leitura;
       document.querySelectorAll('[data-leitura]').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
@@ -147,7 +170,9 @@
           astrologos: { titulo: t.titulo, texto: t.texto, imagem: t.imagem_url } }))))).flat()
         .sort((a, b) => b.data.localeCompare(a.data));
       $('#qual').innerHTML = artigos.map((a) => `<option value="${escapar(a.id)}">${escapar(a.titulo)} (${escapar(a.autora)})</option>`).join('');
-      await carregarFontes();
+      await Promise.all([carregarFontes(), ...['artigos', ...new Set(artigos.map((a) => a.endereco))].map(async (pasta) => {
+        try { const r = await fetch(`/${pasta}/lista.json`); if (r.ok) nomes[pasta] = await r.json(); } catch { /* vale o link da página */ }
+      })]);
       await abrir(new URLSearchParams(location.search).get('artigo'));
     } catch (erro) { console.warn(erro); $('#resumo').textContent = 'Os artigos não carregaram. Atualize a página.'; }
   </script>
