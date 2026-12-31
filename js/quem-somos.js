@@ -49,7 +49,7 @@ async function montar() {
   topo.innerHTML = data.map(cartaoTopo).join('');
   cartoes.innerHTML = data.map(cartao).join('');
 }
-montar().catch(() => {});
+const participantesProntos = montar().catch(() => {});
 
 // "Nossas especialistas": cartões que levam para a página de cada uma (supabase/104).
 // Só aparece quando houver alguma página no ar.
@@ -76,4 +76,14 @@ async function montarEspecialistas() {
       <img src="${escapar(p.foto_url)}" alt="" loading="lazy"><h3>${escapar(p.nome)}</h3>${p.cargo ? `<p>${escapar(p.cargo)}</p>` : ''}<span>Ver a página →</span></a>`).join('')}</div>
   </section>`);
 }
-montarEspecialistas().catch(() => {});
+const especialistasProntas = montarEspecialistas().catch(() => {});
+
+// ?pessoa=Nome#quem-somos (vem da página da comunidade): vai direto ao cartão da pessoa
+Promise.all([participantesProntos, especialistasProntas]).then(() => {
+  const nome = new URLSearchParams(location.search).get('pessoa');
+  const titulo = nome && location.hash === '#quem-somos' && document.getElementById(`participant-${slug(nome)}-title`);
+  if (!titulo) return;
+  const cartaoDela = titulo.closest('article');
+  cartaoDela.style.scrollMarginTop = '110px';
+  cartaoDela.scrollIntoView({ block: 'start' });
+});
