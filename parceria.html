@@ -16,6 +16,8 @@
     .pc-link { display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; margin: .8rem 0 0; padding: .8rem .9rem; border-radius: 12px; background: #1E3A5F; color: #FAF8F5; }
     .pc-link code { color: #F0C75E; background: transparent; font-size: .9rem; overflow-wrap: anywhere; word-break: break-all; }
     .pc-link .botao { margin-left: auto; }
+    .pc-li { display: flex; gap: .6rem; align-items: flex-start; font-size: .95rem; }
+    .pc-li input { width: 1.25rem; height: 1.25rem; flex: none; margin: .1rem 0 0; }
     .pc-link :focus-visible, .pc-topo :focus-visible { outline: 3px solid #F0C75E; outline-offset: 2px; }
   </style>
 </head>
@@ -39,6 +41,18 @@
       <div id="link-indicacao"></div>
     </section>
 
+    <!-- Regras com aceite (supabase/145): falta aceitar = no alto; já aceitou = no fim da página -->
+    <section class="cartao" id="cartao-regras" hidden>
+      <h2>📋 Regras da parceria</h2>
+      <p class="suave" id="regras-convite" hidden>Leia com calma e aceite no fim. Se tiver alguma dúvida, fale com a gente antes.</p>
+      <div id="regras-itens"></div>
+      <form id="form-aceite" hidden>
+        <label class="pc-li"><input type="checkbox" id="li-regras"> <span>Li e estou de acordo com as regras da parceria.</span></label>
+        <button class="botao">Aceitar as regras</button>
+      </form>
+      <p id="regras-situacao" role="status" hidden></p>
+    </section>
+
     <section class="cartao" id="cartao-valores" hidden>
       <h2>Seus valores</h2>
       <p class="suave" style="font-size:.85rem" id="regras"></p>
@@ -56,10 +70,34 @@
 
   <script type="module">
     import { configurado, sessaoAtual, meuCadastro, supabase, linkDeIndicacao, escapar } from './js/portal.js?v=20261205-meta';
-    import { carregarPainel, garantirEstilos, htmlResumoParceira, htmlRepasses, htmlIndicacoes, textoDasRegras } from './js/parceiras.js?v=20261229-repasse';
+    import { carregarPainel, garantirEstilos, htmlResumoParceira, htmlRepasses, htmlIndicacoes, textoDasRegras, carregarRegras, aceitarRegras, htmlRegras, quandoBR } from './js/parceiras.js?v=20261231-aceite';
 
     const aviso = document.querySelector('#aviso');
     const erro = (texto) => { aviso.textContent = texto; aviso.className = 'aviso aviso-erro'; aviso.hidden = false; };
+
+    // Falta aceitar: o cartão fica no alto. Já aceitou (ou é a administração olhando): vai para o fim.
+    function mostrarRegras(regras, outraPessoa) {
+      const cartao = document.querySelector('#cartao-regras'), form = document.querySelector('#form-aceite');
+      const situacao = document.querySelector('#regras-situacao');
+      const situar = (texto, classe) => { situacao.textContent = texto; situacao.className = classe; situacao.hidden = false; };
+      document.querySelector('#regras-itens').innerHTML = htmlRegras(regras.itens);
+      form.hidden = document.querySelector('#regras-convite').hidden = !regras.posso_aceitar;
+      if (regras.aceito_em) situar(`✓ ${outraPessoa ? 'Aceitas' : 'Você aceitou'} em ${quandoBR(regras.aceito_em)}`, 'pc-aceite-ok');
+      else if (outraPessoa) situar('Esta pessoa ainda não aceitou. Só ela pode aceitar, com a conta dela.', 'aviso aviso-info');
+      if (!regras.posso_aceitar) cartao.parentElement.append(cartao);
+      cartao.hidden = false;
+      form.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        if (!document.querySelector('#li-regras').checked) return situar('Marque a caixinha para dizer que leu e está de acordo.', 'aviso aviso-info');
+        const botao = form.querySelector('button');
+        botao.disabled = true;
+        try {
+          const quando = await aceitarRegras(supabase, regras.versao);
+          form.hidden = document.querySelector('#regras-convite').hidden = true;
+          situar(`✓ Você aceitou em ${quandoBR(quando)}`, 'pc-aceite-ok');
+        } catch (falha) { situar(falha.message, 'aviso aviso-erro'); botao.disabled = false; }
+      });
+    }
 
     async function iniciar() {
       if (!configurado) return erro('O login ainda está sendo configurado. Volte em breve.');
@@ -75,8 +113,10 @@
           ? 'Abra a página de uma parceria pela Central no Painel (Indicações e repasses → Abrir página).'
           : 'Esta página é para quem faz parceria de indicação com o Entre Estrelas.');
       }
-      let dados;
-      try { dados = await carregarPainel(supabase, pedido); }
+      let dados, regras = null, erroRegras = '';
+      try {
+        [dados, regras] = await Promise.all([carregarPainel(supabase, pedido), carregarRegras(supabase, pedido).catch((e) => { erroRegras = e.message; return null; })]);
+      }
       catch (e) { return erro(e.message); }
       if (!dados) return erro('Parceira(o) não encontrada(o).');
 
@@ -88,6 +128,8 @@
         document.title = `Entre Estrelas: Parceria: ${dados.nome}`;
       }
       aviso.hidden = true;
+      if (regras) mostrarRegras(regras, outraPessoa);
+      else if (erroRegras) erro(`Não foi possível carregar as regras da parceria: ${erroRegras}`);
       if (dados.codigo) {
         const link = linkDeIndicacao(dados.codigo);
         document.querySelector('#link-indicacao').innerHTML = `<div class="pc-link"><span>${outraPessoa ? 'Link' : 'Seu link'}:</span> <code>${escapar(link)}</code>

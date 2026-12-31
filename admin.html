@@ -394,7 +394,7 @@
       admListarLancamentos, admListarEventos, admSalvarEvento, admExcluirEvento, IMAGENS_DISPONIVEIS, miniaturaProduto, slugDe
       , supabase
     } from './js/portal.js?v=20261205-meta';
-    import { carregarCentral, garantirEstilos, htmlResumoParceira, htmlRepasses, htmlIndicacoes, textoDasRegras, textoFalta, textoMeta, etapaDaMeta, textoEtapa, htmlBarraEtapa, numeroEtapa, reais } from './js/parceiras.js?v=20261229-repasse';
+    import { carregarCentral, carregarAceites, quandoBR, garantirEstilos, htmlResumoParceira, htmlRepasses, htmlIndicacoes, textoDasRegras, textoFalta, textoMeta, etapaDaMeta, textoEtapa, htmlBarraEtapa, numeroEtapa, reais } from './js/parceiras.js?v=20261231-aceite';
     import { abrirPedidosDoCliente, pedirEmail } from './js/pedidos-cliente.js?v=20261203-boas-vindas';
     // Depois de liberar o plano Fundador à mão: oferece mandar o e-mail de boas-vindas (quem paga pelo site recebe sozinho)
     async function oferecerBoasVindas(id, email) {
@@ -619,6 +619,10 @@ Ele tem os primeiros passos. O link do grupo fica só na Minha área.`)) return 
       try { central = await carregarCentral(supabase); }
       catch (e) { lista.innerHTML = `<p class="aviso aviso-erro">${escapar(e.message)}</p>`; return; }
       desenharMetasResumo(central);
+      // Quem já aceitou as regras da parceria (supabase/145); sem o SQL, não mostra nada
+      let aceites = null, erroAceites = '';
+      try { aceites = await carregarAceites(supabase); } catch (e) { erroAceites = e.message; }
+      const textoAceite = (id) => (!aceites?.has(id) ? '' : aceites.get(id) ? `✓ Regras aceitas em ${quandoBR(aceites.get(id))}` : 'Falta aceitar as regras');
       const souParceiro = clientes.some((p) => p.parceiro && p.tipo_parceiro !== 'canal' && p.id === meuId);
       const semIndicacao = clientes.filter((c) => !c.indicado_por && c.id !== meuId && !(c.parceiro && c.tipo_parceiro === 'canal'));
       const botaoAtribuir = souParceiro && semIndicacao.length
@@ -632,7 +636,7 @@ Ele tem os primeiros passos. O link do grupo fica só na Minha área.`)) return 
       const linha = (p) => {
         const x = p.totais;
         return `<tr>
-          <td><strong>${escapar(p.nome)}</strong>${p.marcada_parceira === false ? '<br><span class="suave" style="font-size:.75rem">não está marcada como parceira</span>' : ''}</td>
+          <td><strong>${escapar(p.nome)}</strong>${p.marcada_parceira === false ? '<br><span class="suave" style="font-size:.75rem">não está marcada como parceira</span>' : ''}${textoAceite(p.id) ? `<br><span class="${aceites.get(p.id) ? 'pc-em-dia' : 'pc-falta'}" style="font-size:.75rem">${textoAceite(p.id)}</span>` : ''}</td>
           <td>${textoMeta(x) || '-'}</td>
           <td>${x.pessoas}</td><td>${x.fundadores}</td>
           <td>${reais(Number(x.valor_fundador) + Number(x.valor_outras))}</td>
@@ -682,6 +686,8 @@ Ele tem os primeiros passos. O link do grupo fica só na Minha área.`)) return 
            </tbody></table></div>` : '';
 
       lista.innerHTML = `<p class="suave" style="font-size:.85rem;margin:.4rem 0 0">Regra de repasse: ${escapar(textoDasRegras(central.regras))}.</p>`
+        + (aceites ? `<p style="margin:.4rem 0 0"><strong>Regras da parceria:</strong> ${[...aceites.values()].filter(Boolean).length} de ${aceites.size} já aceitaram.</p>` : '')
+        + (erroAceites ? `<p class="aviso aviso-erro">Não foi possível ver os aceites: ${escapar(erroAceites)}</p>` : '')
         + resumo + tabela + botaoAtribuir
         + (central.parceiras.length ? `<h3 style="margin:1.4rem 0 .2rem">Detalhes de cada parceria</h3>${detalhes}`
           : '<p class="suave">Nenhuma parceria cadastrada ainda. Em <strong>Editar cadastro</strong>, marque "Parceira(o) de indicação" e dê um código (ex.: mara).</p>')

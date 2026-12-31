@@ -29,6 +29,27 @@ export function textoDasRegras(regras = []) {
     r.comunidade ? `${parte(r.comunidade, 'da comunidade')}: no anual, sobre o valor pago; no mensal, todo mês em que a pessoa renovar` : '', 'Horas de Acompanhamento não entram na indicação'].filter(Boolean).join(' · ');
 }
 
+// Regras com aceite (supabase/145). Sem o SQL no banco, devolve null e a página segue como antes.
+const semSQL = (e) => /does not exist|schema cache|Could not find the function/i.test(e?.message || '');
+export async function carregarRegras(supabase, parceiroId = null) {
+  const { data, error } = await supabase.rpc('regras_da_parceria', { p_parceiro: parceiroId || null });
+  if (error) { if (semSQL(error)) return null; throw new Error(error.message); }
+  return data;
+}
+export async function aceitarRegras(supabase, versao) {
+  const { data, error } = await supabase.rpc('aceitar_regras_da_parceria', { p_versao: versao });
+  if (error) throw new Error(error.message);
+  return data;
+}
+// Painel: Map de cliente -> data do aceite (null = falta aceitar)
+export async function carregarAceites(supabase) {
+  const { data, error } = await supabase.rpc('adm_aceites_da_parceria');
+  if (error) { if (semSQL(error)) return null; throw new Error(error.message); }
+  return new Map(data.map((a) => [a.cliente_id, a.aceito_em]));
+}
+export const quandoBR = (d) => new Date(d).toLocaleString('pt-BR', { timeZone: 'America/Sao_Paulo', day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' });
+export const htmlRegras = (itens) => `<dl class="pc-regras">${itens.map((i) => `<div><dt>${esc(i.titulo)}</dt><dd>${esc(i.texto)}</dd></div>`).join('')}</dl>`;
+
 export function textoFalta(falta) {
   return falta > 0 ? `falta pagar ${reais(falta)}` : falta < 0 ? `pago a mais ${reais(-falta)}` : 'em dia ✓';
 }
@@ -153,6 +174,11 @@ export function garantirEstilos() {
     .pc-meta small { font-size: .76rem; color: #DCE6F2; }
     .pc-meta--batida .pc-meta-topo strong { color: #F0C75E; }
     .pc-marco { position: absolute; top: 0; bottom: 0; width: 2px; margin-left: -1px; background: rgba(255, 255, 255, .85); }
+    .pc-regras { margin: .8rem 0; display: grid; gap: .6rem; }
+    .pc-regras div { padding: .7rem .9rem; border-radius: 12px; background: #F4F7FB; }
+    .pc-regras dt { font-weight: 700; color: var(--azul-marca); }
+    .pc-regras dd { margin: .15rem 0 0; font-size: .92rem; color: #3E4A56; }
+    .pc-aceite-ok { color: #1d5a2c; font-weight: 600; margin: 0; }
     .pc-repasses { margin: .4rem 0 .8rem; padding: 0; list-style: none; display: grid; gap: .35rem; }
     .pc-repasses li { display: flex; flex-wrap: wrap; gap: .3rem .7rem; align-items: center; padding: .45rem .7rem; border-radius: 10px; background: #F4F7FB; }
     .pc-pessoas { margin: 0; padding: 0; list-style: none; display: grid; gap: .7rem; }
