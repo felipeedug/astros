@@ -432,7 +432,8 @@
         try { await navigator.clipboard.writeText(dados.url); aviso.textContent = 'Link copiado: é só colar'; setTimeout(() => { aviso.textContent = 'Compartilhar'; }, 4000); }
         catch { prompt('Copie o link do artigo:', dados.url); }
       }
-      const descer = (modo) => (aberto ? secao.querySelector('.aberto') : secao).scrollIntoView({ behavior: modo });
+      // Desce até o alto do artigo, com os botões "Para astrólogos | Para todos" à vista (Felipe, 31/12/2026)
+      const descer = (modo) => (aberto ? secao.querySelector('.textos-topo') : secao).scrollIntoView({ behavior: modo });
 
       aberto = todos.some((t) => t.id === doLink()) ? doLink() : null;
       mostrar();

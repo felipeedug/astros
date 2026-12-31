@@ -39,7 +39,7 @@ const pessoas = await rpc('paginas_das_especialistas');
 const textos = new Map(await Promise.all(pessoas.map(async (pessoa) => [pessoa, (await rpc('textos_da_pagina', { p_endereco: pessoa.endereco }) || []).filter((t) => t.publicado_em)])));
 const artigos = pessoas.flatMap((pessoa) => textos.get(pessoa)
   .filter((t) => t.texto_dia)
-  .map((t) => ({ id: t.id, pessoa, data: t.publicado_em, titulo: t.titulo_dia || t.titulo, texto: t.texto_dia, tema: t.tema,
+  .map((t) => ({ id: t.id, pessoa, data: t.publicado_em, titulo: t.titulo_dia || t.titulo, texto: t.texto_dia, tema: t.tema, temOriginal: t.texto_dia !== t.texto,
     imagem: t.imagem_dia_url || (t.imagem_no_dia ? t.imagem_url : null) })))
   .sort((a, b) => b.data.localeCompare(a.data) || a.id.localeCompare(b.id));
 
@@ -100,7 +100,7 @@ function pagina(a) {
   <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&family=Playfair+Display:wght@700;800&family=Lora:wght@400;500&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="../../css/portal.css?v=20261126-presente-enviado">
   <link rel="stylesheet" href="../../css/vitrine.css?v=20261206-menu">
-  <link rel="stylesheet" href="../../css/publicacoes.css?v=20261229-cores">
+  <link rel="stylesheet" href="../../css/publicacoes.css?v=20261231-leituras">
   <script src="../../js/pixel.js?v=20261125-pixel"></script>
 </head>`)}
 <body data-cor="${escapar(p.endereco)}">
@@ -112,7 +112,8 @@ function pagina(a) {
   </header>
 
   <main class="v-corpo"><div class="n-corpo">
-    <div class="n-artigo" data-artigo="${escapar(a.id)}" data-endereco="${escapar(p.endereco)}"><a class="n-voltar" href="../../nova.html">← Voltar para a NOVA</a>
+    <div class="n-artigo" data-artigo="${escapar(a.id)}" data-endereco="${escapar(p.endereco)}"><a class="n-voltar" href="../../nova.html">← Voltar para a NOVA</a>${a.temOriginal ? `
+      <nav class="n-leituras" aria-label="Como você quer ler"><a href="../../especialista.html?e=${encodeURIComponent(p.endereco)}#texto-${a.id}">Para astrólogos</a><span aria-current="true">Para todos</span></nav>` : ''}
       <article class="n-folha">${a.imagem ? `<img src="${escapar(a.imagem)}" alt="Imagem do artigo ${escapar(a.titulo)}">` : ''}
         <div class="n-texto"><time class="n-data" datetime="${a.data}">${dia(a.data)}</time><h1>${escapar(a.titulo)}</h1>
           ${textoFormatado(a.texto).replace(/<(\/?)h3>/g, '<$1h2>')}
