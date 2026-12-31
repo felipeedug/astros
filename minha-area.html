@@ -1130,7 +1130,7 @@
           let acao;
           if (tipo === 'fazer') {
             acao = item.liberado
-              ? `<span class="destaque-ok">✓ É seu</span><a class="botao botao-dourado botao-pequeno" href="${escapar(item.link_acesso || `produto.html?p=${encodeURIComponent(item.slug)}`)}">Acessar</a>`
+              ? `<span class="destaque-ok">✓ É seu</span><a class="botao botao-dourado botao-pequeno" href="${escapar(item.link_acesso || `produto.html?p=${encodeURIComponent(item.slug)}`)}"${item.link_acesso ? ` data-acesso="${escapar(item.slug)}"` : ''}>Acessar</a>`
               : `<a class="botao botao-dourado botao-pequeno" href="produto.html?p=${encodeURIComponent(item.slug)}">Quero participar</a>`;
           } else if (tipo === 'evento') {
             acao = !item.pode_participar ? `<span class="selo selo-cinza">${item.produto_nome ? `Incluído no ${escapar(item.produto_nome)}` : 'Exclusivo para membros'}</span>`

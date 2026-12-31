@@ -19,7 +19,7 @@
 //                                 no Painel). A cidade escolhida aqui não é gravada no cadastro.
 import {
   configurado, sessaoAtual, meuCadastro, mapaProprio, salvarMapaProprio, admBuscarCliente, escapar, meusProdutos,
-  localDoAniversario, salvarLocalDoAniversario, minhasAssinaturas
+  localDoAniversario, salvarLocalDoAniversario, minhasAssinaturas, registrarAcesso
 } from './portal.js?v=20261210-um-passo';
 
 const parametros = new URLSearchParams(location.search);
@@ -590,8 +590,10 @@ async function iniciar() {
   if (salvo && !acesso) return mostrarConvite(true);
   if (!salvo) salvo = await pedirDadosDeNascimento(eu);
   if (!acesso) return mostrarConvite(true);
-  if (modoAnoNovo) return abrirMensagemDeAnoNovo(eu, salvo);
-  if (modoAno) return abrirMapaDoAno(eu, salvo);
+  // Quem chega por um link direto também conta em "Quem abriu" (pela Minha área, o clique já contou)
+  const contar = () => { if (!document.referrer.includes('minha-area')) registrarAcesso(produtoNecessario); };
+  if (modoAnoNovo) { contar(); return abrirMensagemDeAnoNovo(eu, salvo); }
+  if (modoAno) { conferirFundador(eu).then(() => { if (podeLerOAno(eu)) contar(); }); return abrirMapaDoAno(eu, salvo); }
   await abrirLeituraDaVida(salvo);
 }
 

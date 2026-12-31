@@ -108,7 +108,7 @@
   </main>
   <script type="module">
     // Guia que a pessoa comprou (supabase/131). O texto vem do banco e só chega para quem tem acesso.
-    import { supabase, sessaoAtual, meuCadastro, mapaProprio, admBuscarCliente, localDoAniversario, salvarLocalDoAniversario } from './js/portal.js?v=20261210-um-passo';
+    import { supabase, sessaoAtual, meuCadastro, mapaProprio, admBuscarCliente, localDoAniversario, salvarLocalDoAniversario, registrarAcesso } from './js/portal.js?v=20261210-um-passo';
     const $ = (s) => document.querySelector(s);
     const slug = (new URLSearchParams(location.search).get('g') || '').replace(/[^a-z0-9-]/g, '');
     const FOTOS = { talisma: 'images/guias/talisma.jpg', 'oracao-do-mapa': 'images/ofertas/oracao-do-mapa.webp' };
@@ -184,6 +184,8 @@
         mostrarGrupo(); mostrarVideo(); ler('todos');
         if (alvo) aviso.textContent = `Guia de ${extra.nome || 'outra pessoa'}, como ela vai ver. As escolhas feitas aqui não ficam guardadas: gere o PDF antes de sair.`;
         aviso.hidden = !alvo; $('#guia').hidden = false;
+        // Quem chega por um link direto também conta em "Quem abriu" (pela Minha área, o clique já contou)
+        if (!alvo && !document.referrer.includes('minha-area')) registrarAcesso(slug);
       } catch (e) { console.warn(e); aviso.textContent = 'Não foi possível abrir o guia agora. Tente de novo em instantes.'; }
     })();
   </script>
