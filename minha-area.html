@@ -28,6 +28,7 @@
     .minha-jornada .jornada-item-imagem { width: 112px; border-radius: 12px; }
     .minha-jornada .jornada-item h3 { font-size: .85rem; }
     .minha-jornada .jornada-item-estado { font-size: .74rem; }
+    .jornada-item .produto-novidades summary { white-space: nowrap; }
     .jornada-mais { margin: .6rem 0 0; font-size: .88rem; color: var(--texto); line-height: 1.7; }
     .jornada-mais a { display: inline-block; margin: 0 .35rem .35rem 0; padding: .2rem .7rem; border: 1px solid var(--linha); border-radius: 999px;
       color: var(--azul-marca); font-weight: 600; text-decoration: none; background: #fff; }
@@ -1062,6 +1063,16 @@
 
       // ---------------- Meu calendário (4 semanas) e Para se inscrever: lives, encontros e lançamentos dessas semanas
       const mesmaAtividade = (l, e) => e.item.produto_id === l.item.id && chaveDia(e.data) === chaveDia(l.data);
+      // Vivências já à venda que têm dia certo para fazer (não são lançamento nem live, por isso não vêm da Agenda).
+      // Nova turma: troque a data aqui. Depois do fim, a linha sai sozinha.
+      const DIAS_DE_FAZER = {
+        'oracao-do-mapa': { inicio: '2026-12-31T08:00:00-03:00', fim: '2026-12-31T23:59:59-03:00', quando: 'faça hoje, no seu tempo' },
+        'talisma': { inicio: '2027-01-01T00:00:00-03:00', fim: '2027-01-01T12:00:00-03:00', quando: 'da meia-noite ao meio-dia' }
+      };
+      const diaDeFazer = (p) => {
+        const dia = DIAS_DE_FAZER[p.slug];
+        return dia && p.status !== 'em_breve' && new Date(dia.fim) > new Date() ? { ...dia, data: new Date(dia.inicio) } : null;
+      };
       desenharCalendario = () => {
         const agora = new Date();
         const hoje = new Date(); hoje.setHours(0, 0, 0, 0);
@@ -1073,7 +1084,11 @@
           .filter((x) => x.data >= hoje && x.data < fimJanela);
         // Vivência com encontro na Agenda no mesmo dia (ex.: Noites Santas) é uma coisa só: aparece uma vez, com a hora.
         // Fica a linha da vivência (é ela que inscreve nos dois); na hora de entrar, fica a do encontro, que tem o botão.
+        const paraFazer = produtos.filter((p) => diaDeFazer(p) && (p.liberado || p.preco_centavos))
+          .map((p) => ({ tipo: 'fazer', item: { ...p, inscrito: p.liberado }, data: diaDeFazer(p).data, quando: diaDeFazer(p).quando }))
+          .filter((x) => x.data < fimJanela && !eventos.some((e) => mesmaAtividade(x, e)));
         const lista = [
+          ...paraFazer,
           ...eventos.filter((e) => e.item.link_acesso || !lancamentos.some((l) => mesmaAtividade(l, e))),
           ...lancamentos.filter((l) => !eventos.some((e) => e.item.link_acesso && mesmaAtividade(l, e)))
             .map((l) => { const e = eventos.find((x) => mesmaAtividade(l, x)); return e ? { ...l, data: e.data, comHora: true } : l; })
@@ -1107,13 +1122,17 @@
           return comHora ? `${dia}, ${d.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })}` : dia;
         };
         const vistos = new Set();
-        document.querySelector('#lista-destaques').innerHTML = lista.map(({ tipo, item, data, comHora }) => {
+        document.querySelector('#lista-destaques').innerHTML = lista.map(({ tipo, item, data, comHora, quando }) => {
           const chave = chaveDia(data);
           const id = vistos.has(chave) ? '' : ` id="insc-${chave}"`;
           vistos.add(chave);
           const rotuloTipo = tipo === 'evento' ? (tiposEvento[item.tipo] || 'Evento') : (tiposLancamento[item.tipo] || 'Novidade');
           let acao;
-          if (tipo === 'evento') {
+          if (tipo === 'fazer') {
+            acao = item.liberado
+              ? `<span class="destaque-ok">✓ É seu</span><a class="botao botao-dourado botao-pequeno" href="${escapar(item.link_acesso || `produto.html?p=${encodeURIComponent(item.slug)}`)}">Acessar</a>`
+              : `<a class="botao botao-dourado botao-pequeno" href="produto.html?p=${encodeURIComponent(item.slug)}">Quero participar</a>`;
+          } else if (tipo === 'evento') {
             acao = !item.pode_participar ? `<span class="selo selo-cinza">${item.produto_nome ? `Incluído no ${escapar(item.produto_nome)}` : 'Exclusivo para membros'}</span>`
               : item.link_acesso ? `<a class="botao botao-dourado botao-pequeno" href="${escapar(item.link_acesso)}" target="_blank" rel="noopener noreferrer">▶ Entrar agora</a>`
               : item.inscrito ? `<span class="destaque-ok">✓ Inscrita(o)</span><button class="link-cancelar" data-cancelar-destaque-evento="${item.id}">Cancelar</button>`
@@ -1123,7 +1142,7 @@
               : (item.preco_centavos && !item.liberado) ? `<a class="botao botao-dourado botao-pequeno" href="produto.html?p=${encodeURIComponent(item.slug)}">Quero participar</a>`
               : item.inscricoes_abertas ? `<button class="botao botao-dourado botao-pequeno" data-destaque-lancamento="${item.id}">Quero participar</button>` : '';
           }
-          const sub = [rotuloTipo, item.apresentadora ? `com ${item.apresentadora}` : '', item.antecipado ? '⭐ antes para Fundadores' : ''].filter(Boolean).join(' · ');
+          const sub = [rotuloTipo, quando || '', item.apresentadora ? `com ${item.apresentadora}` : '', item.antecipado ? '⭐ antes para Fundadores' : ''].filter(Boolean).join(' · ');
           return `<article class="insc${item.inscrito ? ' insc--inscrito' : ''}"${id}>
             <span class="insc-data">${escapar(quandoCurto(data, comHora || tipo === 'evento'))}</span>
             <span class="insc-titulo">${escapar(item.titulo || item.nome)}<small>${escapar(sub)}</small></span>
@@ -1228,9 +1247,13 @@
         // Só o que a pessoa já tem (comprou, ganhou ou abriu) e as lives em que se inscreveu e ainda vão acontecer.
         // Lançamentos "em breve" (votos e "quero participar") ficam fora daqui: estão no "Em breve" e na Agenda.
         const item = (nome, href, html) => ({ nome, href, html });
-        const meus = pagos.filter((p) => p.liberado).map((p) => item(p.nome, `produto.html?p=${encodeURIComponent(p.slug)}`, passo({
+        // Quem tem dia para fazer (hoje, amanhã) vem na frente; o resto segue a ordem do catálogo
+        const vez = (p) => diaDeFazer(p)?.data.getTime() ?? Infinity;
+        const diaCurto = (d) => (chaveDia(d) === chaveDia(agora) ? 'É hoje'
+          : chaveDia(d) === chaveDia(new Date(agora.getFullYear(), agora.getMonth(), agora.getDate() + 1)) ? 'É amanhã' : `Dia ${dataCurta(d)}`);
+        const meus = pagos.filter((p) => p.liberado).sort((x, y) => (vez(x) === vez(y) ? 0 : vez(x) - vez(y))).map((p) => item(p.nome, `produto.html?p=${encodeURIComponent(p.slug)}`, passo({
           slug: p.slug, icone: p.icone, nome: p.nome, destino: `produto.html?p=${encodeURIComponent(p.slug)}`, novo: p.nova_versao,
-          estado: p.nova_versao ? `★ Nova versão${p.versao ? ` ${escapar(p.versao)}` : ''}` : '✓ É seu',
+          estado: p.nova_versao ? `★ Nova versão${p.versao ? ` ${escapar(p.versao)}` : ''}` : diaDeFazer(p) ? `★ ${diaCurto(diaDeFazer(p).data)}` : '✓ É seu',
           acao: acaoDoProduto(p), extra: p.nova_versao ? novidadesDe(p) : ''
         })));
         const abertos = gratuitos.filter((p) => acessos.has(p.id)).map((p) => item(p.nome, `produto.html?p=${encodeURIComponent(p.slug)}`, passo({
