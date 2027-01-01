@@ -1,5 +1,5 @@
-// Medidor em meia-lua da Jornada, em pontos (Minha área e Minha Jornada). O Sintonia não tem medidor:
-// é um cartão (js/sintonia-cartao.js), para ninguém confundir os dois (Felipe, 01/01/2027).
+// Medidor em meia-lua da Jornada, em percentual do ideal (Minha área e Minha Jornada). O Sintonia não tem medidor:
+// é um cartão em pontos (js/sintonia-cartao.js), para ninguém confundir os dois (Felipe, 01/01/2027).
 // O arco enche até o ideal e muda de cor: verde, amarelo ou vermelho. O nome do nível vem escrito
 // embaixo (com ícone), para quem é daltônico não depender só da cor. Os níveis:
 //   Jornada:  🧭 Fora da rota · ↗ Voltando para a rota · ★ Na rota
@@ -56,22 +56,21 @@ const ponto = (f) => {
   return [(60 + 50 * Math.cos(a)).toFixed(2), (60 - 50 * Math.sin(a)).toFixed(2)];
 };
 
-// pontos: número ou null quando ainda não há valor; ideal: os pontos que enchem o arco; situacao: chave de ROTA
-export function medidorHTML({ id, rotulo, pontos, ideal, situacao, href, dica = '', ordem = 0 }) {
+// pc: percentual do ideal, ou null quando ainda não há valor; situacao: chave de ROTA
+export function medidorHTML({ id, rotulo, pc, situacao, href, dica = '', ordem = 0 }) {
   estilo();
   const rota = NIVEIS[situacao];
-  const f = pontos == null ? 0 : Math.max(0, Math.min(1, pontos / ideal));
+  const f = pc == null ? 0 : Math.max(0, Math.min(1, pc / 100));
   const [x, y] = ponto(f);
   const arco = f > 0 ? `<path d="M10 60 A50 50 0 0 1 ${x} ${y}" fill="none" stroke="${rota?.cor || '#A9C6E8'}" stroke-width="10" stroke-linecap="round"/>` : '';
-  const valor = pontos == null ? '-' : Number(pontos).toLocaleString('pt-BR');
-  const de = pontos > ideal ? `pontos (o ideal é ${ideal})` : `de ${ideal} pontos`;
-  return `<a class="medidor" data-ind="${id}" href="${href}" style="order:${ordem}" aria-label="${rotulo}: ${valor} ${de}${rota ? `, ${rota.nome}` : ''}. Ver detalhes">
+  const valor = pc == null ? '-' : `${Math.round(pc)}%`;
+  return `<a class="medidor" data-ind="${id}" href="${href}" style="order:${ordem}" aria-label="${rotulo}: ${valor} do ideal${rota ? `, ${rota.nome}` : ''}. Ver detalhes">
     <svg viewBox="0 0 120 66" aria-hidden="true">
       <path d="M10 60 A50 50 0 0 1 110 60" fill="none" stroke="rgba(255,255,255,.18)" stroke-width="10" stroke-linecap="round"/>
       ${arco}
       <text class="medidor-valor" x="60" y="58" text-anchor="middle">${valor}</text>
     </svg>
-    <span class="medidor-dica">${de}</span>
+    <span class="medidor-dica">do ideal</span>
     <span class="medidor-nome">${rotulo}</span>
     ${rota ? `<span class="medidor-rota" style="color:${rota.cor}">${rota.icone} ${rota.nome}</span>` : ''}
     ${dica ? `<span class="medidor-dica">${dica}</span>` : ''}
@@ -90,18 +89,17 @@ const SIGNIFICADO = {
   'em-sintonia': ['180 pontos ou mais', 'Você se reconhece no jeito como age no dia a dia. Agora é aprofundar e brilhar ainda mais.'],
   ajustando: ['de 120 a 179 pontos', 'Você já se conhece em muitas áreas; algumas ainda pedem um ajuste fino. É aí que mora a parte de você que pode se revelar.'],
   buscando: ['menos de 120 pontos', 'Tem muito de você esperando para ser descoberto. E esse é o começo mais bonito da jornada.'],
-  'na-rota': ['{rota} pontos ou mais', 'você está em movimento na comunidade, no ritmo certo. Continue assim: a jornada não para.'],
-  voltando: ['de {corte} a {antes} pontos', 'você já está se movimentando. Cada passo deste mês aproxima você da rota.'],
-  fora: ['menos de {corte} pontos', 'a jornada é contínua, e sempre dá para retomar. Comece por um dos passos abaixo, no seu ritmo. Ficar fora da rota por muito tempo não é sobre pontos: é sobre o risco de seguir num caminho que não é o seu e só perceber depois.']
+  'na-rota': ['{rota}% ou mais do ideal', 'você está em movimento na comunidade, no ritmo certo. Continue assim: a jornada não para.'],
+  voltando: ['de {corte}% a {antes}% do ideal', 'você já está se movimentando. Cada passo deste mês aproxima você da rota.'],
+  fora: ['abaixo de {corte}% do ideal', 'a jornada é contínua, e sempre dá para retomar. Comece por um dos passos abaixo, no seu ritmo. Ficar fora da rota por muito tempo não é sobre pontos: é sobre o risco de seguir num caminho que não é o seu e só perceber depois.']
 };
 // corte: a partir de quantos % do ideal a pessoa está "Voltando para a rota" (pontos_regras, _perto_percentual)
-export function niveisHTML(tipo, atual, corte = 50, ideal = 250) {
+export function niveisHTML(tipo, atual, corte = 50) {
   estilo();
-  const emPontos = (pc) => Math.ceil(ideal * pc / 100);
   const chaves = tipo === 'sintonia' ? ['em-sintonia', 'ajustando', 'buscando'] : ['na-rota', 'voltando', 'fora'];
   return `<div class="niveis"><h3>O que significa cada nível ${tipo === 'sintonia' ? 'do Sintonia' : 'da Jornada'}</h3><ul>${chaves.map((k) => {
     const n = NIVEIS[k], [faixa, texto] = SIGNIFICADO[k];
-    return `<li${k === atual ? ' class="nivel-atual"' : ''}${COR_CLARA[k] ? ` style="border-left:6px solid ${COR_CLARA[k]}"` : ''}><strong>${n.icone} ${n.nome}</strong> (${faixa.replace('{corte}', emPontos(corte)).replace('{rota}', emPontos(NA_ROTA)).replace('{antes}', emPontos(NA_ROTA) - 1)}): ${texto}</li>`;
+    return `<li${k === atual ? ' class="nivel-atual"' : ''}${COR_CLARA[k] ? ` style="border-left:6px solid ${COR_CLARA[k]}"` : ''}><strong>${n.icone} ${n.nome}</strong> (${faixa.replace('{corte}', corte).replace('{rota}', NA_ROTA).replace('{antes}', NA_ROTA - 1)}): ${texto}</li>`;
   }).join('')}</ul></div>`;
 }
 

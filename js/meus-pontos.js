@@ -1,10 +1,10 @@
-// A Jornada (pontos da comunidade, supabase/091), sempre em pontos (o ideal são 250). Percentual só no Painel e na avaliação do Sintonia.
+// A Jornada (pontos da comunidade, supabase/091), em percentual do ideal (250 pontos = 100%). O que a pessoa faz, e o Sintonia, aparecem em pontos (Felipe, 01/01/2027).
 // - Medidor "Jornada" na faixa azul (#ma-indicadores), na Minha área e na Minha Jornada: leva para minha-jornada.html.
 // - Detalhe (#cartao-pontos, só na página Minha Jornada): barra, meses, de onde veio e o que dá para explorar.
 // - Destaques do mês (#cartao-destaques-mes): os 3 primeiros, a posição, os prêmios e a palavra-chave da live.
 // Os números vêm das tabelas pontos_regras e pontos_premios.
 import { supabase, escapar } from './portal.js?v=20261130-foto';
-import { mostrarMedidor, niveisHTML, fotoNivelHTML, NA_ROTA, COR_CLARA } from './medidor.js?v=20270101-pontos';
+import { mostrarMedidor, niveisHTML, fotoNivelHTML, NA_ROTA, COR_CLARA } from './medidor.js?v=20270101-jornada-pc';
 
 // Prêmios do mês: um por posição, mudam de mês para mês (tabela pontos_premios, supabase/093)
 const mesAtualISO = () => `${new Date().toLocaleDateString('en-CA', { timeZone: 'America/Sao_Paulo' }).slice(0, 7)}-01`;
@@ -99,8 +99,9 @@ const ACOES = [
 ];
 
 let IDEAL = 250;
-// A média arredonda para baixo: 224,6 mostra 224 (voltando para a rota), e não 225 (na rota)
-const inteiro = (pontos) => Math.floor(Number(pontos) || 0);
+// Arredonda para baixo: 124 de 250 mostra 49% (fora da rota), e não 50%; 249 mostra 99%, e não 100%
+const pcDe = (pontos) => Math.floor((Number(pontos) || 0) * 100 / IDEAL);
+const pct = (pontos) => `${pcDe(pontos)}%`;
 const pts = (pontos) => {
   const v = Math.round((Number(pontos) || 0) * 10) / 10;
   return `${v.toLocaleString('pt-BR', { maximumFractionDigits: 1 })} ${Math.abs(v) === 1 ? 'ponto' : 'pontos'}`;
@@ -123,8 +124,9 @@ function situacao(d) {
 }
 
 function mensagem(d, sit) {
-  const falta = pts(Math.ceil(Number(d.falta) || 0));
-  const faltam = Math.ceil(Number(d.falta) || 0) === 1 ? 'falta' : 'faltam';
+  const resta = Math.max(0, 100 - pcDe(d.media));
+  const falta = `${resta}%`;
+  const faltam = resta === 1 ? 'falta' : 'faltam';
   const base = d.meses_na_media ? 'Vale a média dos últimos meses fechados, então o que conta é continuar em movimento.' : 'Este é o seu primeiro mês: a média vai se formando mês a mês.';
   return {
     abaixo: `${faltam.replace('f', 'F')} <strong>${falta}</strong> para o ideal. Veja aqui embaixo o que você pode explorar. ✨`,
@@ -153,7 +155,7 @@ function htmlSintonia(d) {
 
 function htmlMeses(meses) {
   return `<div class="pt-meses">${meses.map((m) => `<div class="pt-mes${m.parcial ? ' pt-parcial' : ''}">
-    <small>${escapar(nomeMes(m.mes))}${m.parcial ? ' · parcial' : ''}</small><b>${num(m.pontos)}</b><small>${Math.round(m.pontos) === 1 ? 'ponto' : 'pontos'}</small></div>`).join('')}</div>`;
+    <small>${escapar(nomeMes(m.mes))}${m.parcial ? ' · parcial' : ''}</small><b>${pct(m.pontos)}</b><small>do ideal</small></div>`).join('')}</div>`;
 }
 
 function htmlDetalhe(meses) {
@@ -199,7 +201,7 @@ const ROTA = { 'na-rota': '★ Na rota', voltando: '↗ Voltando para a rota', f
 // Medidor da Jornada na faixa azul: leva para a página Minha Jornada
 function indicador(d, sit) {
   mostrarMedidor(document.querySelector('#ma-indicadores'), {
-    id: 'jornada', rotulo: 'Jornada', pontos: inteiro(d.media), ideal: IDEAL, situacao: NIVEL[sit],
+    id: 'jornada', rotulo: 'Jornada', pc: pcDe(d.media), situacao: NIVEL[sit],
     href: 'minha-jornada.html#jornada', ordem: 2, dica: d.equipe ? 'só para conferir' : ''
   });
 }
@@ -210,27 +212,27 @@ function desenhar(d, top, premios = []) {
   const largura = Math.min(100, (Number(d.media) / IDEAL) * 100);
   indicador(d, sit);
 
-  if (painel) painel.innerHTML = `<div class="pt-cabeca"><h2>⭐ Sua Jornada: ${num(inteiro(d.media))} <small class="suave" style="font:600 .9rem Montserrat,sans-serif;white-space:nowrap">${inteiro(d.media) > IDEAL ? `pontos (o ideal é ${num(IDEAL)})` : `de ${num(IDEAL)} pontos`}</small></h2></div>
+  if (painel) painel.innerHTML = `<div class="pt-cabeca"><h2>⭐ Sua Jornada: ${pct(d.media)} <small class="suave" style="font:600 .9rem Montserrat,sans-serif;white-space:nowrap">do ideal</small></h2></div>
     ${d.equipe ? '<p class="pt-equipe">Você é da equipe: a sua Jornada aparece só para você conferir; não entra nos destaques.</p>' : ''}
     ${!d.sintonia?.valida ? htmlSintonia(d) : ''}
     <div class="nivel-lado"><div class="pt-barra-bloco">
       <div class="pt-barra" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${Math.round(largura)}" aria-label="Jornada até o ideal"><span class="pt-barra--${NIVEL[sit]}" style="width:${largura}%"></span><i style="left:${corteVoltando(d)}%"></i><i style="left:${NA_ROTA}%" title="Daqui em diante: na rota"></i></div>
-      <div class="pt-barra-legenda"><span>0</span><span class="pt-corte" style="left:${corteVoltando(d)}%" title="Daqui em diante: voltando para a rota">${num(IDEAL * corteVoltando(d) / 100)}</span><span>${num(IDEAL)} = ideal</span></div>
+      <div class="pt-barra-legenda"><span>0%</span><span class="pt-corte" style="left:${corteVoltando(d)}%" title="Daqui em diante: voltando para a rota">${corteVoltando(d)}%</span><span>100% = ideal</span></div>
       <p class="pt-mensagem"><span class="pt-rota">${ROTA[NIVEL[sit]]}</span><br>${mensagem(d, sit)}</p>
     </div>${painel?.dataset.completo != null ? fotoNivelHTML(NIVEL[sit]) : ''}</div>
     ${htmlMeses(d.meses || [])}
     ${d.sintonia?.valida ? htmlSintonia(d) : ''}
     ${htmlDetalhe(d.meses || [])}
-    ${painel?.dataset.completo != null ? niveisHTML('jornada', NIVEL[sit], corteVoltando(d), IDEAL) : ''}
+    ${painel?.dataset.completo != null ? niveisHTML('jornada', NIVEL[sit], corteVoltando(d)) : ''}
     <h3>✨ O que você pode explorar</h3>${htmlFazer(d)}
-    <p class="suave" style="margin:1rem 0 0;font-size:.84rem">Como funciona: cada coisa que você faz na comunidade soma pontos na sua Jornada, e ${num(IDEAL)} pontos é o ideal do mês. O mês fecha e o que vale é a média dos últimos 3 meses: nada acumula para sempre, então o que conta é continuar em movimento. Quando o mês fecha, as 3 maiores médias ganham um prêmio (cada mês tem os seus: veja em Destaques do mês); quem ganhou passa a vez por 3 meses.</p>`;
+    <p class="suave" style="margin:1rem 0 0;font-size:.84rem">Como funciona: cada coisa que você faz na comunidade soma pontos na sua Jornada, e ${num(IDEAL)} pontos no mês são o ideal, os 100%. O mês fecha e o que vale é a média dos últimos 3 meses: nada acumula para sempre, então o que conta é continuar em movimento. Quando o mês fecha, as 3 maiores médias ganham um prêmio (cada mês tem os seus: veja em Destaques do mês); quem ganhou passa a vez por 3 meses.</p>`;
   if (painel) painel.hidden = false;
 
   if (!lateral) return;
   const medalha = ['🥇', '🥈', '🥉'];
   const posicao = d.participa && d.posicao ? `Você está em <strong>${ordinal(d.posicao)} lugar</strong>${d.participantes ? ` de ${num(d.participantes)}` : ''}.` : '';
   lateral.innerHTML = `<h2>🏆 Destaques do mês</h2>
-    ${top.length ? `<ol class="pt-top">${top.map((t) => `<li><span>${medalha[t.posicao - 1] || ordinal(t.posicao)} ${escapar(t.nome)}</span><b>${pts(inteiro(t.media))}</b></li>`).join('')}</ol>`
+    ${top.length ? `<ol class="pt-top">${top.map((t) => `<li><span>${medalha[t.posicao - 1] || ordinal(t.posicao)} ${escapar(t.nome)}</span><b>${pct(t.media)}</b></li>`).join('')}</ol>`
       : '<p class="suave" style="margin:0 0 .5rem;font-size:.88rem">Os 3 primeiros aparecem aqui assim que a Jornada começar a contar.</p>'}
     ${posicao ? `<p class="pt-voce">${posicao} ${painel ? '' : '<a href="minha-jornada.html#jornada">Ver a minha Jornada</a>'}</p>` : ''}
     <div class="pt-premios"><strong>🎁 Prêmios de ${escapar(nomeMes(mesAtualISO()))}</strong>

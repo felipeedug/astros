@@ -68,7 +68,7 @@
 
   <script type="module">
     import { configurado, sessaoAtual } from './js/portal.js?v=20261130-foto';
-    import { minhaSintonia, desenharSintonia } from './js/sintonia-cartao.js?v=20270101-pontos';
+    import { minhaSintonia, desenharSintonia } from './js/sintonia-cartao.js?v=20270101-jornada-pc';
 
     async function iniciar() {
       const carregando = document.querySelector('#carregando');
@@ -84,7 +84,7 @@
     }
     iniciar().catch((e) => { const c = document.querySelector('#carregando'); c.textContent = e.message; c.className = 'aviso aviso-erro'; });
   </script>
-  <script type="module" src="js/meus-pontos.js?v=20270101-pontos"></script>
+  <script type="module" src="js/meus-pontos.js?v=20270101-jornada-pc"></script>
   <script type="module" src="js/menu-equipe.js?v=20261231-menus"></script>
 </body>
 </html>
