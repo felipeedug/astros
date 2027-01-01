@@ -28,6 +28,13 @@
   <script src="js/pixel.js?v=20261125-pixel"></script>
   <noscript><img height="1" width="1" style="display:none" alt="" src="https://www.facebook.com/tr?id=1664681518623718&ev=PageView&noscript=1"></noscript>
   <link rel="stylesheet" href="css/vitrine.css?v=20261206-menu">
+  <style>
+    /* Horas de Acompanhamento: a escolha da quantidade (1, 4 ou 8 horas) */
+    .escolha-horas { display: grid; grid-template-columns: repeat(3, 1fr); gap: .5rem; }
+    .escolha-horas button { min-height: 48px; padding: .6rem .3rem; border: 1px solid rgba(240, 199, 94, .55); border-radius: 12px; background: transparent; color: #FAF8F5; font: 600 1rem Montserrat, sans-serif; cursor: pointer; }
+    .escolha-horas button[aria-pressed="true"] { border-color: #F0C75E; background: #F0C75E; color: #0F2238; }
+    .escolha-horas button:focus-visible { outline: 2px solid #FAF8F5; outline-offset: 3px; }
+  </style>
 </head>
 <body>
   <header class="portal-topo">
@@ -57,7 +64,7 @@
 
   <script type="module">
     import {
-      configurado, sessaoAtual, meuCadastro, meusProdutos, minhasAssinaturas, inscrever, cancelarInscricao,
+      configurado, sessaoAtual, meuCadastro, meusProdutos, produtosAVenda, minhasAssinaturas, inscrever, cancelarInscricao,
       produtoDaPagina, textoDaPagina, iconeProduto, imagemProduto, escapar, formatarPreco, presentearGratis, linkDePresente
     } from './js/portal.js?v=20261124-miniaturas';
 
@@ -72,7 +79,14 @@
 
     async function iniciar() {
       if (!configurado) return mostrar('O portal está sendo configurado. Volte em breve.', 'info');
-      const p = slug ? await produtoDaPagina(slug) : null;
+      // 1, 4 e 8 horas de acompanhamento são um produto só: a mesma página, com a quantidade para escolher.
+      // Link antigo de um pacote (…-4h, …-8h) abre aqui com ele já escolhido.
+      const HORAS = 'horas-de-acompanhamento', ehHoras = new RegExp(`^${HORAS}(-\\d+h)?$`);
+      const pacotes = ehHoras.test(slug)
+        ? (await produtosAVenda()).filter((x) => ehHoras.test(x.slug) && x.preco_centavos).sort((a, b) => a.preco_centavos - b.preco_centavos) : [];
+      let pacote = pacotes.find((x) => x.slug === slug) || pacotes[0];
+      const p = pacotes.length ? { ...(pacotes.find((x) => x.slug === HORAS) || pacotes[0]), nome: 'Horas de Acompanhamento' }
+        : slug ? await produtoDaPagina(slug) : null;
       if (!p) {
         chamada.innerHTML = '<h1>Esta página não está mais disponível</h1><p class="pagina-produto-slogan">Pode ser algo que já passou, como uma vivência de época, ou um link copiado pela metade.</p><p><a class="botao" href="index.html#servicos">Ver o que oferecemos agora</a></p>';
         return;
@@ -133,7 +147,18 @@
       // Sem login: o botão abre a janelinha de e-mail e vai direto ao pagamento (js/compra-direta.js)
       const direta = (slug, presente, preco) => cliente ? ''
         : ` data-compra-direta="${escapar(slug)}" data-presente="${presente ? '1' : '0'}" data-nome="${escapar(p.nome)}" data-preco="${escapar(formatarPreco(preco))}"`;
+      const precoDoPacote = (x) => (membro && x.preco_membro_centavos ? x.preco_membro_centavos : x.preco_centavos);
+      const nomeDasHoras = (x) => `${Number(x.horas_credito)} ${Number(x.horas_credito) === 1 ? 'hora' : 'horas'}`;
+      const escolhaDeHoras = () => {
+        const preco = precoDoPacote(pacote), horas = Number(pacote.horas_credito), destino = `minha-area.html?comprar=${encodeURIComponent(pacote.slug)}`;
+        const compra = cliente ? '' : ` data-compra-direta="${escapar(pacote.slug)}" data-presente="0" data-nome="${escapar(`${p.nome} · ${nomeDasHoras(pacote)}`)}" data-preco="${escapar(formatarPreco(preco))}"`;
+        const nota = [horas > 1 ? `Sai a ${formatarPreco(Math.round(preco / horas))} a hora` : '', pacote.validade_meses ? `para usar em até ${pacote.validade_meses} ${pacote.validade_meses === 1 ? 'mês' : 'meses'}` : ''].filter(Boolean).join(', ');
+        return `<div class="escolha-horas" role="group" aria-label="Quantas horas você quer?">${pacotes.map((x) => `<button type="button" data-horas="${escapar(x.slug)}" aria-pressed="${x === pacote}">${nomeDasHoras(x)}</button>`).join('')}</div>
+          ${nota ? `<p class="pagina-produto-nota" aria-live="polite">${nota[0].toUpperCase()}${nota.slice(1)}.</p>` : ''}
+          <a class="portal-entrada-botao portal-entrada-botao--principal" href="${cliente ? destino : entrarE(destino)}"${compra}>Quero ${nomeDasHoras(pacote)} · ${formatarPreco(preco)}</a>`;
+      };
       const acoes = () => {
+        if (pacotes.length) return escolhaDeHoras();
         const presentear = () => {
           // Aberto a todos, sem login (ex.: Sintonia): não precisa de presente, é só mandar o link
           if (p.nivel === 'aberto') return '';
@@ -227,6 +252,14 @@
       }
 
       document.body.addEventListener('click', async (evento) => {
+        const horas = evento.target.closest('[data-horas]');
+        if (horas) {
+          pacote = pacotes.find((x) => x.slug === horas.dataset.horas) || pacote;
+          const caixa = horas.closest('.pagina-produto-acoes');
+          document.querySelectorAll('.pagina-produto-acoes').forEach((x) => { x.innerHTML = acoes(); });
+          caixa.querySelector('[aria-pressed="true"]')?.focus({ preventScroll: true });
+          return;
+        }
         const copiar = evento.target.closest('[data-copiar-link]');
         if (copiar) {
           await navigator.clipboard.writeText(copiar.dataset.copiarLink).catch(() => {});

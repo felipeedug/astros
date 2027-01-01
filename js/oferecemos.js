@@ -167,7 +167,9 @@ function cartaoAvulso(p) {
   const disponivel = p.status !== 'em_breve';
   const pagina = paginaDe(p);
   const comprar = `minha-area.html?comprar=${encodeURIComponent(p.slug)}`;
-  const acao = disponivel && p.preco_centavos
+  const acao = p.escolherHoras
+    ? `<a class="oferta-voto" href="${pagina}">Escolher as horas · a partir de ${formatarPreco(p.preco_centavos)}</a>`
+    : disponivel && p.preco_centavos
     ? `<a class="oferta-voto" href="${cliente ? comprar : entrarPara(comprar)}">Quero este · ${formatarPreco(p.preco_centavos)}</a>`
     : p.preco_centavos && pagina
       ? `<a class="oferta-voto" href="${pagina}">Quero participar · ${formatarPreco(p.preco_centavos)}</a>`
@@ -440,8 +442,12 @@ async function carregar() {
     // Para profissionais vem primeiro: inclui ferramentas de trabalho abertas (ex.: Caminhar dos Planetas)
     formacoes = oferecidos.filter((p) => p.tipo === 'formacao');
     gratuitos = oferecidos.filter((p) => !formacoes.includes(p) && ['aberto', 'cadastro'].includes(p.nivel));
-    acompanhamentos = oferecidos.filter((p) => p.tipo === 'acompanhamento');
-    itens = oferecidos.filter((p) => !gratuitos.includes(p) && !formacoes.includes(p) && !acompanhamentos.includes(p) && p.tipo !== 'ferramenta');
+    // 1, 4 e 8 horas são o mesmo produto, em quantidades diferentes: um cartão só, e a escolha fica na página dele (Felipe, 01/01/2027)
+    acompanhamentos = oferecidos.filter((p) => p.tipo === 'acompanhamento' && !/^horas-de-acompanhamento-\d+h$/.test(p.slug))
+      .map((p) => (p.slug === 'horas-de-acompanhamento' ? { ...p, nome: 'Horas de Acompanhamento', escolherHoras: true,
+        descricao: 'Encontros individuais, por vídeo, para olhar com calma para o seu momento. Você escolhe: 1, 4 ou 8 horas.' } : p))
+      .sort((a, b) => (a.ordem || 0) - (b.ordem || 0));
+    itens = oferecidos.filter((p) => !gratuitos.includes(p) && !formacoes.includes(p) && p.tipo !== 'acompanhamento' && p.tipo !== 'ferramenta');
     votos = contagem;
     meus = meusSet;
 

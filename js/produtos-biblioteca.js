@@ -8,7 +8,7 @@ const TIPOS_DO_SITE = { live: 'Live', aula: 'Aula', produto: 'Análise', vivenci
 // Sem tema aqui, o produto novo aparece como "sem tema"
 const TEMA_DE = {
   'Autoconhecimento': ['mapa-da-vida', 'mapa-da-vida-resumido', 'mapa-do-ano', 'quem-voce-e', 'sintonia', 'nova', 'tema-do-ano-2027', 'crianca-interior', 'ciclos-de-amadurecimento', 'mandala', 'ascendente', 'membro-fundador',
-    'comunidade-mensal', 'comunidade-anual', 'horas-de-acompanhamento', 'horas-de-acompanhamento-4h', 'horas-de-acompanhamento-8h', 'acompanhamento-em-grupo'],
+    'comunidade-mensal', 'comunidade-anual', 'horas-de-acompanhamento', 'acompanhamento-em-grupo'],
   'Amor e família': ['como-voce-ama', 'compatibilidade', 'libido', 'mapa-infantil'],
   'Trabalho e dinheiro': ['carreira-e-trabalho', 'dinheiro', 'mudancas-no-trabalho', 'periodos-propicios', 'hoje'],
   'Espiritualidade': ['oracao-do-mapa', 'talisma', 'vidas-passadas', 'leitura-de-runas-com-a-mara', 'santa-ceia'],
@@ -25,7 +25,7 @@ const limpar = (t) => String(t || '').replace(/\r\n?/g, '\n').trim();
 export function itemDoProduto(p, textoProprio = '') {
   const propria = PAGINA_PROPRIA[p.slug], imagem = imagemProduto(p.slug) || (propria === 'comunidade/' ? 'images/comunidade/constelacao-de-pessoas.webp' : '');
   return {
-    id: `produto-${p.id}`, tipo: 'produto', produto: p, propria: !!propria, nome: p.nome,
+    id: `produto-${p.id}`, tipo: 'produto', produto: p, propria: !!propria, nome: p.slug === 'horas-de-acompanhamento' ? 'Horas de Acompanhamento' : p.nome,
     texto: [p.slogan, p.descricao, p.pagina, textoProprio].map(limpar).filter(Boolean).join('\n\n'),
     tema: Object.keys(TEMA_DE).find((t) => TEMA_DE[t].includes(p.slug)) || '',
     autoria: DA_MARA.includes(p.slug) ? 'Mara Muniz' : 'Equipe Entre Estrelas',
@@ -52,7 +52,8 @@ export async function carregarProdutos() {
   if (error) throw error;
   const enderecos = [...new Set(data.map((p) => p.ativo && PAGINA_PROPRIA[p.slug]).filter(Boolean))];
   const proprios = Object.fromEntries(await Promise.all(enderecos.map(async (e) => [e, await textoDaPaginaPropria(e).catch(() => '')])));
-  return { podeEditar: admin.data === true, itens: data.map((p) => itemDoProduto(p, p.ativo ? proprios[PAGINA_PROPRIA[p.slug]] : '')) };
+  return { podeEditar: admin.data === true, // 4 e 8 horas são quantidades do mesmo produto: a Biblioteca mostra só um (a página é uma só)
+    itens: data.filter((p) => !/^horas-de-acompanhamento-\d+h$/.test(p.slug)).map((p) => itemDoProduto(p, p.ativo ? proprios[PAGINA_PROPRIA[p.slug]] : '')) };
 }
 
 // Só vai o que mudou. Se outra pessoa mexeu no mesmo produto enquanto isso, avisa em vez de apagar
