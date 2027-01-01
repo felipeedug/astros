@@ -44,12 +44,6 @@
     .filtros-voto { display: flex; flex-wrap: wrap; gap: .4rem; margin: 0 0 .9rem; }
     .filtros-voto button { padding: .4rem .9rem; border: 1px solid var(--linha); border-radius: 999px; background: #fff; color: var(--azul-marca); font: 700 .82rem Montserrat, sans-serif; cursor: pointer; }
     .filtros-voto button[aria-pressed="true"] { background: #F0C75E; border-color: #F0C75E; }
-    .menu-equipe { position: relative; }
-    .menu-equipe summary { cursor: pointer; list-style: none; }
-    .menu-equipe summary::-webkit-details-marker { display: none; }
-    .menu-equipe-painel { position: absolute; right: 0; top: calc(100% + .6rem); z-index: 50; width: min(320px, 86vw); padding: 1rem; border-radius: 14px;
-      background: #FFFDF8; box-shadow: 0 14px 40px rgba(13,27,42,.25); }
-    .menu-equipe-painel .equipe-grupo li a { color: var(--azul-marca); }
     /* Ação do dia (Felipe) e Inspira (Mara): lado a lado quando há os dois; um embaixo do outro no celular */
     .acao-dia:not([hidden]) { display: grid; gap: 1.6rem; background: #1E3A5F; border-color: #1E3A5F; color: #F5F1EA; }
     .acao-dia--dois:not([hidden]) { grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr)); }
@@ -229,16 +223,7 @@
 <body>
   <header class="portal-topo">
 <a href="index.html" aria-label="Entre Estrelas, início"><img src="fonts/Logo%20Estrelas%20Novo.png" alt="Entre Estrelas"></a>
-    <nav>
-      <a href="index.html">Site</a>
-      <a href="comece/">Primeiros passos</a>
-      <details class="menu-equipe" id="menu-equipe" hidden>
-        <summary>Equipe ▾</summary>
-        <div class="menu-equipe-painel equipe-grupos" data-menu-equipe></div>
-      </details>
-      <a href="admin.html" id="link-admin" hidden>Painel</a>
-      <a href="#" id="sair" hidden>Sair</a>
-    </nav>
+    <nav data-menu-membro aria-label="Navegação"></nav>
   </header>
 
   <main class="portal-principal">
@@ -399,7 +384,7 @@
           </section>
           <section class="cartao" id="cartao-equipe" hidden>
           <h2>Área da equipe</h2>
-          <div class="equipe-grupos" data-menu-equipe></div>
+          <div class="equipe-grupos" id="atalhos-equipe"></div>
           <h3 class="agenda-subtitulo" id="titulo-aniversarios-equipe" style="margin-top:1.4rem">🎂 Aniversariantes do mês</h3>
           <div id="lista-aniversarios-equipe"><p class="suave">Carregando…</p></div>
           </section>
@@ -476,13 +461,14 @@
 
   <script type="module">
     import {
-      configurado, sessaoAtual, sair, meuCadastro, meusProdutos, minhasAssinaturas,
+      configurado, sessaoAtual, meuCadastro, meusProdutos, minhasAssinaturas,
       mapaProprio, atualizarMeuCadastro, escapar, formatarPreco, seloFundador, iconeProduto,
       inscrever, cancelarInscricao, minhaAgenda, inscreverEvento, cancelarEvento,
       produtosAVenda, irParaPagamento, meusPresentes, marcarPresenteEnviado, linkDePresente, linkDoArquivo, registrarIndicacaoPendente, aniversariantesDoMes, htmlAniversariantes,
       contagemVotos, meusVotos, votar, tirarVoto, imagemProduto, miniaturaProduto, slugDe, aniversariantesDaComunidade, htmlAniversariantesComunidade,
       acessarRegistrando, meusAcessos, pedidosDeVideo, minhaFoto, prepararFoto, enviarMinhaFoto, salvarAutorizacaoFoto, removerMinhaFoto, videosPublicados, supabase
     } from './js/portal.js?v=20261130-foto';
+    import { meusGrupos } from './js/menu-equipe.js?v=20261231-menus';
     import { mostrarAcaoDoDia } from './js/acao-do-dia.js?v=20261229-cores';
     import { mostrarMedidor, situacaoSintonia } from './js/medidor.js?v=20261220-rota90';
     import { minhaSintonia } from './js/sintonia-cartao.js?v=20261220-rota90';
@@ -653,47 +639,12 @@
           ? seloFundador()
           : `<span class="selo">${escapar(a.planos?.nome || a.plano_id)}</span>`).join(' ');
       mostrarSintonia().catch(() => {});
-      if (cliente.papel === 'admin') document.querySelector('#link-admin').hidden = false;
-      // Área da equipe: Mapas e Ferramentas para administração e astrólogas; Conteúdo para administração e parceiras
       const veMapas = ['admin', 'astrologa'].includes(cliente.papel);
-      const veConteudo = cliente.papel === 'admin' || Boolean(cliente.parceiro);
-      if (veMapas || veConteudo) {
+      // Os atalhos são os mesmos do menu "Equipe ▾" (js/menu-equipe.js): para mudar, mude só lá
+      meusGrupos().then((grupos) => {
+        if (!grupos.length) return;
+        document.querySelector('#atalhos-equipe').innerHTML = grupos.map(([titulo, itens]) => `<div class="equipe-grupo"><h3>${titulo}</h3><ul>${itens.map(([href, nome]) => `<li><a href="${escapar(href)}">${nome}</a></li>`).join('')}</ul></div>`).join('');
         document.querySelector('#cartao-equipe').hidden = false;
-        document.querySelector('#menu-equipe').hidden = false;
-        const grupos = [
-          veMapas && ['🗺️ Mapas', [['index.html?acesso-mapas=1#mapa', 'Gerar Mapa da Vida'], ['index.html?acesso-mapas=1&amp;modo=ano#mapa', 'Mapa do Ano'], ['sinastria.html', 'Sinastria · comparar mapas']]],
-          veMapas && ['🧭 Ferramentas', [['index.html?acesso-mapas=1#efemerides', 'Caminhar dos Planetas'], ['index.html?acesso-mapas=1#lua', 'Janelas de Pausa']]],
-          veConteudo && ['🎬 Conteúdo', [['gravacoes.html', 'Vídeos e textos'], ['filtros.html', 'Textos dos filtros'], ...(cliente.papel === 'admin' ? [['colunas.html', 'Publicar nas colunas']] : [])]],
-          cliente.papel === 'admin' && ['💬 Vendas', [['contatos.html', 'Contatos do dia']]],
-          ['📣 Novidades', [['novidades-equipe.html', 'O que mudou para a equipe']]],
-          // Área da parceira(o): quem ela indicou, valores e repasses (página própria, parceria.html)
-          cliente.parceiro && ['🤝 Indicações', [['parceria.html', 'Minhas indicações e repasses']]]
-        ].filter(Boolean)
-          // grupos e itens em ordem alfabética (sem contar o emoji)
-          .map(([titulo, itens]) => [titulo, itens.sort((x, y) => x[1].localeCompare(y[1], 'pt-BR'))])
-          .sort((x, y) => x[0].replace(/^\S+\s/, '').localeCompare(y[0].replace(/^\S+\s/, ''), 'pt-BR'));
-        document.querySelectorAll('[data-menu-equipe]').forEach((lugar) => {
-          lugar.innerHTML = grupos.map(([titulo, itens]) => `<div class="equipe-grupo"><h3>${titulo}</h3><ul>${itens.map(([href, nome]) => `<li><a href="${href}">${nome}</a></li>`).join('')}</ul></div>`).join('');
-        });
-        document.addEventListener('click', (e) => { const m = document.querySelector('#menu-equipe'); if (m.open && !m.contains(e.target)) m.open = false; });
-        // Biblioteca da Mara: só para quem está na lista do banco (supabase/057)
-        Promise.resolve(supabase.rpc('tenho_biblioteca')).then(({ data }) => {
-          if (data !== true) return;
-          document.querySelectorAll('[data-menu-equipe] a[href="gravacoes.html"]').forEach((a) => a.closest('ul')
-            .insertAdjacentHTML('afterbegin', '<li><a href="biblioteca.html">Biblioteca da Mara</a></li>'));
-        }).catch(() => {});
-      }
-      // Planejamento: administração, sócios do Entre Estrelas e parceiras (supabase/118)
-      Promise.resolve(supabase.rpc('vejo_planejamento')).then(({ data }) => {
-        if (data !== true) return;
-        const menu = document.querySelector('#menu-equipe');
-        document.querySelectorAll('[data-menu-equipe]').forEach((lugar) => lugar.insertAdjacentHTML('afterbegin',
-          '<div class="equipe-grupo"><h3>🧭 Planejamento</h3><ul><li><a href="planejamento.html">Aonde vamos e com o quê</a></li></ul></div>'));
-        document.querySelector('#cartao-equipe').hidden = false;
-        if (menu.hidden) {
-          menu.hidden = false;
-          document.addEventListener('click', (e) => { if (menu.open && !menu.contains(e.target)) menu.open = false; });
-        }
       }).catch(() => {});
       if (veMapas) {
         document.querySelector('#titulo-aniversarios-equipe').textContent =
@@ -1614,14 +1565,6 @@
         }
       });
 
-      const botaoSair = document.querySelector('#sair');
-      botaoSair.hidden = false;
-      botaoSair.addEventListener('click', async (evento) => {
-        evento.preventDefault();
-        await sair();
-        location.replace('index.html');
-      });
-
       carregando.hidden = true;
       document.querySelector('#area').hidden = false;
     }
@@ -1629,8 +1572,9 @@
     iniciar().catch((e) => erro(e.message));
   </script>
   <script type="module" src="js/suporte.js?v=20261130-duvida"></script>
-  <script type="module" src="js/minhas-horas.js?v=20261217"></script>
+  <script type="module" src="js/minhas-horas.js?v=20261231-menus"></script>
   <script type="module" src="js/meus-pontos.js?v=20261228-curtir"></script>
   <script type="module" src="js/novidades-cartao.js?v=20261218-novidades"></script>
+  <script type="module" src="js/menu-equipe.js?v=20261231-menus"></script>
 </body>
 </html>

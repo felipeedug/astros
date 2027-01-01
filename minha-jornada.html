@@ -41,10 +41,7 @@
 <body>
   <header class="portal-topo">
     <a href="index.html" aria-label="Entre Estrelas, início"><img src="fonts/Logo%20Estrelas%20Novo.png" alt="Entre Estrelas"></a>
-    <nav>
-      <a href="minha-area.html">Minha área</a>
-      <a href="index.html">Site</a>
-    </nav>
+    <nav data-menu-membro aria-label="Navegação"></nav>
   </header>
 
   <main class="portal-principal">
@@ -92,5 +89,6 @@
     iniciar().catch((e) => { const c = document.querySelector('#carregando'); c.textContent = e.message; c.className = 'aviso aviso-erro'; });
   </script>
   <script type="module" src="js/meus-pontos.js?v=20261228-curtir"></script>
+  <script type="module" src="js/menu-equipe.js?v=20261231-menus"></script>
 </body>
 </html>

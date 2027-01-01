@@ -16,11 +16,13 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
   <script src="../js/pixel.js?v=20261125-pixel"></script>
+  <link rel="stylesheet" href="../css/em-destaque.css?v=20261130-destaque">
+  <link rel="stylesheet" href="../css/vitrine.css?v=20261206-menu">
   <style>
     *{box-sizing:border-box} body{margin:0;font-family:Montserrat,sans-serif;color:#2C3E50;background:#F7F3EE;line-height:1.6}
     a{color:inherit} h1,h2,h3{font-family:'Playfair Display',serif;color:#1E3A5F;line-height:1.2;margin:0 0 .6rem}
     .topo{display:flex;align-items:center;justify-content:space-between;padding:14px max(5vw,20px);background:#16304D}
-    .topo img{height:54px} .topo nav a{color:#FAF8F5;text-decoration:none;font-weight:600;margin-left:22px}
+    .topo img{height:54px} .topo nav a{color:#FAF8F5;text-decoration:none}
     .hero{position:relative;overflow:hidden;padding:clamp(56px,9vw,110px) max(6vw,20px);color:#FAF8F5;text-align:center;
       background:radial-gradient(circle at 75% 20%,rgba(240,199,94,.22),transparent 40%),linear-gradient(165deg,#23476E,#16304D 60%,#0F2540)}
     .selo{display:inline-block;padding:8px 18px;border-radius:999px;background:#F0C75E;color:#16304D;font-weight:800;font-size:13px;letter-spacing:.14em;text-transform:uppercase}
@@ -59,9 +61,10 @@
   </style>
 </head>
 <body>
-  <header class="topo">
+  <header class="topo portal-topo">
     <a href="../index.html" aria-label="Entre Estrelas, início"><img src="../fonts/Logo%20Estrelas%20Novo%20Horizontal.png" alt="Entre Estrelas"></a>
-    <nav><a href="../index.html">Site</a><a href="https://wa.me/5511959386070?text=Ol%C3%A1%21%20Quero%20saber%20sobre%20os%20programas%20do%20Entre%20Estrelas%20para%20empresas." target="_blank" rel="noopener noreferrer">Fale com a gente</a></nav>
+    <nav class="menu-site" aria-label="Navegação principal" data-menu-site></nav>
+    <script src="../js/menu-site.js?v=20261206-menu" data-base="../"></script>
   </header>
 
   <section class="hero">

@@ -6,7 +6,7 @@
 import {
   escapar, diaCurto, diaLongo, hora, quando, chaveDia, dataSimples, textoHoras, SITUACAO,
   minhasHoras, meusEncontros, especialistasParaAgendar, horariosDisponiveis, marcarEncontro, desmarcarEncontro,
-  souEspecialista, fotoOuIniciais, paragrafos
+  fotoOuIniciais, paragrafos
 } from './acompanhamento.js?v=20261217';
 
 const css = `
@@ -199,28 +199,11 @@ cartao?.addEventListener('click', async (ev) => {
   }
 });
 
-// Especialistas: "Minha agenda de acompanhamento" no menu e na Área da equipe
-async function linkDaEquipe() {
-  if (!(await souEspecialista())) return;
-  const grupo = '<div class="equipe-grupo"><h3>🗓️ Acompanhamento</h3><ul><li><a href="agenda-especialista.html">Minha agenda de acompanhamento</a></li></ul></div>';
-  document.querySelectorAll('[data-menu-equipe]').forEach((lugar) => {
-    if (!lugar.querySelector('a[href="agenda-especialista.html"]')) lugar.insertAdjacentHTML('afterbegin', grupo);
-  });
-  const menu = document.querySelector('#menu-equipe');
-  const area = document.querySelector('#cartao-equipe');
-  if (menu?.hidden) {
-    menu.hidden = false;
-    document.addEventListener('click', (e) => { if (menu.open && !menu.contains(e.target)) menu.open = false; });
-  }
-  if (area) area.hidden = false;
-}
-
 async function iniciar() {
   if (!cartao) return;
   // Espera a Minha área terminar de carregar (ela mostra #area quando a pessoa está logada)
   const area = document.querySelector('#area');
   if (area?.hidden) await new Promise((ok) => { const o = new MutationObserver(() => { if (!area.hidden) { o.disconnect(); ok(); } }); o.observe(area, { attributes: true, attributeFilter: ['hidden'] }); });
-  linkDaEquipe().catch(() => {});
   try { await carregar(); }
   catch { return; } // banco sem o SQL 085, ou sem login: o cartão fica escondido
   if (!pacotes.length && !encontros.length) return;

@@ -35,7 +35,7 @@
   </style>
 </head>
 <body>
-  <header class="portal-topo"><a class="marca" href="index.html">Entre Estrelas</a><nav aria-label="Navegação"><a href="minha-area.html">Minha área</a></nav></header>
+  <header class="portal-topo"><a href="index.html" aria-label="Entre Estrelas, início"><img src="fonts/Logo%20Estrelas%20Novo.png" alt="Entre Estrelas"></a><nav data-menu-membro aria-label="Navegação"></nav></header>
   <main class="p-corpo">
     <h1>Artigo em posts</h1>
     <p>Escolha onde vai postar, o artigo e o formato. Ao baixar ou compartilhar, a <strong>legenda já vai copiada</strong>: é só colar.</p>
@@ -181,6 +181,6 @@
       await abrir(new URLSearchParams(location.search).get('artigo'));
     } catch (erro) { console.warn(erro); $('#resumo').textContent = 'Os artigos não carregaram. Atualize a página.'; }
   </script>
-  <script type="module" src="js/menu-equipe.js?v=20261218-novidades"></script>
+  <script type="module" src="js/menu-equipe.js?v=20261231-menus"></script>
 </body>
 </html>

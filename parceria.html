@@ -24,11 +24,7 @@
 <body>
   <header class="portal-topo">
     <a href="index.html" aria-label="Entre Estrelas, início"><img src="fonts/Logo%20Estrelas%20Novo.png" alt="Entre Estrelas"></a>
-    <nav>
-      <a href="index.html">Site</a>
-      <a href="minha-area.html">Minha área</a>
-      <a href="admin.html#cartao-indicacoes" id="link-central" hidden>Central</a>
-    </nav>
+    <nav data-menu-membro aria-label="Navegação"></nav>
   </header>
 
   <main class="portal-principal">
@@ -106,11 +102,10 @@
       const eu = await meuCadastro();
       if (!eu) return erro('Não encontramos seu cadastro. Saia e entre de novo.');
       const admin = eu.papel === 'admin';
-      if (admin) document.querySelector('#link-central').hidden = false;
       const pedido = new URLSearchParams(location.search).get('id');
       if (!pedido && !eu.parceiro) {
         return erro(admin
-          ? 'Abra a página de uma parceria pela Central no Painel (Indicações e repasses → Abrir página).'
+          ? 'Abra a página de uma parceria pelo Painel (Indicações e repasses → Abrir página).'
           : 'Esta página é para quem faz parceria de indicação com o Entre Estrelas.');
       }
       let dados, regras = null, erroRegras = '';
@@ -148,5 +143,6 @@
     }
     iniciar().catch((e) => erro(e.message));
   </script>
+  <script type="module" src="js/menu-equipe.js?v=20261231-menus"></script>
 </body>
 </html>
