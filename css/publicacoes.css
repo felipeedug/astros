@@ -32,6 +32,11 @@ body[data-cor] .n-autoria .botao { background: var(--forte); color: #fff; }
 .v-chamada p.rotulo { margin: 0; font: 700 .72rem Montserrat, sans-serif; letter-spacing: .16em; text-transform: uppercase; color: #E2BF5A; }
 .v-chamada h1 { margin: .5rem 0 .6rem; color: #F5F1EA; font: 800 clamp(2rem, 5vw, 3rem)/1.08 'Playfair Display', serif; }
 .v-chamada .explica { margin: 0; max-width: 640px; font: 400 1.05rem/1.7 Lora, Georgia, serif; color: rgba(245,241,234,.88); }
+/* A capa da NOVA é dourada: é da trilha Comece agora, aberta para todos (Felipe, 01/01/2027). Os artigos continuam na cor de quem escreveu. */
+.n-dourada .v-topo { background: linear-gradient(160deg, #F7D77F, #EDBE4F 60%, #E5AE38); }
+/* O menu continua azul, de ponta a ponta, para a logo e o botão Comunidade aparecerem */
+.n-dourada .v-barra { margin-top: -1rem; padding-top: 1rem; border-bottom: 0; background: #16304D; box-shadow: 0 0 0 100vmax #16304D; clip-path: inset(0 -100vmax); }
+.n-dourada .v-chamada h1, .n-dourada .v-chamada .explica, .n-dourada .n-edicao { color: #1B3A5C; }
 .v-corpo { max-width: 1040px; margin: 0 auto; padding: 1.6rem 1.2rem 3rem; }
 .n-grade { display: grid; gap: 1.3rem; grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr)); }
 .n-cartao { display: flex; flex-direction: column; overflow: hidden; border: 1px solid rgba(22,48,77,.1); border-radius: 16px; background: #FFFDF8; color: #23303D; text-decoration: none; box-shadow: 0 6px 18px rgba(22,48,77,.07); }

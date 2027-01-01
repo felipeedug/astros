@@ -161,7 +161,7 @@
         const botoes = [];
         // Aberto a todos, sem login (ex.: Sintonia): o botão leva direto para começar
         if (p.nivel === 'aberto' && p.link_acesso) {
-          botoes.push(`<a class="portal-entrada-botao portal-entrada-botao--principal" href="${escapar(p.link_acesso)}">${p.slug === 'sintonia' ? 'Faça a sua avaliação agora' : 'Começar agora'} →</a>`);
+          botoes.push(`<a class="portal-entrada-botao portal-entrada-botao--principal" href="${escapar(p.link_acesso)}">${{ sintonia: 'Faça a sua avaliação agora', nova: 'Ler a NOVA agora' }[p.slug] || 'Começar agora'} →</a>`);
         }
         // Horas de acompanhamento: dá para comprar de novo sempre que quiser mais horas
         if (meu?.liberado && p.tipo !== 'acompanhamento') {

@@ -7,7 +7,7 @@ export const CAMPOS_DO_PRODUTO = { nome: 160, slogan: 200, descricao: 600, pagin
 const TIPOS_DO_SITE = { live: 'Live', aula: 'Aula', produto: 'Análise', vivencia: 'Vivência', formacao: 'Para profissionais', ferramenta: 'Comece agora', acompanhamento: 'Acompanhamento' };
 // Sem tema aqui, o produto novo aparece como "sem tema"
 const TEMA_DE = {
-  'Autoconhecimento': ['mapa-da-vida', 'mapa-da-vida-resumido', 'mapa-do-ano', 'quem-voce-e', 'sintonia', 'tema-do-ano-2027', 'crianca-interior', 'ciclos-de-amadurecimento', 'mandala', 'ascendente', 'membro-fundador',
+  'Autoconhecimento': ['mapa-da-vida', 'mapa-da-vida-resumido', 'mapa-do-ano', 'quem-voce-e', 'sintonia', 'nova', 'tema-do-ano-2027', 'crianca-interior', 'ciclos-de-amadurecimento', 'mandala', 'ascendente', 'membro-fundador',
     'comunidade-mensal', 'comunidade-anual', 'horas-de-acompanhamento', 'horas-de-acompanhamento-4h', 'horas-de-acompanhamento-8h', 'acompanhamento-em-grupo'],
   'Amor e família': ['como-voce-ama', 'compatibilidade', 'libido', 'mapa-infantil'],
   'Trabalho e dinheiro': ['carreira-e-trabalho', 'dinheiro', 'mudancas-no-trabalho', 'periodos-propicios', 'hoje'],

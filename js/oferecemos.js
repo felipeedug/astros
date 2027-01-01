@@ -193,7 +193,7 @@ function cartaoGratuito(p, rotulo = 'Comece agora') {
       <p class="oferta-categoria">${rotulo}${disponivel ? '' : ' · em breve'}</p>
       ${titulo(p)}
       <p>${escapar(p.descricao || '')}</p>
-      <div class="oferta-acoes">${disponivel ? `<a class="oferta-voto" href="${destino}"${cliente ? ` data-acesso="${escapar(p.slug)}"` : ''}>Experimentar</a>` : ''}${rotulo === 'Comece agora' && p.nivel !== 'aberto' ? `<a class="oferta-link" href="${paginaDe(p)}&presentear=1">🎁 Presentear</a>` : ''}<a class="oferta-link" href="${paginaDe(p)}">Conhecer →</a></div>
+      <div class="oferta-acoes">${disponivel ? `<a class="oferta-voto" href="${destino}"${cliente ? ` data-acesso="${escapar(p.slug)}"` : ''}>${p.slug === 'nova' ? 'Ler agora' : 'Experimentar'}</a>` : ''}${rotulo === 'Comece agora' && p.nivel !== 'aberto' ? `<a class="oferta-link" href="${paginaDe(p)}&presentear=1">🎁 Presentear</a>` : ''}<a class="oferta-link" href="${paginaDe(p)}">Conhecer →</a></div>
     </div>
   </article>`;
 }
