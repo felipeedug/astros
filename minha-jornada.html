@@ -12,7 +12,7 @@
   <link rel="stylesheet" href="css/portal.css?v=20261126-presente-enviado">
   <script src="js/pixel.js?v=20261125-pixel"></script>
   <style>
-    /* Minha Jornada: o detalhe dos dois medidores da Minha área (Sintonia e Jornada) */
+    /* Minha Jornada: a Jornada (medidor e detalhe) e o cartão do Sintonia */
     .portal-principal:has(#area) { width: min(1280px, 100%); }
     .topo-minha-area { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .8rem 1.5rem;
       background: linear-gradient(135deg, #1B3A5C 0%, #0F2238 100%); color: #F7F3EA; border-radius: 18px; padding: 1.1rem 1.5rem; margin-bottom: 1.2rem; }
@@ -68,8 +68,7 @@
 
   <script type="module">
     import { configurado, sessaoAtual } from './js/portal.js?v=20261130-foto';
-    import { minhaSintonia, desenharSintonia } from './js/sintonia-cartao.js?v=20261220-rota90';
-    import { mostrarMedidor, situacaoSintonia } from './js/medidor.js?v=20261220-rota90';
+    import { minhaSintonia, desenharSintonia } from './js/sintonia-cartao.js?v=20270101-pontos';
 
     async function iniciar() {
       const carregando = document.querySelector('#carregando');
@@ -77,9 +76,6 @@
       if (!(await sessaoAtual())) return location.replace(`entrar.html?voltar=${encodeURIComponent('minha-jornada.html')}`);
       const s = await minhaSintonia().catch(() => null);
       if (s) {
-        mostrarMedidor(document.querySelector('#ma-indicadores'), s.ultima
-          ? { id: 'sintonia', rotulo: 'Sintonia', pc: s.pc, situacao: situacaoSintonia(s.pc), href: '#cartao-sintonia', ordem: 1, dica: s.dias >= 90 ? 'hora de refazer' : '' }
-          : { id: 'sintonia', rotulo: 'Sintonia', pc: null, href: 'sintonia/', ordem: 1, dica: 'fazer a avaliação' });
         desenharSintonia(document.querySelector('#cartao-sintonia'), s);
       }
       carregando.hidden = true;
@@ -88,7 +84,7 @@
     }
     iniciar().catch((e) => { const c = document.querySelector('#carregando'); c.textContent = e.message; c.className = 'aviso aviso-erro'; });
   </script>
-  <script type="module" src="js/meus-pontos.js?v=20261228-curtir"></script>
+  <script type="module" src="js/meus-pontos.js?v=20270101-pontos"></script>
   <script type="module" src="js/menu-equipe.js?v=20261231-menus"></script>
 </body>
 </html>

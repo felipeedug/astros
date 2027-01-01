@@ -1,10 +1,10 @@
-// A Jornada (pontos da comunidade, supabase/091), em pontos e em percentual do ideal (250 pontos = 100%).
+// A Jornada (pontos da comunidade, supabase/091), sempre em pontos (o ideal são 250). Percentual só no Painel e na avaliação do Sintonia.
 // - Medidor "Jornada" na faixa azul (#ma-indicadores), na Minha área e na Minha Jornada: leva para minha-jornada.html.
 // - Detalhe (#cartao-pontos, só na página Minha Jornada): barra, meses, de onde veio e o que dá para explorar.
 // - Destaques do mês (#cartao-destaques-mes): os 3 primeiros, a posição, os prêmios e a palavra-chave da live.
 // Os números vêm das tabelas pontos_regras e pontos_premios.
 import { supabase, escapar } from './portal.js?v=20261130-foto';
-import { mostrarMedidor, niveisHTML, fotoNivelHTML, NA_ROTA } from './medidor.js?v=20261220-rota90';
+import { mostrarMedidor, niveisHTML, fotoNivelHTML, NA_ROTA, COR_CLARA } from './medidor.js?v=20270101-pontos';
 
 // Prêmios do mês: um por posição, mudam de mês para mês (tabela pontos_premios, supabase/093)
 const mesAtualISO = () => `${new Date().toLocaleDateString('en-CA', { timeZone: 'America/Sao_Paulo' }).slice(0, 7)}-01`;
@@ -26,9 +26,9 @@ const css = `
 #cartao-pontos .pt-barra i { position: absolute; top: 0; bottom: 0; width: 2px; margin-left: -1px; background: #16304D; opacity: .55; }
 #cartao-pontos .pt-barra-legenda { position: relative; }
 #cartao-pontos .pt-barra-legenda .pt-corte { position: absolute; transform: translateX(-50%); }
-#cartao-pontos .pt-barra .pt-barra--na-rota { background: #E0A93B; }
-#cartao-pontos .pt-barra .pt-barra--voltando { background: #6F8FB3; }
-#cartao-pontos .pt-barra .pt-barra--fora { background: #A9BCD1; }
+#cartao-pontos .pt-barra .pt-barra--na-rota { background: ${COR_CLARA['na-rota']}; }
+#cartao-pontos .pt-barra .pt-barra--voltando { background: ${COR_CLARA.voltando}; }
+#cartao-pontos .pt-barra .pt-barra--fora { background: ${COR_CLARA.fora}; }
 #cartao-pontos .pt-rota { display: inline-block; margin: 0 0 .2rem; padding: .15rem .7rem; border-radius: 999px; background: #FBF3DC; color: #16304D; font-weight: 700; font-size: .86rem; }
 #cartao-pontos { border: 2px solid #F0C75E; }
 #cartao-pontos .pt-barra-bloco { margin-top: .8rem; }
@@ -99,15 +99,12 @@ const ACOES = [
 ];
 
 let IDEAL = 250;
-// O que a pessoa faz aparece em PONTOS (é o que a gente divulga); o percentual do ideal fica só no medidor, no título, nos níveis e nos destaques
-// Arredonda para baixo: 124 de 250 mostra 49% (fora da rota), e não 50%; 249 mostra 99%, e não 100%
-const pcDe = (pontos) => Math.floor((Number(pontos) || 0) * 100 / IDEAL);
-const pct = (pontos) => `${pcDe(pontos)}%`;
+// A média arredonda para baixo: 224,6 mostra 224 (voltando para a rota), e não 225 (na rota)
+const inteiro = (pontos) => Math.floor(Number(pontos) || 0);
 const pts = (pontos) => {
   const v = Math.round((Number(pontos) || 0) * 10) / 10;
   return `${v.toLocaleString('pt-BR', { maximumFractionDigits: 1 })} ${Math.abs(v) === 1 ? 'ponto' : 'pontos'}`;
 };
-const pctFino = (pontos) => `${(Math.round((Number(pontos) || 0) * 1000 / IDEAL) / 10).toLocaleString('pt-BR')}%`; // 5 pontos = 2%
 const painel = document.querySelector('#cartao-pontos');
 const lateral = document.querySelector('#cartao-destaques-mes');
 
@@ -143,7 +140,7 @@ function htmlSintonia(d) {
   const regra = d.regras?.sintonia;
   const max = pts(100 * (Number(regra?.pontos) || 2));
   if (!s) {
-    return `<div class="pt-sintonia"><p><strong>Comece pelo Sintonia.</strong> Ele é a base da sua Jornada: o seu Índice de Sintonia conta até ${max} por mês, durante 90 dias.</p>
+    return `<div class="pt-sintonia"><p><strong>Comece pelo Sintonia.</strong> Ele é a base da sua Jornada: ele vale até ${max} por mês, durante 90 dias.</p>
       <a class="botao" href="sintonia/">Faça a sua avaliação agora</a></div>`;
   }
   if (!s.valida) {
@@ -151,7 +148,7 @@ function htmlSintonia(d) {
       <a class="botao" href="sintonia/">Refazer a minha avaliação</a></div>`;
   }
   const dias = Math.ceil((new Date(s.vale_ate) - Date.now()) / 864e5);
-  return `<p class="suave" style="margin:.9rem 0 0">✨ O seu Sintonia (${num(s.indice)}%) conta <strong>${pts(s.indice * (Number(regra?.pontos) || 2))}</strong> na sua Jornada todo mês${dias <= 20 ? `, por mais ${dias} ${dias === 1 ? 'dia' : 'dias'}. <a href="sintonia/">Refazer a avaliação</a>` : '.'}</p>`;
+  return `<p class="suave" style="margin:.9rem 0 0">✨ Já inclui o seu Sintonia: <strong>${pts(s.indice * (Number(regra?.pontos) || 2))}</strong> todo mês${dias <= 20 ? `, por mais ${dias} ${dias === 1 ? 'dia' : 'dias'}. <a href="sintonia/">Refazer a avaliação</a>` : '.'}</p>`;
 }
 
 function htmlMeses(meses) {
@@ -184,13 +181,13 @@ function htmlFazer(d) {
     const limite = regra.limite_mes;
     const usado = Number(usos[a.acao]) || 0;
     const restam = a.foto ? (usado ? 0 : null) : limite ? Math.max(0, limite - usado) : null;
-    // Ex.: "5 pontos por vídeo, até 10 por mês" e "mais 20 pontos (8% do ideal) quando a pessoa entra na comunidade"
-    const mais = a.extra && r[a.extra] ? `, e mais ${pts(r[a.extra].pontos)} (${pctFino(r[a.extra].pontos)} do ideal) ${a.quando}` : '';
+    // Ex.: "5 pontos por vídeo, até 10 por mês" e "mais 20 pontos quando a pessoa entra na comunidade"
+    const mais = a.extra && r[a.extra] ? `, e mais ${pts(r[a.extra].pontos)} ${a.quando}` : '';
     const valor = a.por || limite ? `${pts(regra.pontos)} ${a.por || 'cada vez'}${limite ? `, até ${limite} por mês` : ''}${mais}` : '';
     const situacaoMes = a.foto && usado ? 'à mostra · valendo este mês ✓' : restam === 0 ? 'feito este mês ✓' : limite && usado ? `${restam === 1 ? 'falta' : 'faltam'} ${restam} este mês` : '';
     const dica = [valor, a.dica, situacaoMes].filter(Boolean).join(' · ');
     return `<li class="${restam === 0 ? 'pt-feito' : ''}"><span><a href="${a.link}">${escapar(a.texto)}</a>${dica ? `<small>${escapar(dica)}</small>` : ''}</span>
-      <span class="pt-valor"><span class="pt-ganho">+${pts(regra.pontos)}</span><small>${pctFino(regra.pontos)} do ideal</small></span></li>`;
+      <span class="pt-valor"><span class="pt-ganho">+${pts(regra.pontos)}</span></span></li>`;
   });
   return `<ul class="pt-fazer">${itens.join('')}</ul>`;
 }
@@ -202,7 +199,7 @@ const ROTA = { 'na-rota': '★ Na rota', voltando: '↗ Voltando para a rota', f
 // Medidor da Jornada na faixa azul: leva para a página Minha Jornada
 function indicador(d, sit) {
   mostrarMedidor(document.querySelector('#ma-indicadores'), {
-    id: 'jornada', rotulo: 'Jornada', pc: pcDe(d.media), situacao: NIVEL[sit],
+    id: 'jornada', rotulo: 'Jornada', pontos: inteiro(d.media), ideal: IDEAL, situacao: NIVEL[sit],
     href: 'minha-jornada.html#jornada', ordem: 2, dica: d.equipe ? 'só para conferir' : ''
   });
 }
@@ -213,7 +210,7 @@ function desenhar(d, top, premios = []) {
   const largura = Math.min(100, (Number(d.media) / IDEAL) * 100);
   indicador(d, sit);
 
-  if (painel) painel.innerHTML = `<div class="pt-cabeca"><h2>⭐ Sua Jornada: ${pts(Math.round(d.media))} <small class="suave" style="font:600 .9rem Montserrat,sans-serif;white-space:nowrap">${pct(d.media)} do ideal</small></h2></div>
+  if (painel) painel.innerHTML = `<div class="pt-cabeca"><h2>⭐ Sua Jornada: ${num(inteiro(d.media))} <small class="suave" style="font:600 .9rem Montserrat,sans-serif;white-space:nowrap">${inteiro(d.media) > IDEAL ? `pontos (o ideal é ${num(IDEAL)})` : `de ${num(IDEAL)} pontos`}</small></h2></div>
     ${d.equipe ? '<p class="pt-equipe">Você é da equipe: a sua Jornada aparece só para você conferir; não entra nos destaques.</p>' : ''}
     ${!d.sintonia?.valida ? htmlSintonia(d) : ''}
     <div class="nivel-lado"><div class="pt-barra-bloco">
@@ -224,7 +221,7 @@ function desenhar(d, top, premios = []) {
     ${htmlMeses(d.meses || [])}
     ${d.sintonia?.valida ? htmlSintonia(d) : ''}
     ${htmlDetalhe(d.meses || [])}
-    ${painel?.dataset.completo != null ? niveisHTML('jornada', NIVEL[sit], corteVoltando(d)) : ''}
+    ${painel?.dataset.completo != null ? niveisHTML('jornada', NIVEL[sit], corteVoltando(d), IDEAL) : ''}
     <h3>✨ O que você pode explorar</h3>${htmlFazer(d)}
     <p class="suave" style="margin:1rem 0 0;font-size:.84rem">Como funciona: cada coisa que você faz na comunidade soma pontos na sua Jornada, e ${num(IDEAL)} pontos é o ideal do mês. O mês fecha e o que vale é a média dos últimos 3 meses: nada acumula para sempre, então o que conta é continuar em movimento. Quando o mês fecha, as 3 maiores médias ganham um prêmio (cada mês tem os seus: veja em Destaques do mês); quem ganhou passa a vez por 3 meses.</p>`;
   if (painel) painel.hidden = false;
@@ -233,7 +230,7 @@ function desenhar(d, top, premios = []) {
   const medalha = ['🥇', '🥈', '🥉'];
   const posicao = d.participa && d.posicao ? `Você está em <strong>${ordinal(d.posicao)} lugar</strong>${d.participantes ? ` de ${num(d.participantes)}` : ''}.` : '';
   lateral.innerHTML = `<h2>🏆 Destaques do mês</h2>
-    ${top.length ? `<ol class="pt-top">${top.map((t) => `<li><span>${medalha[t.posicao - 1] || ordinal(t.posicao)} ${escapar(t.nome)}</span><b>${pct(t.media)}</b></li>`).join('')}</ol>`
+    ${top.length ? `<ol class="pt-top">${top.map((t) => `<li><span>${medalha[t.posicao - 1] || ordinal(t.posicao)} ${escapar(t.nome)}</span><b>${pts(inteiro(t.media))}</b></li>`).join('')}</ol>`
       : '<p class="suave" style="margin:0 0 .5rem;font-size:.88rem">Os 3 primeiros aparecem aqui assim que a Jornada começar a contar.</p>'}
     ${posicao ? `<p class="pt-voce">${posicao} ${painel ? '' : '<a href="minha-jornada.html#jornada">Ver a minha Jornada</a>'}</p>` : ''}
     <div class="pt-premios"><strong>🎁 Prêmios de ${escapar(nomeMes(mesAtualISO()))}</strong>

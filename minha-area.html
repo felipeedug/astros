@@ -130,7 +130,7 @@
       .selo-sintonia { background: #16304D; color: #F0C75E; text-decoration: none; }
       .sintonia-cartao .s-linha { display: flex; flex-wrap: wrap; gap: 1.2rem; align-items: center; }
       .sintonia-cartao .s-indice { flex: none; text-align: center; padding: 1rem 1.4rem; border-radius: 18px; background: linear-gradient(170deg, #24476E, #16304D); color: #FAF7F0; }
-      .sintonia-cartao .s-indice b { display: block; font: 800 2.6rem/1 'Playfair Display', serif; color: #F0C75E; }
+      .sintonia-cartao .s-indice b { display: block; font: 700 2.4rem/1 Montserrat, sans-serif; color: #F0C75E; }
       .sintonia-cartao .s-areas { flex: 1 1 280px; display: grid; gap: .45rem; }
       .sintonia-cartao .s-area { display: grid; grid-template-columns: 1fr auto; gap: .2rem .6rem; font-size: .88rem; }
       .sintonia-cartao .s-area i { grid-column: 1 / -1; display: block; height: 6px; border-radius: 999px; background: #EFE7D6; overflow: hidden; }
@@ -235,7 +235,7 @@
           <p class="topo-minha-area-titulo"><span aria-hidden="true">★</span> Minha área</p>
           <p class="topo-minha-area-sub">O seu espaço na comunidade: a sua jornada, as suas análises, os encontros e os presentes.</p>
         </div>
-        <!-- Medidores Sintonia (aqui) e Jornada (js/meus-pontos.js), js/medidor.js. Clicando, abre minha-jornada.html -->
+        <!-- Medidor da Jornada, em pontos (js/meus-pontos.js e js/medidor.js). Clicando, abre minha-jornada.html. O Sintonia é um cartão, mais abaixo -->
         <div class="ma-indicadores" id="ma-indicadores"></div>
       </div>
       <!-- Presentes comprados e ainda não enviados: sempre no topo -->
@@ -300,6 +300,8 @@
           <h2>✨ Para você agora</h2>
           <ul class="pv-lista" id="lista-para-voce"></ul>
         </section>
+        <!-- Sintonia: os pontos e o que dá para explorar (js/sintonia-cartao.js). Quem nunca fez vê o convite em Para você agora -->
+        <section class="cartao sintonia-cartao" id="cartao-sintonia" hidden></section>
         <!-- Novidades desde a última visita (js/novidades-cartao.js, supabase/106) -->
         <section class="cartao" id="cartao-novidades" aria-label="Novidades" hidden></section>
         <!-- Ação do dia e último Inspira, lado a lado (js/acao-do-dia.js) -->
@@ -470,8 +472,7 @@
     } from './js/portal.js?v=20261130-foto';
     import { meusGrupos } from './js/menu-equipe.js?v=20261231-menus';
     import { mostrarAcaoDoDia } from './js/acao-do-dia.js?v=20261229-cores';
-    import { mostrarMedidor, situacaoSintonia } from './js/medidor.js?v=20261220-rota90';
-    import { minhaSintonia } from './js/sintonia-cartao.js?v=20261220-rota90';
+    import { minhaSintonia, desenharSintonia } from './js/sintonia-cartao.js?v=20270101-pontos';
 
     // Ilustração da oferta no lugar do ícone, quando houver
     const miniatura = (slug) => (imagemProduto(slug)
@@ -564,19 +565,16 @@
       cartao.hidden = !itens.length;
     }
 
-    // Medidor do Sintonia na faixa azul (o resultado completo fica na página Minha Jornada)
+    // Cartão do Sintonia, em pontos (o resultado completo fica na página Minha Jornada)
     async function mostrarSintonia() {
       const sint = await minhaSintonia();
       if (!sint) return;
-      const lugar = document.querySelector('#ma-indicadores');
       if (!sint.ultima) {
         paraVoce.sintonia = null; desenharParaVoce();
-        mostrarMedidor(lugar, { id: 'sintonia', rotulo: 'Sintonia', pc: null, href: 'sintonia/', ordem: 1, dica: 'fazer a avaliação' });
         return;
       }
       paraVoce.sintonia = { dias: sint.dias }; desenharParaVoce();
-      mostrarMedidor(lugar, { id: 'sintonia', rotulo: 'Sintonia', pc: sint.pc, situacao: situacaoSintonia(sint.pc),
-        href: 'minha-jornada.html#sintonia', ordem: 1, dica: sint.dias >= 90 ? 'hora de refazer' : '' });
+      await desenharSintonia(document.querySelector('#cartao-sintonia'), sint, { resumo: true });
     }
 
     async function iniciar() {
@@ -1573,7 +1571,7 @@
   </script>
   <script type="module" src="js/suporte.js?v=20261130-duvida"></script>
   <script type="module" src="js/minhas-horas.js?v=20261231-menus"></script>
-  <script type="module" src="js/meus-pontos.js?v=20261228-curtir"></script>
+  <script type="module" src="js/meus-pontos.js?v=20270101-pontos"></script>
   <script type="module" src="js/novidades-cartao.js?v=20261218-novidades"></script>
   <script type="module" src="js/menu-equipe.js?v=20261231-menus"></script>
 </body>
