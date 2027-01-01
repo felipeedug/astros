@@ -10,6 +10,12 @@
     (function () {
       var proxima = { 'natal-2026': 'arvore-de-natal-com-raizes' };
       var q = new URLSearchParams(location.search);
+      // Membro Fundador é só por convite: vai para /convite/, com o código de quem indicou (se houver)
+      if ((q.get('p') || '').trim() === 'membro-fundador') {
+        var codigo = q.get('indicacao') || '';
+        try { codigo = codigo || localStorage.getItem('ee-indicacao') || ''; } catch (e) { /* sem localStorage */ }
+        return location.replace('/convite/' + (codigo ? '?de=' + encodeURIComponent(codigo) : ''));
+      }
       var nova = proxima[(q.get('p') || '').trim()];
       if (nova) { q.set('p', nova); location.replace('produto.html?' + q.toString() + location.hash); }
     })();
