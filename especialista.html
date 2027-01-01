@@ -28,8 +28,10 @@
     [data-tema="lenco"] { --forte: #6A2F4B; --escuro: #3F1B2D; --vivo: #94506F; --claro: #FCF7EC; --medio: #F3EAD5; --realce: #856210; --mostarda: #B98B1C; --sobre-forte: #F3D58A; --tinta: #4A3D38; --canto: 999px;
       --listras: var(--escuro) 0 14px, var(--forte) 14px 46px, var(--mostarda) 46px 62px, #E3C67E 62px 68px, var(--mostarda) 68px 78px, var(--vivo) 78px 102px, #F5E7C4 102px 108px, var(--forte) 108px 126px; }
 
-    /* Ju do Carmo: turquesa, a pedra do colar dela. Maria de Fátima: vermelho do esmalte com o dourado do paetê (30/12/2026). */
-    [data-tema="turquesa"] { --forte: #0B6B78; --escuro: #0A3F4A; --claro: #FFFBF0; --medio: #DDF0EE; --realce: #0B6B78; --tinta: #33474B; }
+    /* Ju do Carmo: o azul do topázio Paraíba do colar dela, mais para azul-céu (Felipe, 01/01/2027: não é petróleo), com o azul-marinho do vestido. Maria de Fátima: vermelho do esmalte com o dourado do paetê (30/12/2026). */
+    [data-tema="turquesa"] { --forte: #0A74AE; --escuro: #12355B; --claro: #FBFDFF; --medio: #DDF3FC; --realce: #0A74AE; --tinta: #2F4254; --listras: #12355B 0 14px, #1E9BD3 14px 46px, #4FC3EC 46px 78px, #BDEBFA 78px 92px, #EDBE4F 92px 102px, #BDEBFA 102px 116px, #4FC3EC 116px 148px, #1E9BD3 148px 180px; }
+    [data-tema="turquesa"] .capa { background: linear-gradient(165deg, #9FE2F8, #4FC3EC 70%, #38B3E2); }
+    [data-tema="turquesa"] .cargo { color: var(--escuro); }
     [data-tema="paete"] { --forte: #A8152D; --escuro: #5B0F1E; --claro: #FFF9EC; --medio: #FBE8BF; --realce: #A8152D; --tinta: #4A3530; }
 
     /* Cada tipo de botão tem a sua cor: --hora (marcar, dourado), --recado (vídeo), --obra e --curso (comprar), contorno (compartilhar, ver mais).
@@ -82,7 +84,7 @@
     [data-tema="lenco"] .capa { background: linear-gradient(170deg, #FCF6E9, #F3EAD5 60%, #EBDDBE); }
     [data-tema="lenco"] .capa h1 { color: var(--forte); }
     [data-tema="lenco"] .capa h1 span + span { color: var(--mostarda); font-style: italic; }
-    [data-tema="lenco"] .franja, [data-tema="lenco"] .sem-foto, [data-tema="petroleo-claro"] .franja { background: repeating-linear-gradient(90deg, var(--listras)); }
+    [data-tema="lenco"] .franja, [data-tema="lenco"] .sem-foto, [data-tema="petroleo-claro"] .franja, [data-tema="turquesa"] .franja { background: repeating-linear-gradient(90deg, var(--listras)); }
 
     /* Atalhos */
     .atalhos { background: #fff; border-bottom: 1px solid var(--medio); }

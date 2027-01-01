@@ -8,6 +8,8 @@ body { background: #F5F1EA; color: #23303D; }
 [data-cor="ana-lia"] { --forte: #A91B20; --escuro: #7A1418; --fundo: #FAE0CA; --titulo: #A91B20; --texto: #4A3530; --data: #A83D05;
   --faixa: repeating-linear-gradient(90deg, #963705 0 26px, #E4570C 26px 50px, #FBC014 50px 74px, #FAE0CA 74px 80px, #A91B20 80px 108px, #EC7F2C 108px 128px, #7A7B22 128px 152px, #FFD400 152px 160px, #008CA8 160px 182px, #C4143F 182px 206px, #F0A508 206px 226px, #FAE0CA 226px 232px); }
 [data-cor="jussara"] { --forte: #A4472C; --escuro: #5E2416; --fundo: #F2DDD0; --titulo: #5E2416; --texto: #4A3530; --data: #A4472C; --faixa: #A4472C; }
+[data-cor="ju"] { --forte: #0A74AE; --escuro: #12355B; --fundo: #C9EDFA; --titulo: #12355B; --texto: #2F4254; --data: #0A5F90;
+  --faixa: repeating-linear-gradient(90deg, #12355B 0 14px, #1E9BD3 14px 46px, #4FC3EC 46px 78px, #EAF8FE 78px 92px, #EDBE4F 92px 102px, #EAF8FE 102px 116px, #4FC3EC 116px 148px, #1E9BD3 148px 180px); }
 [data-cor="inspira"], [data-cor="acao"] { --fundo: linear-gradient(160deg, #1B3A5C, #0F2238); --titulo: #F0C75E; --texto: #F5F1EA; --faixa: #F0C75E; }
 /* Página de um artigo: o alto e os títulos na cor de quem escreveu */
 body[data-cor] .v-topo { background: var(--escuro); }
